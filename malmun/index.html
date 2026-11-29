@@ -4,14 +4,18 @@
 /* Layout: one phone-width column (max 460px) that fills the screen height. Each view scrolls inside it;
    the talk view is a fixed three-band screen (coach line / avatar stage / controls). */
 :root{
-  --bg:#F3EFEC; --surface:#FFFFFF; --surface-2:#F5F0EC; --ink:#241B1D; --ink-2:#55494B; --muted:#6B5F61; --line:#E5DDD8;
-  --accent:#A32A36; --accent-text:#A32A36; --accent-ink:#FFFFFF; --accent-soft:#F6E4E2;
-  --coach:#24706A; --coach-soft:#DDEEEA;
-  --good:#26704A; --good-soft:#E3F1E7; --bad:#7A6E70; --bad-soft:#F1ECEB;
-  --tint-a:#F6E4E2; --tint-b:#DDEEEA; --tint-c:#F2EAD6;
-  --shadow:0 1px 2px rgba(36,27,29,.06),0 8px 24px rgba(36,27,29,.07);
-  /* Colours: a calm deep red (fan theme; no club marks), warm neutrals, a muted teal for the coach and a sand tint.
-     --accent fills buttons and the mic, --accent-text is the red used for small text. */
+  --bg:#F5F3F3; --surface:#FFFFFF; --surface-2:#F1EDED; --ink:#1F1416; --ink-2:#504447; --muted:#6A5E60; --line:#E4DEDE;
+  --accent:#A6192E; --accent-text:#A6192E; --accent-ink:#FFFFFF; --accent-soft:#F7E3E5;
+  --hero:#3C0A0F; --hero-ink:#FFFFFF; --hero-2:#E6C8CB; --hero-edge:transparent;
+  --coach:#127779; --coach-soft:#DCF0F0;
+  --good:#2B7A3B; --good-soft:#E2F2E4; --bad:#7A6E70; --bad-soft:#F1ECEC;
+  --shadow:0 1px 2px rgba(31,20,22,.06),0 8px 24px rgba(31,20,22,.07);
+  /* Colours (fan theme, no club marks): red is the main colour, teal the second one.
+     --accent       deep red: primary buttons, the mic, progress, the short rule under titles
+     --accent-text  the red used for small text (lighter in dark mode, for contrast)
+     --hero         deep maroon block for the one card that matters most (today's lesson), with a white pill button
+     --coach        teal from the away-kit turquoise, toned down: links, selections, secondary actions, learning guidance
+     --good         a warmer green for corrected words, kept apart from the teal */
   /* Pretendard everywhere. An installed Pretendard wins; otherwise the embedded subset at the end of this file
      (Malmun Sans = Pretendard Variable cut to 2,350 common Hangul + Latin, weights 400–800). */
   --f-display:"Pretendard Variable",Pretendard,"Malmun Sans",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
@@ -19,21 +23,21 @@
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#130E0F; --surface:#1D1718; --surface-2:#282021; --ink:#F2EBEA; --ink-2:#CBBFBE; --muted:#9C8F8F; --line:#382D2E;
-    --accent:#B83A47; --accent-text:#E37C84; --accent-ink:#FFFFFF; --accent-soft:#321A1D;
-    --coach:#73C2B9; --coach-soft:#16302D;
-    --good:#7CC99B; --good-soft:#163424; --bad:#A89A9B; --bad-soft:#2A2223;
-    --tint-a:#3A1F21; --tint-b:#16302D; --tint-c:#332B1A;
+    --bg:#150709; --surface:#211014; --surface-2:#2C181C; --ink:#F6EEEF; --ink-2:#D2C2C4; --muted:#A39194; --line:#42282D;
+    --accent:#BE2D3F; --accent-text:#EE8790; --accent-ink:#FFFFFF; --accent-soft:#3A1519;
+    --hero:#5A121B; --hero-ink:#FFFFFF; --hero-2:#EBCDD0; --hero-edge:rgba(255,255,255,.08);
+    --coach:#5CBFBE; --coach-soft:#10302F;
+    --good:#86CF94; --good-soft:#163321; --bad:#A89A9B; --bad-soft:#2A1C1E;
     --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.28);
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#130E0F; --surface:#1D1718; --surface-2:#282021; --ink:#F2EBEA; --ink-2:#CBBFBE; --muted:#9C8F8F; --line:#382D2E;
-  --accent:#B83A47; --accent-text:#E37C84; --accent-ink:#FFFFFF; --accent-soft:#321A1D;
-  --coach:#73C2B9; --coach-soft:#16302D;
-  --good:#7CC99B; --good-soft:#163424; --bad:#A89A9B; --bad-soft:#2A2223;
-  --tint-a:#3A1F21; --tint-b:#16302D; --tint-c:#332B1A;
+  --bg:#150709; --surface:#211014; --surface-2:#2C181C; --ink:#F6EEEF; --ink-2:#D2C2C4; --muted:#A39194; --line:#42282D;
+  --accent:#BE2D3F; --accent-text:#EE8790; --accent-ink:#FFFFFF; --accent-soft:#3A1519;
+  --hero:#5A121B; --hero-ink:#FFFFFF; --hero-2:#EBCDD0; --hero-edge:rgba(255,255,255,.08);
+  --coach:#5CBFBE; --coach-soft:#10302F;
+  --good:#86CF94; --good-soft:#163321; --bad:#A89A9B; --bad-soft:#2A1C1E;
   --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.28);
   color-scheme:dark;
 }
@@ -80,6 +84,7 @@ ul{padding:0;list-style:none}
 .eyebrow{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
 .meta{font-size:13px;color:var(--muted)}
 .sec-title{font-size:16px;font-weight:700}
+.sec-title::after,.rep-title::after{content:"";display:block;width:22px;height:3px;border-radius:2px;background:var(--accent);margin-top:6px}
 .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .link{color:var(--coach);font-size:14px;font-weight:600;min-height:36px}
 .link.quiet{color:var(--muted);font-weight:500;font-size:13px;text-decoration:underline;text-underline-offset:3px}
@@ -104,9 +109,7 @@ ul{padding:0;list-style:none}
 .level-row{display:flex;align-items:center;gap:10px;margin-top:-6px}
 .level-row .meta{flex:1;min-width:0}
 .topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.topic{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:14px 14px 15px;border-radius:16px;background:var(--tint-a);min-height:112px}
-.topic.t1{background:var(--tint-b)}
-.topic.t2{background:var(--tint-c)}
+.topic{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:14px 14px 15px;border-radius:16px;background:var(--surface);border:1px solid var(--line);min-height:112px}
 .topic .t-en{font-family:var(--f-display);font-weight:700;font-size:13px;color:var(--coach);letter-spacing:.01em}
 .topic .t-ko{font-weight:700;font-size:17px;line-height:1.3;margin-top:2px}
 .topic .t-blurb{font-size:12.5px;color:var(--ink-2);line-height:1.4;margin-top:auto;padding-top:6px}
@@ -154,7 +157,7 @@ ul{padding:0;list-style:none}
 .coach-line{flex:none;max-height:40%;overflow-y:auto;padding:12px 2px 6px;display:flex;flex-direction:column;gap:6px}
 .cl-tag{align-self:flex-start;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--good-soft);color:var(--good)}
 .cl-pre{font-family:var(--f-display);font-size:16.5px;font-weight:500;color:var(--ink-2);line-height:1.4}
-.cl-en{font-family:var(--f-display);font-weight:650;font-size:clamp(20px,5.4vw,24px);line-height:1.3;color:var(--coach);letter-spacing:-.012em;text-wrap:pretty}
+.cl-en{font-family:var(--f-display);font-weight:650;font-size:clamp(20px,5.4vw,24px);line-height:1.3;color:var(--ink);letter-spacing:-.012em;text-wrap:pretty}
 .cl-en .fix{color:var(--good)}
 .cl-ko{font-size:14.5px;color:var(--ink-2)}
 .cl-tip{font-size:13.5px;color:var(--ink-2);background:var(--surface-2);border-radius:12px;padding:9px 12px}
@@ -212,6 +215,7 @@ ul{padding:0;list-style:none}
 /* report */
 .rep-head{display:flex;flex-direction:column;gap:8px}
 .rep-title{font-size:24px;font-weight:700;line-height:1.25;text-wrap:balance}
+.rep-title::after{width:32px;margin-top:10px}
 .rep-coach{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink-2)}
 .rep-coach .ava-xs{width:30px;height:30px}
 .rep-coach .ava-xs svg{width:100%;height:100%;display:block}
@@ -312,7 +316,9 @@ details.transcript summary{cursor:pointer;min-height:46px;display:flex;align-ite
 .suggest{background:var(--coach-soft);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
 .suggest b{font-size:15px}
 .suggest .btn-row .btn{min-height:44px;font-size:15px}
-.daily{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:20px;background:var(--coach-soft)}
+.daily{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:20px;background:var(--hero);color:var(--hero-ink);box-shadow:inset 0 0 0 1px var(--hero-edge)}
+.daily .eyebrow{color:var(--hero-2)}
+.daily .btn-primary{background:var(--hero-ink);color:var(--hero)}
 /* study notes (report) */
 .notes{border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .notes>h2{font-size:15px;font-weight:700}
@@ -338,7 +344,7 @@ details.transcript summary{cursor:pointer;min-height:46px;display:flex;align-ite
 .gp-line .fb-lbl{flex:none}
 .gp-line p{flex:1;min-width:0;font-family:var(--f-display)}
 .notes .sub-h{font-size:12.5px;font-weight:700;color:var(--muted);margin-top:4px}
-.pt{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:14px;background:var(--tint-c)}
+.pt{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:14px;background:var(--coach-soft)}
 .pt-eyebrow{font-size:12.5px;font-weight:700;color:var(--ink-2)}
 .pt-frame{font-family:var(--f-display);font-size:19px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
 .pt-intent{font-size:14px;color:var(--ink-2)}
@@ -360,11 +366,12 @@ details.transcript summary{cursor:pointer;min-height:46px;display:flex;align-ite
 .ni-vs{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:6px;font-size:14px;font-family:var(--f-display);font-weight:600}
 .ni-vs small{flex-basis:100%;font-family:var(--f-body);font-weight:400;font-size:13px;color:var(--ink-2)}
 .regen{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
-.daily.done{background:var(--surface-2)}
+.daily.done{background:var(--surface-2);color:var(--ink);box-shadow:none}
+.daily.done .eyebrow{color:var(--muted)}
 .daily ol{display:flex;flex-direction:column;gap:8px;padding:0;margin:0}
 .daily li{display:flex;gap:10px;align-items:flex-start;font-size:15px;font-weight:600}
-.daily li>span{flex:none;width:22px;height:22px;border-radius:50%;background:var(--coach);color:var(--surface);font-size:12px;font-weight:700;display:grid;place-items:center;margin-top:1px}
-.daily li small{display:block;font-weight:400;color:var(--ink-2);font-size:12.5px;margin-top:1px}
+.daily li>span{flex:none;width:22px;height:22px;border-radius:50%;background:var(--hero-ink);color:var(--hero);font-size:12px;font-weight:700;display:grid;place-items:center;margin-top:1px}
+.daily li small{display:block;font-weight:400;color:var(--hero-2);font-size:12.5px;margin-top:1px}
 .stats.s4{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .stats.s4 .stat{padding:8px 6px;text-align:center}
 .stats.s4 .stat b{font-size:18px}

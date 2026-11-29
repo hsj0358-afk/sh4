@@ -366,6 +366,22 @@ details.transcript summary{cursor:pointer;min-height:46px;display:flex;align-ite
 .ni-vs{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:6px;font-size:14px;font-family:var(--f-display);font-weight:600}
 .ni-vs small{flex-basis:100%;font-family:var(--f-body);font-weight:400;font-size:13px;color:var(--ink-2)}
 .regen{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.core{display:flex;flex-direction:column;gap:10px}
+.core-talk{display:flex;flex-direction:column;gap:6px}
+.core-big{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:14px;color:var(--ink-2)}
+.core-big b{font-family:var(--f-display);font-size:26px;font-weight:750;color:var(--ink)}
+.talk-bar{height:6px;border-radius:999px;background:var(--surface-2);overflow:hidden}
+.talk-bar i{display:block;height:100%;border-radius:inherit;background:var(--coach)}
+.talk-line{display:flex;flex-direction:column;gap:4px;margin:2px 0 4px;max-width:240px}
+.talk-line .talk-bar{background:var(--line)}
+.core-fix{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.core-fix li{display:flex;gap:10px;align-items:center}
+.core-fix li p{flex:1;min-width:0;font-family:var(--f-display);font-size:16px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.core-pat{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:13px;color:var(--muted)}
+.core-pat b{font-family:var(--f-display);font-size:16px;font-weight:700;color:var(--ink)}
+details.transcript .more{display:flex;flex-direction:column;gap:12px;padding-bottom:12px}
+details.fb-all[open]{padding-bottom:12px}
+.daily .quick{align-self:center;color:var(--hero-2);font-size:13.5px;font-weight:600;min-height:40px;text-decoration:underline;text-underline-offset:3px}
 /* retell (end of lesson) */
 .rt-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
 .rt-list li{font-family:var(--f-display);font-size:14.5px;font-weight:600;line-height:1.35;padding-left:12px;position:relative;overflow-wrap:anywhere}
@@ -799,7 +815,7 @@ function avatarSVG(c) {
 /* ───────────────────────── state ───────────────────────── */
 
 const DEFAULT_PROFILE = { coachId:'hannah', level:'basic', lessonLen:8, goalMin:15, showKo:true, voiceOn:true, selfFix:true, flow:false, onboarded:false,
-  step:1, autoAdjust:true, goal:'', adapt:null };
+  step:1, autoAdjust:true, goal:'', adapt:null, talkLog:[] };
 const S = {
   view:'home', profile:{ ...DEFAULT_PROFILE }, sessions:[], reportId:null, reportFrom:'home', coachPick:null,
   aiState:'unknown', caps:{ sample:null }, sheet:null, review:[], resume:null,
@@ -826,6 +842,8 @@ function sanitizeProfile(p) {
   if (typeof p.autoAdjust === 'boolean') o.autoAdjust = p.autoAdjust;
   if (['daily', 'work', 'confidence', 'accuracy'].includes(p.goal)) o.goal = p.goal;
   if (p.adapt && typeof p.adapt === 'object') o.adapt = sanitizeAdapt(p.adapt);
+  if (Array.isArray(p.talkLog)) o.talkLog = p.talkLog.filter(x => x && Number.isFinite(x.d) && Number.isFinite(x.ms) && x.ms >= 0)
+    .map(x => ({ d:x.d, ms:Math.min(3600000, x.ms) })).slice(0, 8);
   return o;
 }
 const validSession = s => s && typeof s === 'object' && typeof s.id === 'string' && Array.isArray(s.turns) && typeof s.startedAt === 'number';
@@ -1150,8 +1168,10 @@ function dailyPlan() {
   return { daily:true, topicId:pick ? pick.id : ids[0], focus:focusCategory(), reviewIds:due.map(i => i.id),
     reuse:(due.length ? due : seen).slice(0, 2).map(i => i.target), doneToday:doneToday.length };
 }
-function startDaily() {
+// quick: a busy day — up to 3 review sentences and 5 questions. Showing up often matters more than length.
+function startDaily(quick) {
   const plan = dailyPlan();
+  if (quick === true) { plan.quick = true; plan.reviewIds = plan.reviewIds.slice(0, 3); }
   if (plan.reviewIds.length) startReview(plan); else startLesson(plan.topicId, null, false, plan);
 }
 
@@ -1202,7 +1222,39 @@ function speechStats(sess) {
   const longest = Math.max(0, ...(sess.turns || []).map(t => englishWords(t.answer || '')));
   return { n:sp.length, ms, words, wpm:wpmOf(words, ms), longest, rounds, talkMs:ms + rounds.reduce((n, r) => n + r.ms, 0) };
 }
-const fmtDur = ms => { const s = Math.round(ms / 1000); return s >= 60 ? `${Math.floor(s / 60)}분 ${s % 60}초` : `${s}초`; };
+// Daily speaking goal: about a fifth to a third of the study minutes, less for beginners. A product
+// target from the four-strands guideline (output and fluency each about a quarter of learning time,
+// Nation 2007), not a tested optimum.
+const SPEAK_SHARE = { starter:0.17, basic:0.2, inter:0.27, adv:0.3 };
+const speakGoalMs = (level, min) => Math.max(60, Math.round(min * 60 * (SPEAK_SHARE[level] || 0.2) / 30) * 30) * 1000;
+// Speaking during review is not part of a lesson, so it is kept per day in the profile (last 8 days).
+function addTalk(ms) {
+  if (!(ms > 0)) return;
+  const d = startOfDay(Date.now()), log = (S.profile.talkLog || []).filter(x => x.d !== d);
+  const cur = (S.profile.talkLog || []).find(x => x.d === d);
+  log.unshift({ d, ms:Math.min(3600000, Math.round((cur ? cur.ms : 0) + ms)) });
+  setProfile({ talkLog:log.sort((a, b) => b.d - a.d).slice(0, 8) });
+}
+const reviewTalk = from => (S.profile.talkLog || []).filter(x => x.d >= from).reduce((n, x) => n + x.ms, 0);
+function todaySpeakMs() {
+  const d = startOfDay(Date.now());
+  let ms = S.sessions.filter(x => x.startedAt >= d).reduce((n, x) => n + speechStats(x).talkMs, 0) + reviewTalk(d);
+  if (T && T.startedAt >= d) ms += speechStats({ turns:T.turns, retell:T.retell }).talkMs;
+  return ms;
+}
+// The last seven days: one missed day does not reset this.
+function weekNumbers() {
+  const from = startOfDay(Date.now()) - 6 * DAY, ss = S.sessions.filter(x => x.startedAt >= from);
+  return { days:new Set(ss.map(x => dayKey(x.startedAt))).size, min:Math.round(ss.reduce((n, x) => n + (x.durationSec || 0), 0) / 60),
+    talk:ss.reduce((n, x) => n + speechStats(x).talkMs, 0) + reviewTalk(from) };
+}
+// Rough minutes of one lesson of n questions, from the learner's own pace when there is one.
+function lessonMinutes(n) {
+  const own = S.sessions.filter(x => x.turns.length >= 3 && x.durationSec > 0).slice(0, 5);
+  const per = own.length ? own.reduce((k, x) => k + x.durationSec / x.turns.length, 0) / own.length : 45;
+  return { min:Math.max(2, Math.round((n * per + 90) / 60)), own:own.length > 0 };
+}
+const fmtDur = ms => { const s = Math.round(ms / 1000); return s >= 60 ? `${Math.floor(s / 60)}분` + (s % 60 ? ` ${s % 60}초` : '') : `${s}초`; };
 function todayMinutes() {
   const k = dayKey(Date.now());
   let sec = S.sessions.filter(s => dayKey(s.startedAt) === k).reduce((n, s) => n + (s.durationSec || 0), 0);
@@ -1355,7 +1407,7 @@ function routeMicText(target, text) {
   if (target === 'answer') submitAnswer(text, 'voice');
   else if (target === 'repeat') checkRepeat(text);
   else if (target === 'self') checkSelfFix(text);
-  else if (target === 'review') checkReview(text);
+  else if (target === 'review') checkReview(text, true);
   else if (target === 'retell') retellFromMic(text);
 }
 function backFromListening() {
@@ -1632,8 +1684,8 @@ function startLesson(topicId, coachId, force, plan) {
   plan = plan || { daily:false, focus:focusCategory(), reuse:[] };
   const goal = mode === 'ai' ? { ko:rung.ko, ex:rung.ex, focus:plan.focus || '' } : null;
   T = { id:newId(), topicId:tp.id, coachId:c.id, level:L.id, step, mode, startedAt:Date.now(), activeMs:0, resumedAt:Date.now(),
-    plan:{ daily:!!plan.daily, rung:rung.id, focus:plan.focus || '', reuse:(plan.reuse || []).slice(0, 2) }, qHelp:{ hint:false, easier:0 },
-    target: mode === 'practice' ? Math.min(S.profile.lessonLen, bank.length) : S.profile.lessonLen,
+    plan:{ daily:!!plan.daily, quick:!!plan.quick, rung:rung.id, focus:plan.focus || '', reuse:(plan.reuse || []).slice(0, 2) }, qHelp:{ hint:false, easier:0 },
+    target: Math.min(plan.quick ? Math.min(5, S.profile.lessonLen) : S.profile.lessonLen, mode === 'practice' ? bank.length : 99),
     bank, bankPos:1, turns:[], cur:bankQ(bank[0], pre_en, pre_ko), next:null,
     phase:'await', showKo:S.profile.showKo, flow:!!S.profile.flow && mode === 'ai', showHint:false, input:Mic.ok ? 'voice' : 'text', inputAuto:true,
     ansLang:'en', draft:'', repeatDraft:'', repeat:null, selfMiss:null, error:null, failed:null, pending:null, notice:'', goal, ctl:null };
@@ -1900,7 +1952,7 @@ function cancelListening() {
    less time, after the 4/3/2 technique (Nation 1989; de Jong & Perfetti 2011), which raised speech
    rate and cut hesitations. Nothing is corrected here: it is speaking practice, and the report shows
    how long and how much they said. The times are working values, not tested cut-offs. */
-const RETELL_SEC = { starter:[30, 20], basic:[45, 30], inter:[60, 45], adv:[90, 60] };
+const RETELL_SEC = { starter:[30, 30], basic:[45, 30], inter:[60, 45], adv:[90, 60] };   // beginners repeat without less time
 const LINKERS = { starter:['I like …', 'and …', 'because …'], basic:['First, …', 'Also, …', '… because …', 'So, …'],
   inter:['To start with, …', 'On top of that, …', 'For example, …', 'So overall, …'],
   adv:['What stands out to me is …', 'That said, …', 'For instance, …', 'All in all, …'] };
@@ -1909,6 +1961,7 @@ const retellLimit = () => { const L = (T.retell && T.retell.limits) || RETELL_SE
 function retellLine() {
   const tp = topicById(T.topicId), n = T.retell ? T.retell.rounds.length : 0, sec = retellLimit();
   if (n >= 2) return { en:'Nice work. You told the same story twice. Your report is ready.', ko:'잘했어요. 같은 이야기를 두 번 이어 말했어요. 리포트가 준비됐어요.' };
+  if (n === 1 && T.retell && T.retell.limits[1] >= T.retell.limits[0]) return { en:'Now tell me the same story again. This time, try to keep going without stopping.', ko:'같은 이야기를 한 번 더 말해 보세요. 이번엔 멈추지 않고 이어 가 봐요.' };
   if (n === 1) return { en:`Now tell me the same story again, a little faster. Try to do it in ${sec} seconds.`, ko:`같은 이야기를 한 번 더, 이번엔 조금 더 빠르게 ${sec}초 안에 말해 보세요.` };
   return { en:`Now, in one go, tell me everything you said about ${tp.about} today. Don't stop to fix mistakes. Just keep talking for about ${sec} seconds.`,
     ko:`오늘 ${tp.aboutKo}에 대해 말한 것을 한 번에 이어서 말해 보세요. 틀려도 멈추지 말고 ${sec}초쯤 계속 말해요.` };
@@ -2005,7 +2058,7 @@ function finishLesson(silent) {
   if (T.failed) { T.turns.push(T.failed); T.failed = null; }
   const end = Date.now();
   const sess = { id:T.id, v:1, topicId:T.topicId, coachId:T.coachId, level:T.level, step:T.step || null, mode:T.mode,
-    plan:T.plan ? { daily:!!T.plan.daily, rung:T.plan.rung || '', focus:T.plan.focus || '' } : null,
+    plan:T.plan ? { daily:!!T.plan.daily, quick:!!T.plan.quick, rung:T.plan.rung || '', focus:T.plan.focus || '' } : null,
     startedAt:T.startedAt, endedAt:end, durationSec:Math.round(elapsed() / 1000),
     turns:T.turns.map(t => ({ q_en:t.q_en, q_ko:t.q_ko, answer:t.answer, correction:t.correction, reaction_en:t.reaction_en,
       reaction_ko:t.reaction_ko, repeat:t.repeat, selfFix:t.selfFix || null, model:t.model, via:t.via || 'text', help:t.help || null, checked:!!t.checked, speech:t.speech || null })),
@@ -2100,8 +2153,10 @@ function viewHome() {
         h('div', {},
           h('p', { class:'eyebrow' }, '오늘의 목표'),
           h('p', { class:'today-big num' }, `${mins}분`, h('small', {}, ` / ${goal}분`)),
+          talkLine(),
           st ? h('p', { class:'streak', html:icon('flame', 15) + `<span>${st}일 연속 공부 중</span>` })
-             : h('p', { class:'meta' }, '오늘 첫 수업을 시작해 보세요'))),
+             : h('p', { class:'meta' }, '오늘 첫 수업을 시작해 보세요'),
+          weekLine())),
       Store.mode === 'none' ? h('p', { class:'note' }, h('b', {}, '이 화면에서는 기록이 저장되지 않아요. '),
         '브라우저 저장 공간을 쓸 수 없어요. 수업은 할 수 있지만 리포트와 복습 카드는 화면을 닫으면 사라져요.') : null,
       S.resume ? resumeCard() : null,
@@ -2137,6 +2192,20 @@ function viewHome() {
             h('p', { class:'meta' }, '수업을 마치면 내가 한 말과 교정한 문장이 담긴 리포트가 여기에 쌓여요.'),
             h('button', { class:'link', onclick:() => { S.reportId = 'example'; S.reportFrom = 'home'; go('report'); } }, '예시 리포트 보기 →'))));
 }
+// Speaking time today against the speaking goal. Nothing is shown (or guessed) where nothing can be measured.
+function talkLine() {
+  const done = todaySpeakMs(), goal = speakGoalMs(S.profile.level, S.profile.goalMin);
+  if (!done && !Mic.ok) return null;
+  const pct = Math.min(100, Math.round(done / goal * 100));
+  return h('div', { class:'talk-line' },
+    h('p', { class:'meta num' }, `말한 시간 ${fmtDur(done)} / ${fmtDur(goal)}`),
+    h('div', { class:'talk-bar', role:'img', 'aria-label':`오늘 말하기 목표 ${fmtDur(goal)} 중 ${fmtDur(done)}` }, h('i', { style:`width:${pct}%` })));
+}
+function weekLine() {
+  const w = weekNumbers();
+  if (!w.days) return null;
+  return h('p', { class:'meta num' }, `최근 7일 · ${w.days}일 · ${w.min}분` + (w.talk ? ` · 말한 시간 ${fmtDur(w.talk)}` : ''));
+}
 function dailyCard(plan) {
   const tp = topicById(plan.topicId), rung = rungOf(S.profile.level, stepOf()), n = plan.reviewIds.length;
   if (plan.doneToday) return h('section', { class:'daily done', 'aria-label':'오늘의 수업' },
@@ -2150,7 +2219,8 @@ function dailyCard(plan) {
       n ? h('li', {}, h('span', {}, '1'), h('div', {}, `복습 ${n}문장`, h('small', {}, '지난 수업에서 교정한 문장을 다시 말해요'))) : null,
       h('li', {}, h('span', {}, n ? '2' : '1'), h('div', {}, `${tp.ko} 대화`,
         h('small', {}, ai ? `목표 · ${rung.ko}` + (plan.focus ? ` · ${CATEGORIES[plan.focus]}도 함께` : '') : '준비된 질문으로 연습해요')))),
-    h('button', { class:'btn btn-primary btn-block', onclick:startDaily }, '오늘의 수업 시작'));
+    h('button', { class:'btn btn-primary btn-block', onclick:startDaily }, '오늘의 수업 시작'),
+    h('button', { class:'quick', onclick:() => startDaily(true) }, '바쁜 날엔 5분만 · ' + (n ? `복습 ${Math.min(3, n)} + 대화 ${Math.min(5, S.profile.lessonLen)}` : `대화 ${Math.min(5, S.profile.lessonLen)}문답`)));
 }
 function offerParts() {
   const o = adaptState().offer;
@@ -2584,18 +2654,30 @@ function viewReport() {
         h('p', { class:'eyebrow num' }, `${fmtDate(sess.startedAt)} ${fmtTime(sess.startedAt)}`),
         h('h2', { class:'rep-title' }, `${tp.ko} 수업`, sess.mode === 'practice' ? h('span', { class:'badge' }, '연습 모드') : null),
         h('div', { class:'rep-coach' }, h('span', { class:'ava-xs', html:avatarSVG(c) }), `${c.ko} 코치 · ${sess.step ? posLabel(sess.level, sess.step) : L.ko + ' 레벨'}`
-          + (sess.plan && RUNG_BY_ID[sess.plan.rung] ? ` · ${RUNG_BY_ID[sess.plan.rung].ko}` : '')),
+          + (sess.plan && RUNG_BY_ID[sess.plan.rung] ? ` · ${RUNG_BY_ID[sess.plan.rung].ko}` : ''))),
+      coreCard(sess, playBtn, fixes, cards),
+      sess.mode === 'practice' ? h('section', { class:'card' },
+        h('h2', {}, '내 대답과 모범 답안'),
+        h('ul', { class:'good-list' }, sess.turns.map(t => h('li', {},
+          h('p', {}, t.answer, h('small', {}, 'Q. ' + t.q_en), t.model ? h('small', { style:'color:var(--good)' }, '모범 답안 · ' + t.model) : null),
+          t.model ? playBtn(t.model) : null)))) : null,
+      summaryCard(sess),
+      notesCard(sess, playBtn),
+      adaptCard(sess),
+      h('details', { class:'transcript' },
+        h('summary', {}, '숫자와 말하기 기록 자세히'),
+        h('div', { class:'more' },
         h('div', { class:'stats s4' },
           h('div', { class:'stat' }, h('b', { class:'num' }, fmtClock(sess.durationSec * 1000)), h('span', {}, '대화 시간')),
           h('div', { class:'stat' }, h('b', { class:'num' }, sess.turns.length), h('span', {}, '내 대답')),
           h('div', { class:'stat', title:'대답에 들어간 영어 단어 수' }, h('b', { class:'num' }, nums.words), h('span', {}, '영어 단어')),
           h('div', { class:'stat' }, h('b', { class:'num' }, sess.mode === 'ai' ? fixes.length : '—'), h('span', {}, '교정'))),
-        trendLine(sess, nums)),
-      summaryCard(sess),
-      speakCard(sess),
-      notesCard(sess, playBtn),
-      fixes.length ? h('div', { class:'sec-head' }, h('h2', { class:'sec-title' }, '교정 피드백'), h('span', { class:'meta' }, `${fixes.length}개` + (sess.flow ? ' · 흐름 우선으로 대화 중에는 멈추지 않았어요' : ''))) : null,
-      fixes.map((t, i) => h('article', { class:'fb' },
+          trendLine(sess, nums),
+          speakCard(sess))),
+      fixes.length ? h('details', { class:'transcript fb-all' },
+        h('summary', {}, `교정 피드백 전체 ${fixes.length}개` + (sess.flow ? ' · 흐름 우선' : '')),
+        sess.flow ? h('p', { class:'meta' }, '흐름 우선으로 대화 중에는 교정으로 멈추지 않았어요.') : null,
+        fixes.map((t, i) => h('article', { class:'fb' },
         h('p', { class:'fb-no' }, `교정 ${i + 1}`, t.correction.category && t.correction.category !== 'other' && CATEGORIES[t.correction.category]
           ? h('span', { class:'tag', style:'margin-left:8px' }, CATEGORIES[t.correction.category]) : null),
         h('p', { class:'fb-q' }, 'Q. ' + t.q_en),
@@ -2606,17 +2688,10 @@ function viewReport() {
         (t.correction.tip_en || t.correction.tip_ko) ? h('p', { class:'fb-tip' }, t.correction.tip_en || t.correction.tip_ko,
           t.correction.tip_en && t.correction.tip_ko ? h('span', {}, t.correction.tip_ko) : null) : null,
         t.selfFix && !t.selfFix.skipped ? h('p', { class:'fb-rep' }, `스스로 고치기 · ${t.selfFix.ok ? '혼자서 고쳤어요' : '코치 문장으로 확인했어요'}`) : null,
-        t.repeat && !(t.selfFix && t.selfFix.ok) ? h('p', { class:'fb-rep' }, `따라 말하기 · ${t.repeat.score === 1 ? '그대로 따라 했어요' : t.repeat.score >= 0.85 ? '거의 그대로 따라 했어요' : t.repeat.score >= 0.6 ? '거의 맞았어요' : '다시 연습해 보세요'}`) : null)),
-      cards ? h('p', { class:'note' }, h('b', {}, `이 수업의 복습 카드 ${cards}개`), ` (${cardMix(sess)}). 내일부터 홈의 ‘오늘 복습할 문장’에 다시 나와요.`) : null,
-      adaptCard(sess),
+        t.repeat && !(t.selfFix && t.selfFix.ok) ? h('p', { class:'fb-rep' }, `따라 말하기 · ${t.repeat.score === 1 ? '그대로 따라 했어요' : t.repeat.score >= 0.85 ? '거의 그대로 따라 했어요' : t.repeat.score >= 0.6 ? '거의 맞았어요' : '다시 연습해 보세요'}`) : null))) : null,
       goods.length ? h('details', { class:'transcript' },
         h('summary', {}, `교정 없이 통과한 문장 ${goods.length}개`),
         h('ul', { class:'good-list' }, goods.map(t => h('li', {}, h('p', {}, t.answer, h('small', {}, t.q_en)), playBtn(t.answer))))) : null,
-      sess.mode === 'practice' ? h('section', { class:'card' },
-        h('h2', {}, '내 대답과 모범 답안'),
-        h('ul', { class:'good-list' }, sess.turns.map(t => h('li', {},
-          h('p', {}, t.answer, h('small', {}, 'Q. ' + t.q_en), t.model ? h('small', { style:'color:var(--good)' }, '모범 답안 · ' + t.model) : null),
-          t.model ? playBtn(t.model) : null)))) : null,
       sess.summary && sess.summary.expressions.length && !(sess.summary.notesV >= 2) ? h('section', { class:'card' },
         h('h2', {}, '복습할 표현'),
         h('ul', { class:'expr' }, sess.summary.expressions.map(x => h('li', {}, h('p', {}, x.en, x.ko ? h('small', {}, x.ko) : null), playBtn(x.en))))) : null,
@@ -2798,6 +2873,31 @@ function notesCard(sess, playBtn) {
       h('button', { class:'chip', onclick:() => requestSummary(sess) }, '새 형식으로 다시 만들기')) : null,
     h('p', { class:'meta' }, 'AI 코치가 이번 대화로 정리한 노트예요. 늘려 말한 문장과 상황 예문은 연습용으로 만든 문장이에요. 뜻은 사전으로 한 번 더 확인해 보세요.'));
 }
+// The report starts with what to keep from today: how much I spoke against today's goal, two corrections
+// to say again now, today's pattern, and when the cards come back. The rest is below or folded.
+function coreCard(sess, playBtn, fixes, cards) {
+  const st = speechStats(sess), today = !sess.example && sess.startedAt >= startOfDay(Date.now());
+  const goal = speakGoalMs(S.profile.level, S.profile.goalMin), done = today ? todaySpeakMs() : 0;   // today's goal, same as on home
+  const pick = [];
+  for (const t of fixes) if (pick.length < 2 && hasLatin(t.answer) && !pick.some(p => p.correction.category === t.correction.category)) pick.push(t);
+  for (const t of fixes) if (pick.length < 2 && !pick.includes(t)) pick.push(t);
+  const ids = pick.map(t => `r${sess.id}_${sess.turns.indexOf(t)}`).filter(id => S.review.some(i => i.id === id));
+  const rs = st.rounds, pat = sess.summary && sess.summary.pattern;
+  return h('section', { class:'card core', 'aria-label':'오늘의 핵심' },
+    h('h2', {}, '오늘의 핵심'),
+    st.talkMs ? h('div', { class:'core-talk' },
+      h('p', { class:'core-big' }, h('span', {}, '이번 수업에서 말한 시간'), h('b', { class:'num' }, fmtDur(st.talkMs))),
+      today ? [h('div', { class:'talk-bar', role:'img', 'aria-label':`오늘 말하기 목표 ${fmtDur(goal)} 중 ${fmtDur(done)}` }, h('i', { style:`width:${Math.min(100, Math.round(done / goal * 100))}%` })),
+        h('p', { class:'meta num' }, `오늘 말한 시간 ${fmtDur(done)} / 목표 ${fmtDur(goal)}` + (done >= goal ? ' · 오늘 목표를 채웠어요' : ''))] : null,
+      rs.length ? h('p', { class:'meta num' }, '이어 말하기 ' + rs.map(r => r.voice ? `${r.words}단어` : `${Math.round(r.ms / 1000)}초`).join(' → ')) : null)
+      : sess.example ? null : h('p', { class:'meta' }, '이번 수업은 키보드로 대답해서 말한 시간을 재지 않았어요.'),
+    pick.length ? [h('p', { class:'sub-h' }, `꼭 기억할 교정 ${pick.length}개`),
+      h('ul', { class:'core-fix' }, pick.map(t => h('li', {}, h('p', { lang:'en' }, diffView(t.answer, t.correction.corrected, 'b')), playBtn(t.correction.corrected)))),
+      ids.length && !sess.example ? h('button', { class:'btn btn-ghost btn-block', onclick:() => startReview({ practice:true, ids }) }, `지금 ${ids.length}문장 다시 말해 보기`) : null]
+      : sess.mode === 'ai' && sess.turns.length ? h('p', { class:'meta' }, '이번 수업에서는 교정한 문장이 없어요.') : null,
+    pat && pat.frame ? h('p', { class:'core-pat' }, h('span', {}, '오늘의 패턴'), h('b', { lang:'en' }, pat.frame)) : null,
+    cards ? h('p', { class:'meta' }, `복습 카드 ${cards}개 (${cardMix(sess)}) · 내일부터 홈의 ‘오늘 복습할 문장’에 나와요`) : null);
+}
 // Speaking record: rough speaking time and rate from dictation, compared only with the learner's own lessons.
 function speakCard(sess) {
   const st = speechStats(sess);
@@ -2853,15 +2953,19 @@ function viewHistory() {
 /* review */
 const REVIEW_BATCH = 10;
 const rvItem = () => RV && S.review.find(i => i.id === RV.items[RV.pos]);
+// practice: say today's key corrections again right after the lesson, without moving their review dates.
 function startReview(plan) {
+  const practice = plan && plan.practice ? plan : null;
   plan = plan && plan.daily ? plan : null;
-  const items = plan ? plan.reviewIds.filter(id => S.review.some(i => i.id === id)) : dueItems().slice(0, REVIEW_BATCH).map(i => i.id);
+  const items = practice ? practice.ids.filter(id => S.review.some(i => i.id === id))
+    : plan ? plan.reviewIds.filter(id => S.review.some(i => i.id === id)) : dueItems().slice(0, REVIEW_BATCH).map(i => i.id);
   if (!items.length) { if (plan) startLesson(plan.topicId, null, false, plan); return; }
-  RV = { items, pos:0, phase:'ask', draft:'', input:Mic.ok ? 'voice' : 'text', result:null, right:0, showKo:false, log:[], plan };
+  if (practice && !items.length) return;
+  RV = { items, pos:0, phase:'ask', draft:'', input:Mic.ok ? 'voice' : 'text', result:null, right:0, showKo:false, log:[], plan, practice:!!practice };
   S.view = 'review';
   render();
 }
-function endReview() { Mic.cancel(); Voice.stop(); RV = null; R = null; go('home'); }
+function endReview() { const back = RV && RV.practice; Mic.cancel(); Voice.stop(); RV = null; R = null; go(back ? 'report' : 'home'); }
 // Daily lesson: from the warm-up straight into the conversation (this runs inside the tap).
 function continuePlan() { const plan = RV && RV.plan; Mic.cancel(); Voice.stop(); RV = null; R = null; if (plan) startLesson(plan.topicId, null, false, plan); else go('home'); }
 function viewReview() {
@@ -2886,9 +2990,9 @@ function paintReview() {
     put(B, h('div', { class:'rv-cue' },
       h('span', { class:'rv-lbl' }, '복습 끝'),
       h('p', { class:'rv-q ko' }, `${n}문장 중 ${RV.right}문장을 바로 말했어요`),
-      h('p', { class:'meta' }, '맞힌 문장은 더 긴 간격을 두고, 놓친 문장은 내일 다시 나와요.'),
+      h('p', { class:'meta' }, RV.practice ? '연습이라 복습 일정은 바뀌지 않아요. 카드는 원래대로 홈의 복습에 다시 나와요.' : '맞힌 문장은 더 긴 간격을 두고, 놓친 문장은 내일 다시 나와요.'),
       RV.plan ? h('p', { class:'meta' }, h('b', {}, `이제 ${topicById(RV.plan.topicId).ko} 대화로 넘어가요.`)) : null),
-      h('div', { class:'tr' }, RV.log.map(l => [h('p', { class:'tr-c' }, l.target), h('p', { class:'tr-u' }, l.ok ? `바로 말했어요 · ${l.days}일 뒤` : '내일 다시')])));
+      h('div', { class:'tr' }, RV.log.map(l => [h('p', { class:'tr-c' }, l.target), h('p', { class:'tr-u' }, l.ok ? (RV.practice ? '바로 말했어요' : `바로 말했어요 · ${l.days}일 뒤`) : (RV.practice ? '한 번 더 들어 보세요' : '내일 다시'))])));
   } else {
     const it = rvItem();
     if (!it) { RV.phase = 'end'; paintReview(); return; }
@@ -2910,7 +3014,7 @@ function paintReview() {
         h('p', { class:'rc-lbl' }, '목표 문장'),
         h('p', { class:'rc-text' }, r.text && r.score < 1 && !r.own ? diffView(r.text, it.target, 'b') : it.target),
         it.tip ? h('p', { class:'rc-sub' }, it.tip) : null,
-        h('p', { class:'rc-sub' }, r.ok ? `${r.days}일 뒤에 다시 나와요` : '내일 다시 나와요'),
+        h('p', { class:'rc-sub' }, RV.practice ? '연습이라 복습 일정은 그대로예요' : r.ok ? `${r.days}일 뒤에 다시 나와요` : '내일 다시 나와요'),
         Voice.on() ? h('div', {}, h('button', { class:'chip', html:iconLabel('vol', '들어 보기'), onclick:() => Voice.speak(it.target) }),
           ' ', h('button', { class:'chip', html:iconLabel('slow', '천천히'), onclick:() => Voice.speak(it.target, null, null, true) })) : null));
     }
@@ -2954,7 +3058,7 @@ function paintReviewCtl() {
   } else if (P === 'end') {
     if (RV.plan) put(F, h('button', { class:'btn btn-primary btn-block', onclick:continuePlan }, '대화 수업 시작'),
       h('button', { class:'btn btn-text btn-block', onclick:endReview }, '오늘은 여기까지'));
-    else put(F, h('button', { class:'btn btn-primary btn-block', onclick:endReview }, '홈으로'));
+    else put(F, h('button', { class:'btn btn-primary btn-block', onclick:endReview }, RV.practice ? '리포트로 돌아가기' : '홈으로'));
   }
   paintReviewOrb();
 }
@@ -2974,18 +3078,19 @@ function onReviewOrb() {
   Mic.finish().then(text => {
     if (RV !== rv || RV.phase !== 'listening') return;
     if (!text) { RV.phase = 'ask'; paintReview(); toast('목소리가 잘 들리지 않았어요. 다시 말해 볼까요?'); return; }
-    checkReview(text);
+    checkReview(text, true);
   });
 }
 function gradeReview(it, ok, text, score) {
   RV.prev = { box:it.box, due:it.due, seen:it.seen, right:it.right, u:it.u };
-  const days = scheduleReview(it, ok);
-  Store.saveReview();
+  const days = RV.practice ? 0 : scheduleReview(it, ok);
+  if (!RV.practice) Store.saveReview();
   if (ok) RV.right++;
   RV.result = { text, score, ok, days }; RV.draft = ''; RV.phase = 'result';
   RV.log.push({ target:it.target, ok, days });
 }
-function checkReview(text) {
+function checkReview(text, spoken) {
+  if (spoken && Mic.timing && Mic.timing.ms >= 800) addTalk(Mic.timing.ms);
   if (!RV || !['ask', 'listening'].includes(RV.phase)) return;
   text = String(text || '').trim();
   const it = rvItem();
@@ -3008,9 +3113,8 @@ function showReviewAnswer() {
 function acceptReview() {
   const it = rvItem();
   if (!RV || RV.phase !== 'result' || !it || !RV.prev || RV.result.ok) return;
-  Object.assign(it, RV.prev);
-  const days = scheduleReview(it, true);
-  Store.saveReview();
+  let days = 0;
+  if (!RV.practice) { Object.assign(it, RV.prev); days = scheduleReview(it, true); Store.saveReview(); }
   RV.right++;
   RV.result = { ...RV.result, ok:true, days, own:true };
   RV.log[RV.log.length - 1] = { target:it.target, ok:true, days };
@@ -3066,7 +3170,8 @@ function viewOnboard() {
         h('li', {}, h('span', {}, '3'), O.level === 'starter' ? '코치가 고쳐 준 문장을 따라 말해요' : '어색한 문장은 힌트를 보고 먼저 스스로 고쳐 봐요'),
         h('li', {}, h('span', {}, '4'), '교정한 문장은 복습 카드가 되어 1·3·7일 뒤에 다시 나와요')),
       Mic.ok ? null : h('p', { class:'note' }, h('b', {}, '이 화면에서는 말로 대답하기를 쓸 수 없어요. '), MOBILE_VOICE_TIP, ' PC의 Chrome·Edge나 Claude 데스크톱 앱에서 열면 바로 말로 대답할 수 있어요.'),
-      h('div', { class:'grp', style:'border-top:0' }, h('h3', {}, '하루 목표'), seg)];
+      h('div', { class:'grp', style:'border-top:0' }, h('h3', {}, '하루 목표'), seg,
+        h('p', { class:'meta' }, `하루 ${O.goalMin}분이면 그중 약 ${fmtDur(speakGoalMs(O.level, O.goalMin))}은 직접 영어로 말해요. 주 5일 정도 짧게 자주 하는 게 좋고, 바쁜 날엔 5분만 해도 이어져요.`))];
     foot = h('div', { class:'btn-row' }, h('button', { class:'btn btn-ghost', onclick:() => { O.step--; render(); } }, '이전'),
       h('button', { class:'btn btn-primary', onclick:() => {
         const low = O.level === 'starter' || O.level === 'basic';
@@ -3156,8 +3261,10 @@ function openSettings() {
         h('p', { class:'meta' }, '대화 중에는 교정으로 멈추지 않고, 고칠 점은 리포트와 복습에서 봐요. 끊지 않고 길게 말하는 연습에 좋아요. 한국어나 너무 짧은 대답은 그대로 바로 도와줘요.'),
         P.flow ? null : tog('selfFix', '틀린 문장은 먼저 스스로 고쳐 보기', P.selfFix, v => setProfile({ selfFix:v })),
         P.flow ? null : h('p', { class:'meta' }, '초급 이상에서 교정 문장을 바로 보여 주지 않고 힌트를 먼저 보여 줘요. 스스로 고쳐 말해 보는 연습이 오래 기억에 남아요.')),
-      h('div', { class:'grp' }, h('h3', {}, '한 수업의 질문 수'), seg('lessonLen', [5, 8, 12], P.lessonLen, v => `${v}문답`, v => setProfile({ lessonLen:v }))),
-      h('div', { class:'grp' }, h('h3', {}, '하루 목표'), seg('goalMin', [10, 15, 20, 30], P.goalMin, v => `${v}분`, v => setProfile({ goalMin:v }))),
+      h('div', { class:'grp' }, h('h3', {}, '한 수업의 질문 수'), seg('lessonLen', [5, 8, 12], P.lessonLen, v => `${v}문답`, v => setProfile({ lessonLen:v })),
+        h('p', { class:'meta' }, [5, 8, 12].map(v => `${v}문답 약 ${lessonMinutes(v).min}분`).join(' · ') + (lessonMinutes(8).own ? ' · 내 지난 수업 기준' : ' · 복습과 이어 말하기 포함, 대략'))),
+      h('div', { class:'grp' }, h('h3', {}, '하루 목표'), seg('goalMin', [10, 15, 20, 30], P.goalMin, v => `${v}분`, v => setProfile({ goalMin:v })),
+        h('p', { class:'meta' }, `그중 직접 영어로 말하는 목표는 약 ${fmtDur(speakGoalMs(P.level, P.goalMin))}이에요. 길게 가끔보다 짧게 자주 하는 편이 오래 남아요.`)),
       h('div', { class:'grp' }, h('h3', {}, '보기와 소리'),
         tog('showKo', '한국어 해석 기본으로 보기', P.showKo, v => setProfile({ showKo:v })),
         Voice.usable() ? tog('voiceOn', '코치 목소리', P.voiceOn, v => { setProfile({ voiceOn:v }); if (!v) Voice.stop(); }) : null),

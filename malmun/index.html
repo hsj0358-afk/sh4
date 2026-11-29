@@ -742,7 +742,8 @@ function diffWords(aText, bText) {
   while (j < b.length) ops.push({ t: 'ins', b: b[j++] });
   return ops;
 }
-// side 'a' = original with removed words struck; side 'b' = corrected with new words marked
+// side 'a' = original with removed words struck; side 'b' = corrected with new words marked;
+// side 'ab' = both in one line (removed words struck, new words marked)
 function diffView(aText, bText, side) {
   const frag = document.createDocumentFragment();
   if (!hasLatin(aText) || !hasLatin(bText)) { frag.append(side === 'a' ? aText : bText); return frag; }
@@ -751,7 +752,7 @@ function diffView(aText, bText, side) {
     if ((side === 'a' && o.t === 'ins') || (side === 'b' && o.t === 'del')) continue;
     if (!first) frag.append(' ');
     first = false;
-    const w = side === 'a' ? o.a : o.b;
+    const w = o.t === 'del' ? o.a : o.t === 'ins' ? o.b : side === 'a' ? o.a : o.b;
     frag.append(o.t === 'eq' ? document.createTextNode(w) : h('span', { class: o.t === 'del' ? 'd-del' : 'd-ins' }, w));
   }
   return frag;
@@ -1779,7 +1780,7 @@ function applyTurn(turn, r, isLast) {
   // A Korean or very short answer is helped right away, since the learner cannot go on without it.
   if (turn.correction && T.flow && !['korean', 'fragment'].includes(turn.correction.category)) {
     T.held = (T.held || 0) + 1;
-    if (T.held === 1) toast('흐름 우선 · 고칠 점은 리포트에 모아 둘게요.');
+    if (T.held === 1) T.notice = '흐름 우선 · 고칠 점은 리포트에 모아 둘게요.';
     advance();
     return;
   }
@@ -1993,6 +1994,8 @@ function retellLine() {
     : { en:'Nice work. You told your story in one go. Your report is ready.', ko:'잘했어요. 오늘 이야기를 한 번에 이어 말했어요. 리포트가 준비됐어요.' };
   if (n === 1 && T.retell && T.retell.limits[1] >= T.retell.limits[0]) return { en:'Now tell me the same story again. This time, try to keep going without stopping.', ko:'같은 이야기를 한 번 더 말해 보세요. 이번엔 멈추지 않고 이어 가 봐요.' };
   if (n === 1) return { en:`Now tell me the same story again, a little faster. Try to do it in ${sec} seconds.`, ko:`같은 이야기를 한 번 더, 이번엔 조금 더 빠르게 ${sec}초 안에 말해 보세요.` };
+  if (T.level === 'starter') return { en:`Tell me about ${tp.about} in one go. Talk for ${sec} seconds.` + (fix ? ' Use the sentence you fixed.' : ''),
+    ko:`오늘 ${tp.aboutKo} 이야기를 한 번에 해 보세요. ${sec}초 동안 말해요.` + (fix ? ' 고친 문장도 넣어 봐요.' : '') };
   return { en:`Now, in one go, tell me everything you said about ${tp.about} today. Don't stop to fix mistakes. Just keep talking for about ${sec} seconds.` + (fix ? ' Try to use the sentence you fixed today.' : ''),
     ko:`오늘 ${tp.aboutKo}에 대해 말한 것을 한 번에 이어서 말해 보세요. 틀려도 멈추지 말고 ${sec}초쯤 계속 말해요.` + (fix ? ' 오늘 고친 문장도 넣어 보세요.' : '') };
 }
@@ -2249,9 +2252,9 @@ function dailyCard(plan) {
     h('p', { class:'eyebrow' }, '오늘의 수업'),
     h('ol', {},
       n ? h('li', {}, h('span', {}, '1'), h('div', {}, `복습 ${n}문장`, h('small', {}, '지난 수업에서 교정한 문장을 다시 말해요'))) : null,
-      h('li', {}, h('span', {}, n ? '2' : '1'), h('div', {}, `${tp.ko} 대화`,
+      h('li', {}, h('span', {}, n ? '2' : '1'), h('div', {}, `${tp.ko} 대화 · ${S.profile.lessonLen}문답`,
         h('small', {}, ai ? `목표 · ${rung.ko}` + (plan.focus ? ` · ${CATEGORIES[plan.focus]}도 함께` : '') : '준비된 질문으로 연습해요')))),
-    h('button', { class:'btn btn-primary btn-block', onclick:startDaily }, '오늘의 수업 시작'),
+    h('button', { class:'btn btn-primary btn-block', onclick:startDaily }, `오늘의 수업 시작 · 약 ${lessonMinutes(S.profile.lessonLen).min}분`),
     h('button', { class:'quick', onclick:() => startDaily(true) }, '바쁜 날엔 5분만 · ' + (n ? `복습 ${Math.min(3, n)} + 대화 ${Math.min(5, S.profile.lessonLen)}` : `대화 ${Math.min(5, S.profile.lessonLen)}문답`)));
 }
 function offerParts() {
@@ -2929,8 +2932,8 @@ function coreCard(sess, playBtn, fixes, cards) {
         h('p', { class:'meta num' }, `오늘 말한 시간 ${fmtDur(done)} / 목표 ${fmtDur(goal)}` + (done >= goal ? ' · 오늘 목표를 채웠어요' : ''))] : null,
       rs.length ? h('p', { class:'meta num' }, '이어 말하기 ' + rs.map(r => r.voice ? `${r.words}단어` : `${Math.round(r.ms / 1000)}초`).join(' → ')) : null)
       : sess.example ? null : h('p', { class:'meta' }, '이번 수업은 키보드로 대답해서 말한 시간을 재지 않았어요.'),
-    pick.length ? [h('p', { class:'sub-h' }, `꼭 기억할 교정 ${pick.length}개`),
-      h('ul', { class:'core-fix' }, pick.map(t => h('li', {}, h('p', { lang:'en' }, diffView(t.answer, t.correction.corrected, 'b')), playBtn(t.correction.corrected))))]
+    pick.length ? [h('p', { class:'sub-h' }, `꼭 기억할 교정 ${pick.length}개` + (sess.flow ? ' · 흐름 우선이라 수업 중엔 넘어갔어요' : '')),
+      h('ul', { class:'core-fix' }, pick.map(t => h('li', {}, h('p', { lang:'en' }, diffView(t.answer, t.correction.corrected, 'ab')), playBtn(t.correction.corrected))))]
       : sess.mode === 'ai' && sess.turns.length ? h('p', { class:'meta' }, '이번 수업에서는 교정한 문장이 없어요.') : null,
     pat && pat.frame ? h('p', { class:'core-pat' }, h('span', {}, '오늘의 패턴'), h('b', { lang:'en' }, pat.frame)) : null,
     total && !sess.example ? [h('button', { class:'btn btn-primary btn-block', onclick:() => startReview({ practice:true, ids:ids.slice(), extra }) }, `지금 ${total}문장 말해 보기`),
@@ -3225,7 +3228,7 @@ function viewOnboard() {
         h('li', {}, h('span', {}, '4'), '교정한 문장은 복습 카드가 되어 1·3·7일 뒤에 다시 나와요')),
       Mic.ok ? null : h('p', { class:'note' }, h('b', {}, '이 화면에서는 말로 대답하기를 쓸 수 없어요. '), MOBILE_VOICE_TIP, ' PC의 Chrome·Edge나 Claude 데스크톱 앱에서 열면 바로 말로 대답할 수 있어요.'),
       h('div', { class:'grp', style:'border-top:0' }, h('h3', {}, '하루 목표'), seg,
-        h('p', { class:'meta' }, `하루 ${O.goalMin}분이면 그중 약 ${fmtDur(speakGoalMs(O.level, O.goalMin))}은 직접 영어로 말해요. 주 5일 정도 짧게 자주 하는 게 좋고, 바쁜 날엔 5분만 해도 이어져요.`))];
+        h('p', { class:'meta' }, `하루 ${O.goalMin}분이면 그중 약 ${fmtDur(speakGoalMs(O.level, O.goalMin))} 동안은 직접 영어로 말해요. 주 5일 정도 짧게 자주 하는 게 좋고, 바쁜 날엔 5분만 해도 이어져요.`))];
     foot = h('div', { class:'btn-row' }, h('button', { class:'btn btn-ghost', onclick:() => { O.step--; render(); } }, '이전'),
       h('button', { class:'btn btn-primary', onclick:() => {
         const low = O.level === 'starter' || O.level === 'basic';
@@ -3233,7 +3236,7 @@ function viewOnboard() {
         setProfile({ level:O.level, step:1, goal:O.level === 'starter' ? '' : O.goal, autoAdjust:true, adapt:{ ...DEFAULT_ADAPT },
           coachId:O.coach || 'hannah', goalMin:O.goalMin, showKo:low, selfFix:O.level !== 'starter', onboarded:true });
         go('home');
-        toast(`${coachById(S.profile.coachId).ko} 코치와 시작해요. 주제를 골라 보세요!`);
+        toast(`${coachById(S.profile.coachId).ko} 코치와 시작해요. ‘오늘의 수업 시작’을 눌러 보세요!`);
       } }, '시작하기'));
   }
   return h('div', { class:'screen' },
@@ -3318,7 +3321,7 @@ function openSettings() {
       h('div', { class:'grp' }, h('h3', {}, '한 수업의 질문 수'), seg('lessonLen', [5, 8, 12], P.lessonLen, v => `${v}문답`, v => setProfile({ lessonLen:v })),
         h('p', { class:'meta' }, [5, 8, 12].map(v => `${v}문답 약 ${lessonMinutes(v).min}분`).join(' · ') + (lessonMinutes(8).own ? ' · 내 지난 수업 기준' : ' · 복습과 이어 말하기 포함, 대략'))),
       h('div', { class:'grp' }, h('h3', {}, '하루 목표'), seg('goalMin', [10, 15, 20, 30], P.goalMin, v => `${v}분`, v => setProfile({ goalMin:v })),
-        h('p', { class:'meta' }, `그중 직접 영어로 말하는 목표는 약 ${fmtDur(speakGoalMs(P.level, P.goalMin))}이에요. 길게 가끔보다 짧게 자주 하는 편이 오래 남아요.`)),
+        h('p', { class:'meta' }, `그중 직접 영어로 말하는 목표는 약 ${fmtDur(speakGoalMs(P.level, P.goalMin))} 정도예요. 길게 가끔보다 짧게 자주 하는 편이 오래 남아요.`)),
       h('div', { class:'grp' }, h('h3', {}, '보기와 소리'),
         tog('showKo', '한국어 해석 기본으로 보기', P.showKo, v => setProfile({ showKo:v })),
         Voice.usable() ? tog('voiceOn', '코치 목소리', P.voiceOn, v => { setProfile({ voiceOn:v }); if (!v) Voice.stop(); }) : null),

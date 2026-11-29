@@ -4,12 +4,14 @@
 /* Layout: one phone-width column (max 460px) that fills the screen height. Each view scrolls inside it;
    the talk view is a fixed three-band screen (coach line / avatar stage / controls). */
 :root{
-  --bg:#E8EDF3; --surface:#FFFFFF; --surface-2:#F1F4F8; --ink:#162033; --ink-2:#46516A; --muted:#5E6980; --line:#DCE2EB;
-  --accent:#B93A16; --accent-ink:#FFFFFF; --accent-soft:#FCE4D8;
-  --coach:#0A6E69; --coach-soft:#DAF0ED;
-  --good:#16794A; --good-soft:#DDF2E5; --bad:#BC3328; --bad-soft:#FAE3E0;
-  --tint-a:#FFEADF; --tint-b:#DEF3EC; --tint-c:#E2EAFA;
-  --shadow:0 1px 2px rgba(22,32,51,.06),0 8px 24px rgba(22,32,51,.07);
+  --bg:#F3EFEC; --surface:#FFFFFF; --surface-2:#F5F0EC; --ink:#241B1D; --ink-2:#55494B; --muted:#6B5F61; --line:#E5DDD8;
+  --accent:#A32A36; --accent-text:#A32A36; --accent-ink:#FFFFFF; --accent-soft:#F6E4E2;
+  --coach:#24706A; --coach-soft:#DDEEEA;
+  --good:#26704A; --good-soft:#E3F1E7; --bad:#7A6E70; --bad-soft:#F1ECEB;
+  --tint-a:#F6E4E2; --tint-b:#DDEEEA; --tint-c:#F2EAD6;
+  --shadow:0 1px 2px rgba(36,27,29,.06),0 8px 24px rgba(36,27,29,.07);
+  /* Colours: a calm deep red (fan theme; no club marks), warm neutrals, a muted teal for the coach and a sand tint.
+     --accent fills buttons and the mic, --accent-text is the red used for small text. */
   /* Pretendard everywhere. An installed Pretendard wins; otherwise the embedded subset at the end of this file
      (Malmun Sans = Pretendard Variable cut to 2,350 common Hangul + Latin, weights 400–800). */
   --f-display:"Pretendard Variable",Pretendard,"Malmun Sans",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
@@ -17,21 +19,21 @@
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#0B1018; --surface:#141B27; --surface-2:#1C2533; --ink:#EAF0F8; --ink-2:#B3BDCD; --muted:#8792A6; --line:#283347;
-    --accent:#FF7442; --accent-ink:#1A0B04; --accent-soft:#3A1E13;
-    --coach:#5ED3C7; --coach-soft:#12302E;
-    --good:#5BD68C; --good-soft:#123222; --bad:#FF8A80; --bad-soft:#3A1916;
-    --tint-a:#2C1D16; --tint-b:#132A21; --tint-c:#182337;
+    --bg:#130E0F; --surface:#1D1718; --surface-2:#282021; --ink:#F2EBEA; --ink-2:#CBBFBE; --muted:#9C8F8F; --line:#382D2E;
+    --accent:#B83A47; --accent-text:#E37C84; --accent-ink:#FFFFFF; --accent-soft:#321A1D;
+    --coach:#73C2B9; --coach-soft:#16302D;
+    --good:#7CC99B; --good-soft:#163424; --bad:#A89A9B; --bad-soft:#2A2223;
+    --tint-a:#3A1F21; --tint-b:#16302D; --tint-c:#332B1A;
     --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.28);
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0B1018; --surface:#141B27; --surface-2:#1C2533; --ink:#EAF0F8; --ink-2:#B3BDCD; --muted:#8792A6; --line:#283347;
-  --accent:#FF7442; --accent-ink:#1A0B04; --accent-soft:#3A1E13;
-  --coach:#5ED3C7; --coach-soft:#12302E;
-  --good:#5BD68C; --good-soft:#123222; --bad:#FF8A80; --bad-soft:#3A1916;
-  --tint-a:#2C1D16; --tint-b:#132A21; --tint-c:#182337;
+  --bg:#130E0F; --surface:#1D1718; --surface-2:#282021; --ink:#F2EBEA; --ink-2:#CBBFBE; --muted:#9C8F8F; --line:#382D2E;
+  --accent:#B83A47; --accent-text:#E37C84; --accent-ink:#FFFFFF; --accent-soft:#321A1D;
+  --coach:#73C2B9; --coach-soft:#16302D;
+  --good:#7CC99B; --good-soft:#163424; --bad:#A89A9B; --bad-soft:#2A2223;
+  --tint-a:#3A1F21; --tint-b:#16302D; --tint-c:#332B1A;
   --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.28);
   color-scheme:dark;
 }
@@ -90,7 +92,7 @@ ul{padding:0;list-style:none}
 .today .ring span{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--ink-2)}
 .today-big{font-family:var(--f-display);font-size:22px;font-weight:700;letter-spacing:-.01em;line-height:1.25}
 .today-big small{font-size:15px;color:var(--muted);font-weight:500}
-.streak{display:inline-flex;align-items:center;gap:4px;color:var(--accent);font-weight:600;font-size:13px}
+.streak{display:inline-flex;align-items:center;gap:4px;color:var(--accent-text);font-weight:600;font-size:13px}
 .coach-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;border-radius:20px;border:1px solid var(--line)}
 .coach-card .ava-sm{width:58px;height:58px;flex:none}
 .coach-card .ava-sm svg{width:100%;height:100%;display:block}
@@ -306,7 +308,7 @@ details.transcript summary{cursor:pointer;min-height:46px;display:flex;align-ite
 .rec-row span:last-child{text-align:right;font-weight:600}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 .tag{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--surface-2);color:var(--ink-2)}
-.tag b{color:var(--accent);font-variant-numeric:tabular-nums}
+.tag b{color:var(--accent-text);font-variant-numeric:tabular-nums}
 .suggest{background:var(--coach-soft);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
 .suggest b{font-size:15px}
 .suggest .btn-row .btn{min-height:44px;font-size:15px}

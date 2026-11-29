@@ -63,6 +63,15 @@ AI 코치와 1:1로 영어회화를 연습하는 모바일 웹앱. Claude 아티
 - **더 길게 말하기** — 짧은 대답 뒤에는 이유·예시를 묻는다(pushed output). 리포트는 대답 하나의 평균 영어 단어 수로 그 변화를 보여 준다.
 - **난이도 조정** — 말하기는 보통 복잡성·정확성·유창성으로 보는데(Housen & Kuiken 2009), 이 앱은 대답 길이와 교정만 보고 유창성·발음은 재지 않는다. 단계 이름은 CEFR 말하기 기준표를 참고했지만 공식 판정이 아니다. 약 85% 정답률이 학습에 좋다는 결과(Wilson 외 2019)는 단순 과제·모델 연구라 출발점으로만 썼다.
 
+## 글꼴
+
+앱 전체가 Pretendard 계열이다. 기기에 Pretendard가 설치돼 있으면 그것을 쓰고, 없으면 `index.html` 맨 끝에 넣어 둔 **Malmun Sans** 를 쓴다.
+
+- Malmun Sans = Pretendard Variable 1.3.9 에서 KS X 1001 한글 2,350자 + 라틴 + 문장부호만 남기고 굵기를 400–800 으로 좁힌 것 (2.0 MB → 315 KB, base64 로 page 에 들어간다). 아티팩트는 Google Fonts 말고는 외부 글꼴 주소를 막아서 data URI 로 넣었다.
+- 2,350자에 없는 드문 글자(예: 똠·햏)는 기기 기본 글꼴로 보인다.
+- Pretendard 는 SIL OFL 1.1 이고 "Pretendard" 가 예약 글꼴 이름이라, 줄인 판은 이름을 바꿨다. 원저작권·라이선스 문구는 글꼴 안에 그대로 있다.
+- 다시 만들 때: `pretendard@1.3.9` 의 `dist/web/variable/woff2/PretendardVariable.woff2` 를 fontTools 로 subset(`layout_closure=False`, 기능 `kern liga calt locl ccmp mark mkmk tnum case`) → `instancer` 로 wght 400:800 → name 테이블의 글꼴 이름을 Malmun Sans 로 바꾼다.
+
 ## 고치고 다시 게시할 때
 
 같은 아티팩트 주소를 유지하려면 `index.html` 을 고친 뒤 Artifact 도구에 이 파일과 위 URL 을 넘겨 다시 게시한다.

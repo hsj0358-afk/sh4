@@ -336,6 +336,28 @@ details.transcript summary{cursor:pointer;min-height:46px;display:flex;align-ite
 .gp-line .fb-lbl{flex:none}
 .gp-line p{flex:1;min-width:0;font-family:var(--f-display)}
 .notes .sub-h{font-size:12.5px;font-weight:700;color:var(--muted);margin-top:4px}
+.pt{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:14px;background:var(--tint-c)}
+.pt-eyebrow{font-size:12.5px;font-weight:700;color:var(--ink-2)}
+.pt-frame{font-family:var(--f-display);font-size:19px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.pt-intent{font-size:14px;color:var(--ink-2)}
+.pt-steps{display:flex;flex-direction:column;margin:0;padding:0;list-style:none}
+.pt-steps>li{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.pt-steps>li>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.pt-steps>li .fb-lbl{background:var(--surface)}
+.pt-steps>li .fb-lbl.good{background:var(--good-soft)}
+.pt-steps p{font-family:var(--f-display);font-size:16px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.pt-steps small{font-size:13px;color:var(--ink-2)}
+.pt-more summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600;color:var(--coach);border-top:1px solid var(--line)}
+.pt-more summary::-webkit-details-marker{display:none}
+.pt-more summary::before{content:'';width:7px;height:7px;margin:0 10px 0 2px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+.pt-more[open] summary::before{transform:rotate(45deg)}
+.pt-try{font-size:13.5px;color:var(--ink-2)}
+.pt-try b{color:var(--ink)}
+.gp-intent{font-size:14px;color:var(--ink-2)}
+.gp-intent b{color:var(--ink);font-weight:700}
+.ni-vs{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:6px;font-size:14px;font-family:var(--f-display);font-weight:600}
+.ni-vs small{flex-basis:100%;font-family:var(--f-body);font-weight:400;font-size:13px;color:var(--ink-2)}
+.regen{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .daily.done{background:var(--surface-2)}
 .daily ol{display:flex;flex-direction:column;gap:8px;padding:0;margin:0}
 .daily li{display:flex;gap:10px;align-items:flex-start;font-size:15px;font-weight:600}
@@ -531,21 +553,33 @@ const EXAMPLE = {
       {en:'It was a really good experience.', ko:'정말 좋은 경험이었어요.'},
       {en:'I want to go to Portugal next.', ko:'다음엔 포르투갈에 가고 싶어요.'},
       {en:'I always pack a portable charger.', ko:'저는 항상 보조배터리를 챙겨요.'} ],
-    notesV:2,
+    notesV:3,
     grammar:[
       {title:'지난 일은 과거형', rule:'이미 끝난 일을 말할 때는 동사를 과거형으로 바꿔요. go → went, ride → rode, eat → ate.',
+        intent:'동사 모양 하나로 "이미 끝난 이야기"라는 신호를 줘요. 듣는 사람은 시점을 따로 묻지 않아도 돼요.',
         wrong:'I go to Jeju last summer with my family.', right:'I went to Jeju last summer with my family.', ex_en:'We ate black pork for dinner.', ex_ko:'저녁으로 흑돼지를 먹었어요.'},
       {title:'장소 앞에는 go to', rule:'어딘가로 간다고 할 때는 go 뒤에 to를 붙여요. 다만 home 앞에는 붙이지 않아요.',
+        intent:'to는 "그쪽으로 향한다"는 방향이에요. home은 그 자체로 방향이라 to 없이 말해요.',
         wrong:'I want to go Portugal next.', right:'I want to go to Portugal next.', ex_en:'I want to go home early today.', ex_ko:'오늘은 일찍 집에 가고 싶어요.'} ],
     vocab:[
       {en:'experience', pos:'noun', ko:'경험', ex_en:'It was a really good experience.', ex_ko:'정말 좋은 경험이었어요.'},
-      {en:'scenery', pos:'noun', ko:'경치, 풍경', ex_en:'The scenery in Jeju is amazing.', ex_ko:'제주 경치는 정말 멋져요.'},
+      {en:'scenery', pos:'noun', ko:'경치, 풍경', ex_en:'The scenery in Jeju is amazing.', ex_ko:'제주 경치는 정말 멋져요.',
+        vs:{en:'view', diff:'scenery는 그 지역 전체의 경치, view는 한 자리에서 보이는 장면이에요.'}},
       {en:'pack', pos:'verb', ko:'(짐을) 싸다, 챙기다', ex_en:'I always pack light for a trip.', ex_ko:'여행 갈 때는 늘 짐을 가볍게 싸요.'},
       {en:'portable charger', pos:'noun', ko:'보조배터리', ex_en:'Don\'t forget your portable charger.', ex_ko:'보조배터리 잊지 마세요.'} ],
     idioms:[
       {en:'go with the flow', ko:'흘러가는 대로 하다', note:'계획 없이 상황에 맞춰 움직인다고 할 때 써요.', ex_en:'On vacation, I just go with the flow.', ex_ko:'휴가 때는 그냥 흘러가는 대로 해요.'},
       {en:'take a day trip', ko:'당일치기 여행을 하다', note:'하루 안에 다녀오는 여행을 말해요.', ex_en:'We took a day trip to Udo Island.', ex_ko:'우도로 당일치기 여행을 갔어요.'},
-      {en:'off the beaten path', ko:'사람들이 잘 안 가는 곳', note:'관광객이 많지 않은 장소를 말할 때 써요.', ex_en:'I like places off the beaten path.', ex_ko:'저는 사람들이 잘 안 가는 곳이 좋아요.'} ] },
+      {en:'off the beaten path', ko:'사람들이 잘 안 가는 곳', note:'관광객이 많지 않은 장소를 말할 때 써요.', ex_en:'I like places off the beaten path.', ex_ko:'저는 사람들이 잘 안 가는 곳이 좋아요.'} ],
+    pattern:{ base:'I went to Jeju last summer with my family.', base_ko:'지난여름에 가족과 제주에 갔어요.', frame:'I went to ___ last ___.',
+      intent:'끝난 여행은 went로 말하고, 언제였는지(last summer)를 붙이면 듣는 사람이 바로 시점을 잡아요.',
+      stretch:[
+        {form:'question', en:'Did you go to Jeju last summer?', ko:'지난여름에 제주에 갔어요?'},
+        {form:'noun_clause', en:'Do you remember where we went last summer?', ko:'지난여름에 우리가 어디 갔는지 기억나요?'},
+        {form:'negative', en:"I didn't go to Jeju last summer.", ko:'지난여름엔 제주에 안 갔어요.'} ],
+      scenes:[
+        {scene:'친구에게 주말 이야기', en:'I went to a concert last weekend.', ko:'지난 주말에 콘서트에 갔어.'},
+        {scene:'회사에서 휴가 이야기', en:'I went to Busan last week for a short break.', ko:'지난주에 잠깐 쉬러 부산에 다녀왔어요.'} ] } },
   turns:[
     { q_en:"What's the best trip you've ever taken?", q_ko:'지금까지 가 본 여행 중 최고는 어디였어요?', answer:'I go to Jeju last summer with my family.',
       correction:{corrected:'I went to Jeju last summer with my family.', corrected_ko:'지난여름에 가족과 제주에 갔어요.', category:'tense', hint_ko:'지난여름에 있었던 일이에요. 동사의 시제를 볼까요?', tip_en:"Use the past tense 'went' for a trip that is finished.", tip_ko:'지난여름처럼 이미 끝난 일에는 과거형 went를 써요.'},
@@ -1383,13 +1417,14 @@ ${items}
 Write in warm, natural Korean (해요체), specific to what this learner actually said. Do not invent scores or grades.
 
 Also make study notes the learner can take away, at their level (${L.en})${goal ? `; this lesson's speaking goal was to ${goal.en}` : ''}:
-- grammar: 1 to 3 grammar points that come ONLY from the corrections above (put corrections with the same rule into one point). For each: "title_ko" (a short name, e.g. "지난 일은 과거형"), "rule_ko" (one or two plain Korean sentences), "wrong" (one learner sentence copied exactly as written above), "right" (its corrected sentence from above), "example_en" (one more short example of the rule), "example_ko". If nothing was corrected, use [].
-- vocab: 3 to 6 useful words for this topic at the learner's level: words the learner needed, misused, or could use to say what they meant. Skip very basic words they already used easily. For each: "en", "pos" (noun, verb, adjective, adverb or phrase), "ko", "example_en" (short and natural), "example_ko".
+- grammar: 1 to 3 grammar points that come ONLY from the corrections above (put corrections with the same rule into one point). For each: "title_ko" (a short name, e.g. "지난 일은 과거형"), "rule_ko" (one or two plain Korean sentences), "intent_ko" (one Korean sentence on what a speaker signals by choosing this form: its nuance or intention, not the rule again), "wrong" (one learner sentence copied exactly as written above), "right" (its corrected sentence from above), "example_en" (one more short example of the rule), "example_ko". If nothing was corrected, use [].
+- vocab: 3 to 6 useful words for this topic at the learner's level: words the learner needed, misused, or could use to say what they meant. Skip very basic words they already used easily. For each: "en", "pos" (noun, verb, adjective, adverb or phrase), "ko", "example_en" (short and natural), "example_ko". Add "vs" only when the word is easily confused with another word a Korean learner might pick (like wear / put on, tell / say, see / watch): {"en": the other word, "diff_ko": the difference in one short Korean sentence}. At most two words get "vs"; leave it out otherwise.
 - idioms: 2 to 4 natural expressions people really use for this topic: phrasal verbs, collocations or common idioms (not rare or old-fashioned ones). For each: "en", "ko", "note_ko" (when to use it, one short sentence), "example_en", "example_ko".
 - expressions: 3 to 5 useful whole sentences from this lesson, usually corrected ones.
+- pattern: ONE sentence pattern from this lesson worth stretching, or null if nothing fits. "base": one sentence copied exactly from the lesson above (prefer a "Better:" sentence, otherwise a learner answer that needed no correction). "base_ko": its Korean meaning. "frame": that sentence's reusable frame, with ___ for the parts the learner can change (e.g. "I went to ___ last ___."). "intent_ko": one Korean sentence on why or when people say it this way. "stretch": 2 or 3 items turning the base sentence into another form while keeping its words: {"form": "question" | "noun_clause" | "negative", "en", "ko"}; for noun_clause, put it inside a bigger everyday sentence as wh-word + subject + verb (e.g. "Do you remember where we went last summer?"). "scenes": 2 items using the same pattern in two different everyday situations, as invented practice lines (never quotes from movies or shows): {"scene_ko" (a few Korean words naming the situation), "en", "ko"}. Keep every sentence short and at the learner's level.
 
 Reply with only this JSON object:
-{"summary_ko": "2-3 sentences of overall feedback", "strengths_ko": ["one or two specific things they did well"], "focus_ko": ["one or two specific things to practice next"], "grammar": [{"title_ko": "", "rule_ko": "", "wrong": "", "right": "", "example_en": "", "example_ko": ""}], "vocab": [{"en": "", "pos": "", "ko": "", "example_en": "", "example_ko": ""}], "idioms": [{"en": "", "ko": "", "note_ko": "", "example_en": "", "example_ko": ""}], "expressions": [{"en": "", "ko": ""}]}`;
+{"summary_ko": "2-3 sentences of overall feedback", "strengths_ko": ["one or two specific things they did well"], "focus_ko": ["one or two specific things to practice next"], "grammar": [{"title_ko": "", "rule_ko": "", "intent_ko": "", "wrong": "", "right": "", "example_en": "", "example_ko": ""}], "vocab": [{"en": "", "pos": "", "ko": "", "example_en": "", "example_ko": "", "vs": {"en": "", "diff_ko": ""}}], "idioms": [{"en": "", "ko": "", "note_ko": "", "example_en": "", "example_ko": ""}], "expressions": [{"en": "", "ko": ""}], "pattern": {"base": "", "base_ko": "", "frame": "", "intent_ko": "", "stretch": [{"form": "question", "en": "", "ko": ""}], "scenes": [{"scene_ko": "", "en": "", "ko": ""}]}}`;
 }
 // Study notes from the summary call. A grammar point must come from one of this lesson's corrections:
 // its "wrong" sentence has to match a corrected answer, otherwise the point is dropped, and the
@@ -1405,13 +1440,39 @@ function parseNotes(r, sess) {
     if (!t || t[1] < 0.8) return null;
     // both sides come from the lesson itself, never from the model's copy of them
     const wrong = t[0].answer, right = t[0].correction.corrected;
-    return { title:cut(g.title_ko, 60), rule:cut(g.rule_ko, 260), wrong, right, ex_en:cut(g.example_en, 200), ex_ko:cut(g.example_ko, 200) };
+    return { title:cut(g.title_ko, 60), rule:cut(g.rule_ko, 260), intent:cut(g.intent_ko, 200), wrong, right, ex_en:cut(g.example_en, 200), ex_ko:cut(g.example_ko, 200) };
   }).filter(g => g && g.title && (g.rule || g.right));
-  const vocab = list(r.vocab, 6).map(v => ({ en:cut(v.en, 60), pos:cut(v.pos, 20), ko:cut(v.ko, 80), ex_en:cut(v.example_en, 200), ex_ko:cut(v.example_ko, 200) }))
-    .filter(v => v.en && v.ko && hasLatin(v.en));
+  const vocab = list(r.vocab, 6).map(v => {
+    const en = cut(v.en, 60), w = obj(v.vs), other = cut(w.en, 60), diff = cut(w.diff_ko, 160);
+    const vs = other && diff && hasLatin(other) && reviewKey(other) !== reviewKey(en) ? { en:other, diff } : null;
+    return { en, pos:cut(v.pos, 20), ko:cut(v.ko, 80), ex_en:cut(v.example_en, 200), ex_ko:cut(v.example_ko, 200), ...(vs ? { vs } : {}) };
+  }).filter(v => v.en && v.ko && hasLatin(v.en));
+  let pairs = 0;
+  vocab.forEach(v => { if (v.vs && ++pairs > 2) delete v.vs; });      // a confusable pair is the exception, not every word
   const idioms = list(r.idioms, 4).map(x => ({ en:cut(x.en, 80), ko:cut(x.ko, 100), note:cut(x.note_ko, 160), ex_en:cut(x.example_en, 200), ex_ko:cut(x.example_ko, 200) }))
     .filter(x => x.en && x.ko && hasLatin(x.en));
-  return { grammar, vocab, idioms };
+  return { grammar, vocab, idioms, pattern:parsePattern(r.pattern, sess) };
+}
+// "Today's pattern": one sentence from this lesson, stretched into a question, a noun clause or a
+// negative. The base sentence must be the lesson's own (its correction when there was one); the
+// stretched forms and the scenes are the model's practice lines.
+function parsePattern(v, sess) {
+  const p = (v && typeof v === 'object') ? v : {}, cut = (x, n) => str(x).slice(0, n);
+  const said = cut(p.base, 220);
+  if (!said) return null;
+  const pool = sess.turns.flatMap(t => t.correction ? [[t.correction.corrected, str(t.correction.corrected_ko)]] : hasLatin(t.answer) ? [[t.answer, '']] : []);
+  const best = pool.map(x => [x, similarity(x[0], said)]).sort((a, b) => b[1] - a[1])[0];
+  if (!best || best[1] < 0.8) return null;
+  const base = best[0][0], forms = new Set();
+  const stretch = (Array.isArray(p.stretch) ? p.stretch : []).slice(0, 8).map(x => x && typeof x === 'object' ? x : {})
+    .map(x => ({ form:str(x.form), en:cut(x.en, 160), ko:cut(x.ko, 160) }))
+    .filter(x => FORM_KO[x.form] && x.en && x.ko && hasLatin(x.en) && reviewKey(x.en) !== reviewKey(base) && !forms.has(x.form) && forms.add(x.form))
+    .slice(0, 3);                                                     // drop bad items first, then keep at most one of each form
+  if (!stretch.length) return null;
+  const scenes = (Array.isArray(p.scenes) ? p.scenes : []).slice(0, 6).map(x => x && typeof x === 'object' ? x : {})
+    .map(x => ({ scene:cut(x.scene_ko, 40), en:cut(x.en, 160), ko:cut(x.ko, 160) })).filter(x => x.scene && x.en && x.ko && hasLatin(x.en)).slice(0, 2);
+  const frame = cut(p.frame, 120);
+  return { base, base_ko:best[0][1] || cut(p.base_ko, 160), frame:frame.includes('___') && hasLatin(frame) ? frame : '', intent:cut(p.intent_ko, 200), stretch, scenes };
 }
 const summaryBusy = new Set();
 async function requestSummary(sess) {
@@ -1427,11 +1488,12 @@ async function summaryRun(sess) {
   if (S.view === 'report' && S.reportId === sess.id) render();
   try {
     const r = await sample.json(summaryPrompt(sess), { modelTier:'default' });
-    const arr = v => Array.isArray(v) ? v.map(str).filter(Boolean).slice(0, 4) : [];
+    const cap = (v, n) => str(v).slice(0, n);                       // every stored field has a length cap
+    const arr = v => Array.isArray(v) ? v.map(x => cap(x, 240)).filter(Boolean).slice(0, 4) : [];
     if (!r || !str(r.summary_ko)) throw { code:'invalid_json' };
-    sess.summary = { summary_ko:str(r.summary_ko), strengths_ko:arr(r.strengths_ko), focus_ko:arr(r.focus_ko),
-      expressions:(Array.isArray(r.expressions) ? r.expressions : []).map(x => ({ en:str(x && x.en), ko:str(x && x.ko) })).filter(x => x.en).slice(0, 6),
-      ...parseNotes(r, sess), notesV:2, sid:Date.now().toString(36) };
+    sess.summary = { summary_ko:cap(r.summary_ko, 800), strengths_ko:arr(r.strengths_ko), focus_ko:arr(r.focus_ko),
+      expressions:(Array.isArray(r.expressions) ? r.expressions : []).map(x => ({ en:cap(x && x.en, 220), ko:cap(x && x.ko, 220) })).filter(x => x.en).slice(0, 6),
+      ...parseNotes(r, sess), notesV:3, sid:Date.now().toString(36) };
     sess.summaryState = 'ok';
     addReviewItems(sess.summary.expressions.map((x, j) => [x, j]).filter(([x]) => x.ko).slice(0, AUTO_SENTENCES)
       .map(([x, j]) => noteToItem(sess, 'x', j, x)));
@@ -2371,6 +2433,7 @@ function confirmDelete(sess) {
 }
 /* study notes: grammar, words and expressions the learner takes away */
 const AUTO_SENTENCES = 3;              // sentences added to review without asking, per lesson
+const FORM_KO = { question:'의문문', noun_clause:'명사절로 넣기', negative:'부정문' };
 // One summary's notes get their own ids (kind + index + summary stamp), so notes made again later never reuse an old card's id.
 const noteKey = (sess, kind, i) => kind + i + (sess.summary && sess.summary.sid ? '_' + sess.summary.sid : '');
 const noteId = (sess, kind, i) => `r${sess.id}_${noteKey(sess, kind, i)}`;
@@ -2391,9 +2454,41 @@ function noteToItem(sess, kind, i, x) {
   return newItem(sess.id, key, 'expr', x.note ? `${x.ko} · ${x.note}` : x.ko, x.en, x.ko, tip, sess.topicId);
 }
 function cardMix(sess) {
-  const n = { fix:0, x:0, v:0, i:0 }, pre = 'r' + sess.id + '_';
+  const n = { fix:0, x:0, v:0, i:0, p:0 }, pre = 'r' + sess.id + '_';
   S.review.filter(it => it.id.startsWith(pre)).forEach(it => { const k = (it.id.slice(pre.length).match(/^[a-z]*/) || [''])[0]; n[k in n ? k : 'fix']++; });
-  return [['교정 문장', n.fix], ['문장', n.x], ['단어', n.v], ['표현', n.i]].filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join(' · ');
+  return [['교정 문장', n.fix], ['문장', n.x], ['단어', n.v], ['표현', n.i], ['패턴', n.p]].filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join(' · ');
+}
+// The stretched forms go to review together: "지난여름에 제주에 갔어요? (의문문)" → say it in English.
+function togglePatternCards(sess) {
+  const p = sess.summary.pattern, st = p.stretch.map((x, j) => noteCardState(sess, 'p', j, x.en));
+  if (st.includes('none')) {
+    const n = addReviewItems(p.stretch.map((x, j) => st[j] === 'none'
+      ? newItem(sess.id, noteKey(sess, 'p', j), 'expr', `${x.ko} (${FORM_KO[x.form]})`, x.en, x.ko, '', sess.topicId) : null).filter(Boolean));
+    toast(n ? `늘려 말하기 ${n}문장을 복습 카드에 담았어요.` : '모두 이미 복습 카드에 있어요.');
+  } else if (st.includes('mine')) {
+    const ids = new Set(p.stretch.map((x, j) => noteId(sess, 'p', j)));
+    S.review = S.review.filter(it => !ids.has(it.id)); Store.saveReview(); toast('복습 카드에서 뺐어요.');
+  }
+  render();
+}
+function patternBox(sess, playBtn) {
+  const p = sess.summary.pattern;
+  if (!p || !Array.isArray(p.stretch) || !p.stretch.length) return null;
+  const st = p.stretch.map((x, j) => noteCardState(sess, 'p', j, x.en)), todo = st.filter(x => x === 'none').length;
+  const row = (lbl, good, en, ko) => h('li', {},
+    h('div', {}, h('span', { class:'fb-lbl' + (good ? ' good' : '') }, lbl), h('p', { lang:'en' }, en), ko ? h('small', {}, ko) : null), playBtn(en));
+  return h('div', { class:'pt', role:'group', 'aria-label':'오늘의 패턴' },
+    h('p', { class:'pt-eyebrow' }, '오늘의 패턴'),
+    p.frame ? h('p', { class:'pt-frame', lang:'en' }, p.frame) : null,
+    p.intent ? h('p', { class:'pt-intent' }, p.intent) : null,
+    h('ol', { class:'pt-steps', 'aria-label':'늘려 말하기' },
+      row('수업 문장', true, p.base, p.base_ko),
+      p.stretch.map(x => row(FORM_KO[x.form], false, x.en, x.ko))),
+    p.scenes && p.scenes.length ? h('details', { class:'pt-more' }, h('summary', {}, `상황별로 더 보기 ${p.scenes.length}`),
+      h('ul', { class:'pt-steps' }, p.scenes.map(x => row(x.scene, false, x.en, x.ko)))) : null,
+    p.frame ? h('p', { class:'pt-try' }, h('b', {}, '내 이야기로 · '), '뼈대의 빈칸에 내 이야기를 넣어 소리 내어 말해 보세요.') : null,
+    sess.example ? null : h('button', { class:'btn btn-ghost btn-block', disabled:!todo && !st.includes('mine'), onclick:() => togglePatternCards(sess) },
+      todo ? `늘려 말하기 ${todo}문장 복습에 담기` : st.includes('mine') ? '✓ 복습에 담았어요 · 빼기' : '이미 복습 카드에 있어요'));
 }
 function toggleNoteCard(sess, kind, i, x) {
   const id = noteId(sess, kind, i), st = noteCardState(sess, kind, i, x.en);
@@ -2435,10 +2530,12 @@ function notesCard(sess, playBtn) {
       g.rule ? h('p', { class:'gp-rule' }, g.rule) : null,
       g.wrong ? h('div', { class:'gp-line' }, h('span', { class:'fb-lbl' }, '내 문장'), h('p', { lang:'en' }, diffView(g.wrong, g.right, 'a'))) : null,
       g.right ? h('div', { class:'gp-line' }, h('span', { class:'fb-lbl good' }, '이렇게'), h('p', { lang:'en' }, g.wrong ? diffView(g.wrong, g.right, 'b') : g.right), playBtn(g.right)) : null,
+      g.intent ? h('p', { class:'gp-intent' }, h('b', {}, '이렇게 말하는 이유 · '), g.intent) : null,
       g.ex_en ? h('div', { class:'gp-line' }, h('span', { class:'fb-lbl' }, '예문'), h('p', { lang:'en' }, g.ex_en, g.ex_ko ? h('small', { class:'meta', style:'display:block', lang:'ko' }, g.ex_ko) : null), playBtn(g.ex_en)) : null))
     : h('p', { class:'meta' }, '이번 수업에서는 교정된 문법이 없어요.');
   else if (tab === 'vocab') body = !sm.vocab.length ? h('p', { class:'meta' }, '이번 수업에서 정리한 단어가 없어요.') : h('ul', { class:'note-list' }, sm.vocab.map((x, i) => h('li', {},
-      h('div', { class:'ni-main' }, h('p', { class:'ni-en', lang:'en' }, x.en, x.pos ? h('span', { class:'ni-pos' }, x.pos) : null), h('p', { class:'ni-ko' }, x.ko), ex(x)),
+      h('div', { class:'ni-main' }, h('p', { class:'ni-en', lang:'en' }, x.en, x.pos ? h('span', { class:'ni-pos' }, x.pos) : null), h('p', { class:'ni-ko' }, x.ko), ex(x),
+        x.vs ? h('p', { class:'ni-vs' }, h('span', { class:'fb-lbl' }, '헷갈리는 짝'), h('span', { lang:'en' }, `${x.en} ↔ ${x.vs.en}`), h('small', {}, x.vs.diff)) : null),
       h('div', { class:'ni-act' }, playBtn(x.en), addBtn('v', i, x)))));
   else body = !sm.idioms.length && !sm.expressions.length ? h('p', { class:'meta' }, '이번 수업에서 정리한 표현이 없어요.') : [
     sm.idioms.length ? h('ul', { class:'note-list' }, sm.idioms.map((x, i) => h('li', {},
@@ -2452,11 +2549,15 @@ function notesCard(sess, playBtn) {
     ...sm.expressions.filter(x => x.ko).map(x => noteCardState(sess, 'x', sm.expressions.indexOf(x), x.en))].includes('none');
   return h('section', { class:'notes', 'aria-label':'학습 노트' },
     h('h2', {}, '학습 노트'),
+    patternBox(sess, playBtn),
     h('div', { class:'seg', role:'radiogroup', 'aria-label':'학습 노트 종류', id:'note-tabs' }, tabs.map(([k, l, n]) =>
       h('button', { class:k === tab ? 'sel' : '', role:'radio', 'aria-checked':String(k === tab), onclick:() => { S.noteTab = { id:sess.id, tab:k }; render(); } }, `${l} ${n}`))),
     body,
     addable && tab !== 'grammar' ? h('button', { class:'btn btn-ghost btn-block', onclick:() => addAllNotes(sess) }, '이 노트 모두 복습에 담기') : null,
-    h('p', { class:'meta' }, 'AI 코치가 이번 대화로 정리한 노트예요. 뜻과 예문은 사전으로 한 번 더 확인해 보세요.'));
+    sm.notesV === 2 && !sess.example && S.aiState !== 'off' ? h('div', { class:'regen' },
+      h('p', { class:'meta' }, '새 노트에는 오늘의 패턴(늘려 말하기)이 있어요. 다시 만들면 총평도 새로 써요.'),
+      h('button', { class:'chip', onclick:() => requestSummary(sess) }, '새 형식으로 다시 만들기')) : null,
+    h('p', { class:'meta' }, 'AI 코치가 이번 대화로 정리한 노트예요. 늘려 말한 문장과 상황 예문은 연습용으로 만든 문장이에요. 뜻은 사전으로 한 번 더 확인해 보세요.'));
 }
 function summaryCard(sess) {
   if (sess.summaryState === 'none' || sess.mode !== 'ai') return h('p', { class:'note' }, 'AI 교정 없이 진행한 연습 수업이라 총평이 없어요. 아래에서 내 대답과 모범 답안을 비교해 보세요.');

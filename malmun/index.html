@@ -321,6 +321,52 @@ details.transcript summary{cursor:pointer;min-height:46px;display:flex;align-ite
 .daily{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:20px;background:var(--hero);color:var(--hero-ink);box-shadow:inset 0 0 0 1px var(--hero-edge)}
 .daily .eyebrow{color:var(--hero-2)}
 .daily .btn-primary{background:var(--hero-ink);color:var(--hero)}
+/* learning calendar · season · trophies */
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal-wd{font-size:11.5px;font-weight:600;color:var(--muted);text-align:center;padding-bottom:2px}
+.cal-d{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:46px;min-width:0;border-radius:12px;border:1.5px solid transparent;color:var(--ink-2);font-size:14px}
+.cal-d .cd-n{font-weight:600;line-height:1.1}
+.cal-d .cd-m{font-size:10.5px;font-weight:600;color:var(--muted);line-height:1}
+.calcard .cal-d .cd-n{font-size:11.5px;color:var(--muted)}
+.calcard .cal-d .cd-m{font-size:13.5px;color:var(--ink-2)}
+.cal-d.on{background:var(--accent-soft);color:var(--ink)}
+.cal-d.on .cd-m,.calcard .cal-d.on .cd-m{color:var(--accent-text)}
+.cal-d.goal::after{content:"";position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.cal-d.md{border-style:dashed;border-color:var(--muted)}
+.cal-d.now{border-style:solid;border-color:var(--ink-2)}
+.cal-d.later{color:var(--muted)}
+.cal-d.sel{box-shadow:0 0 0 2px var(--coach)}
+button.cal-d{width:100%;cursor:pointer}
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cal-head h2{font-size:16px}
+.cal-head .iconbtn:disabled{opacity:.3}
+.cal-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted)}
+.cal-legend i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-2px;margin-right:5px;position:relative}
+.cal-legend .lg-on{background:var(--accent-soft)}
+.cal-legend .lg-goal{background:var(--accent-soft)}
+.cal-legend .lg-goal::after{content:"";position:absolute;top:2px;right:2px;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.cal-legend .lg-md{border:1.5px dashed var(--muted)}
+.cal-day{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:12px}
+.tro-link{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;font-size:14px;font-weight:600;color:var(--ink-2);border-top:1px solid var(--line);padding-top:10px}
+.tro-link>span:first-child{color:var(--accent-text);display:inline-flex}
+.tro-link .meta{margin-left:auto;display:inline-flex}
+.season-big{font-family:var(--f-display);font-size:26px;font-weight:800;line-height:1.1}
+.season-big small{font-size:15px;color:var(--muted);font-weight:500}
+.season .sub-h{font-size:12.5px;font-weight:700;color:var(--muted);margin-top:4px}
+.season .rec-row span:last-child{font-weight:500;font-size:13px}
+.tro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tro-t{display:flex;flex-direction:column;gap:3px;min-width:0;padding:12px;border-radius:14px;border:1px solid var(--line)}
+.tro-t b{font-size:14.5px}
+.tro-t b small{font-size:12px;color:var(--accent-text)}
+.tro-t>span{font-size:12px;color:var(--muted)}
+.tro-t .tro-ic{display:inline-flex;color:var(--accent-text)}
+.tro-t .tro-st{font-weight:600;color:var(--ink-2);margin-top:2px}
+.tro-t.lock{background:var(--surface-2);border-color:transparent}
+.tro-t.lock .tro-ic{color:var(--muted);opacity:.55}
+.tro-t.lock b{color:var(--ink-2)}
+.tro-t.lock .tro-st{color:var(--muted)}
+.tro-new{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:10px 12px;border-radius:12px;background:var(--accent-soft);font-size:13.5px;color:var(--ink)}
+.tro-new>span:first-child{color:var(--accent-text);display:inline-flex;flex:none}
 /* study notes (report) */
 .notes{border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .notes>h2{font-size:15px;font-weight:700}
@@ -693,7 +739,9 @@ const ICONS = {
   eye:'<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
   slow:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   list:'<path d="M8 6.5h12M8 12h12M8 17.5h12M4 6.5h.01M4 12h.01M4 17.5h.01"/>',
-  cards:'<rect x="3.5" y="7" width="13" height="13" rx="2.5"/><path d="M8 4h10a2.5 2.5 0 0 1 2.5 2.5V16"/>', retry:'<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/>',
+  cards:'<rect x="3.5" y="7" width="13" height="13" rx="2.5"/><path d="M8 4h10a2.5 2.5 0 0 1 2.5 2.5V16"/>',
+  cup:'<path d="M8 4h8v5.5a4 4 0 0 1-8 0z"/><path d="M8 6H5.5a2.5 2.5 0 0 0 2.6 3.5M16 6h2.5a2.5 2.5 0 0 1-2.6 3.5M12 13.5V17M8.5 20h7M10 17h4"/>',
+  cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>', retry:'<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/>',
 };
 const icon = (n, s = 22) => `<svg class="ic" viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
 const iconLabel = (n, text, s = 16) => icon(n, s) + `<span>${text}</span>`;   // text: static copy only
@@ -818,7 +866,7 @@ function avatarSVG(c) {
 /* ───────────────────────── state ───────────────────────── */
 
 const DEFAULT_PROFILE = { coachId:'hannah', level:'basic', lessonLen:8, goalMin:15, showKo:true, voiceOn:true, selfFix:true, flow:false, onboarded:false,
-  step:1, autoAdjust:true, goal:'', adapt:null, talkLog:[] };
+  step:1, autoAdjust:true, goal:'', adapt:null, talkLog:[], matchdays:[1, 2, 3, 4, 5], dayLog:[], dayOld:null, trophies:{} };
 const S = {
   view:'home', profile:{ ...DEFAULT_PROFILE }, sessions:[], reportId:null, reportFrom:'home', coachPick:null,
   aiState:'unknown', caps:{ sample:null }, sheet:null, review:[], resume:null,
@@ -847,6 +895,10 @@ function sanitizeProfile(p) {
   if (p.adapt && typeof p.adapt === 'object') o.adapt = sanitizeAdapt(p.adapt);
   if (Array.isArray(p.talkLog)) o.talkLog = p.talkLog.filter(x => x && Number.isFinite(x.d) && Number.isFinite(x.ms) && x.ms >= 0)
     .map(x => ({ d:x.d, ms:Math.min(3600000, x.ms) })).slice(0, 8);
+  if (Array.isArray(p.matchdays)) o.matchdays = [...new Set(p.matchdays.filter(w => Number.isInteger(w) && w >= 0 && w <= 6))].sort();
+  if (Array.isArray(p.dayLog)) o.dayLog = mergeDayLogs(p.dayLog, []);
+  if (p.dayOld && typeof p.dayOld === 'object') o.dayOld = cleanOld(p.dayOld);
+  if (p.trophies && typeof p.trophies === 'object') o.trophies = mergeTrophyMaps(p.trophies, {});
   return o;
 }
 const validSession = s => s && typeof s === 'object' && typeof s.id === 'string' && Array.isArray(s.turns) && typeof s.startedAt === 'number';
@@ -879,13 +931,20 @@ const Store = {
       const profRef = db.doc('data/users/' + uid + '/profile');
       const revRef = db.doc('data/users/' + uid + '/review');
       const p = await timeout(profRef.get(), 9000);
-      if (p.exists) S.profile = { ...S.profile, ...sanitizeProfile(p.data()?.profile) };
+      const mine = { dayLog:S.profile.dayLog, dayOld:S.profile.dayOld, trophies:S.profile.trophies };
+      const theirs = p.exists ? sanitizeProfile(p.data()?.profile) : {};
+      if (p.exists) S.profile = { ...S.profile, ...theirs };
+      S.profile.dayLog = mergeDayLogs(S.profile.dayLog, mine.dayLog);
+      S.profile.dayOld = mergeOld(S.profile.dayOld, mine.dayOld);
+      S.profile.trophies = mergeTrophyMaps(S.profile.trophies, mine.trophies);
       const snap = await timeout(profRef.collection('sessions').orderBy('startedAt', 'desc').limit(80).get(), 9000);
       mergeSessions(snap.docs.map(d => d.data()).filter(validSession));
       const rv = await timeout(revRef.get(), 9000);
       if (rv.exists) { mergeReview(rv.data()?.items); trimReview(); }
       this.db = db; this.profRef = profRef; this.revRef = revRef; this.mode = 'db';
-      this.writeLocal();
+      syncDays();
+      const calKey = o => JSON.stringify([o.dayLog || [], o.dayOld || null, o.trophies || {}]);
+      if (calKey(theirs) !== calKey(S.profile)) this.saveProfile(); else this.writeLocal();
       try { localStorage.setItem(REVIEW_KEY, JSON.stringify(S.review)); } catch (e) {}
     } catch (e) { /* stays local */ }
   },
@@ -1236,11 +1295,11 @@ const SPEAK_SHARE = { starter:0.17, basic:0.2, inter:0.27, adv:0.3 };
 const speakGoalMs = (level, min) => Math.max(60, Math.round(min * 60 * (SPEAK_SHARE[level] || 0.2) / 30) * 30) * 1000;
 // Speaking during review is not part of a lesson, so it is kept per day in the profile (last 8 days).
 function addTalk(ms) {
-  if (!(ms > 0)) return;
+  if (!(ms > 0)) return [];
   const d = startOfDay(Date.now()), log = (S.profile.talkLog || []).filter(x => x.d !== d);
   const cur = (S.profile.talkLog || []).find(x => x.d === d);
   log.unshift({ d, ms:Math.min(3600000, Math.round((cur ? cur.ms : 0) + ms)) });
-  setProfile({ talkLog:log.sort((a, b) => b.d - a.d).slice(0, 8) });
+  return recordDay(d, { r:Math.round(ms) }, 1, { talkLog:log.sort((a, b) => b.d - a.d).slice(0, 8) });
 }
 const reviewTalk = from => (S.profile.talkLog || []).filter(x => x.d >= from).reduce((n, x) => n + x.ms, 0);
 function todaySpeakMs() {
@@ -1275,6 +1334,161 @@ function streak() {
   let n = 0;
   while (days.has(dayKey(d))) { n++; d.setDate(d.getDate() - 1); }
   return n;
+}
+
+/* ───────────────────────── learning calendar ─────────────────────────
+   One small record per day the learner studied, kept in the profile so the calendar outlives the
+   80 lessons that are loaded (about 70 bytes a day; the oldest days fold into totals after 760).
+   n lessons · s lesson seconds · t speaking in lessons (ms) · r speaking in review (ms)
+   v review sentences answered · f self-fixes · x lessons with a retell · g daily goal (minutes) met · gs speaking goal met.
+   A day with nothing done has no record: missed days are never marked. */
+const DAY_KEYS = { n:50, s:43200, t:21600000, r:3600000, v:2000, f:500, x:50 };
+const DAYLOG_CAP = 760, SEASON_LEN = 38;
+const played = e => e.n > 0 || e.v > 0 || e.r > 0;
+function cleanDay(x) {
+  if (!x || typeof x !== 'object' || !Number.isFinite(x.d)) return null;
+  const o = { d:startOfDay(x.d) };
+  for (const [k, max] of Object.entries(DAY_KEYS)) o[k] = Number.isFinite(x[k]) && x[k] > 0 ? Math.min(max, Math.round(x[k])) : 0;
+  o.g = x.g ? 1 : 0; o.gs = x.gs ? 1 : 0;
+  return played(o) ? o : null;
+}
+// Two copies of the same days (this device, the account): the larger number wins field by field.
+function mergeDayLogs(a, b) {
+  const by = new Map();
+  for (const x of [].concat(Array.isArray(a) ? a : [], Array.isArray(b) ? b : [])) {
+    const e = cleanDay(x);
+    if (!e) continue;
+    const m = by.get(e.d);
+    if (!m) { by.set(e.d, e); continue; }
+    for (const k of [...Object.keys(DAY_KEYS), 'g', 'gs']) m[k] = Math.max(m[k], e[k]);
+  }
+  return [...by.values()].sort((p, q) => p.d - q.d).slice(-DAYLOG_CAP * 2);   // callers fold the oldest past the cap
+}
+const OLD_KEYS = ['days', 'n', 's', 't', 'r', 'v', 'f', 'x', 'g', 'gs'];
+function cleanOld(o) {
+  const c = {};
+  for (const k of OLD_KEYS) c[k] = Number.isFinite(o && o[k]) && o[k] > 0 ? Math.round(o[k]) : 0;
+  return c.days ? c : null;
+}
+function mergeOld(a, b) {
+  if (!a || !b) return cleanOld(a || b);
+  const c = {};
+  for (const k of OLD_KEYS) c[k] = Math.max(a[k] || 0, b[k] || 0);
+  return cleanOld(c);
+}
+// The oldest days beyond the cap are folded into totals, so seasons and trophies still count them.
+function foldOld(log, old) {
+  if (log.length <= DAYLOG_CAP) return { log, old };
+  const o = {};
+  for (const k of OLD_KEYS) o[k] = (old && old[k]) || 0;
+  for (const e of log.slice(0, log.length - DAYLOG_CAP)) {
+    o.days++; o.g += e.g; o.gs += e.gs;
+    for (const k of Object.keys(DAY_KEYS)) o[k] += e[k];
+  }
+  return { log:log.slice(-DAYLOG_CAP), old:cleanOld(o) };
+}
+const dayGoalMet = e => Math.round(e.s / 60) >= S.profile.goalMin ? 1 : 0;   // the same minutes as the ring on home
+const speakGoalMet = e => e.t + e.r >= speakGoalMs(S.profile.level, S.profile.goalMin) ? 1 : 0;
+function lessonDelta(sess) {
+  const st = speechStats(sess);
+  return { n:1, s:Math.round(sess.durationSec || 0), t:Math.round(st.talkMs), x:st.rounds.length ? 1 : 0,
+    f:sess.turns.filter(t => t.selfFix && t.selfFix.ok).length };
+}
+// Adds (or, for a deleted lesson, takes away) a day's numbers and returns the trophies this earned.
+function recordDay(d, delta, sign = 1, extra) {
+  const log = (S.profile.dayLog || []).map(e => ({ ...e }));
+  let e = log.find(x => x.d === d);
+  if (!e) { e = { d, n:0, s:0, t:0, r:0, v:0, f:0, x:0, g:0, gs:0 }; log.push(e); log.sort((p, q) => p.d - q.d); }
+  for (const [k, v] of Object.entries(delta)) e[k] = clamp((e[k] || 0) + sign * v, 0, DAY_KEYS[k]);
+  if (sign > 0) { e.g = e.g || dayGoalMet(e); e.gs = e.gs || speakGoalMet(e); }
+  else { e.g = dayGoalMet(e); e.gs = speakGoalMet(e); }
+  const kept = log.filter(played);
+  const { log:dayLog, old } = foldOld(kept, S.profile.dayOld);
+  const { map, fresh } = earnTrophies(dayLog, old);
+  setProfile({ ...(extra || {}), dayLog, dayOld:old, trophies:map });
+  return fresh;
+}
+const recordLesson = sess => sess.turns.length ? recordDay(startOfDay(sess.startedAt), lessonDelta(sess)) : [];
+// Lessons from before the calendar existed (or saved on another device) fill in the days they show.
+function syncDays() {
+  const by = new Map();
+  for (const sess of S.sessions) {
+    if (!sess.turns.length) continue;
+    const d = startOfDay(sess.startedAt), a = by.get(d) || { d, n:0, s:0, t:0, x:0, f:0, r:0 };
+    for (const [k, v] of Object.entries(lessonDelta(sess))) a[k] += v;
+    by.set(d, a);
+  }
+  for (const x of S.profile.talkLog || []) { const a = by.get(x.d) || { d:x.d, n:0, s:0, t:0, x:0, f:0, r:0 }; a.r = x.ms; by.set(x.d, a); }
+  const log = mergeDayLogs(S.profile.dayLog, [...by.values()]);
+  for (const e of log) if (by.has(e.d)) { e.g = e.g || dayGoalMet(e); e.gs = e.gs || speakGoalMet(e); }
+  const { log:dayLog, old } = foldOld(log, S.profile.dayOld);
+  const { map } = earnTrophies(dayLog, old);
+  const changed = JSON.stringify([dayLog, old, map]) !== JSON.stringify([S.profile.dayLog || [], S.profile.dayOld || null, S.profile.trophies || {}]);
+  if (changed) S.profile = { ...S.profile, dayLog, dayOld:old, trophies:map };
+  return changed;
+}
+const matchdays = () => Array.isArray(S.profile.matchdays) ? S.profile.matchdays : DEFAULT_PROFILE.matchdays;
+const weekStart = ts => { const d = new Date(startOfDay(ts)); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d.getTime(); };
+const monthStart = ts => { const d = new Date(ts); return new Date(d.getFullYear(), d.getMonth(), 1).getTime(); };
+const addDays = (ts, n) => { const d = new Date(ts); d.setDate(d.getDate() + n); return startOfDay(d.getTime()); };
+const dayMap = () => new Map((S.profile.dayLog || []).map(e => [e.d, e]));
+function careerTotals() {
+  const log = S.profile.dayLog || [], o = S.profile.dayOld || {};
+  const sum = k => log.reduce((n, e) => n + e[k], 0) + (o[k] || 0);
+  return { days:log.length + (o.days || 0), n:sum('n'), talk:sum('t') + sum('r'), f:sum('f'), g:log.reduce((n, e) => n + e.g, 0) + (o.g || 0) };
+}
+
+/* trophies: earned by things the learner did, with the rule shown; nothing is lost once earned */
+const TROPHIES = [
+  { id:'debut', ko:'데뷔전', how:'첫 수업을 마쳤어요' },
+  { id:'goal1', ko:'첫 골', how:'하루 목표 시간을 처음 채웠어요' },
+  { id:'fix1', ko:'역전골', how:'교정받은 문장을 처음 스스로 고쳤어요' },
+  { id:'hat', ko:'해트트릭', how:'하루에 수업, 이어 말하기, 복습을 모두 했어요' },
+  { id:'week', ko:'풀타임 출전', how:'한 주의 매치데이를 빠짐없이 채웠어요 (매치데이 3일 이상)' },
+  { id:'apps10', ko:'10경기 출전', how:'공부한 날 10일', need:10, of:'days' },
+  { id:'season', ko:'시즌 완주', how:`공부한 날 ${SEASON_LEN}일, 첫 시즌을 마쳤어요`, need:SEASON_LEN, of:'days' },
+  { id:'apps100', ko:'100경기 출전', how:'공부한 날 100일', need:100, of:'days' },
+  { id:'talk30', ko:'말하기 30분', how:'직접 영어로 말한 시간을 모두 합해 30분', need:30 * 60000, of:'talk' },
+  { id:'talk180', ko:'말하기 3시간', how:'직접 영어로 말한 시간을 모두 합해 3시간', need:3 * 3600000, of:'talk' },
+  { id:'talk600', ko:'말하기 10시간', how:'직접 영어로 말한 시간을 모두 합해 10시간', need:10 * 3600000, of:'talk' },
+  { id:'fix10', ko:'역전의 명수', how:'스스로 고치기에 10번 성공했어요', need:10, of:'f' },
+];
+const TROPHY_IDS = new Set(TROPHIES.map(t => t.id));
+function mergeTrophyMaps(a, b) {
+  const o = {};
+  for (const m of [a, b]) if (m && typeof m === 'object') for (const [k, v] of Object.entries(m))
+    if (TROPHY_IDS.has(k) && Number.isFinite(v) && v > 0) o[k] = o[k] ? Math.min(o[k], v) : v;
+  return o;
+}
+// Walks the days in order and dates each trophy by the day it was earned.
+function deriveTrophies(log, old) {
+  const got = {}, o = old || {}, first = log.length ? log[0].d : startOfDay(Date.now());
+  const hit = (id, ok, d) => { if (ok && !got[id]) got[id] = d; };
+  let days = o.days || 0, talk = (o.t || 0) + (o.r || 0), fix = o.f || 0;
+  hit('debut', o.n > 0, first); hit('goal1', o.g > 0, first);
+  for (const e of log) {
+    days++; talk += e.t + e.r; fix += e.f;
+    hit('debut', e.n > 0, e.d); hit('goal1', e.g, e.d); hit('hat', e.n > 0 && e.x > 0 && e.v > 0, e.d);
+    hit('fix1', fix >= 1, e.d); hit('fix10', fix >= 10, e.d);
+    for (const t of TROPHIES) if (t.need) hit(t.id, (t.of === 'days' ? days : t.of === 'talk' ? talk : fix) >= t.need, e.d);
+  }
+  const md = matchdays();
+  if (md.length >= 3) {
+    const weeks = new Map();
+    for (const e of log) { const w = weekStart(e.d); (weeks.get(w) || weeks.set(w, new Map()).get(w)).set(new Date(e.d).getDay(), e.d); }
+    for (const [, wd] of [...weeks].sort((p, q) => p[0] - q[0])) if (md.every(w => wd.has(w))) { hit('week', true, Math.max(...md.map(w => wd.get(w)))); break; }
+  }
+  return got;
+}
+function earnTrophies(log, old) {
+  const had = S.profile.trophies || {}, map = mergeTrophyMaps(had, deriveTrophies(log, old));
+  return { map, fresh:TROPHIES.filter(t => map[t.id] && !had[t.id]).map(t => t.id) };
+}
+const trophyNames = ids => ids.map(id => (TROPHIES.find(t => t.id === id) || {}).ko).filter(Boolean).join(', ');
+function trophyLine(ids) {
+  if (!ids || !ids.length) return null;
+  return h('button', { class:'tro-new', onclick:() => openHistory('trophies') },
+    h('span', { html:icon('cup', 18) }), h('span', {}, '트로피 진열장에 새로 들어왔어요 · ', h('b', {}, trophyNames(ids))));
 }
 
 /* ───────────────────────── voice out ───────────────────────── */
@@ -2212,6 +2426,8 @@ function finishLesson(silent) {
   T = null; R = null;
   clearLessonDraft();
   adaptAfterLesson(sess);
+  const won = recordLesson(sess);
+  if (won.length) sess.trophies = won;
   Store.saveSession(sess);
   addReviewItems(lessonReviewItems(sess));
   if (silent) { if (sess.summaryState === 'pending') requestSummary(sess); return; }
@@ -2309,6 +2525,7 @@ function viewHome() {
       offerBox(),
       changeNote(),
       plan.doneToday || !plan.reviewIds.length ? reviewCard() : null,
+      calCard(),
       h('button', { class:'coach-card', onclick:() => { S.coachPick = null; go('coach'); }, 'aria-label':`코치 변경, 지금은 ${c.ko}` },
         h('div', { class:'ava-sm', html:avatarSVG(c) }),
         h('div', { class:'cc-text' },
@@ -2330,7 +2547,7 @@ function viewHome() {
       recordsCard(),
       h('div', { class:'sec-head' },
         h('h2', { class:'sec-title' }, '학습 내역'),
-        S.sessions.length ? h('button', { class:'link', onclick:() => go('history') }, '전체 보기') : null),
+        S.sessions.length ? h('button', { class:'link', onclick:() => openHistory('all') }, '전체 보기') : null),
       recent.length ? h('div', { class:'hist' }, recent.map(histRow))
         : h('div', { class:'empty' },
             h('b', {}, '아직 수업 기록이 없어요'),
@@ -2366,6 +2583,36 @@ function dailyCard(plan) {
         h('small', {}, ai ? `목표 · ${rung.ko}` + (plan.focus ? ` · ${CATEGORIES[plan.focus]}도 함께` : '') : '준비된 질문으로 연습해요')))),
     h('button', { class:'btn btn-primary btn-block', onclick:startDaily }, `오늘의 수업 시작 · 약 ${lessonMinutes(S.profile.lessonLen).min}분`),
     h('button', { class:'quick', onclick:() => startDaily(true) }, '바쁜 날엔 5분만 · ' + (n ? `복습 ${Math.min(3, n)} + 대화 ${Math.min(5, S.profile.lessonLen)}` : `대화 ${Math.min(5, S.profile.lessonLen)}문답`)));
+}
+// This week (Monday first) at a glance: days studied, matchdays still ahead, the season so far.
+function calCard() {
+  const today = startOfDay(Date.now()), w0 = weekStart(today), days = dayMap(), md = matchdays();
+  const week = [0, 1, 2, 3, 4, 5, 6].map(i => addDays(w0, i));
+  const onMd = week.filter(d => md.includes(new Date(d).getDay()));
+  const mdDone = onMd.filter(d => days.has(d)).length, extra = week.filter(d => days.has(d) && !md.includes(new Date(d).getDay())).length;
+  const c = careerTotals(), won = Object.keys(S.profile.trophies || {}).length;
+  return h('section', { class:'card calcard', 'aria-label':'학습 달력' },
+    h('div', { class:'sec-head' }, h('h2', {}, '학습 달력'), h('button', { class:'link', onclick:() => openHistory('cal') }, '달력 보기')),
+    h('div', { class:'cal-grid', role:'img', 'aria-label':`이번 주 공부한 날 ${week.filter(d => days.has(d)).length}일` },
+      week.map(d => dayCell(d, days.get(d), today, md, false))),
+    h('p', { class:'meta num' }, (md.length ? `이번 주 매치데이 ${mdDone}/${onMd.length}` : `이번 주 공부한 날 ${week.filter(d => days.has(d)).length}일`)
+      + (md.length && extra ? ` · 그 밖에 ${extra}일` : '') + ` · ${seasonLabel(c.days)}`),
+    h('button', { class:'tro-link', onclick:() => openHistory('trophies') }, h('span', { html:icon('cup', 18) }), `트로피 진열장 ${won}/${TROPHIES.length}`, h('span', { class:'meta', html:icon('chev', 16) })));
+}
+const seasonOf = days => ({ no:Math.floor(days / SEASON_LEN) + 1, at:days % SEASON_LEN });
+const seasonLabel = days => { const z = seasonOf(days); return days ? `시즌 ${z.no} · ${z.at}/${SEASON_LEN}경기` : '시즌 1 · 첫 경기 전'; };
+// One day in the calendar. Days studied are filled; a dot marks the daily goal met; an outline marks a matchday ahead.
+function dayCell(d, e, today, md, pickable) {
+  const dt = new Date(d), isMd = md.includes(dt.getDay()) && d >= today && !e;
+  const cls = 'cal-d' + (e ? ' on' : '') + (e && e.g ? ' goal' : '') + (isMd ? ' md' : '') + (d === today ? ' now' : '')
+    + (d > today ? ' later' : '') + (pickable && S.calDay === d ? ' sel' : '');
+  const what = e ? (e.n ? `수업 ${e.n}번 ${Math.max(1, Math.round(e.s / 60))}분` : `복습 ${e.v}문장`) + (e.g ? ', 하루 목표 채움' : '') : isMd ? '매치데이' : '';
+  const label = `${dt.getMonth() + 1}월 ${dt.getDate()}일 ${WD[dt.getDay()]}요일` + (what ? `, ${what}` : '') + (d === today ? ', 오늘' : '');
+  const kids = [h('span', { class:'cd-n num' }, pickable ? dt.getDate() : WD[dt.getDay()]),
+    pickable ? (e ? h('span', { class:'cd-m num' }, e.n ? `${Math.max(1, Math.round(e.s / 60))}분` : '복습') : null) : h('span', { class:'cd-m num' }, dt.getDate())];
+  return pickable && d <= today
+    ? h('button', { class:cls, 'aria-label':label, 'aria-pressed':String(S.calDay === d), onclick:() => pickDay(d) }, kids)
+    : h('span', { class:cls, title:label }, kids);
 }
 function offerParts() {
   const o = adaptState().offer;
@@ -2912,7 +3159,7 @@ function confirmDelete(sess) {
   openSheet('이 기록을 지울까요?', () => [
     h('p', { class:'meta' }, `${fmtDate(sess.startedAt)} ${topicById(sess.topicId).ko} 수업의 리포트를 지워요. 이 수업에서 만든 복습 카드는 남아 있어요.`),
     h('div', { class:'btn-col' },
-      h('button', { class:'btn btn-primary btn-block', onclick:() => { closeSheet(); Store.deleteSession(sess.id); go(S.reportFrom === 'history' && S.sessions.length ? 'history' : 'home'); toast('기록을 지웠어요.'); } }, '지우기'),
+      h('button', { class:'btn btn-primary btn-block', onclick:() => { closeSheet(); if (S.sessions.some(x => x.id === sess.id) && sess.turns.length) recordDay(startOfDay(sess.startedAt), lessonDelta(sess), -1); Store.deleteSession(sess.id); go(S.reportFrom === 'history' && S.sessions.length ? 'history' : 'home'); toast('기록을 지웠어요.'); } }, '지우기'),
       h('button', { class:'btn btn-ghost btn-block', onclick:closeSheet }, '취소')),
   ]);
 }
@@ -3070,7 +3317,8 @@ function coreCard(sess, playBtn, fixes, cards) {
     total && !sess.example ? [h('button', { class:'btn btn-primary btn-block', onclick:() => startReview({ practice:true, ids:ids.slice(), extra }) }, `지금 ${total}문장 말해 보기`),
       h('p', { class:'meta core-say' }, [ids.length ? `고친 문장 ${ids.length}개` : '', extra.length ? `오늘의 패턴 ${extra.length}문장` : ''].filter(Boolean).join(' · ')
         + ' · 연습이라 복습 일정은 그대로예요')] : null,
-    cards ? h('p', { class:'meta' }, `복습 카드 ${cards}개 (${cardMix(sess)}) · 내일부터 홈의 ‘오늘 복습할 문장’에 나와요`) : null);
+    cards ? h('p', { class:'meta' }, `복습 카드 ${cards}개 (${cardMix(sess)}) · 내일부터 홈의 ‘오늘 복습할 문장’에 나와요`) : null,
+    sess.example ? null : trophyLine(sess.trophies));
 }
 // Speaking record: rough speaking time and rate from dictation, compared only with the learner's own lessons.
 function speakCard(sess) {
@@ -3110,6 +3358,99 @@ function summaryCard(sess) {
 }
 
 /* history */
+function openHistory(focus) {
+  S.calMonth = null; S.calDay = null;
+  go('history');
+  if (focus && focus !== 'cal') $('#' + focus)?.scrollIntoView();
+}
+function pickDay(d) {
+  S.calDay = S.calDay === d ? null : d;
+  $('#cal')?.replaceWith(calBlock());
+  $('#cal-day')?.scrollIntoView({ block:'nearest' });
+}
+function moveMonth(k) {
+  const m = new Date(S.calMonth || monthStart(Date.now()));
+  S.calMonth = new Date(m.getFullYear(), m.getMonth() + k, 1).getTime(); S.calDay = null;
+  $('#cal')?.replaceWith(calBlock());
+}
+function calBlock() {
+  const today = startOfDay(Date.now()), m0 = S.calMonth || monthStart(today), md = matchdays(), days = dayMap();
+  const first = new Date(m0), y = first.getFullYear(), mo = first.getMonth(), dim = new Date(y, mo + 1, 0).getDate();
+  const ds = Array.from({ length:dim }, (_, i) => new Date(y, mo, i + 1).getTime());
+  const inMonth = ds.map(d => days.get(d)).filter(Boolean);
+  const log = S.profile.dayLog || [], earliest = monthStart(log.length ? log[0].d : today);
+  const sum = k => inMonth.reduce((n, e) => n + e[k], 0), talk = sum('t') + sum('r'), goals = inMonth.filter(e => e.g).length;
+  const totals = inMonth.length ? [`공부한 날 ${inMonth.length}일`, sum('n') ? `수업 ${sum('n')}번 · ${fmtMin(sum('s'))}` : '',
+    talk ? `말한 시간 ${fmtDur(talk)}` : '', goals ? `하루 목표 채운 날 ${goals}일` : ''].filter(Boolean).join(' · ') : '이 달에는 아직 공부한 날이 없어요';
+  return h('section', { class:'card cal', id:'cal', 'aria-label':'학습 달력' },
+    h('div', { class:'cal-head' },
+      h('button', { class:'iconbtn', 'aria-label':'이전 달', html:icon('back', 20), disabled:m0 <= earliest, onclick:() => moveMonth(-1) }),
+      h('h2', { class:'num' }, `${y}년 ${mo + 1}월`),
+      h('button', { class:'iconbtn', 'aria-label':'다음 달', html:icon('chev', 20), disabled:m0 >= monthStart(today), onclick:() => moveMonth(1) })),
+    h('div', { class:'cal-grid' },
+      '월화수목금토일'.split('').map(w => h('span', { class:'cal-wd', 'aria-hidden':'true' }, w)),
+      Array.from({ length:(first.getDay() + 6) % 7 }, () => h('span', { 'aria-hidden':'true' })),
+      ds.map(d => dayCell(d, days.get(d), today, md, true))),
+    h('p', { class:'cal-legend' }, h('span', {}, h('i', { class:'lg-on' }), '공부한 날'), h('span', {}, h('i', { class:'lg-goal' }), '골 · 하루 목표를 채운 날'),
+      md.length ? h('span', {}, h('i', { class:'lg-md' }), '앞으로의 매치데이') : null),
+    h('p', { class:'meta num' }, totals),
+    S.calDay ? dayDetail(S.calDay, days.get(S.calDay)) : h('p', { class:'meta' }, '날짜를 누르면 그날 한 수업과 복습을 볼 수 있어요.'));
+}
+const fmtMin = sec => { const m = Math.round(sec / 60); return m >= 60 ? `${Math.floor(m / 60)}시간` + (m % 60 ? ` ${m % 60}분` : '') : `${Math.max(1, m)}분`; };
+function dayDetail(d, e) {
+  const list = S.sessions.filter(x => x.turns.length && startOfDay(x.startedAt) === d);
+  if (!e) return h('div', { class:'cal-day', id:'cal-day' }, h('p', { class:'eyebrow num' }, fmtDate(d)), h('p', { class:'meta' }, '이 날은 기록이 없어요.'));
+  const talk = e.t + e.r;
+  return h('div', { class:'cal-day', id:'cal-day' },
+    h('p', { class:'eyebrow num' }, fmtDate(d)),
+    e.n ? recRow('수업', `${e.n}번 · ${fmtMin(e.s)}`) : null,
+    talk ? recRow('직접 말한 시간', fmtDur(talk) + (e.t && e.r ? ` (수업 ${fmtDur(e.t)} · 복습 ${fmtDur(e.r)})` : e.r ? ' (복습)' : '')) : null,
+    e.v ? recRow('복습한 문장', `${e.v}문장`) : null,
+    e.f ? recRow('스스로 고친 문장', `${e.f}개`) : null,
+    e.g || e.gs ? h('p', { class:'meta' }, [e.g ? '하루 목표 시간을 채운 날이에요' : '', e.gs ? '말하기 목표도 채웠어요' : ''].filter(Boolean).join(' · ')) : null,
+    list.length ? h('div', { class:'hist' }, list.map(histRow)) : null,
+    e.n > list.length ? h('p', { class:'meta' }, list.length ? '오래된 수업은 리포트 없이 숫자만 남아 있어요.' : '이 날의 리포트는 오래돼서 숫자만 남아 있어요.') : null);
+}
+// A season is 38 days studied, like the 38 matches of a league season. Days off are simply not counted.
+function seasonCard() {
+  const log = S.profile.dayLog || [], old = S.profile.dayOld, off = old ? old.days : 0, c = careerTotals(), z = seasonOf(c.days);
+  const groups = [];
+  log.forEach((e, i) => { const k = Math.floor((off + i) / SEASON_LEN); (groups[k] = groups[k] || []).push(e); });
+  const stats = es => { const sum = k => es.reduce((n, e) => n + e[k], 0); return [`수업 ${sum('n')}번`, sum('s') ? fmtMin(sum('s')) : '',
+    sum('t') + sum('r') ? `말한 시간 ${fmtDur(sum('t') + sum('r'))}` : '', es.some(e => e.g) ? `하루 목표 채운 날 ${es.filter(e => e.g).length}일` : ''].filter(Boolean).join(' · '); };
+  const cur = groups[z.no - 1] || [], done = groups.slice(0, z.no - 1).map((es, i) => ({ no:i + 1, es })).filter(x => x.es && x.es.length).reverse();
+  return h('section', { class:'card season', id:'season', 'aria-label':'시즌' },
+    h('h2', {}, `시즌 ${z.no}`),
+    c.days ? [h('p', { class:'season-big num' }, `${z.at}`, h('small', {}, ` / ${SEASON_LEN}경기`)),
+      h('div', { class:'talk-bar', role:'img', 'aria-label':`시즌 ${z.no} 진행 ${z.at}/${SEASON_LEN}경기` }, h('i', { style:`width:${Math.round(z.at / SEASON_LEN * 100)}%` }))]
+      : h('p', { class:'season-big' }, '첫 경기 전'),
+    h('p', { class:'meta' }, `공부한 날 ${SEASON_LEN}일이 한 시즌이에요. 쉰 날은 세지 않고 공부한 날만 쌓여요.`),
+    cur.length ? h('p', { class:'meta num' }, '이번 시즌 · ' + stats(cur)) : null,
+    done.length ? [h('p', { class:'sub-h' }, '지난 시즌'), done.map(x => h('div', { class:'rec-row' },
+      h('span', {}, `시즌 ${x.no}` + (x.es.length < SEASON_LEN ? '' : ` · ${fmtDate(x.es[0].d)} – ${fmtDate(x.es[x.es.length - 1].d)}`)),
+      h('span', { class:'num' }, stats(x.es))))] : null);
+}
+function trophyCard() {
+  const got = S.profile.trophies || {}, c = careerTotals(), md = matchdays();
+  const have = TROPHIES.filter(t => got[t.id]).length, seasons = Math.floor(c.days / SEASON_LEN);
+  const progress = t => {
+    if (!t.need) return t.id === 'week' && md.length < 3 ? '매치데이를 3일 이상 정하면 받을 수 있어요' : '아직이에요';
+    const cur = t.of === 'days' ? c.days : t.of === 'talk' ? c.talk : c.f;
+    if (!cur) return t.of === 'talk' ? '마이크로 말한 시간이 쌓여요' : '아직이에요';
+    return t.of === 'talk' ? `${fmtDur(cur)} / ${fmtDur(t.need)}` : `${cur}/${t.need}`;
+  };
+  return h('section', { class:'card', id:'trophies', 'aria-label':'트로피 진열장' },
+    h('div', { class:'sec-head' }, h('h2', {}, '트로피 진열장'), h('span', { class:'meta num' }, `${have}/${TROPHIES.length}`)),
+    h('p', { class:'meta' }, '한 일에 따라 받아요. 한 번 받은 트로피는 없어지지 않아요.'),
+    h('div', { class:'tro' }, TROPHIES.map(t => {
+      const at = got[t.id];
+      return h('div', { class:'tro-t' + (at ? ' won' : ' lock') },
+        h('span', { class:'tro-ic', html:icon('cup', 22) }),
+        h('b', {}, t.ko, t.id === 'season' && seasons > 1 ? h('small', { class:'num' }, ` ×${seasons}`) : null),
+        h('span', {}, t.how),
+        h('span', { class:'tro-st num' }, at ? `${fmtDate(at)}에 받음` : progress(t)));
+    })));
+}
 function viewHistory() {
   const groups = [];
   for (const s of S.sessions) {
@@ -3119,13 +3460,16 @@ function viewHistory() {
   }
   const total = S.sessions.reduce((n, s) => n + (s.durationSec || 0), 0);
   return h('div', { class:'screen' },
-    topbar('학습 내역', () => go('home')),
+    topbar('학습 기록', () => go('home')),
     h('div', { class:'scroll' },
+      calBlock(),
+      seasonCard(),
+      trophyCard(),
+      h('div', { class:'sec-head', id:'all' }, h('h2', { class:'sec-title' }, '수업 리포트')),
       h('p', { class:'meta num' }, `수업 ${S.sessions.length}번 · 총 ${Math.round(total / 60)}분 · ${streak() ? streak() + '일 연속' : '오늘 아직 수업 전'}`),
       S.sessions.length ? groups.map(g => h('div', { class:'hist' }, h('p', { class:'hist-day' }, g.k), g.items.map(histRow)))
         : h('div', { class:'empty' }, h('b', {}, '아직 수업 기록이 없어요'), h('p', { class:'meta' }, '홈에서 주제를 골라 첫 수업을 시작해 보세요.'))));
 }
-
 /* review */
 const REVIEW_BATCH = 10;
 const rvItem = () => RV && ((RV.pool || []).find(i => i.id === RV.items[RV.pos]) || S.review.find(i => i.id === RV.items[RV.pos]));
@@ -3177,7 +3521,8 @@ function paintReview() {
       h('span', { class:'rv-lbl' }, '복습 끝'),
       h('p', { class:'rv-q ko' }, `${n}문장 중 ${RV.right}문장을 바로 말했어요`),
       h('p', { class:'meta' }, RV.practice ? '연습이라 복습 일정은 바뀌지 않아요. 카드는 원래대로 홈의 복습에 다시 나와요.' : '맞힌 문장은 더 긴 간격을 두고, 놓친 문장은 내일 다시 나와요.'),
-      RV.plan ? h('p', { class:'meta' }, h('b', {}, `이제 ${topicById(RV.plan.topicId).ko} 대화로 넘어가요.`)) : null),
+      RV.plan ? h('p', { class:'meta' }, h('b', {}, `이제 ${topicById(RV.plan.topicId).ko} 대화로 넘어가요.`)) : null,
+      trophyLine([...new Set(RV.trophies || [])])),
       h('div', { class:'tr' }, RV.log.map(l => [h('p', { class:'tr-c' }, l.target), h('p', { class:'tr-u' }, l.ok ? (RV.practice ? '바로 말했어요' : `바로 말했어요 · ${l.days}일 뒤`) : (RV.practice ? '한 번 더 들어 보세요' : '내일 다시'))])));
   } else {
     const it = rvItem();
@@ -3278,11 +3623,12 @@ function gradeReview(it, ok, text, score) {
   RV.log.push({ target:it.target, ok, days });
 }
 function checkReview(text, spoken) {
-  if (spoken && Mic.timing && Mic.timing.ms >= 800) addTalk(Mic.timing.ms);
+  const won = spoken && Mic.timing && Mic.timing.ms >= 800 ? addTalk(Mic.timing.ms) : [];
   if (!RV || !['ask', 'listening'].includes(RV.phase)) return;
   text = String(text || '').trim();
   const it = rvItem();
   if (!text || !it) return;
+  RV.trophies = (RV.trophies || []).concat(won, recordDay(startOfDay(Date.now()), { v:1 }));
   const score = scoreOf(text, it.target);
   gradeReview(it, fixedIt(text, it.target, it.kind === 'fix' ? it.cue : ''), text, score);
   paintReview();
@@ -3454,6 +3800,11 @@ function openSettings() {
         h('p', { class:'meta' }, [5, 8, 12].map(v => `${v}문답 약 ${lessonMinutes(v).min}분`).join(' · ') + (lessonMinutes(8).own ? ' · 내 지난 수업 기준' : ' · 복습과 이어 말하기 포함, 대략'))),
       h('div', { class:'grp' }, h('h3', {}, '하루 목표'), seg('goalMin', [10, 15, 20, 30], P.goalMin, v => `${v}분`, v => setProfile({ goalMin:v })),
         h('p', { class:'meta' }, `그중 직접 영어로 말하는 목표는 약 ${fmtDur(speakGoalMs(P.level, P.goalMin))} 정도예요. 길게 가끔보다 짧게 자주 하는 편이 오래 남아요.`)),
+      h('div', { class:'grp' }, h('h3', {}, '학습 달력 · 매치데이'),
+        h('div', { class:'chips pick', role:'group', 'aria-label':'공부할 요일', style:'justify-content:flex-start' }, [1, 2, 3, 4, 5, 6, 0].map(w =>
+          h('button', { class:'chip' + (matchdays().includes(w) ? ' on' : ''), 'aria-pressed':String(matchdays().includes(w)),
+            onclick:() => setProfile({ matchdays:matchdays().includes(w) ? matchdays().filter(x => x !== w) : [...matchdays(), w].sort() }) }, WD[w]))),
+        h('p', { class:'meta' }, '공부하기로 한 요일이에요. 달력에 미리 표시되고, 빠진 날은 따로 표시하지 않아요.')),
       h('div', { class:'grp' }, h('h3', {}, '보기와 소리'),
         tog('showKo', '한국어 해석 기본으로 보기', P.showKo, v => setProfile({ showKo:v })),
         Voice.usable() ? tog('voiceOn', '코치 목소리', P.voiceOn, v => { setProfile({ voiceOn:v }); if (!v) Voice.stop(); }) : null),
@@ -3476,6 +3827,7 @@ function openSettings() {
     .sort((a, b) => b.startedAt - a.startedAt);
   S.review = Store.loadReview();
   S.resume = loadLessonDraft();
+  syncDays();
   // Learners who used the app before onboarding existed are not sent through it.
   if (!S.profile.onboarded && (S.sessions.length || (local.profile && typeof local.profile === 'object' && typeof local.profile.onboarded !== 'boolean'))) S.profile.onboarded = true;
   if (!S.profile.onboarded) S.view = 'onboard';

@@ -185,6 +185,8 @@ ul{padding:0;list-style:none}
 .rcard .rc-sub{font-size:13px;color:var(--ink-2)}
 .controls{flex:none;padding-block:8px 14px;display:flex;flex-direction:column;gap:10px}
 .chips{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.chips.pick .chip{border:1px solid var(--line);background:var(--surface)}
+.chips.pick .chip.on{border-color:var(--coach)}
 .ctl-row{display:flex;align-items:center;justify-content:center;gap:26px}
 .side{display:flex;flex-direction:column;align-items:center;gap:3px;width:64px;font-size:12.5px;color:var(--ink-2)}
 .side .c{width:46px;height:46px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center}
@@ -1508,7 +1510,7 @@ ${isLast ? "This is the learner's last answer in this lesson.\n" : ''}
 Do the following:
 1. correction: If the answer has a grammar mistake, a wrong or unnatural word, is in Korean, or is only a few words or a fragment, write ONE corrected, natural English version (one or two short sentences) that keeps the learner's own meaning and fits their level. Change only what is needed. Ignore capitalization, punctuation and small speech-recognition slips. If the answer is already correct and natural, use null.
    With a correction also give: category (the single main issue, one of: ${Object.keys(CATEGORIES).join(', ')}), hint_ko (a short Korean hint that points to what to fix WITHOUT giving the corrected words, e.g. "동사의 시제를 다시 볼까요?"), and corrected_ko (a natural Korean translation of the corrected sentence).
-2. reaction: one short, warm, specific sentence about what they said, in your own voice. Do not repeat the correction.
+2. reaction: one short, warm, specific sentence about what they said, in your own voice. Use only what they actually said; do not add details they did not mention. Do not repeat the correction.
 3. ${isLast ? 'question: instead of a new question, one or two short sentences that close the lesson warmly and say their report is ready.' : 'question: exactly one new question that follows naturally from their answer and stays on the topic. Keep it short for their level.' + (T.level !== 'starter' ? ` If their answer was short (fewer than ${MIN_WORDS[T.level] || 6} English words), make the question a follow-up on what they just said that invites one more detail, such as why, how or an example.` : '')}
 4. hint: ${isLast ? 'an empty string.' : 'the first 4-8 words of a possible answer to your new question, ending with "...".'}
 Write every Korean field in natural, friendly Korean (해요체), not word for word.
@@ -1864,7 +1866,115 @@ async function askEasier() {
     toast('지금은 쉬운 질문을 만들지 못했어요. 해석을 보고 대답해 보세요.');
   }
 }
+// Ask the coach anything mid-lesson: how to say something, a more natural version of an answer. The lesson
+// waits on the same question; what is asked here is not an answer and is not corrected. The coach only gets
+// text, so a question about accent or pronunciation is answered here without a model call, saying so.
+const ACCENT_KO = '말문은 목소리를 듣지 않고 받아 적힌 글자만 받아요. 그래서 억양이 센지, 발음이 어떤지는 판단할 수 없어요. 억양을 없애는 것보다 상대가 알아듣기 쉽게 말하는 게 더 중요해요. 코치 문장을 ‘천천히’로 듣고 따라 말해 보세요.';
+// The one fact the app has: whether dictation wrote a repeated sentence exactly. Said as what it is.
+function accentAnswer() {
+  const rs = (T ? T.turns : []).map(t => t.repeat).filter(r => r && r.text);
+  const exact = rs.filter(r => r.score === 1).length;
+  return ACCENT_KO + (rs.length ? ` 참고로 이번 수업에서 따라 말한 ${rs.length}문장 중 ${exact}문장은 받아쓰기가 목표 문장과 똑같이 받아 적었어요. 받아쓰기 결과일 뿐, 발음이나 억양 점수는 아니에요.` : '');
+}
+// A question about the learner's own voice ("제 억양 센가요?", "How is my accent?") gets the same local answer as
+// the button. Asking how to pronounce a word still goes to the coach.
+const ABOUT_MY_VOICE = /(내|제|나의|저의)\s*(발음|억양|악센트)|(발음|억양|악센트)[이가은는을]?\s*(어때|괜찮|센|세나|좋|이상|티)|\bmy\s+(accent|pronunciation|intonation)\b|\bhow\s+do\s+i\s+sound\b/i;
+let askCtl = null;
+function openAsk() {
+  if (!T || T.phase !== 'await' || T.mode !== 'ai') return;
+  Voice.stop();
+  S.askState = { busy:false, q:'', a:null, err:'', draft:'', saved:false };
+  openSheet('코치에게 묻기', askBody);
+}
+function askPrompt(text) {
+  const c = coachById(T.coachId), L = levelById(T.level), tp = topicById(T.topicId);
+  return `${c.persona}
+You coach inside a Korean app where Korean adults practice speaking English. Right now you are in a speaking lesson, and the learner paused it to ask you something.
+Learner level: ${L.ai}
+Lesson topic: ${tp.prompt}
+
+Conversation so far, oldest first:
+${historyText()}
+
+Your current question to the learner: "${T.cur.q_en}"
+The learner asks you (typed or dictated, in Korean or English): "${text.slice(0, 400)}"
+
+Answer briefly and kindly:
+- answer_ko: one to three short sentences in natural Korean (해요체).
+- example_en: if a short English sentence helps (how to say something, a more natural version of their answer), ONE sentence at the learner's level; otherwise "".
+- example_ko: its Korean meaning, or "".
+Rules:
+- You only receive text, typed or written down by speech recognition. You cannot hear the learner, so never judge their pronunciation, accent, intonation or fluency. If they ask about those, say so honestly and suggest listening to your sentences slowly and repeating them.
+- Use only what the learner actually said in this lesson. Do not invent facts about them, and do not give scores or grades.
+- If the question has nothing to do with English or this lesson, answer in one sentence and invite them back to the lesson.
+- Do not ask a new question; the lesson goes on with your current question.
+
+Reply with only this JSON object:
+{"answer_ko": "...", "example_en": "...", "example_ko": "..."}`;
+}
+async function askSend(text) {
+  const A = S.askState;
+  text = String(text || '').trim();
+  if (!A || A.busy || !T || !text) return;
+  if (ABOUT_MY_VOICE.test(text)) { A.q = text.slice(0, 300); A.a = { ko:accentAnswer(), en:'', enKo:'' }; A.err = ''; A.draft = ''; A.saved = false; paintSheet(); return; }
+  A.busy = true; A.q = text.slice(0, 300); A.a = null; A.err = ''; A.draft = ''; A.saved = false; paintSheet();
+  const lesson = T;
+  try {
+    await S.capsReady;
+    const sample = S.caps.sample;
+    if (!sample || S.aiState === 'off') throw { code:'not_granted' };
+    askCtl?.abort();
+    askCtl = new AbortController();
+    const r = await sample.json(askPrompt(text), { modelTier:'quick', cache:false, signal:askCtl.signal });
+    if (T !== lesson || S.askState !== A) return;
+    const ko = str(r && r.answer_ko);
+    if (!ko) throw { code:'invalid_json' };
+    A.a = { ko:ko.slice(0, 600), en:hasLatin(str(r.example_en)) ? str(r.example_en).slice(0, 200) : '', enKo:str(r.example_ko).slice(0, 200) };
+  } catch (e) {
+    if (S.askState !== A || e?.code === 'cancelled') return;
+    A.err = aiErrorText(e?.code);
+  } finally {
+    A.busy = false;
+    if (S.askState === A && S.sheet) paintSheet();
+  }
+}
+function saveAsk(A) {
+  if (!T || !A || !A.a || !A.a.en || A.saved) return;
+  const pre = `r${T.id}_q`, k = S.review.filter(i => i.id.startsWith(pre)).length + 1;
+  const n = addReviewItems([newItem(T.id, 'q' + k, 'expr', A.a.enKo || A.q, A.a.en, A.a.enKo || '', '', T.topicId)]);
+  A.saved = n ? 'new' : 'dup';                       // said in the button: a toast would cover the question
+  paintSheet();
+}
+function askBody() {
+  const A = S.askState;
+  if (!A || !T) return [];
+  const last = T.turns[T.turns.length - 1];
+  const ta = h('textarea', { id:'ask-in', rows:'2', 'aria-label':'코치에게 물어볼 말', placeholder:'예: ‘회의를 미루다’는 영어로 뭐라고 해요?' });
+  ta.value = A.draft;
+  ta.oninput = () => { A.draft = ta.value; };
+  const fill = (text, at) => { A.draft = text; paintSheet(); const t = $('#ask-in'); if (t) { t.focus(); t.setSelectionRange(at, at); } };
+  return [
+    h('p', { class:'meta' }, '수업 중에 궁금한 걸 한국어나 영어로 물어보세요. 지금 질문은 그대로 기다리고, 여기서 한 말은 대답으로 세지 않아요.'),
+    h('div', { class:'chips', style:'justify-content:flex-start;margin:10px 0' },
+      h('button', { class:'chip', disabled:A.busy, onclick:() => fill('‘’는 영어로 어떻게 말해요?', 1) }, '영어로 어떻게 말해요?'),
+      last && hasLatin(last.answer) ? h('button', { class:'chip', disabled:A.busy, onclick:() => askSend('방금 내 대답을 더 자연스럽게 말하면 어떻게 돼요?') }, '방금 내 대답 더 자연스럽게') : null,
+      h('button', { class:'chip', disabled:A.busy, onclick:() => { A.q = '내 발음·억양 괜찮아요?'; A.a = { ko:accentAnswer(), en:'', enKo:'' }; A.err = ''; A.saved = false; paintSheet(); } }, '내 발음·억양 괜찮아요?')),
+    h('div', { class:'typebar', style:'padding:0' }, ta, h('button', { class:'sendbtn', 'aria-label':'묻기', html:icon('check'), disabled:A.busy, onclick:() => askSend(ta.value) })),
+    A.busy ? h('p', { class:'meta' }, '코치가 생각하고 있어요…') : null,
+    A.err ? h('p', { class:'note' }, A.err) : null,
+    A.a ? h('div', { class:'rcard', style:'margin-top:12px' },
+      h('p', { class:'rc-lbl' }, A.q),
+      h('p', { class:'body' }, A.a.ko),
+      A.a.en ? [h('p', { class:'rc-text', lang:'en' }, A.a.en), A.a.enKo ? h('p', { class:'rc-sub' }, A.a.enKo) : null,
+        h('div', {}, Voice.on() ? h('button', { class:'chip', html:iconLabel('vol', '들어 보기'), onclick:() => Voice.speak(A.a.en) }) : null, ' ',
+          h('button', { class:'chip', disabled:!!A.saved, onclick:() => saveAsk(A) }, A.saved === 'new' ? '복습에 담았어요 · 내일부터 나와요' : A.saved ? '이미 복습 카드에 있어요' : '+ 복습'))] : null) : null,
+    h('button', { class:'btn btn-primary btn-block', style:'margin-top:14px', onclick:() => closeSheet() }, '질문으로 돌아가기'),
+    h('p', { class:'meta' }, '휴대폰 키보드의 마이크로 말해서 물어봐도 돼요. 코치는 글자만 받아서 발음은 판단하지 못해요.')];
+}
 const scoreOf = (text, target) => Math.round(similarity(text, target) * 100) / 100;
+const fixedIt = (text, target, original) => { const sc = scoreOf(text, target); return sc >= 0.85 && (!original || !hasLatin(original) || sc > scoreOf(text, original)); };
+// The repeat still has the old mistake: as close to (or closer to) what the learner first said.
+const stillOld = (text, target, original) => !!original && hasLatin(original) && scoreOf(text, original) >= scoreOf(text, target);
 function checkRepeat(text, spoken) {
   if (!T || T.cur.kind !== 'correction' || T.cur.revealed === false) return;
   text = String(text || '').trim();
@@ -1881,7 +1991,7 @@ function checkSelfFix(text, spoken) {
   if (!T || T.cur.kind !== 'correction' || T.cur.revealed !== false) return;
   text = String(text || '').trim();
   if (!text) return;
-  const score = scoreOf(text, T.cur.corrected), ok = score >= 0.85;
+  const score = scoreOf(text, T.cur.corrected), ok = fixedIt(text, T.cur.corrected, T.cur.original);
   const last = T.turns[T.turns.length - 1];
   if (last) last.selfFix = { text, score, ok };
   addEcho(last, text, spoken, 'self');
@@ -2507,11 +2617,13 @@ function paintCard() {
     const sc = T.repeat.score;
     if (T.repeat.self) {
       put(C, h('p', { class:'rc-title good' }, sc === 1 ? '스스로 고쳤어요! 코치가 생각한 문장과 같아요.' : '스스로 고쳤어요! 코치 문장과 거의 같아요.'),
+        cur.category && CATEGORIES[cur.category] && !['other', 'korean', 'fragment'].includes(cur.category) ? h('p', { class:'rc-lbl' }, `고친 곳 · ${CATEGORIES[cur.category]}`) : null,
         sc < 1 ? h('p', { class:'rc-text' }, diffView(T.repeat.text, cur.corrected, 'b')) : null,
         cur.tip_ko || cur.tip_en ? h('p', { class:'rc-sub' }, cur.tip_ko || cur.tip_en) : null);
     } else {
-      put(C, h('p', { class:'rc-title' + (sc >= 0.85 ? ' good' : '') },
-        sc === 1 ? '완벽해요! 교정된 문장 그대로 말했어요.' : sc >= 0.85 ? '거의 그대로 말했어요. 표시한 단어만 확인해 보세요.'
+      const old = sc < 1 && stillOld(T.repeat.text, cur.corrected, cur.original);
+      put(C, h('p', { class:'rc-title' + (sc >= 0.85 && !old ? ' good' : '') },
+        sc === 1 ? '완벽해요! 교정된 문장 그대로 말했어요.' : old ? '고친 부분이 아직 처음 문장 그대로예요. 표시한 단어를 넣어 다시 말해 보세요.' : sc >= 0.85 ? '거의 그대로 말했어요. 표시한 단어만 확인해 보세요.'
           : sc >= 0.6 ? '거의 맞았어요. 표시한 단어를 확인해 보세요.' : '한 번 더 들어 보고 따라 해 볼까요?'));
       if (sc < 1) put(C, h('p', { class:'rc-sub' }, '표시한 단어가 빠졌거나 다르게 들렸어요'),
         h('p', { class:'rc-text' }, diffView(T.repeat.text, cur.corrected, 'b')));
@@ -2543,12 +2655,30 @@ function paintCard() {
     put(C, h('p', { class:'rc-lbl' }, cur.hintLabel || '힌트'), h('p', { class:'rc-text', lang:'en' }, cur.hint));
   } else if (P === 'await' && T.notice) {
     put(C, h('p', { class:'rc-sub' }, T.notice));
+  } else if (P === 'await' && !T.turns.length && T.mode === 'ai' && !T.goal) {
+    put(C, fixStyleRow());
   } else if (P === 'await' && T.goal && !T.turns.length) {
     put(C, h('p', { class:'rc-lbl' }, `오늘의 목표 · ${T.goal.ko}`), h('p', { class:'rc-text', lang:'en' }, T.goal.ex),
-      T.goal.focus && CATEGORIES[T.goal.focus] ? h('p', { class:'rc-sub' }, `${CATEGORIES[T.goal.focus]}도 함께 챙겨 봐요`) : null);
+      T.goal.focus && CATEGORIES[T.goal.focus] ? h('p', { class:'rc-sub' }, `${CATEGORIES[T.goal.focus]}도 함께 챙겨 봐요`) : null,
+      T.mode === 'ai' ? fixStyleRow() : null);
   } else show = false;
   C.hidden = !show;
   C.parentElement.classList.toggle('compact', show);
+}
+// How the learner wants to be corrected, chosen on the first question (hint first / right away / at the end).
+// It is the same as the two settings and stays as the default for later lessons.
+function fixStyleRow() {
+  const starter = T.level === 'starter', cur = T.flow ? 'end' : !starter && S.profile.selfFix ? 'self' : 'now';
+  const opts = [starter ? null : ['self', '힌트 먼저, 내가 고치기'], ['now', '바로 고쳐 주기'], ['end', '끝나고 모아서']].filter(Boolean);
+  return [h('p', { class:'rc-lbl', style:'margin-top:10px' }, '틀리면 어떻게 고쳐 줄까요?'),
+    h('div', { class:'chips pick', style:'justify-content:flex-start' }, opts.map(([k, l]) =>
+      h('button', { class:'chip' + (k === cur ? ' on' : ''), 'aria-pressed':String(k === cur), onclick:() => setFixStyle(k) }, l)))];
+}
+function setFixStyle(k) {
+  if (!T || T.turns.length) return;
+  T.flow = k === 'end';
+  setProfile(k === 'end' ? { flow:true } : { flow:false, ...(T.level === 'starter' ? {} : { selfFix:k === 'self' }) });
+  paintTalk();
 }
 function sideBtn(label, ic, onclick, disabled) {
   return h('button', { class:'side', onclick, disabled }, h('span', { class:'c', html:icon(ic) }), label);
@@ -2566,6 +2696,7 @@ function paintControls() {
     if (P === 'await') put(F, h('div', { class:'chips' },
       mode === 'text' && T.cur.hint ? h('button', { class:'chip', html:iconLabel('bulb', '힌트'), onclick:toggleHint }) : null,
       T.mode === 'ai' ? h('button', { class:'chip', onclick:askEasier }, '쉽게 다시 물어보기') : null,
+      T.mode === 'ai' ? h('button', { class:'chip', onclick:openAsk }, '코치에게 묻기') : null,
       mode === 'voice' ? h('button', { class:'chip' + (T.ansLang === 'ko' ? ' on' : ''), 'aria-pressed':String(T.ansLang === 'ko'),
         onclick:() => { T.ansLang = T.ansLang === 'ko' ? 'en' : 'ko'; R.ctlKey = ''; paintControls(); } },
         T.ansLang === 'ko' ? '한국어로 말하는 중' : '한국어로 말하기') : null));
@@ -2728,7 +2859,7 @@ function viewReport() {
         (t.correction.tip_en || t.correction.tip_ko) ? h('p', { class:'fb-tip' }, t.correction.tip_en || t.correction.tip_ko,
           t.correction.tip_en && t.correction.tip_ko ? h('span', {}, t.correction.tip_ko) : null) : null,
         t.selfFix && !t.selfFix.skipped ? h('p', { class:'fb-rep' }, `스스로 고치기 · ${t.selfFix.ok ? '혼자서 고쳤어요' : '코치 문장으로 확인했어요'}`) : null,
-        t.repeat && !(t.selfFix && t.selfFix.ok) ? h('p', { class:'fb-rep' }, `따라 말하기 · ${t.repeat.score === 1 ? '그대로 따라 했어요' : t.repeat.score >= 0.85 ? '거의 그대로 따라 했어요' : t.repeat.score >= 0.6 ? '거의 맞았어요' : '다시 연습해 보세요'}`) : null))) : null,
+        t.repeat && !(t.selfFix && t.selfFix.ok) ? h('p', { class:'fb-rep' }, `따라 말하기 · ${t.repeat.score === 1 ? '그대로 따라 했어요' : stillOld(t.repeat.text, t.correction.corrected, t.answer) ? '고친 부분은 처음 문장 그대로였어요' : t.repeat.score >= 0.85 ? '거의 그대로 따라 했어요' : t.repeat.score >= 0.6 ? '거의 맞았어요' : '다시 연습해 보세요'}`) : null))) : null,
       goods.length ? h('details', { class:'transcript' },
         h('summary', {}, `교정 없이 통과한 문장 ${goods.length}개`),
         h('ul', { class:'good-list' }, goods.map(t => h('li', {}, h('p', {}, t.answer, h('small', {}, t.q_en)), playBtn(t.answer))))) : null,
@@ -2808,9 +2939,9 @@ function noteToItem(sess, kind, i, x) {
   return newItem(sess.id, key, 'expr', x.note ? `${x.ko} · ${x.note}` : x.ko, x.en, x.ko, tip, sess.topicId);
 }
 function cardMix(sess) {
-  const n = { fix:0, x:0, v:0, i:0, p:0 }, pre = 'r' + sess.id + '_';
+  const n = { fix:0, x:0, v:0, i:0, p:0, q:0 }, pre = 'r' + sess.id + '_';
   S.review.filter(it => it.id.startsWith(pre)).forEach(it => { const k = (it.id.slice(pre.length).match(/^[a-z]*/) || [''])[0]; n[k in n ? k : 'fix']++; });
-  return [['교정 문장', n.fix], ['문장', n.x], ['단어', n.v], ['표현', n.i], ['패턴', n.p]].filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join(' · ');
+  return [['교정 문장', n.fix], ['문장', n.x], ['단어', n.v], ['표현', n.i], ['패턴', n.p], ['물어본 문장', n.q]].filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join(' · ');
 }
 // The stretched forms go to review together: "지난여름에 제주에 갔어요? (의문문)" → say it in English.
 function togglePatternCards(sess) {
@@ -3153,7 +3284,7 @@ function checkReview(text, spoken) {
   const it = rvItem();
   if (!text || !it) return;
   const score = scoreOf(text, it.target);
-  gradeReview(it, score >= 0.85, text, score);
+  gradeReview(it, fixedIt(text, it.target, it.kind === 'fix' ? it.cue : ''), text, score);
   paintReview();
   Voice.speak(it.target);
 }
@@ -3262,6 +3393,7 @@ function openSheet(title, bodyFn) {
 function paintSheet() { if (S.sheet) S.sheet.body.replaceChildren(...[].concat(S.sheet.bodyFn()).flat(Infinity).filter(Boolean)); }
 function closeSheet(silent) {
   if (!S.sheet) return;
+  if (S.askState) { askCtl?.abort(); askCtl = null; S.askState = null; }
   const opener = S.sheet.opener;
   S.sheet.el.remove(); S.sheet = null;
   if (silent || !opener) return;

@@ -321,7 +321,7 @@ details.transcript summary{cursor:pointer;min-height:46px;display:flex;align-ite
 .daily{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:20px;background:var(--hero);color:var(--hero-ink);box-shadow:inset 0 0 0 1px var(--hero-edge)}
 .daily .eyebrow{color:var(--hero-2)}
 .daily .btn-primary{background:var(--hero-ink);color:var(--hero)}
-/* learning calendar · season · trophies */
+/* learning calendar · chapters · trophies */
 .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .cal-wd{font-size:11.5px;font-weight:600;color:var(--muted);text-align:center;padding-bottom:2px}
 .cal-d{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:46px;min-width:0;border-radius:12px;border:1.5px solid transparent;color:var(--ink-2);font-size:14px}
@@ -350,10 +350,10 @@ button.cal-d{width:100%;cursor:pointer}
 .tro-link{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;font-size:14px;font-weight:600;color:var(--ink-2);border-top:1px solid var(--line);padding-top:10px}
 .tro-link>span:first-child{color:var(--accent-text);display:inline-flex}
 .tro-link .meta{margin-left:auto;display:inline-flex}
-.season-big{font-family:var(--f-display);font-size:26px;font-weight:800;line-height:1.1}
-.season-big small{font-size:15px;color:var(--muted);font-weight:500}
-.season .sub-h{font-size:12.5px;font-weight:700;color:var(--muted);margin-top:4px}
-.season .rec-row span:last-child{font-weight:500;font-size:13px}
+.chapter-big{font-family:var(--f-display);font-size:26px;font-weight:800;line-height:1.1}
+.chapter-big small{font-size:15px;color:var(--muted);font-weight:500}
+.chapter .sub-h{font-size:12.5px;font-weight:700;color:var(--muted);margin-top:4px}
+.chapter .rec-row span:last-child{font-weight:500;font-size:13px}
 .tro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .tro-t{display:flex;flex-direction:column;gap:3px;min-width:0;padding:12px;border-radius:14px;border:1px solid var(--line)}
 .tro-t b{font-size:14.5px}
@@ -1343,7 +1343,7 @@ function streak() {
    v review sentences answered · f self-fixes · x lessons with a retell · g daily goal (minutes) met · gs speaking goal met.
    A day with nothing done has no record: missed days are never marked. */
 const DAY_KEYS = { n:50, s:43200, t:21600000, r:3600000, v:2000, f:500, x:50 };
-const DAYLOG_CAP = 760, SEASON_LEN = 38;
+const DAYLOG_CAP = 760, CHAPTER_LEN = 30;
 const played = e => e.n > 0 || e.v > 0 || e.r > 0;
 function cleanDay(x) {
   if (!x || typeof x !== 'object' || !Number.isFinite(x.d)) return null;
@@ -1376,7 +1376,7 @@ function mergeOld(a, b) {
   for (const k of OLD_KEYS) c[k] = Math.max(a[k] || 0, b[k] || 0);
   return cleanOld(c);
 }
-// The oldest days beyond the cap are folded into totals, so seasons and trophies still count them.
+// The oldest days beyond the cap are folded into totals, so chapters and trophies still count them.
 function foldOld(log, old) {
   if (log.length <= DAYLOG_CAP) return { log, old };
   const o = {};
@@ -1440,18 +1440,18 @@ function careerTotals() {
 
 /* trophies: earned by things the learner did, with the rule shown; nothing is lost once earned */
 const TROPHIES = [
-  { id:'debut', ko:'데뷔전', how:'첫 수업을 마쳤어요' },
-  { id:'goal1', ko:'첫 골', how:'하루 목표 시간을 처음 채웠어요' },
-  { id:'fix1', ko:'역전골', how:'교정받은 문장을 처음 스스로 고쳤어요' },
-  { id:'hat', ko:'해트트릭', how:'하루에 수업, 이어 말하기, 복습을 모두 했어요' },
-  { id:'week', ko:'풀타임 출전', how:'한 주의 매치데이를 빠짐없이 채웠어요 (매치데이 3일 이상)' },
-  { id:'apps10', ko:'10경기 출전', how:'공부한 날 10일', need:10, of:'days' },
-  { id:'season', ko:'시즌 완주', how:`공부한 날 ${SEASON_LEN}일, 첫 시즌을 마쳤어요`, need:SEASON_LEN, of:'days' },
-  { id:'apps100', ko:'100경기 출전', how:'공부한 날 100일', need:100, of:'days' },
+  { id:'debut', ko:'첫 수업', how:'첫 수업을 마쳤어요' },
+  { id:'goal1', ko:'첫 목표 달성', how:'하루 목표 시간을 처음 채웠어요' },
+  { id:'fix1', ko:'첫 스스로 고치기', how:'교정받은 문장을 처음 스스로 고쳤어요' },
+  { id:'hat', ko:'알찬 하루', how:'하루에 수업, 이어 말하기, 복습을 모두 했어요' },
+  { id:'week', ko:'계획한 한 주', how:'한 주의 공부할 요일을 빠짐없이 채웠어요 (3일 이상 정했을 때)' },
+  { id:'apps10', ko:'10일 공부', how:'공부한 날 10일', need:10, of:'days' },
+  { id:'season', ko:'챕터 완주', how:`공부한 날 ${CHAPTER_LEN}일, 첫 챕터를 마쳤어요`, need:CHAPTER_LEN, of:'days' },   // id kept for saved profiles
+  { id:'apps100', ko:'100일 공부', how:'공부한 날 100일', need:100, of:'days' },
   { id:'talk30', ko:'말하기 30분', how:'직접 영어로 말한 시간을 모두 합해 30분', need:30 * 60000, of:'talk' },
   { id:'talk180', ko:'말하기 3시간', how:'직접 영어로 말한 시간을 모두 합해 3시간', need:3 * 3600000, of:'talk' },
   { id:'talk600', ko:'말하기 10시간', how:'직접 영어로 말한 시간을 모두 합해 10시간', need:10 * 3600000, of:'talk' },
-  { id:'fix10', ko:'역전의 명수', how:'스스로 고치기에 10번 성공했어요', need:10, of:'f' },
+  { id:'fix10', ko:'스스로 고치기 10번', how:'교정받은 문장을 스스로 10번 고쳤어요', need:10, of:'f' },
 ];
 const TROPHY_IDS = new Set(TROPHIES.map(t => t.id));
 function mergeTrophyMaps(a, b) {
@@ -2584,7 +2584,7 @@ function dailyCard(plan) {
     h('button', { class:'btn btn-primary btn-block', onclick:startDaily }, `오늘의 수업 시작 · 약 ${lessonMinutes(S.profile.lessonLen).min}분`),
     h('button', { class:'quick', onclick:() => startDaily(true) }, '바쁜 날엔 5분만 · ' + (n ? `복습 ${Math.min(3, n)} + 대화 ${Math.min(5, S.profile.lessonLen)}` : `대화 ${Math.min(5, S.profile.lessonLen)}문답`)));
 }
-// This week (Monday first) at a glance: days studied, matchdays still ahead, the season so far.
+// This week (Monday first) at a glance: days studied, planned days still ahead, the chapter so far.
 function calCard() {
   const today = startOfDay(Date.now()), w0 = weekStart(today), days = dayMap(), md = matchdays();
   const week = [0, 1, 2, 3, 4, 5, 6].map(i => addDays(w0, i));
@@ -2595,18 +2595,18 @@ function calCard() {
     h('div', { class:'sec-head' }, h('h2', {}, '학습 달력'), h('button', { class:'link', onclick:() => openHistory('cal') }, '달력 보기')),
     h('div', { class:'cal-grid', role:'img', 'aria-label':`이번 주 공부한 날 ${week.filter(d => days.has(d)).length}일` },
       week.map(d => dayCell(d, days.get(d), today, md, false))),
-    h('p', { class:'meta num' }, (md.length ? `이번 주 매치데이 ${mdDone}/${onMd.length}` : `이번 주 공부한 날 ${week.filter(d => days.has(d)).length}일`)
-      + (md.length && extra ? ` · 그 밖에 ${extra}일` : '') + ` · ${seasonLabel(c.days)}`),
+    h('p', { class:'meta num' }, (md.length ? `이번 주 계획한 요일 ${mdDone}/${onMd.length}` : `이번 주 공부한 날 ${week.filter(d => days.has(d)).length}일`)
+      + (md.length && extra ? ` · 그 밖에 ${extra}일` : '') + ` · ${chapterLabel(c.days)}`),
     h('button', { class:'tro-link', onclick:() => openHistory('trophies') }, h('span', { html:icon('cup', 18) }), `트로피 진열장 ${won}/${TROPHIES.length}`, h('span', { class:'meta', html:icon('chev', 16) })));
 }
-const seasonOf = days => ({ no:Math.floor(days / SEASON_LEN) + 1, at:days % SEASON_LEN });
-const seasonLabel = days => { const z = seasonOf(days); return days ? `시즌 ${z.no} · ${z.at}/${SEASON_LEN}경기` : '시즌 1 · 첫 경기 전'; };
-// One day in the calendar. Days studied are filled; a dot marks the daily goal met; an outline marks a matchday ahead.
+const chapterOf = days => ({ no:Math.floor(days / CHAPTER_LEN) + 1, at:days % CHAPTER_LEN });
+const chapterLabel = days => { const z = chapterOf(days); return days ? `챕터 ${z.no} · ${z.at}/${CHAPTER_LEN}일` : '챕터 1 · 시작 전'; };
+// One day in the calendar. Days studied are filled; a dot marks the daily goal met; an outline marks a planned day ahead.
 function dayCell(d, e, today, md, pickable) {
   const dt = new Date(d), isMd = md.includes(dt.getDay()) && d >= today && !e;
   const cls = 'cal-d' + (e ? ' on' : '') + (e && e.g ? ' goal' : '') + (isMd ? ' md' : '') + (d === today ? ' now' : '')
     + (d > today ? ' later' : '') + (pickable && S.calDay === d ? ' sel' : '');
-  const what = e ? (e.n ? `수업 ${e.n}번 ${Math.max(1, Math.round(e.s / 60))}분` : `복습 ${e.v}문장`) + (e.g ? ', 하루 목표 채움' : '') : isMd ? '매치데이' : '';
+  const what = e ? (e.n ? `수업 ${e.n}번 ${Math.max(1, Math.round(e.s / 60))}분` : `복습 ${e.v}문장`) + (e.g ? ', 하루 목표 채움' : '') : isMd ? '공부할 요일' : '';
   const label = `${dt.getMonth() + 1}월 ${dt.getDate()}일 ${WD[dt.getDay()]}요일` + (what ? `, ${what}` : '') + (d === today ? ', 오늘' : '');
   const kids = [h('span', { class:'cd-n num' }, pickable ? dt.getDate() : WD[dt.getDay()]),
     pickable ? (e ? h('span', { class:'cd-m num' }, e.n ? `${Math.max(1, Math.round(e.s / 60))}분` : '복습') : null) : h('span', { class:'cd-m num' }, dt.getDate())];
@@ -3391,8 +3391,8 @@ function calBlock() {
       '월화수목금토일'.split('').map(w => h('span', { class:'cal-wd', 'aria-hidden':'true' }, w)),
       Array.from({ length:(first.getDay() + 6) % 7 }, () => h('span', { 'aria-hidden':'true' })),
       ds.map(d => dayCell(d, days.get(d), today, md, true))),
-    h('p', { class:'cal-legend' }, h('span', {}, h('i', { class:'lg-on' }), '공부한 날'), h('span', {}, h('i', { class:'lg-goal' }), '골 · 하루 목표를 채운 날'),
-      md.length ? h('span', {}, h('i', { class:'lg-md' }), '앞으로의 매치데이') : null),
+    h('p', { class:'cal-legend' }, h('span', {}, h('i', { class:'lg-on' }), '공부한 날'), h('span', {}, h('i', { class:'lg-goal' }), '하루 목표를 채운 날'),
+      md.length ? h('span', {}, h('i', { class:'lg-md' }), '공부하기로 한 날') : null),
     h('p', { class:'meta num' }, totals),
     S.calDay ? dayDetail(S.calDay, days.get(S.calDay)) : h('p', { class:'meta' }, '날짜를 누르면 그날 한 수업과 복습을 볼 수 있어요.'));
 }
@@ -3411,30 +3411,30 @@ function dayDetail(d, e) {
     list.length ? h('div', { class:'hist' }, list.map(histRow)) : null,
     e.n > list.length ? h('p', { class:'meta' }, list.length ? '오래된 수업은 리포트 없이 숫자만 남아 있어요.' : '이 날의 리포트는 오래돼서 숫자만 남아 있어요.') : null);
 }
-// A season is 38 days studied, like the 38 matches of a league season. Days off are simply not counted.
-function seasonCard() {
-  const log = S.profile.dayLog || [], old = S.profile.dayOld, off = old ? old.days : 0, c = careerTotals(), z = seasonOf(c.days);
+// A chapter is 30 days studied. Days off are simply not counted, so it never breaks like a streak.
+function chapterCard() {
+  const log = S.profile.dayLog || [], old = S.profile.dayOld, off = old ? old.days : 0, c = careerTotals(), z = chapterOf(c.days);
   const groups = [];
-  log.forEach((e, i) => { const k = Math.floor((off + i) / SEASON_LEN); (groups[k] = groups[k] || []).push(e); });
+  log.forEach((e, i) => { const k = Math.floor((off + i) / CHAPTER_LEN); (groups[k] = groups[k] || []).push(e); });
   const stats = es => { const sum = k => es.reduce((n, e) => n + e[k], 0); return [`수업 ${sum('n')}번`, sum('s') ? fmtMin(sum('s')) : '',
     sum('t') + sum('r') ? `말한 시간 ${fmtDur(sum('t') + sum('r'))}` : '', es.some(e => e.g) ? `하루 목표 채운 날 ${es.filter(e => e.g).length}일` : ''].filter(Boolean).join(' · '); };
   const cur = groups[z.no - 1] || [], done = groups.slice(0, z.no - 1).map((es, i) => ({ no:i + 1, es })).filter(x => x.es && x.es.length).reverse();
-  return h('section', { class:'card season', id:'season', 'aria-label':'시즌' },
-    h('h2', {}, `시즌 ${z.no}`),
-    c.days ? [h('p', { class:'season-big num' }, `${z.at}`, h('small', {}, ` / ${SEASON_LEN}경기`)),
-      h('div', { class:'talk-bar', role:'img', 'aria-label':`시즌 ${z.no} 진행 ${z.at}/${SEASON_LEN}경기` }, h('i', { style:`width:${Math.round(z.at / SEASON_LEN * 100)}%` }))]
-      : h('p', { class:'season-big' }, '첫 경기 전'),
-    h('p', { class:'meta' }, `공부한 날 ${SEASON_LEN}일이 한 시즌이에요. 쉰 날은 세지 않고 공부한 날만 쌓여요.`),
-    cur.length ? h('p', { class:'meta num' }, '이번 시즌 · ' + stats(cur)) : null,
-    done.length ? [h('p', { class:'sub-h' }, '지난 시즌'), done.map(x => h('div', { class:'rec-row' },
-      h('span', {}, `시즌 ${x.no}` + (x.es.length < SEASON_LEN ? '' : ` · ${fmtDate(x.es[0].d)} – ${fmtDate(x.es[x.es.length - 1].d)}`)),
+  return h('section', { class:'card chapter', id:'chapter', 'aria-label':'챕터' },
+    h('h2', {}, `챕터 ${z.no}`),
+    c.days ? [h('p', { class:'chapter-big num' }, `${z.at}`, h('small', {}, ` / ${CHAPTER_LEN}일`)),
+      h('div', { class:'talk-bar', role:'img', 'aria-label':`챕터 ${z.no} 진행 ${z.at}/${CHAPTER_LEN}일` }, h('i', { style:`width:${Math.round(z.at / CHAPTER_LEN * 100)}%` }))]
+      : h('p', { class:'chapter-big' }, '시작 전'),
+    h('p', { class:'meta' }, `공부한 날 ${CHAPTER_LEN}일이 한 챕터예요. 쉰 날은 세지 않고 공부한 날만 쌓여요.`),
+    cur.length ? h('p', { class:'meta num' }, '이번 챕터 · ' + stats(cur)) : null,
+    done.length ? [h('p', { class:'sub-h' }, '지난 챕터'), done.map(x => h('div', { class:'rec-row' },
+      h('span', {}, `챕터 ${x.no}` + (x.es.length < CHAPTER_LEN ? '' : ` · ${fmtDate(x.es[0].d)} – ${fmtDate(x.es[x.es.length - 1].d)}`)),
       h('span', { class:'num' }, stats(x.es))))] : null);
 }
 function trophyCard() {
   const got = S.profile.trophies || {}, c = careerTotals(), md = matchdays();
-  const have = TROPHIES.filter(t => got[t.id]).length, seasons = Math.floor(c.days / SEASON_LEN);
+  const have = TROPHIES.filter(t => got[t.id]).length, chapters = Math.floor(c.days / CHAPTER_LEN);
   const progress = t => {
-    if (!t.need) return t.id === 'week' && md.length < 3 ? '매치데이를 3일 이상 정하면 받을 수 있어요' : '아직이에요';
+    if (!t.need) return t.id === 'week' && md.length < 3 ? '공부할 요일을 3일 이상 정하면 받을 수 있어요' : '아직이에요';
     const cur = t.of === 'days' ? c.days : t.of === 'talk' ? c.talk : c.f;
     if (!cur) return t.of === 'talk' ? '마이크로 말한 시간이 쌓여요' : '아직이에요';
     return t.of === 'talk' ? `${fmtDur(cur)} / ${fmtDur(t.need)}` : `${cur}/${t.need}`;
@@ -3446,7 +3446,7 @@ function trophyCard() {
       const at = got[t.id];
       return h('div', { class:'tro-t' + (at ? ' won' : ' lock') },
         h('span', { class:'tro-ic', html:icon('cup', 22) }),
-        h('b', {}, t.ko, t.id === 'season' && seasons > 1 ? h('small', { class:'num' }, ` ×${seasons}`) : null),
+        h('b', {}, t.ko, t.id === 'season' && chapters > 1 ? h('small', { class:'num' }, ` ×${chapters}`) : null),
         h('span', {}, t.how),
         h('span', { class:'tro-st num' }, at ? `${fmtDate(at)}에 받음` : progress(t)));
     })));
@@ -3463,7 +3463,7 @@ function viewHistory() {
     topbar('학습 기록', () => go('home')),
     h('div', { class:'scroll' },
       calBlock(),
-      seasonCard(),
+      chapterCard(),
       trophyCard(),
       h('div', { class:'sec-head', id:'all' }, h('h2', { class:'sec-title' }, '수업 리포트')),
       h('p', { class:'meta num' }, `수업 ${S.sessions.length}번 · 총 ${Math.round(total / 60)}분 · ${streak() ? streak() + '일 연속' : '오늘 아직 수업 전'}`),
@@ -3800,7 +3800,7 @@ function openSettings() {
         h('p', { class:'meta' }, [5, 8, 12].map(v => `${v}문답 약 ${lessonMinutes(v).min}분`).join(' · ') + (lessonMinutes(8).own ? ' · 내 지난 수업 기준' : ' · 복습과 이어 말하기 포함, 대략'))),
       h('div', { class:'grp' }, h('h3', {}, '하루 목표'), seg('goalMin', [10, 15, 20, 30], P.goalMin, v => `${v}분`, v => setProfile({ goalMin:v })),
         h('p', { class:'meta' }, `그중 직접 영어로 말하는 목표는 약 ${fmtDur(speakGoalMs(P.level, P.goalMin))} 정도예요. 길게 가끔보다 짧게 자주 하는 편이 오래 남아요.`)),
-      h('div', { class:'grp' }, h('h3', {}, '학습 달력 · 매치데이'),
+      h('div', { class:'grp' }, h('h3', {}, '학습 달력 · 공부할 요일'),
         h('div', { class:'chips pick', role:'group', 'aria-label':'공부할 요일', style:'justify-content:flex-start' }, [1, 2, 3, 4, 5, 6, 0].map(w =>
           h('button', { class:'chip' + (matchdays().includes(w) ? ' on' : ''), 'aria-pressed':String(matchdays().includes(w)),
             onclick:() => setProfile({ matchdays:matchdays().includes(w) ? matchdays().filter(x => x !== w) : [...matchdays(), w].sort() }) }, WD[w]))),

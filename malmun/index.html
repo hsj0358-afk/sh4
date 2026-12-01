@@ -88,6 +88,9 @@ ul{padding:0;list-style:none}
 .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .link{color:var(--coach);font-size:14px;font-weight:600;min-height:36px}
 .link.quiet{color:var(--muted);font-weight:500;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.mis-row{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px}
+.heard-note{font-size:12.5px;color:var(--muted);text-align:center;margin:-2px 0 2px}
+.tr .tr-heard{display:block;font-size:12px;color:var(--muted)}
 .note{background:var(--surface-2);border-radius:14px;padding:12px 14px;font-size:13.5px;color:var(--ink-2)}
 .note b{color:var(--ink)}
 
@@ -781,7 +784,7 @@ function lcsTable(A, B) {
   return dp;
 }
 function diffWords(aText, bText) {
-  const a = tokens(aText), b = tokens(bText), A = a.map(nk), B = b.map(nk), dp = lcsTable(A, B), ops = [];
+  const a = tokens(aText), b = tokens(bText), A = a.map(nk), B = b.map(nk), dp = lcsTable(A, B), ops = [];   // spelling, as written
   let i = 0, j = 0;
   while (i < a.length && j < b.length) {
     if (A[i] && A[i] === B[j]) { ops.push({ t: 'eq', a: a[i], b: b[j] }); i++; j++; }
@@ -807,8 +810,36 @@ function diffView(aText, bText, side) {
   }
   return frag;
 }
+// Dictation writes the same sounds in different ways (I'm / I am, 3 / three, their / there). Scoring
+// compares what was said, so both sides are written one way first. Words that sound the same are made
+// equal on purpose: speech recognition cannot hear the difference, so it must not decide a pass.
+const CONTRACT = { "i'm":'i am', "you're":'you are', "we're":'we are', "they're":'they are', "he's":'he is', "she's":'she is',
+  "it's":'it is', "that's":'that is', "there's":'there is', "what's":'what is', "where's":'where is', "who's":'who is', "let's":'let us',
+  "i've":'i have', "you've":'you have', "we've":'we have', "they've":'they have', "i'll":'i will', "you'll":'you will',
+  "we'll":'we will', "they'll":'they will', "he'll":'he will', "she'll":'she will', "it'll":'it will', "i'd":'i would',
+  "you'd":'you would', "we'd":'we would', "they'd":'they would', "he'd":'he would', "she'd":'she would',
+  "don't":'do not', "doesn't":'does not', "didn't":'did not', "isn't":'is not', "aren't":'are not', "wasn't":'was not',
+  "weren't":'were not', "haven't":'have not', "hasn't":'has not', "hadn't":'had not', "won't":'will not', "wouldn't":'would not',
+  "can't":'can not', cannot:'can not', "couldn't":'could not', "shouldn't":'should not', "mustn't":'must not',
+  gonna:'going to', wanna:'want to', ok:'okay' };
+const SOUND = { their:'there', too:'to', two:'to', its:'it is', your:'you are', four:'for', buy:'by', bye:'by', hear:'here',
+  know:'no', write:'right', sea:'see', wear:'where', whether:'weather', won:'one', eight:'ate', hole:'whole', meat:'meet',
+  weak:'week', knew:'new', flour:'flower', piece:'peace', tail:'tale', mail:'male', sale:'sail', son:'sun', red:'read', blew:'blue' };
+const NUM_W = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ');
+const TENS_W = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+const numWords = n => n < 20 ? NUM_W[n] : TENS_W[Math.floor(n / 10)] + (n % 10 ? ' ' + NUM_W[n % 10] : '');
+function spokenKeys(text) {
+  const out = [];
+  for (const raw of String(text || '').replace(/[-‐–—/]/g, ' ').split(/\s+/)) {
+    let w = nk(raw);
+    if (!w) continue;
+    if (/^\d+$/.test(w) && +w < 100) w = numWords(+w);
+    for (const x of (CONTRACT[w] || w).split(' ')) out.push(...(SOUND[x] || x).split(' '));
+  }
+  return out;
+}
 function similarity(x, y) {
-  const A = tokens(x).map(nk).filter(Boolean), B = tokens(y).map(nk).filter(Boolean);
+  const A = spokenKeys(x), B = spokenKeys(y);
   if (!A.length || !B.length) return 0;
   return (2 * lcsTable(A, B)[0][0]) / (A.length + B.length);
 }
@@ -1719,10 +1750,12 @@ Your current question to the learner: "${T.cur.q_en}"
 The learner tapped "ask me more easily": they did not understand your current question.
 Reply with only this JSON object:
 {"correction": null, "reaction_en": "one short reassuring sentence", "reaction_ko": "the same in natural Korean", "question_en": "the same question again in much simpler, shorter English", "question_ko": "a natural Korean translation", "hint_en": "the first 4-8 words of a possible answer, ending with ..."}`;
-  return head + `The learner answered (spoken and transcribed by speech recognition, or typed): "${turn.answer}"
+  const spoken = turn.via === 'voice' && hasLatin(turn.answer) && T.ansLang !== 'ko';
+  return head + `The learner answered (${spoken ? 'spoken and written down by speech recognition' : 'typed, or spoken and transcribed by speech recognition'}): "${turn.answer}"
 ${isLast ? "This is the learner's last answer in this lesson.\n" : ''}
 Do the following:
-1. correction: If the answer has a grammar mistake, a wrong or unnatural word, is in Korean, or is only a few words or a fragment, write ONE corrected, natural English version (one or two short sentences) that keeps the learner's own meaning and fits their level. Change only what is needed. Ignore capitalization, punctuation and small speech-recognition slips. If the answer is already correct and natural, use null.
+${spoken ? `0. heard: speech recognition sometimes writes a different word that sounds alike (e.g. "fill" for "feel", "sheep" for "ship" when they talk about boats, "work" for "walk" in "I work to the station") or splits or joins words. If a word in the answer is clearly such a slip - it sounds like another word and makes no sense here - write the whole answer again with only those words replaced. Otherwise "". Never use heard to improve their English: keep their verb forms and tense, a/an/the, prepositions, plural endings and word order exactly as written; those belong in correction. Base the correction, reaction and question on the heard version.
+` : ''}1. correction: If the answer has a grammar mistake, a wrong or unnatural word, is in Korean, or is only a few words or a fragment, write ONE corrected, natural English version (one or two short sentences) that keeps the learner's own meaning and fits their level. Change only what is needed. Ignore capitalization, punctuation and small speech-recognition slips. If the answer is already correct and natural, use null.
    With a correction also give: category (the single main issue, one of: ${Object.keys(CATEGORIES).join(', ')}), hint_ko (a short Korean hint that points to what to fix WITHOUT giving the corrected words, e.g. "동사의 시제를 다시 볼까요?"), and corrected_ko (a natural Korean translation of the corrected sentence).
 2. reaction: one short, warm, specific sentence about what they said, in your own voice. Use only what they actually said; do not add details they did not mention. Do not repeat the correction.
 3. ${isLast ? 'question: instead of a new question, one or two short sentences that close the lesson warmly and say their report is ready.' : 'question: exactly one new question that follows naturally from their answer and stays on the topic. Keep it short for their level.' + (T.level !== 'starter' ? ` If their answer was short (fewer than ${MIN_WORDS[T.level] || 6} English words), make the question a follow-up on what they just said that invites one more detail, such as why, how or an example.` : '')}
@@ -1730,7 +1763,42 @@ Do the following:
 Write every Korean field in natural, friendly Korean (해요체), not word for word.
 
 Reply with only this JSON object:
-{"correction": null or {"corrected": "...", "corrected_ko": "...", "category": "...", "hint_ko": "...", "tip_en": "why, in one short sentence", "tip_ko": "the same tip in Korean"}, "reaction_en": "...", "reaction_ko": "...", "question_en": "...", "question_ko": "...", "hint_en": "..."}`;
+{${spoken ? '"heard": "" or the answer with the misheard words replaced, ' : ''}"correction": null or {"corrected": "...", "corrected_ko": "...", "category": "...", "hint_ko": "...", "tip_en": "why, in one short sentence", "tip_ko": "the same tip in Korean"}, "reaction_en": "...", "reaction_ko": "...", "question_en": "...", "question_ko": "...", "hint_en": "..."}`;
+}
+// Speech recognition sometimes writes a different word that sounds alike ("bitch" for "beach"). The coach
+// may give back the answer with only such words replaced ("heard"). It is checked here so it can never fix
+// the learner's English: no small grammar words, no word endings (go/goes, car/cars), no other forms of a
+// verb (go/went), and only a few words. Anything else is dropped and the transcript stays as it was.
+const GRAMMAR_WORDS = new Set(('a an the to of in on at for with from by about into onto over under up down off out is am are was were be been being '
+  + 'do does did have has had will would can could should may might must shall not no i you he she it we they me him her us them my your his '
+  + 'its our their this that these those and or but so if than then as some any much many more most').split(' '));
+const VERB_FORMS = ('go went gone|come came|see saw seen|eat ate eaten|take took taken|make made|get got gotten|give gave given|buy bought|'
+  + 'bring brought|think thought|teach taught|catch caught|feel felt|keep kept|leave left|meet met|sleep slept|spend spent|send sent|tell told|'
+  + 'say said|pay paid|find found|run ran|swim swam|drink drank|sing sang|begin began begun|write wrote written|speak spoke spoken|'
+  + 'break broke broken|choose chose chosen|drive drove driven|ride rode ridden|know knew known|grow grew grown|fly flew flown|draw drew drawn|'
+  + 'wear wore worn|win won|sit sat|stand stood|understand understood|lose lost|hear heard|fall fell fallen|forget forgot forgotten|'
+  + 'build built|sell sold|hold held|lead led|feed fed|wake woke woken|hide hid hidden|bite bit bitten|shake shook shaken|steal stole stolen').split('|');
+const VERB_OF = new Map(VERB_FORMS.flatMap((g, i) => g.split(' ').map(w => [w, i])));
+function heardFix(answer, heard) {
+  heard = str(heard);
+  if (!heard || !hasLatin(heard) || englishWords(answer) < 2) return '';
+  const ops = diffWords(answer, heard), dels = ops.filter(o => o.t === 'del').map(o => nk(o.a)).filter(Boolean),
+    ins = ops.filter(o => o.t === 'ins').map(o => nk(o.b)).filter(Boolean);
+  if (!dels.length && !ins.length) return '';
+  const n = tokens(answer).length;
+  if (dels.length > Math.max(2, Math.ceil(n * 0.25)) || Math.abs(dels.length - ins.length) > 1) return '';
+  if ([...dels, ...ins].some(w => GRAMMAR_WORDS.has(w))) return '';
+  for (const d of dels) for (const w of ins) {
+    if (d.startsWith(w) || w.startsWith(d)) return '';
+    if (VERB_OF.has(d) && VERB_OF.get(d) === VERB_OF.get(w)) return '';
+  }
+  return heard;
+}
+// "‘bitch’ → ‘beach’" for a turn whose transcript the coach read back differently.
+function heardNote(t) {
+  if (!t || !t.heardFrom) return '';
+  const ops = diffWords(t.heardFrom, t.answer), d = ops.filter(o => o.t === 'del').map(o => o.a).join(' '), i = ops.filter(o => o.t === 'ins').map(o => o.b).join(' ');
+  return d || i ? `받아쓰기가 ‘${d || '—'}’(으)로 적은 걸 ‘${i || '—'}’(으)로 고쳐 들었어요` : '';
 }
 async function askTurn(turn, isLast, easier) {
   await S.capsReady;
@@ -1741,13 +1809,15 @@ async function askTurn(turn, isLast, easier) {
   const r = await sample.json(turnPrompt(turn, isLast, easier), { modelTier:'quick', cache:false, signal:ctl.signal });
   if (!r || typeof r !== 'object') throw { code:'invalid_json' };
   let correction = null;
+  const heard = !easier && turn.via === 'voice' && T.ansLang !== 'ko' ? heardFix(turn.answer, r.heard) : '';
+  const said = heard || turn.answer;
   if (!easier && r.correction && typeof r.correction === 'object' && str(r.correction.corrected)) {
     const c = r.correction, cat = str(c.category);
     correction = { corrected:str(c.corrected), corrected_ko:str(c.corrected_ko), category:CATEGORIES[cat] ? cat : 'other',
       hint_ko:str(c.hint_ko), tip_en:str(c.tip_en), tip_ko:str(c.tip_ko) };
-    if (hasLatin(turn.answer) && tokens(correction.corrected).map(nk).join(' ') === tokens(turn.answer).map(nk).join(' ')) correction = null;
+    if (hasLatin(said) && tokens(correction.corrected).map(nk).join(' ') === tokens(said).map(nk).join(' ')) correction = null;
   }
-  const out = { correction, reaction_en:str(r.reaction_en), reaction_ko:str(r.reaction_ko),
+  const out = { heard, correction, reaction_en:str(r.reaction_en), reaction_ko:str(r.reaction_ko),
     question_en:str(r.question_en), question_ko:str(r.question_ko), hint_en:str(r.hint_en) };
   if (!out.question_en) throw { code:'invalid_json' };
   return out;
@@ -1946,7 +2016,7 @@ function endPaused(silent) {
 
 function newTurn(answer, via) {
   return { q_en:T.cur.q_en, q_ko:T.cur.q_ko || '', answer, via:via === 'voice' ? 'voice' : 'text', help:{ hint:!!(T.qHelp && T.qHelp.hint), easier:(T.qHelp && T.qHelp.easier) || 0 }, correction:null, reaction_en:'', reaction_ko:'', repeat:null, selfFix:null,
-    model:T.cur.model || null, hint:T.cur.model ? null : (T.cur.hint || null), speech:via === 'voice' ? speechOf(answer) : null };
+    model:T.cur.model || null, hint:T.cur.model ? null : (T.cur.hint || null), speech:via === 'voice' ? speechOf(answer) : (T.carrySpeech || null) };
 }
 // Speaking time of a spoken answer. A one-word reply is still speech, so short answers count; but a
 // short burst is timed up to the tap, so the silence before a slow tap is cut off (at most 1.5 s a word).
@@ -1966,6 +2036,7 @@ async function submitAnswer(text, via) {
   if (!text || !['await', 'listening', 'error'].includes(T.phase)) return;
   Voice.stop();
   const turn = newTurn(text, via);
+  T.carrySpeech = null;
   T.qHelp = { hint:false, easier:0 };
   T.draft = ''; T.showHint = false; T.error = null; T.notice = '';
   const isLast = T.turns.length + 1 >= T.target;
@@ -1988,6 +2059,7 @@ async function submitAnswer(text, via) {
 // Self-repair first (prompt, then the answer if needed) for learners past the starter level.
 const wantsSelfFix = (turn, c) => S.profile.selfFix && T.level !== 'starter' && hasLatin(turn.answer) && !['korean', 'fragment'].includes(c.category);
 function applyTurn(turn, r, isLast) {
+  if (r.heard && r.heard !== turn.answer) { turn.heardFrom = turn.answer; turn.answer = r.heard; }
   turn.correction = r.correction; turn.reaction_en = r.reaction_en; turn.reaction_ko = r.reaction_ko; turn.checked = true;
   T.turns.push(turn); T.pending = null;
   T.next = { kind:isLast ? 'closing' : 'question', pre_en:r.reaction_en, pre_ko:r.reaction_ko, q_en:r.question_en, q_ko:r.question_ko,
@@ -1998,6 +2070,7 @@ function applyTurn(turn, r, isLast) {
     T.held = (T.held || 0) + 1;
     if (T.held === 1) T.notice = '흐름 우선 · 고칠 점은 리포트에 모아 둘게요.';
     advance();
+    if (turn.heardFrom) { T.notice = [T.notice, heardNote(turn) + '.'].filter(Boolean).join(' '); paintTalk(); }
     return;
   }
   if (turn.correction) {
@@ -2008,7 +2081,10 @@ function applyTurn(turn, r, isLast) {
     T.phase = self ? 'selffix' : 'correction'; T.repeat = null; T.repeatDraft = ''; T.selfMiss = null;
     paintTalk();
     Voice.speak(lineEn(T.cur));
-  } else advance();
+  } else {
+    advance();
+    if (turn.heardFrom) { T.notice = heardNote(turn) + '.'; paintTalk(); }
+  }
 }
 function advance() {
   if (!T || !T.next) return;
@@ -2240,16 +2316,21 @@ function canMisheard() {
   if (T.phase === 'model') return true;
   return (T.phase === 'selffix' || T.phase === 'correction') && T.cur.kind === 'correction' && !!T.asked;
 }
-function misheard() {
+// edit: put the written-down answer in the text box to fix it by hand (speaking time stays).
+function misheard(edit) {
   if (!canMisheard()) return;
   Mic.cancel(); Voice.stop();
-  T.turns.pop();
+  const gone = T.turns.pop();
   if (T.cur.kind === 'correction') T.cur = T.asked;
   T.asked = null; T.next = null; T.repeat = null; T.repeatDraft = ''; T.selfMiss = null; T.lastAnswer = false;
-  T.draft = ''; T.showHint = false; T.phase = 'await';
+  T.showHint = false; T.phase = 'await';
+  T.draft = edit ? (gone.answer || '') : '';   // as the coach read it, slips already put right
+  T.carrySpeech = edit ? gone.speech || null : null;
+  T.notice = edit ? '잘못 적힌 단어를 고쳐서 보내 주세요. 말한 시간은 그대로 남아요.' : '';
+  if (edit) T.input = 'text';
   paintTalk();
-  toast('잘못 들은 대답을 지웠어요. 같은 질문에 다시 대답해 보세요.');
-  Voice.speak(T.cur.q_en);
+  if (edit) requestAnimationFrame(() => { const ta = $('#answer'); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } });
+  else { toast('잘못 들은 대답을 지웠어요. 같은 질문에 다시 대답해 보세요.'); Voice.speak(T.cur.q_en); }
 }
 
 /* mic orb */
@@ -2420,7 +2501,7 @@ function finishLesson(silent) {
     plan:T.plan ? { daily:!!T.plan.daily, quick:!!T.plan.quick, rung:T.plan.rung || '', focus:T.plan.focus || '' } : null,
     startedAt:T.startedAt, endedAt:end, durationSec:Math.round(elapsed() / 1000),
     turns:T.turns.map(t => ({ q_en:t.q_en, q_ko:t.q_ko, answer:t.answer, correction:t.correction, reaction_en:t.reaction_en,
-      reaction_ko:t.reaction_ko, repeat:t.repeat, selfFix:t.selfFix || null, model:t.model, via:t.via || 'text', help:t.help || null, checked:!!t.checked, speech:t.speech || null, echo:Array.isArray(t.echo) && t.echo.length ? t.echo : null })),
+      reaction_ko:t.reaction_ko, repeat:t.repeat, selfFix:t.selfFix || null, model:t.model, via:t.via || 'text', help:t.help || null, checked:!!t.checked, speech:t.speech || null, echo:Array.isArray(t.echo) && t.echo.length ? t.echo : null, heardFrom:t.heardFrom || null })),
     retell:T.retell && T.retell.rounds.length ? { limits:T.retell.limits, rounds:T.retell.rounds } : null, flow:!!T.flow,
     summary:null, summaryState:(T.mode === 'ai' && T.turns.length) ? 'pending' : 'none' };
   T = null; R = null;
@@ -2745,7 +2826,10 @@ function viewTalk() {
       R.ava = h('div', { class:'ava-wrap ava-live', html:avatarSVG(c) }),
       R.cap = h('p', { class:'stage-cap', 'aria-live':'polite' }),
       R.bubble = h('div', { class:'bubble', hidden:true }),
-      R.mis = h('button', { class:'link quiet', hidden:true, onclick:misheard }, '잘못 들었어요 · 다시 말하기'),
+      R.heard = h('p', { class:'heard-note', hidden:true }),
+      R.mis = h('div', { class:'mis-row', hidden:true },
+        h('button', { class:'link quiet', onclick:() => misheard(false) }, '잘못 들었어요 · 다시 말하기'),
+        h('button', { class:'link quiet', onclick:() => misheard(true) }, '글자로 고치기')),
       R.card = h('div', { class:'rcard', hidden:true })),
     R.ctl = h('footer', { class:'controls' }));
 }
@@ -2839,6 +2923,8 @@ function paintBubble() {
   else show = false;
   B.hidden = !show;
   R.mis.hidden = !(show && canMisheard());
+  const last = T.turns[T.turns.length - 1], note = show && ['selffix', 'correction', 'model'].includes(P) ? heardNote(last) : '';
+  R.heard.textContent = note; R.heard.hidden = !note;
 }
 function paintCard() {
   const C = R.card, P = T.phase, cur = T.cur;
@@ -3115,7 +3201,8 @@ function viewReport() {
         h('ul', { class:'expr' }, sess.summary.expressions.map(x => h('li', {}, h('p', {}, x.en, x.ko ? h('small', {}, x.ko) : null), playBtn(x.en))))) : null,
       sess.turns.length ? h('details', { class:'transcript' },
         h('summary', {}, '전체 대화 보기'),
-        h('div', { class:'tr' }, sess.turns.map(t => [h('p', { class:'tr-c' }, t.q_en), h('p', { class:'tr-u' }, t.answer)]))) : null,
+        h('div', { class:'tr' }, sess.turns.map(t => [h('p', { class:'tr-c' }, t.q_en), h('p', { class:'tr-u' }, t.answer,
+          t.heardFrom ? h('small', { class:'tr-heard' }, '받아쓰기 원문: ' + t.heardFrom) : null)]))) : null,
       h('div', { class:'btn-col' },
         h('button', { class:'btn btn-primary btn-block', onclick:() => startLesson(sess.topicId, sess.coachId) }, `${tp.ko} 다시 연습하기`),
         h('button', { class:'btn btn-ghost btn-block', onclick:() => go('home') }, '홈으로'),

@@ -507,35 +507,35 @@ const LEVELS = [
 ];
 
 const COACHES = [
-  { id:'lumi', name:'Lumi', ko:'루미', subj:'루미가', kind:'mascot', voice:'airy', lang:'en-US', rate:0.95, pitch:1.25, rec:'starter',
+  { id:'lumi', name:'Lumi', ko:'루미', subj:'루미가', kind:'mascot', gender:'f', voice:'airy', lang:'en-US', rate:0.95, pitch:1.25, rec:'starter',
     tags:['#왕초보전용','#천천히','#한국어대답OK'],
     lines:['영어가 처음이어도 괜찮아요. 아주 쉬운 질문부터 시작해요','한국어나 단어로 답해도 짧은 영어 문장으로 바꿔 줘요','짧게, 천천히 말하는 습관을 만들어요'],
     hello:"Hi! I'm Lumi. Let's speak English together, slowly and easily.",
     greet:["Hi! I'm Lumi.","안녕하세요! 저는 루미예요.","Let's talk about {t}. Slow and easy!","오늘은 {t} 이야기를 천천히 해 봐요!"],
     persona:'You are Lumi, a cheerful, very patient mascot coach made for absolute beginners. You use very short, simple sentences and plenty of encouragement. Korean or one-word answers are welcome; you gently turn them into a short English sentence.',
     look:{bg:'#D5ECFF', body:'#FFC93C'} },
-  { id:'hannah', name:'Hannah Brooks', ko:'해나', subj:'해나가', voice:'buttery', lang:'en-US', rate:1, pitch:1.1, rec:'basic',
+  { id:'hannah', name:'Hannah Brooks', ko:'해나', subj:'해나가', gender:'f', voice:'buttery', lang:'en-US', rate:1, pitch:1.1, rec:'basic',
     tags:['#밝은에너지','#자신감코치','#초보환영'],
     lines:['틀려도 괜찮아요, 일단 말해 보는 게 먼저예요','단어만 말해도 완전한 문장으로 바꿔서 알려 줘요','일상 대화로 입을 여는 데 집중해요'],
     hello:"Hi, I'm Hannah! Don't worry about mistakes. Just start talking, and I'll help you.",
     greet:["Hi, I'm Hannah!","안녕하세요, 해나예요!","Today let's chat about {t}.","오늘은 {t}에 대해 이야기해 봐요."],
     persona:'You are Hannah Brooks, a bright, upbeat American coach who helps nervous beginners gain confidence. You praise effort, keep things light, and always turn fragments into full sentences.',
     look:{bg:'#FFE0D0', skin:'#F3CBA8', hair:'#A86E36', shirt:'#FF7E5F', style:'long'} },
-  { id:'olivia', name:'Olivia Grant', ko:'올리비아', subj:'올리비아가', voice:'glassy', lang:'en-US', rate:1, pitch:1, rec:'inter',
+  { id:'olivia', name:'Olivia Grant', ko:'올리비아', subj:'올리비아가', gender:'f', voice:'glassy', lang:'en-US', rate:1, pitch:1, rec:'inter',
     tags:['#비즈니스영어','#면접대비','#설득력'],
     lines:['면접, 회의, 발표에서 바로 쓰는 표현을 익혀요','짧고 명확하게 말하는 법을 코칭해요','상황에 맞게 격식 있는 표현으로 다듬어 줘요'],
     hello:"Hello, I'm Olivia. Let's work on speaking clearly and confidently at work.",
     greet:["Hello, I'm Olivia.","안녕하세요, 올리비아입니다.","Today we'll practice talking about {t}.","오늘은 {t}에 대해 말하는 연습을 해 볼게요."],
     persona:'You are Olivia Grant, a poised, professional coach for business English, interviews and presentations. You are warm but direct, and you favor clear, concise, polite phrasing.',
     look:{bg:'#DCE5FB', skin:'#E6B08A', hair:'#2A1C15', shirt:'#2E3B6E', style:'bun', collar:true} },
-  { id:'jake', name:'Jake Miller', ko:'제이크', subj:'제이크가', voice:'rounded', lang:'en-US', rate:1.02, pitch:0.9, rec:'basic',
+  { id:'jake', name:'Jake Miller', ko:'제이크', subj:'제이크가', gender:'m', voice:'rounded', lang:'en-US', rate:1.02, pitch:0.9, rec:'basic',
     tags:['#친구같은','#캐주얼','#원어민표현'],
     lines:['친구랑 수다 떨듯 편하게 대화해요','교과서 말고 원어민이 실제로 쓰는 표현을 알려 줘요','여행, 취미, 일상 이야기에 강해요'],
     hello:"Hey, I'm Jake! Let's just hang out and chat. No pressure at all.",
     greet:["Hey, I'm Jake!","안녕하세요, 제이크예요!","Let's talk about {t}.","오늘은 {t} 얘기 좀 해 봐요."],
     persona:'You are Jake Miller, a laid-back, funny American in his late twenties who talks like a friend. You use everyday spoken English and casual expressions native speakers really use, and you explain them simply.',
     look:{bg:'#D3F0E1', skin:'#D7A276', hair:'#4E321D', shirt:'#2F9D72', style:'short', stubble:true} },
-  { id:'oliver', name:'Oliver Hughes', ko:'올리버', subj:'올리버가', voice:'glassy', lang:'en-GB', rate:0.98, pitch:0.95, rec:'inter',
+  { id:'oliver', name:'Oliver Hughes', ko:'올리버', subj:'올리버가', gender:'m', voice:'glassy', lang:'en-GB', rate:0.98, pitch:0.95, rec:'inter',
     tags:['#영국영어','#차분한','#정확한문법'],
     lines:['차분한 영국식 영어로 대화해요','문법과 어순을 꼼꼼하게 짚어 줘요','정확하게 말하고 싶은 중급 이상에게 맞아요'],
     hello:"Hello there, I'm Oliver. Shall we practise speaking clearly and accurately?",
@@ -822,7 +822,8 @@ const CONTRACT = { "i'm":'i am', "you're":'you are', "we're":'we are', "they're"
   "weren't":'were not', "haven't":'have not', "hasn't":'has not', "hadn't":'had not', "won't":'will not', "wouldn't":'would not',
   "can't":'can not', cannot:'can not', "couldn't":'could not', "shouldn't":'should not', "mustn't":'must not',
   gonna:'going to', wanna:'want to', ok:'okay' };
-const SOUND = { their:'there', too:'to', two:'to', its:'it is', your:'you are', four:'for', buy:'by', bye:'by', hear:'here',
+// your/you're and its/it's are left apart: "You are book" must not pass for "Your book".
+const SOUND = { their:'there', too:'to', two:'to', four:'for', buy:'by', bye:'by', hear:'here',
   know:'no', write:'right', sea:'see', wear:'where', whether:'weather', won:'one', eight:'ate', hole:'whole', meat:'meet',
   weak:'week', knew:'new', flour:'flower', piece:'peace', tail:'tale', mail:'male', sale:'sail', son:'sun', red:'read', blew:'blue' };
 const NUM_W = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ');
@@ -1279,7 +1280,7 @@ function lessonSnapshot() {
     startedAt:T.startedAt, activeMs:elapsed(), target:T.target, bank:T.bank, bankPos:T.bankPos, turns:T.turns,
     cur:T.cur, next:T.next, phase, showKo:T.showKo, ansLang:T.ansLang, draft:draft || '', repeat:T.repeat,
     selfMiss:T.selfMiss || null, lastAnswer:!!T.lastAnswer, asked:T.asked || null, step:T.step || null, plan:T.plan || null,
-    qHelp:T.qHelp || null, goal:T.goal || null, flow:!!T.flow, retell:T.retell ? { limits:T.retell.limits, rounds:T.retell.rounds, target:T.retell.target || '' } : null };
+    qHelp:T.qHelp || null, goal:T.goal || null, flow:!!T.flow, carrySpeech:T.carrySpeech || null, retell:T.retell ? { limits:T.retell.limits, rounds:T.retell.rounds, target:T.retell.target || '' } : null };
 }
 function saveLessonDraft() {
   if (!T) return;
@@ -1524,21 +1525,43 @@ function trophyLine(ids) {
 
 /* ───────────────────────── voice out ───────────────────────── */
 
+// Browser voices do not say their gender, only their names; these are the common ones on Windows,
+// macOS, iOS and Chrome. A voice whose name says neither is used only when nothing better is there.
+const MALE_VOICE = /\b(male|man|david|mark|guy|daniel|alex|fred|tom|aaron|arthur|gordon|oliver|ryan|eric|brian|christopher|george|james|thomas|rishi|reed|ralph|albert|bruce|junior|rocko|andrew|william|liam)\b/i;
+const FEMALE_VOICE = /\b(female|woman|zira|samantha|karen|moira|tessa|fiona|victoria|susan|hazel|jenny|aria|libby|sonia|emma|ava|allison|serena|kate|martha|catherine|nicky|joanna|salli|kimberly|amy|sandy|shelley|flo|grandma|michelle|natasha|clara|ana)\b/i;
+// Claude voices checked by ear to sound male. A male coach whose Claude voice is not in this list speaks in
+// a male browser voice when the device has one (by name), and in his Claude voice otherwise.
+const MALE_CLAUDE_VOICES = [];
 const Voice = {
-  t:null, mode:'none', speaking:false, blocked:false, voices:[],
+  t:null, mode:'none', speaking:false, blocked:false, voices:[], browser:false,
   init(t) {
+    if ('speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function') {
+      this.browser = true;
+      const load = () => { try { this.voices = speechSynthesis.getVoices() || []; } catch (e) { this.voices = []; } };
+      load();
+      try { speechSynthesis.addEventListener('voiceschanged', load); } catch (e) {}
+    }
     if (t) {
       this.t = t; this.mode = 'claude';
       t.onState(e => {
         this.set(e.state === 'speaking');
         if (e.state === 'idle' && e.reason === 'not_granted') { this.blocked = true; refreshLight(); }
       });
-    } else if ('speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function') {
-      this.mode = 'browser';
-      const load = () => { try { this.voices = speechSynthesis.getVoices() || []; } catch (e) { this.voices = []; } };
-      load();
-      try { speechSynthesis.addEventListener('voiceschanged', load); } catch (e) {}
-    }
+    } else if (this.browser) this.mode = 'browser';
+  },
+  // The browser voice to use instead of the Claude voice, for a male coach without a male Claude voice.
+  maleStandIn(coach) {
+    if (this.mode !== 'claude' || !this.browser || coach.gender !== 'm' || MALE_CLAUDE_VOICES.includes(coach.voice)) return null;
+    const v = this.browserVoice(coach);
+    return v && MALE_VOICE.test(v.name) ? v : null;
+  },
+  // An English voice of the coach's gender, in the coach's accent when there is one.
+  browserVoice(coach) {
+    const norm = x => (x.lang || '').replace('_', '-').toLowerCase(), en = this.voices.filter(x => norm(x).startsWith('en'));
+    const same = en.filter(x => norm(x) === (coach.lang || '').toLowerCase());
+    const want = coach.gender === 'm' ? MALE_VOICE : FEMALE_VOICE, avoid = coach.gender === 'm' ? FEMALE_VOICE : MALE_VOICE;
+    return same.find(x => want.test(x.name)) || en.find(x => want.test(x.name))
+      || same.find(x => !avoid.test(x.name)) || en.find(x => !avoid.test(x.name)) || same[0] || en[0] || null;
   },
   usable() { return this.mode !== 'none' && !this.blocked; },
   on() { return this.usable() && S.profile.voiceOn; },
@@ -1553,19 +1576,21 @@ const Voice = {
     coach = coach || coachById(T ? T.coachId : S.profile.coachId);
     const stepRate = T && T.step ? 1 + 0.03 * (T.step - 2) : 1;
     const rate = clamp(levelById(levelId || (T ? T.level : S.profile.level)).rate * coach.rate * stepRate * (slow ? 0.75 : 1), 0.7, 1.5);
-    if (this.mode === 'claude') {
+    const stand = this.maleStandIn(coach);
+    if (this.mode === 'claude' && !stand) {
       this.t.speak(text, { voice:coach.voice, rate, language:coach.lang }).catch(e => {
         if (e?.code === 'not_granted') { this.blocked = true; toast('이 앱의 소리 읽기가 꺼져 있어요. 아티팩트의 권한 메뉴에서 켤 수 있어요.'); refreshLight(); }
         else if (e?.code === 'rate_limited') toast('목소리 사용량이 많아 잠시 자막으로만 진행해요.');
         else if (e?.code === 'upstream_error' || e?.code === 'unavailable') toast('목소리를 재생하지 못했어요. 자막으로 이어 가세요.');
       });
-    } else if (this.mode === 'browser') {
+    } else if (this.mode === 'browser' || stand) {
       try {
+        if (this.mode === 'claude' && this.t.active && this.t.active()) this.t.stop().catch(() => {});
         speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
         u.lang = coach.lang; u.rate = rate; u.pitch = coach.pitch || 1;
-        const v = this.voices.find(x => x.lang === coach.lang) || this.voices.find(x => (x.lang || '').startsWith('en'));
-        if (v) u.voice = v;
+        const v = stand || this.browserVoice(coach);
+        if (v) { u.voice = v; u.lang = v.lang; }
         u.onstart = () => this.set(true);
         u.onend = u.onerror = () => this.set(false);
         speechSynthesis.speak(u);
@@ -1574,7 +1599,7 @@ const Voice = {
   },
   stop() {
     if (this.mode === 'claude') this.t.stop().catch(() => {});
-    else if (this.mode === 'browser') { try { speechSynthesis.cancel(); } catch (e) {} }
+    if (this.browser) { try { speechSynthesis.cancel(); } catch (e) {} }
     this.set(false);
   },
 };
@@ -1779,6 +1804,14 @@ const VERB_FORMS = ('go went gone|come came|see saw seen|eat ate eaten|take took
   + 'wear wore worn|win won|sit sat|stand stood|understand understood|lose lost|hear heard|fall fell fallen|forget forgot forgotten|'
   + 'build built|sell sold|hold held|lead led|feed fed|wake woke woken|hide hid hidden|bite bit bitten|shake shook shaken|steal stole stolen').split('|');
 const VERB_OF = new Map(VERB_FORMS.flatMap((g, i) => g.split(' ').map(w => [w, i])));
+// Two forms of one word (study/studied, try/tries, stop/stopped, go/went) are grammar, never a mishearing.
+const stemOf = w => w.replace(/(ied|ies)$/, 'y').replace(/(ing|ed|es|s|d)$/, '');
+function sameWordFamily(a, b) {
+  if (a.startsWith(b) || b.startsWith(a) || stemOf(a) === stemOf(b)) return true;
+  if (VERB_OF.has(a) && VERB_OF.get(a) === VERB_OF.get(b)) return true;
+  let k = 0; while (k < a.length && a[k] === b[k]) k++;
+  return k >= 4;
+}
 function heardFix(answer, heard) {
   heard = str(heard);
   if (!heard || !hasLatin(heard) || englishWords(answer) < 2) return '';
@@ -1788,10 +1821,7 @@ function heardFix(answer, heard) {
   const n = tokens(answer).length;
   if (dels.length > Math.max(2, Math.ceil(n * 0.25)) || Math.abs(dels.length - ins.length) > 1) return '';
   if ([...dels, ...ins].some(w => GRAMMAR_WORDS.has(w))) return '';
-  for (const d of dels) for (const w of ins) {
-    if (d.startsWith(w) || w.startsWith(d)) return '';
-    if (VERB_OF.has(d) && VERB_OF.get(d) === VERB_OF.get(w)) return '';
-  }
+  for (const d of dels) for (const w of ins) if (sameWordFamily(d, w)) return '';
   return heard;
 }
 // "‘bitch’ → ‘beach’" for a turn whose transcript the coach read back differently.

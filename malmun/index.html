@@ -216,6 +216,10 @@ ul{padding:0;list-style:none}
 /* diff marks */
 .d-del{color:var(--bad);text-decoration:line-through;text-decoration-thickness:2px}
 .d-ins{background:var(--good-soft);color:var(--good);border-radius:5px;padding:0 3px;font-weight:700}
+.d-mark{text-decoration:underline wavy var(--accent);text-decoration-thickness:2px;text-underline-offset:5px;text-decoration-skip-ink:none}
+.d-gap{color:var(--accent);font-weight:800;padding:0 1px}
+.auto-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;font-size:13px;color:var(--muted)}
+.auto-row .chip{flex:none;background:var(--surface);border:1px solid var(--line);color:var(--ink)}
 
 /* report */
 .rep-head{display:flex;flex-direction:column;gap:8px}
@@ -897,7 +901,7 @@ function avatarSVG(c) {
 
 /* ───────────────────────── state ───────────────────────── */
 
-const DEFAULT_PROFILE = { coachId:'hannah', level:'basic', lessonLen:8, goalMin:15, showKo:true, voiceOn:true, selfFix:true, flow:false, onboarded:false,
+const DEFAULT_PROFILE = { coachId:'hannah', level:'basic', lessonLen:8, goalMin:15, showKo:true, voiceOn:true, selfFix:true, flow:false, fixAll:false, autoNext:true, onboarded:false,
   step:1, autoAdjust:true, goal:'', adapt:null, talkLog:[], matchdays:[1, 2, 3, 4, 5], dayLog:[], dayOld:null, trophies:{} };
 const S = {
   view:'home', profile:{ ...DEFAULT_PROFILE }, sessions:[], reportId:null, reportFrom:'home', coachPick:null,
@@ -920,6 +924,8 @@ function sanitizeProfile(p) {
   if (typeof p.voiceOn === 'boolean') o.voiceOn = p.voiceOn;
   if (typeof p.selfFix === 'boolean') o.selfFix = p.selfFix;
   if (typeof p.flow === 'boolean') o.flow = p.flow;
+  if (typeof p.fixAll === 'boolean') o.fixAll = p.fixAll;
+  if (typeof p.autoNext === 'boolean') o.autoNext = p.autoNext;
   if (typeof p.onboarded === 'boolean') o.onboarded = p.onboarded;
   if ([1, 2, 3].includes(p.step)) o.step = p.step;
   if (typeof p.autoAdjust === 'boolean') o.autoAdjust = p.autoAdjust;
@@ -1280,7 +1286,7 @@ function lessonSnapshot() {
     startedAt:T.startedAt, activeMs:elapsed(), target:T.target, bank:T.bank, bankPos:T.bankPos, turns:T.turns,
     cur:T.cur, next:T.next, phase, showKo:T.showKo, ansLang:T.ansLang, draft:draft || '', repeat:T.repeat,
     selfMiss:T.selfMiss || null, lastAnswer:!!T.lastAnswer, asked:T.asked || null, step:T.step || null, plan:T.plan || null,
-    qHelp:T.qHelp || null, goal:T.goal || null, flow:!!T.flow, carrySpeech:T.carrySpeech || null, retell:T.retell ? { limits:T.retell.limits, rounds:T.retell.rounds, target:T.retell.target || '' } : null };
+    qHelp:T.qHelp || null, goal:T.goal || null, flow:!!T.flow, fixAll:!!T.fixAll, stops:T.stops || 0, held:T.held || 0, carrySpeech:T.carrySpeech || null, retell:T.retell ? { limits:T.retell.limits, rounds:T.retell.rounds, target:T.retell.target || '' } : null };
 }
 function saveLessonDraft() {
   if (!T) return;
@@ -1780,15 +1786,20 @@ Reply with only this JSON object:
 ${isLast ? "This is the learner's last answer in this lesson.\n" : ''}
 Do the following:
 ${spoken ? `0. heard: speech recognition sometimes writes a different word that sounds alike (e.g. "fill" for "feel", "sheep" for "ship" when they talk about boats, "work" for "walk" in "I work to the station") or splits or joins words. If a word in the answer is clearly such a slip - it sounds like another word and makes no sense here - write the whole answer again with only those words replaced. Otherwise "". Never use heard to improve their English: keep their verb forms and tense, a/an/the, prepositions, plural endings and word order exactly as written; those belong in correction. Base the correction, reaction and question on the heard version.
-` : ''}1. correction: If the answer has a grammar mistake, a wrong or unnatural word, is in Korean, or is only a few words or a fragment, write ONE corrected, natural English version (one or two short sentences) that keeps the learner's own meaning and fits their level. Change only what is needed. Ignore capitalization, punctuation and small speech-recognition slips. If the answer is already correct and natural, use null.
-   With a correction also give: category (the single main issue, one of: ${Object.keys(CATEGORIES).join(', ')}), hint_ko (a short Korean hint that points to what to fix WITHOUT giving the corrected words, e.g. "동사의 시제를 다시 볼까요?"), and corrected_ko (a natural Korean translation of the corrected sentence).
-2. reaction: one short, warm, specific sentence about what they said, in your own voice. Use only what they actually said; do not add details they did not mention. Do not repeat the correction.
+` : ''}1. correction: If the answer has a grammar mistake, a wrong or unnatural word, or is in Korean, write ONE corrected, natural English version (one or two short sentences) that keeps the learner's own meaning and fits their level. Change only what is needed. Ignore capitalization, punctuation and small speech-recognition slips. A short answer that answers the question ("Yes, I do.", "Pizza.", "Twice a week.") is fine in a conversation: do not correct it only for being short, since your next question will invite more. Use category fragment only when the words alone do not make a clear answer. If the answer is already correct and natural, use null.
+   With a correction also give:
+   - category: the single main issue, one of: ${Object.keys(CATEGORIES).join(', ')}.
+   - stop: true only when it is worth pausing the conversation to fix it now, because (a) the mistake makes the meaning unclear or could change it, (b) it is about this lesson's speaking goal${T.plan && T.plan.focus && CATEGORY_EN[T.plan.focus] ? ` or ${CATEGORY_EN[T.plan.focus]}` : ''}, or (c) the same kind of mistake already came up earlier in this lesson (see "You suggested" above), and the learner could fix it after a short hint. Otherwise false: small slips that do not get in the way, a word that works but could be more natural, and a one-off mistake far from the goal do not stop the talk; they are saved for the report.
+   - hint_en: one short English hint (12 words at most) that shows WHERE to fix by quoting the learner's own word or words, without giving any corrected word. Examples: "Check the verb after 'yesterday'.", "Look at 'interested on' again.", "Something is missing before 'car'."
+   - hint_ko: the same hint in natural Korean, also without the corrected words.
+   - corrected_ko: a natural Korean translation of the corrected sentence.
+2. reaction: what a friendly conversation partner would say before the next question: a short comment, a feeling, or a little about yourself (one sentence, about 12 words at most). Never repeat, quote, summarize or paraphrase the learner's answer, and never say their sentence back in better English. Do not open with praise every time (no "Great!", "Nice!" or "Wow!" again and again). If the question alone follows naturally, reaction_en may be "". Use only what they actually said; do not add details they did not mention. Do not mention the correction.
 3. ${isLast ? 'question: instead of a new question, one or two short sentences that close the lesson warmly and say their report is ready.' : 'question: exactly one new question that follows naturally from their answer and stays on the topic. Keep it short for their level.' + (T.level !== 'starter' ? ` If their answer was short (fewer than ${MIN_WORDS[T.level] || 6} English words), make the question a follow-up on what they just said that invites one more detail, such as why, how or an example.` : '')}
 4. hint: ${isLast ? 'an empty string.' : 'the first 4-8 words of a possible answer to your new question, ending with "...".'}
 Write every Korean field in natural, friendly Korean (해요체), not word for word.
 
 Reply with only this JSON object:
-{${spoken ? '"heard": "" or the answer with the misheard words replaced, ' : ''}"correction": null or {"corrected": "...", "corrected_ko": "...", "category": "...", "hint_ko": "...", "tip_en": "why, in one short sentence", "tip_ko": "the same tip in Korean"}, "reaction_en": "...", "reaction_ko": "...", "question_en": "...", "question_ko": "...", "hint_en": "..."}`;
+{${spoken ? '"heard": "" or the answer with the misheard words replaced, ' : ''}"correction": null or {"corrected": "...", "corrected_ko": "...", "category": "...", "stop": true or false, "hint_en": "...", "hint_ko": "...", "tip_en": "why, in one short sentence", "tip_ko": "the same tip in Korean"}, "reaction_en": "" or one sentence, "reaction_ko": "the same in Korean, or \"\"", "question_en": "...", "question_ko": "...", "hint_en": "..."}`;
 }
 // Speech recognition sometimes writes a different word that sounds alike ("bitch" for "beach"). The coach
 // may give back the answer with only such words replaced ("heard"). It is checked here so it can never fix
@@ -1812,6 +1823,37 @@ function sameWordFamily(a, b) {
   let k = 0; while (k < a.length && a[k] === b[k]) k++;
   return k >= 4;
 }
+// The learner's own answer with the words to fix underlined and a caret where a word is missing. The fix
+// itself is not shown. A correction that rewrites much of the answer gets no marks (the hint has to do).
+function fixMarks(answer, corrected) {
+  if (!hasLatin(answer) || !hasLatin(corrected)) return null;
+  const ops = diffWords(answer, corrected), n = tokens(answer).length;
+  // changed words, plus each place where words are only added
+  const changes = ops.filter((o, i) => o.t === 'del' || (o.t === 'ins' && !(i && ops[i - 1].t !== 'eq'))).length;
+  if (!changes) return null;
+  return changes > Math.max(3, Math.ceil(n * 0.5)) ? null : ops;
+}
+const selfLine = cur => fixMarks(cur.original, cur.corrected) ? SELF_MARK : SELF_LINE;
+function markView(answer, corrected) {
+  const ops = fixMarks(answer, corrected), frag = document.createDocumentFragment();
+  if (!ops) { frag.append(answer); return frag; }
+  let first = true, prev = null;
+  for (const o of ops) {
+    if (o.t === 'ins') {
+      if (!(prev && (prev.t === 'del' || prev.t === 'ins'))) {
+        if (!first) frag.append(' ');
+        frag.append(h('span', { class:'d-gap', 'aria-label':'빠진 곳' }, '‸'));
+        first = false;
+      }
+    } else {
+      if (!first) frag.append(' ');
+      frag.append(o.t === 'del' ? h('span', { class:'d-mark' }, o.a) : document.createTextNode(o.a));
+      first = false;
+    }
+    prev = o;
+  }
+  return frag;
+}
 function heardFix(answer, heard) {
   heard = str(heard);
   if (!heard || !hasLatin(heard) || englishWords(answer) < 2) return '';
@@ -1830,6 +1872,29 @@ function heardNote(t) {
   const ops = diffWords(t.heardFrom, t.answer), d = ops.filter(o => o.t === 'del').map(o => o.a).join(' '), i = ops.filter(o => o.t === 'ins').map(o => o.b).join(' ');
   return d || i ? `받아쓰기가 ‘${d || '—'}’(으)로 적은 걸 ‘${i || '—'}’(으)로 고쳐 들었어요` : '';
 }
+// The self-fix hint must point to the place, never give the fix: words it quotes must be the learner's
+// own, and it may not use a word the correction brings in (other than small grammar words).
+function cleanHint(hint, said, corrected) {
+  hint = str(hint).slice(0, 140);
+  if (!hint || !hasLatin(said)) return '';
+  const own = new Set(tokens(said).map(nk)), quoted = [];
+  const rest = hint.replace(/['‘"“]([^'’"”]{1,60})['’"”]/g, (m, q) => { quoted.push(q); return ' '; });
+  if (quoted.some(q => tokens(q).map(nk).filter(Boolean).some(w => !own.has(w)))) return '';
+  const added = diffWords(said, corrected).filter(o => o.t === 'ins').map(o => nk(o.b)).filter(w => w && !own.has(w) && !GRAMMAR_WORDS.has(w));
+  const words = new Set(tokens(rest).map(nk));
+  return added.some(w => words.has(w)) ? '' : hint;
+}
+// A reaction that says the learner's own words back (three or more in a row, two of them real words)
+// is dropped: the coach answers the learner, it does not repeat them.
+function echoes(reaction, said) {
+  const a = tokens(reaction).map(nk).filter(Boolean), b = tokens(said).map(nk).filter(Boolean);
+  for (let i = 0; i < a.length; i++) for (let j = 0; j < b.length; j++) {
+    let k = 0;
+    while (i + k < a.length && j + k < b.length && a[i + k] === b[j + k]) k++;
+    if (k >= 3 && a.slice(i, i + k).filter(w => !GRAMMAR_WORDS.has(w)).length >= 2) return true;
+  }
+  return false;
+}
 async function askTurn(turn, isLast, easier) {
   await S.capsReady;
   const sample = S.caps.sample;
@@ -1844,10 +1909,13 @@ async function askTurn(turn, isLast, easier) {
   if (!easier && r.correction && typeof r.correction === 'object' && str(r.correction.corrected)) {
     const c = r.correction, cat = str(c.category);
     correction = { corrected:str(c.corrected), corrected_ko:str(c.corrected_ko), category:CATEGORIES[cat] ? cat : 'other',
-      hint_ko:str(c.hint_ko), tip_en:str(c.tip_en), tip_ko:str(c.tip_ko) };
+      stop:c.stop === true, hint_ko:str(c.hint_ko), tip_en:str(c.tip_en), tip_ko:str(c.tip_ko) };
+    correction.hint_en = cleanHint(c.hint_en, said, correction.corrected);
+    if (correction.hint_ko && !cleanHint(correction.hint_ko, said, correction.corrected)) correction.hint_ko = '';
     if (hasLatin(said) && tokens(correction.corrected).map(nk).join(' ') === tokens(said).map(nk).join(' ')) correction = null;
   }
-  const out = { heard, correction, reaction_en:str(r.reaction_en), reaction_ko:str(r.reaction_ko),
+  const echo = !easier && hasLatin(said) && echoes(str(r.reaction_en), said);
+  const out = { heard, correction, reaction_en:echo ? '' : str(r.reaction_en), reaction_ko:echo ? '' : str(r.reaction_ko),
     question_en:str(r.question_en), question_ko:str(r.question_ko), hint_en:str(r.hint_en) };
   if (!out.question_en) throw { code:'invalid_json' };
   return out;
@@ -1974,10 +2042,11 @@ function questionBank(tp) {
   return shuffle(pool).slice(0, 12);
 }
 const SELF_LINE = ['Almost! Can you fix one part and say it again?', '거의 맞았어요! 한 군데만 고쳐서 다시 말해 볼까요?'];
+const SELF_MARK = ['Almost! Check the marked part and say it again.', '거의 맞았어요! 표시한 곳을 고쳐서 다시 말해 볼까요?'];
 const SELF_OK = ["That's it! You fixed it yourself.", '바로 그거예요! 스스로 고쳤어요.'];
 const bankQ = (q, pre_en, pre_ko) => ({ kind:'question', pre_en, pre_ko, q_en:q[0], q_ko:q[1], hint:q[2], hintLabel:'예시 답변', model:q[2] });
 const lineEn = cur => !cur ? '' : cur.kind === 'correction'
-  ? (cur.revealed === false ? SELF_LINE[0] : `You should say, "${cur.corrected}"`)
+  ? (cur.revealed === false ? cur.hint_en || selfLine(cur)[0] : `You should say, "${cur.corrected}"`)
   : [cur.pre_en, cur.q_en].filter(Boolean).join(' ');
 
 function startClock() {
@@ -2008,7 +2077,7 @@ function startLesson(topicId, coachId, force, plan) {
     plan:{ daily:!!plan.daily, quick:!!plan.quick, rung:rung.id, focus:plan.focus || '', reuse:(plan.reuse || []).slice(0, 2) }, qHelp:{ hint:false, easier:0 },
     target: Math.min(plan.quick ? Math.min(5, S.profile.lessonLen) : S.profile.lessonLen, mode === 'practice' ? bank.length : 99),
     bank, bankPos:1, turns:[], cur:bankQ(bank[0], pre_en, pre_ko), next:null,
-    phase:'await', showKo:S.profile.showKo, flow:!!S.profile.flow && mode === 'ai', showHint:false, input:Mic.ok ? 'voice' : 'text', inputAuto:true,
+    phase:'await', showKo:S.profile.showKo, flow:!!S.profile.flow && mode === 'ai', fixAll:!!S.profile.fixAll && !S.profile.flow, stops:0, held:0, showHint:false, input:Mic.ok ? 'voice' : 'text', inputAuto:true,
     ansLang:'en', draft:'', repeatDraft:'', repeat:null, selfMiss:null, error:null, failed:null, pending:null, notice:'', goal, ctl:null };
   S.resume = null;
   S.view = 'talk';
@@ -2031,6 +2100,7 @@ function resumeLesson() {
   S.resume = null;
   if (T.mode === 'ai' && S.aiState === 'off') toPractice(true);
   S.view = 'talk';
+  if (T.phase === 'repeat-result') scheduleAuto();      // a good fix goes on by itself after a reload too
   render();
   if (T.phase !== 'done') Voice.speak(lineEn(T.cur));
   startClock();
@@ -2088,26 +2158,47 @@ async function submitAnswer(text, via) {
 }
 // Self-repair first (prompt, then the answer if needed) for learners past the starter level.
 const wantsSelfFix = (turn, c) => S.profile.selfFix && T.level !== 'starter' && hasLatin(turn.answer) && !['korean', 'fragment'].includes(c.category);
+// Which mistakes stop the talk. A Korean answer always gets its English. Flow first keeps its own rule.
+// Every mistake stops only when the learner chose that; by default only the ones worth it do: those the
+// coach marks (meaning at risk, the lesson's goal, a repeat) and a kind of mistake already made in this
+// lesson or the learner's usual one, at most stopCap() times a lesson. A "more natural" note stops only
+// when the coach marks it (a lesson about natural phrasing), never just for coming up again. The rest go
+// to the report.
+const stopCap = () => (T.target <= 5 ? 1 : 2);
+const RECUR = c => !['other', 'naturalness', 'korean', 'fragment'].includes(c);
+function stopsTalk(turn) {
+  const c = turn.correction;
+  if (!c) return false;
+  if (c.category === 'korean') return true;
+  if (T.flow) return c.category === 'fragment';
+  if (T.fixAll) return true;
+  if ((T.stops || 0) >= stopCap()) return false;
+  if (c.category === 'naturalness') return !!c.stop;
+  const again = RECUR(c.category) && T.turns.some(t => t !== turn && t.correction && t.correction.category === c.category);
+  const usual = RECUR(c.category) && T.plan && T.plan.focus === c.category;
+  return !!(c.stop || again || usual);
+}
 function applyTurn(turn, r, isLast) {
   if (r.heard && r.heard !== turn.answer) { turn.heardFrom = turn.answer; turn.answer = r.heard; }
   turn.correction = r.correction; turn.reaction_en = r.reaction_en; turn.reaction_ko = r.reaction_ko; turn.checked = true;
   T.turns.push(turn); T.pending = null;
   T.next = { kind:isLast ? 'closing' : 'question', pre_en:r.reaction_en, pre_ko:r.reaction_ko, q_en:r.question_en, q_ko:r.question_ko,
     hint:r.hint_en, hintLabel:'이렇게 시작해 보세요', model:null };
-  // Flow first: keep talking; the correction still goes to the report and to review.
-  // A Korean or very short answer is helped right away, since the learner cannot go on without it.
-  if (turn.correction && T.flow && !['korean', 'fragment'].includes(turn.correction.category)) {
+  // A mistake that does not stop the talk still goes to the report and to review.
+  if (turn.correction && !stopsTalk(turn)) {
+    turn.held = true;
     T.held = (T.held || 0) + 1;
-    if (T.held === 1) T.notice = '흐름 우선 · 고칠 점은 리포트에 모아 둘게요.';
+    if (T.held === 1) T.notice = T.flow ? '흐름 우선 · 고칠 점은 리포트에 모아 둘게요.' : '대화를 끊지 않도록 작은 실수는 리포트에 모아 둘게요.';
     advance();
     if (turn.heardFrom) { T.notice = [T.notice, heardNote(turn) + '.'].filter(Boolean).join(' '); paintTalk(); }
     return;
   }
   if (turn.correction) {
     const c = turn.correction, self = wantsSelfFix(turn, c);
+    if (c.category !== 'korean') T.stops = (T.stops || 0) + 1;
     T.asked = T.cur;
     T.cur = { kind:'correction', corrected:c.corrected, corrected_ko:c.corrected_ko || '', tip_en:c.tip_en, tip_ko:c.tip_ko,
-      hint_ko:c.hint_ko || '', category:c.category || '', original:turn.answer, q_en:turn.q_en, revealed:!self };
+      hint_en:c.hint_en || '', hint_ko:c.hint_ko || '', category:c.category || '', original:turn.answer, q_en:turn.q_en, revealed:!self };
     T.phase = self ? 'selffix' : 'correction'; T.repeat = null; T.repeatDraft = ''; T.selfMiss = null;
     paintTalk();
     Voice.speak(lineEn(T.cur));
@@ -2116,8 +2207,32 @@ function applyTurn(turn, r, isLast) {
     if (turn.heardFrom) { T.notice = heardNote(turn) + '.'; paintTalk(); }
   }
 }
+// After a fix that worked, the talk goes on by itself once the coach has finished speaking and the
+// result has been on screen for a moment. A sheet, leaving the page or "멈추기" holds it.
+const AUTO_MS = 3500, AUTO_QUIET = 1200;
+let autoTimer = null;
+const goodRepeat = () => !!(T && T.repeat && T.cur.kind === 'correction'
+  && (T.repeat.self || (T.repeat.score >= 0.85 && !stillOld(T.repeat.text, T.cur.corrected, T.cur.original))));
+function stopAuto() { clearTimeout(autoTimer); autoTimer = null; if (T) T.auto = false; }
+function scheduleAuto() {
+  stopAuto();
+  if (!T || !S.profile.autoNext || T.phase !== 'repeat-result' || !goodRepeat()) return;
+  const lesson = T;
+  let start = Date.now(), quiet = Voice.speaking ? 0 : start;
+  T.auto = true;
+  const tick = () => {
+    if (T !== lesson || !T.auto || T.phase !== 'repeat-result') return;
+    const now = Date.now();
+    if (Voice.speaking) quiet = 0; else if (!quiet) quiet = now;
+    if (S.view !== 'talk' || S.sheet || document.hidden || Mic.target) start = now;
+    else if (now - start >= AUTO_MS && quiet && now - quiet >= AUTO_QUIET) { T.auto = false; advance(); return; }
+    autoTimer = setTimeout(tick, 250);
+  };
+  autoTimer = setTimeout(tick, 250);
+}
 function advance() {
   if (!T || !T.next) return;
+  stopAuto();
   Mic.cancel();
   T.cur = T.next; T.next = null; T.repeat = null; T.repeatDraft = ''; T.selfMiss = null; T.asked = null;
   T.phase = T.cur.kind === 'closing' ? 'done' : 'await';
@@ -2305,6 +2420,7 @@ function checkRepeat(text, spoken) {
   if (last) last.repeat = { text, score };
   addEcho(last, text, spoken, 'repeat');
   T.repeatDraft = ''; T.phase = 'repeat-result';
+  scheduleAuto();
   paintTalk();
 }
 function checkSelfFix(text, spoken) {
@@ -2319,8 +2435,9 @@ function checkSelfFix(text, spoken) {
   if (ok) {
     T.repeat = { text, score, self:true }; T.selfMiss = null; T.phase = 'repeat-result';
     if (last) last.repeat = { text, score };
-    paintTalk();
     Voice.speak(SELF_OK[0]);
+    scheduleAuto();
+    paintTalk();
   } else {
     T.selfMiss = { text, score }; T.repeat = null; T.phase = 'correction';
     paintTalk();
@@ -2508,7 +2625,7 @@ function retellChange(a, b) {
 
 /* ending */
 function stopLessonIO() {
-  Voice.stop(); Mic.cancel(); T?.ctl?.abort(); clearInterval(clock); clock = null; clearInterval(retellTimer); retellTimer = null;
+  stopAuto(); Voice.stop(); Mic.cancel(); T?.ctl?.abort(); clearInterval(clock); clock = null; clearInterval(retellTimer); retellTimer = null;
 }
 function exitLesson() { stopLessonIO(); T = null; R = null; clearLessonDraft(); go('home'); }
 function lessonReviewItems(sess) {
@@ -2531,7 +2648,7 @@ function finishLesson(silent) {
     plan:T.plan ? { daily:!!T.plan.daily, quick:!!T.plan.quick, rung:T.plan.rung || '', focus:T.plan.focus || '' } : null,
     startedAt:T.startedAt, endedAt:end, durationSec:Math.round(elapsed() / 1000),
     turns:T.turns.map(t => ({ q_en:t.q_en, q_ko:t.q_ko, answer:t.answer, correction:t.correction, reaction_en:t.reaction_en,
-      reaction_ko:t.reaction_ko, repeat:t.repeat, selfFix:t.selfFix || null, model:t.model, via:t.via || 'text', help:t.help || null, checked:!!t.checked, speech:t.speech || null, echo:Array.isArray(t.echo) && t.echo.length ? t.echo : null, heardFrom:t.heardFrom || null })),
+      reaction_ko:t.reaction_ko, repeat:t.repeat, selfFix:t.selfFix || null, model:t.model, via:t.via || 'text', help:t.help || null, checked:!!t.checked, speech:t.speech || null, echo:Array.isArray(t.echo) && t.echo.length ? t.echo : null, heardFrom:t.heardFrom || null, ...(t.held ? { held:true } : {}) })),
     retell:T.retell && T.retell.rounds.length ? { limits:T.retell.limits, rounds:T.retell.rounds } : null, flow:!!T.flow,
     summary:null, summaryState:(T.mode === 'ai' && T.turns.length) ? 'pending' : 'none' };
   T = null; R = null;
@@ -2887,9 +3004,10 @@ function paintLine() {
       h('p', { class:'cl-en', lang:'en' }, rt.en));
     if (T.showKo) put(L, h('p', { class:'cl-ko' }, rt.ko));
   } else if (cur.kind === 'correction' && cur.revealed === false) {
+    const own = selfLine(cur);
     put(L, h('span', { class:'cl-tag' }, '스스로 고쳐 볼까요?'),
-      h('p', { class:'cl-en', lang:'en' }, SELF_LINE[0]));
-    if (T.showKo) put(L, h('p', { class:'cl-ko' }, SELF_LINE[1]));
+      h('p', { class:'cl-en', lang:'en' }, cur.hint_en || own[0]));
+    if (T.showKo) put(L, h('p', { class:'cl-ko' }, cur.hint_en && cur.hint_ko ? cur.hint_ko : own[1]));
   } else if (cur.kind === 'correction') {
     const cat = cur.category && cur.category !== 'other' ? CATEGORIES[cur.category] : '';
     put(L, h('span', { class:'cl-tag' }, '이렇게 말해 보세요' + (cat ? ' · ' + cat : '')),
@@ -2946,7 +3064,7 @@ function paintBubble() {
     put(B, t ? t : h('span', { class:'ph' }, P === 'listening' || P === 'retell-listen' ? '말하는 내용이 여기에 보여요' : P === 'self-listen' ? '고쳐 말한 내용이 여기에 보여요' : '따라 말한 내용이 여기에 보여요'));
   } else if (P === 'thinking' && T.pending) put(B, T.pending.answer);
   else if (P === 'error' && T.failed) put(B, T.failed.answer);
-  else if (P === 'selffix' && T.cur.kind === 'correction') put(B, T.cur.original);
+  else if (P === 'selffix' && T.cur.kind === 'correction') put(B, markView(T.cur.original, T.cur.corrected));
   else if (P === 'correction' && T.cur.kind === 'correction') put(B, diffView(T.cur.original, T.cur.corrected, 'a'));
   else if (P === 'repeat-result' && T.repeat) put(B, T.repeat.text);
   else if (P === 'model') put(B, T.turns[T.turns.length - 1]?.answer || '');
@@ -2969,8 +3087,13 @@ function paintCard() {
     else put(C, h('p', { class:'rc-sub' }, '이 질문에는 준비된 모범 답안이 없어요.'));
   } else if ((P === 'selffix' || P === 'self-listen') && cur.kind === 'correction') {
     const cat = cur.category && cur.category !== 'other' ? CATEGORIES[cur.category] : '';
+    const ops = fixMarks(cur.original, cur.corrected), marked = !!ops, say = inputMode() === 'voice' ? '말해' : '적어';
+    const line = ops && ops.some(o => o.t === 'del'), gap = ops && ops.some((o, i) => o.t === 'ins' && !(i && ops[i - 1].t !== 'eq'));
+    const how = line && gap ? `밑줄 친 곳과 ‸ 표시(빠진 자리)를 고쳐서 다시 ${say} 보세요.` : line ? `밑줄 친 곳을 고쳐서 다시 ${say} 보세요.`
+      : gap ? `‸ 표시한 자리에 빠진 말을 넣어 다시 ${say} 보세요.` : '내 대답에서 어색한 곳을 한 군데 찾아 고쳐 보세요.';
     put(C, h('p', { class:'rc-lbl' }, '힌트' + (cat ? ' · ' + cat : '')),
-      h('p', { class:'rc-title' }, cur.hint_ko || '위 내 대답에서 어색한 부분을 한 군데 찾아 고쳐 보세요.'),
+      h('p', { class:'rc-title' }, T.showKo && cur.hint_en && cur.hint_ko ? how : cur.hint_ko || how),
+      T.showKo && cur.hint_en && cur.hint_ko ? null : marked && cur.hint_ko ? h('p', { class:'rc-sub' }, how) : null,
       h('p', { class:'rc-sub' }, '모르겠으면 ‘코치 문장’을 눌러도 괜찮아요.'));
   } else if (P === 'correction' && T.selfMiss) {
     put(C, h('p', { class:'rc-title' }, '코치가 생각한 문장과 조금 달라요'),
@@ -2991,6 +3114,8 @@ function paintCard() {
       if (sc < 1) put(C, h('p', { class:'rc-sub' }, '표시한 단어가 빠졌거나 다르게 들렸어요'),
         h('p', { class:'rc-text' }, diffView(T.repeat.text, cur.corrected, 'b')));
     }
+    if (T.auto) put(C, h('div', { class:'auto-row' }, h('span', {}, T.next?.kind === 'closing' ? '잠시 후 마무리로 넘어가요' : '잠시 후 다음 질문으로 넘어가요'),
+      h('button', { class:'chip', onclick:() => { stopAuto(); paintTalk(); } }, '멈추기')));
   } else if (P === 'error') {
     put(C, h('p', { class:'rc-title' }, T.error || '문제가 생겼어요.'));
   } else if (P === 'done') {
@@ -3028,19 +3153,19 @@ function paintCard() {
   C.hidden = !show;
   C.parentElement.classList.toggle('compact', show);
 }
-// How the learner wants to be corrected, chosen on the first question (hint first / right away / at the end).
-// It is the same as the two settings and stays as the default for later lessons.
+// When the talk stops for a mistake, chosen on the first question (only the ones worth it / every one /
+// none, all at the end). It is the same as the setting and stays as the default for later lessons.
+const FIX_STYLES = [['key', '중요한 실수만 멈춰서'], ['all', '모든 실수 고치기'], ['end', '끝나고 모아서']];
 function fixStyleRow() {
-  const starter = T.level === 'starter', cur = T.flow ? 'end' : !starter && S.profile.selfFix ? 'self' : 'now';
-  const opts = [starter ? null : ['self', '힌트 먼저, 내가 고치기'], ['now', '바로 고쳐 주기'], ['end', '끝나고 모아서']].filter(Boolean);
+  const cur = T.flow ? 'end' : T.fixAll ? 'all' : 'key', opts = FIX_STYLES;
   return [h('p', { class:'rc-lbl', style:'margin-top:10px' }, '틀리면 어떻게 고쳐 줄까요?'),
     h('div', { class:'chips pick', style:'justify-content:flex-start' }, opts.map(([k, l]) =>
       h('button', { class:'chip' + (k === cur ? ' on' : ''), 'aria-pressed':String(k === cur), onclick:() => setFixStyle(k) }, l)))];
 }
 function setFixStyle(k) {
   if (!T || T.turns.length) return;
-  T.flow = k === 'end';
-  setProfile(k === 'end' ? { flow:true } : { flow:false, ...(T.level === 'starter' ? {} : { selfFix:k === 'self' }) });
+  T.flow = k === 'end'; T.fixAll = k === 'all';
+  setProfile({ flow:k === 'end', fixAll:k === 'all' });
   paintTalk();
 }
 function sideBtn(label, ic, onclick, disabled) {
@@ -3088,7 +3213,7 @@ function paintControls() {
     } else put(F, typeBar('repeat'), h('button', { class:'btn btn-ghost btn-block', onclick:advance }, '건너뛰고 다음으로'));
   } else if (P === 'repeat-result') {
     put(F, h('div', { class:'btn-row' },
-      h('button', { class:'btn btn-ghost', onclick:() => { T.phase = 'correction'; T.repeat = null; paintTalk(); } }, '다시 따라 하기'),
+      h('button', { class:'btn btn-ghost', onclick:() => { stopAuto(); T.phase = 'correction'; T.repeat = null; paintTalk(); } }, '다시 따라 하기'),
       h('button', { class:'btn btn-primary', onclick:advance }, T.next?.kind === 'closing' ? '마무리하기' : '다음 질문')));
   } else if (P === 'model') {
     put(F, h('button', { class:'btn btn-primary btn-block', onclick:practiceNext }, (T.turns.length >= T.target || T.bankPos >= T.bank.length) ? '마무리하기' : '다음 질문'));
@@ -3221,6 +3346,7 @@ function viewReport() {
         h('div', { class:'fb-fix' }, h('p', {}, diffView(t.answer, t.correction.corrected, 'b')), playBtn(t.correction.corrected)),
         (t.correction.tip_en || t.correction.tip_ko) ? h('p', { class:'fb-tip' }, t.correction.tip_en || t.correction.tip_ko,
           t.correction.tip_en && t.correction.tip_ko ? h('span', {}, t.correction.tip_ko) : null) : null,
+        t.held && !sess.flow ? h('p', { class:'fb-rep' }, '대화 중에는 넘어간 실수예요') : null,
         t.selfFix && !t.selfFix.skipped ? h('p', { class:'fb-rep' }, `스스로 고치기 · ${t.selfFix.ok ? '혼자서 고쳤어요' : '코치 문장으로 확인했어요'}`) : null,
         t.repeat && !(t.selfFix && t.selfFix.ok) ? h('p', { class:'fb-rep' }, `따라 말하기 · ${t.repeat.score === 1 ? '그대로 따라 했어요' : stillOld(t.repeat.text, t.correction.corrected, t.answer) ? '고친 부분은 처음 문장 그대로였어요' : t.repeat.score >= 0.85 ? '거의 그대로 따라 했어요' : t.repeat.score >= 0.6 ? '거의 맞았어요' : '다시 연습해 보세요'}`) : null))) : null,
       goods.length ? h('details', { class:'transcript' },
@@ -3413,7 +3539,10 @@ function notesCard(sess, playBtn) {
 function coreCard(sess, playBtn, fixes, cards) {
   const st = speechStats(sess), today = !sess.example && sess.startedAt >= startOfDay(Date.now());
   const goal = speakGoalMs(S.profile.level, S.profile.goalMin), done = today ? todaySpeakMs() : 0;   // today's goal, same as on home
-  const pick = [];
+  const pick = [], n = {}, focus = sess.plan && sess.plan.focus;
+  fixes.forEach(t => { const c = t.correction.category; n[c] = (n[c] || 0) + 1; });
+  const rank = t => { const c = t.correction.category; return RECUR(c) && n[c] > 1 ? 0 : RECUR(c) && c === focus ? 1 : 2; };
+  fixes = fixes.map((t, i) => [t, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
   for (const t of fixes) if (pick.length < 2 && hasLatin(t.answer) && !pick.some(p => p.correction.category === t.correction.category)) pick.push(t);
   for (const t of fixes) if (pick.length < 2 && !pick.includes(t)) pick.push(t);
   const ids = pick.map(t => `r${sess.id}_${sess.turns.indexOf(t)}`).filter(id => S.review.some(i => i.id === id));
@@ -3909,10 +4038,14 @@ function openSettings() {
         tog('autoAdjust', '실력에 맞춰 단계 자동 조정', P.autoAdjust, v => setProfile({ autoAdjust:v, adapt:{ ...DEFAULT_ADAPT } })),
         h('p', { class:'meta' }, '두 번 연속 넉넉하거나 벅찬 수업이면 한 단계씩 옮기고, 수업 끝에 ‘어려웠어요’를 고르면 바로 한 단계 낮춰요. 다른 레벨로 넘어갈 때는 먼저 물어봐요.')),
       h('div', { class:'grp' }, h('h3', {}, '교정 방식'),
-        tog('flow', '흐름 우선 · 말하는 중에는 멈추지 않기', P.flow, v => setProfile({ flow:v })),
-        h('p', { class:'meta' }, '대화 중에는 교정으로 멈추지 않고, 고칠 점은 리포트와 복습에서 봐요. 끊지 않고 길게 말하는 연습에 좋아요. 한국어나 너무 짧은 대답은 그대로 바로 도와줘요.'),
+        seg('fixStyle', FIX_STYLES.map(x => x[0]), P.flow ? 'end' : P.fixAll ? 'all' : 'key', v => ({ key:'중요한 것만', all:'모든 실수', end:'끝나고 모아서' })[v],
+          v => setProfile({ flow:v === 'end', fixAll:v === 'all' })),
+        h('p', { class:'meta' }, P.flow ? '대화 중에는 교정으로 멈추지 않고, 고칠 점은 리포트와 복습에서 봐요. 한국어로 한 대답과 너무 짧은 대답만 바로 도와줘요.'
+          : P.fixAll ? '실수가 있을 때마다 멈추고 고쳐요. 정확하게 다듬고 싶을 때 좋아요.'
+          : '뜻이 헷갈리거나, 오늘 목표와 관련되거나, 같은 실수가 반복될 때만 멈춰요 (한 수업에 1~2번). 작은 실수는 대화를 이어 가고 리포트와 복습에 모아 둬요.'),
         P.flow ? null : tog('selfFix', '틀린 문장은 먼저 스스로 고쳐 보기', P.selfFix, v => setProfile({ selfFix:v })),
-        P.flow ? null : h('p', { class:'meta' }, '초급 이상에서 교정 문장을 바로 보여 주지 않고 힌트를 먼저 보여 줘요. 스스로 고쳐 말해 보는 연습이 오래 기억에 남아요.')),
+        P.flow ? null : h('p', { class:'meta' }, '초급 이상에서 교정 문장을 바로 보여 주지 않고, 고칠 곳에 밑줄을 긋고 영어 힌트를 먼저 줘요. 스스로 고쳐 말해 보는 연습이 오래 기억에 남아요.'),
+        P.flow ? null : tog('autoNext', '잘 고치면 다음 질문으로 자동으로 넘어가기', P.autoNext, v => setProfile({ autoNext:v }))),
       h('div', { class:'grp' }, h('h3', {}, '한 수업의 질문 수'), seg('lessonLen', [5, 8, 12], P.lessonLen, v => `${v}문답`, v => setProfile({ lessonLen:v })),
         h('p', { class:'meta' }, [5, 8, 12].map(v => `${v}문답 약 ${lessonMinutes(v).min}분`).join(' · ') + (lessonMinutes(8).own ? ' · 내 지난 수업 기준' : ' · 복습과 이어 말하기 포함, 대략'))),
       h('div', { class:'grp' }, h('h3', {}, '하루 목표'), seg('goalMin', [10, 15, 20, 30], P.goalMin, v => `${v}분`, v => setProfile({ goalMin:v })),

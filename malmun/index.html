@@ -186,6 +186,17 @@ ul{padding:0;list-style:none}
 .rcard .rc-title{font-weight:700}
 .rcard .rc-title.good{color:var(--good)}
 .rcard .rc-sub{font-size:13px;color:var(--ink-2)}
+/* Shadowing warm-up: the scene's lines, the one being read lit, a bar for the pause to say it back */
+.sh-lines{width:100%;display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.sh-line{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;row-gap:2px;padding:10px 12px;border-radius:14px;background:var(--surface-2);transition:background .2s,box-shadow .2s}
+.sh-line.on{background:var(--coach-soft);box-shadow:inset 3px 0 0 var(--coach)}
+.sh-who{grid-row:span 3;font-size:12px;font-weight:700;color:var(--coach);min-width:3.4em;padding-top:3px}
+.sh-who.b{color:var(--accent)}
+.sh-en{font-family:var(--f-display);font-size:16px;font-weight:600;line-height:1.4;min-width:0}
+.sh-ko{font-size:13px;color:var(--muted);min-width:0}
+.sh-key{font-size:11.5px;font-weight:700;color:var(--coach)}
+.sh-gap{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:6px}
+.sh-gap>i{display:block;height:100%;width:0;background:var(--coach);border-radius:inherit}
 .controls{flex:none;padding-block:8px 14px;display:flex;flex-direction:column;gap:10px}
 .chips{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
 .chips.pick .chip{border:1px solid var(--line);background:var(--surface)}
@@ -771,7 +782,7 @@ const timeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout((
 let toastTimer = null;
 function toast(msg) {
   document.querySelector('.toast')?.remove();
-  const t = h('div', { class: 'toast' + (S.view === 'talk' || S.view === 'review' ? ' top' : ''), role: 'status' }, msg);
+  const t = h('div', { class: 'toast' + (S.view === 'talk' || S.view === 'review' || S.view === 'shadow' ? ' top' : ''), role: 'status' }, msg);
   document.body.append(t);
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.remove(), 3600);
@@ -901,7 +912,7 @@ function avatarSVG(c) {
 
 /* ───────────────────────── state ───────────────────────── */
 
-const DEFAULT_PROFILE = { coachId:'hannah', level:'basic', lessonLen:8, goalMin:15, showKo:true, voiceOn:true, selfFix:true, flow:false, fixAll:false, autoNext:true, stretch:true, onboarded:false,
+const DEFAULT_PROFILE = { coachId:'hannah', level:'basic', lessonLen:8, goalMin:15, showKo:true, voiceOn:true, selfFix:true, flow:false, fixAll:false, autoNext:true, stretch:true, shadow:true, onboarded:false,
   step:1, autoAdjust:true, goal:'', adapt:null, talkLog:[], matchdays:[1, 2, 3, 4, 5], dayLog:[], dayOld:null, trophies:{} };
 const S = {
   view:'home', profile:{ ...DEFAULT_PROFILE }, sessions:[], reportId:null, reportFrom:'home', coachPick:null,
@@ -911,6 +922,7 @@ let capsResolve; S.capsReady = new Promise(r => (capsResolve = r));
 let T = null;    // the lesson in progress
 let R = null;    // talk / review view element refs
 let RV = null;   // the review session in progress
+let SH = null;   // the shadowing warm-up in progress (today's lesson)
 let clock = null;
 
 function sanitizeProfile(p) {
@@ -927,6 +939,7 @@ function sanitizeProfile(p) {
   if (typeof p.fixAll === 'boolean') o.fixAll = p.fixAll;
   if (typeof p.autoNext === 'boolean') o.autoNext = p.autoNext;
   if (typeof p.stretch === 'boolean') o.stretch = p.stretch;
+  if (typeof p.shadow === 'boolean') o.shadow = p.shadow;
   if (typeof p.onboarded === 'boolean') o.onboarded = p.onboarded;
   if ([1, 2, 3].includes(p.step)) o.step = p.step;
   if (typeof p.autoAdjust === 'boolean') o.autoAdjust = p.autoAdjust;
@@ -1271,9 +1284,14 @@ function dailyPlan() {
 }
 // quick: a busy day — up to 3 review sentences and 5 questions. Showing up often matters more than length.
 function startDaily(quick) {
+  if (S.aiState === 'unknown') {             // tapped before the app finished loading: decide once it has (shadowing needs the AI)
+    if (!S.dailyWait) { S.dailyWait = true; S.capsReady.then(() => { S.dailyWait = false; if (S.view === 'home') startDaily(quick); }); }
+    return;
+  }
   const plan = dailyPlan();
   if (quick === true) { plan.quick = true; plan.reviewIds = plan.reviewIds.slice(0, 3); }
-  if (plan.reviewIds.length) startReview(plan); else startLesson(plan.topicId, null, false, plan);
+  if (shadowOn(plan)) prefetchShadow(plan);      // written while the review runs, so the scene is usually ready
+  if (plan.reviewIds.length) startReview(plan); else beginTalk(plan);
 }
 
 /* ───────────────────────── lesson draft (resume after reload) ───────────────────────── */
@@ -1288,7 +1306,7 @@ function lessonSnapshot() {
     startedAt:T.startedAt, activeMs:elapsed(), target:T.target, bank:T.bank, bankPos:T.bankPos, turns:T.turns,
     cur:T.cur, next:T.next, phase, showKo:T.showKo, ansLang:T.ansLang, draft:draft || '', repeat:T.repeat,
     selfMiss:T.selfMiss || null, lastAnswer:!!T.lastAnswer, asked:T.asked || null, step:T.step || null, plan:T.plan || null,
-    qHelp:T.qHelp || null, goal:T.goal || null, flow:!!T.flow, fixAll:!!T.fixAll, stops:T.stops || 0, held:T.held || 0, carrySpeech:T.carrySpeech || null, levelup:T.levelup === undefined ? undefined : T.levelup, retell:T.retell ? { limits:T.retell.limits, rounds:T.retell.rounds, target:T.retell.target || '', targetKind:T.retell.targetKind || '' } : null };
+    qHelp:T.qHelp || null, goal:T.goal || null, flow:!!T.flow, fixAll:!!T.fixAll, stops:T.stops || 0, held:T.held || 0, carrySpeech:T.carrySpeech || null, shadow:T.shadow || null, levelup:T.levelup === undefined ? undefined : T.levelup, retell:T.retell ? { limits:T.retell.limits, rounds:T.retell.rounds, target:T.retell.target || '', targetKind:T.retell.targetKind || '' } : null };
 }
 function saveLessonDraft() {
   if (!T) return;
@@ -1355,10 +1373,10 @@ function weekNumbers() {
     talk:ss.reduce((n, x) => n + speechStats(x).talkMs, 0) + reviewTalk(from) };
 }
 // Rough minutes of one lesson of n questions, from the learner's own pace when there is one.
-function lessonMinutes(n) {
+function lessonMinutes(n, extraSec) {
   const own = S.sessions.filter(x => x.turns.length >= 3 && x.durationSec > 0).slice(0, 5);
-  const per = own.length ? own.reduce((k, x) => k + x.durationSec / x.turns.length, 0) / own.length : 45;
-  return { min:Math.max(2, Math.round((n * per + 90) / 60)), own:own.length > 0 };
+  const per = own.length ? own.reduce((k, x) => k + Math.max(0, x.durationSec - (x.shadow && x.shadow.ms || 0) / 1000) / x.turns.length, 0) / own.length : 45;
+  return { min:Math.max(2, Math.round((n * per + 90 + (extraSec || 0)) / 60)), own:own.length > 0 };
 }
 const fmtDur = ms => { const s = Math.round(ms / 1000); return s >= 60 ? `${Math.floor(s / 60)}분` + (s % 60 ? ` ${s % 60}초` : '') : `${s}초`; };
 function todayMinutes() {
@@ -1552,6 +1570,7 @@ const Voice = {
     }
     if (t) {
       this.t = t; this.mode = 'claude';
+      if (typeof t.onLine === 'function') t.onLine(e => { if (this.lineCb) this.lineCb(e); });
       t.onState(e => {
         this.set(e.state === 'speaking');
         if (e.state === 'idle' && e.reason === 'not_granted') { this.blocked = true; refreshLight(); }
@@ -1573,6 +1592,46 @@ const Voice = {
       || same.find(x => !avoid.test(x.name)) || en.find(x => !avoid.test(x.name)) || same[0] || en[0] || null;
   },
   usable() { return this.mode !== 'none' && !this.blocked; },
+  rateFor(coach, levelId, slow) {
+    const stepRate = T && T.step ? 1 + 0.03 * (T.step - 2) : 1;
+    return clamp(levelById(levelId || (T ? T.level : S.profile.level)).rate * coach.rate * stepRate * (slow ? 0.75 : 1), 0.7, 1.5);
+  },
+  fail(e) {
+    if (e?.code === 'not_granted') { this.blocked = true; toast('이 앱의 소리 읽기가 꺼져 있어요. 아티팩트의 권한 메뉴에서 켤 수 있어요.'); refreshLight(); }
+    else if (e?.code === 'rate_limited') toast('목소리 사용량이 많아 잠시 자막으로만 진행해요.');
+    else if (e?.code === 'upstream_error' || e?.code === 'unavailable') toast('목소리를 재생하지 못했어요. 자막으로 이어 가세요.');
+  },
+  // Lines in order, each in its own voice ({text, coach, slow}), as one reading. Resolves true once all were heard
+  // and false when they were not (voice off, stopped, failed). onLine(i) runs as line i starts.
+  playLines(lines, onLine) {
+    if (!lines.length || !this.on()) return Promise.resolve(false);
+    const lv = S.profile.level;
+    if (this.mode === 'claude') {
+      this.lineCb = e => { const i = e && typeof e.id === 'string' && e.id.startsWith('ln') ? Number(e.id.slice(2)) : e ? e.line : -1; if (onLine && i >= 0) onLine(i); };
+      const arr = lines.map((l, i) => ({ text:l.text, voice:l.coach.voice, rate:this.rateFor(l.coach, lv, l.slow), language:l.coach.lang, id:'ln' + i }));
+      if (onLine && typeof this.t.onLine !== 'function') onLine(0);
+      return this.t.speak(arr).then(() => true, e => { this.fail(e); return false; }).finally(() => { this.lineCb = null; });
+    }
+    return new Promise(res => {
+      let i = 0;
+      const next = () => {
+        if (i >= lines.length) { res(true); return; }
+        const l = lines[i], k = i;
+        try {
+          const u = new SpeechSynthesisUtterance(l.text);
+          u.lang = l.coach.lang; u.rate = this.rateFor(l.coach, lv, l.slow); u.pitch = l.coach.pitch || 1;
+          const v = this.browserVoice(l.coach);
+          if (v) { u.voice = v; u.lang = v.lang; }
+          u.onstart = () => { this.set(true); if (onLine) onLine(k); };
+          u.onend = () => { this.set(false); i++; next(); };
+          u.onerror = () => { this.set(false); res(false); };
+          speechSynthesis.speak(u);
+        } catch (e) { this.set(false); res(false); }
+      };
+      try { if (this.t && this.t.active && this.t.active()) this.t.stop().catch(() => {}); speechSynthesis.cancel(); } catch (e) {}
+      next();
+    });
+  },
   on() { return this.usable() && S.profile.voiceOn; },
   set(v) {
     if (this.speaking === v) return;
@@ -1583,15 +1642,10 @@ const Voice = {
   speak(text, coach, levelId, slow) {
     if (!text || !this.on()) return;
     coach = coach || coachById(T ? T.coachId : S.profile.coachId);
-    const stepRate = T && T.step ? 1 + 0.03 * (T.step - 2) : 1;
-    const rate = clamp(levelById(levelId || (T ? T.level : S.profile.level)).rate * coach.rate * stepRate * (slow ? 0.75 : 1), 0.7, 1.5);
+    const rate = this.rateFor(coach, levelId, slow);
     const stand = this.maleStandIn(coach);
     if (this.mode === 'claude' && !stand) {
-      this.t.speak(text, { voice:coach.voice, rate, language:coach.lang }).catch(e => {
-        if (e?.code === 'not_granted') { this.blocked = true; toast('이 앱의 소리 읽기가 꺼져 있어요. 아티팩트의 권한 메뉴에서 켤 수 있어요.'); refreshLight(); }
-        else if (e?.code === 'rate_limited') toast('목소리 사용량이 많아 잠시 자막으로만 진행해요.');
-        else if (e?.code === 'upstream_error' || e?.code === 'unavailable') toast('목소리를 재생하지 못했어요. 자막으로 이어 가세요.');
-      });
+      this.t.speak(text, { voice:coach.voice, rate, language:coach.lang }).catch(e => this.fail(e));
     } else if (this.mode === 'browser' || stand) {
       try {
         if (this.mode === 'claude' && this.t.active && this.t.active()) this.t.stop().catch(() => {});
@@ -1688,7 +1742,7 @@ const Mic = {
     backFromListening();
   },
 };
-function onMicText() { if (S.view === 'talk') paintBubble(); else if (S.view === 'review') paintReview(); }
+function onMicText() { if (S.view === 'talk') paintBubble(); else if (S.view === 'review') paintReview(); else if (S.view === 'shadow') paintShadow(); }
 function routeMicText(target, text) {
   if (target === 'answer') submitAnswer(text, 'voice');
   else if (target === 'repeat') checkRepeat(text, true);
@@ -1696,9 +1750,11 @@ function routeMicText(target, text) {
   else if (target === 'review') checkReview(text, true);
   else if (target === 'retell') retellFromMic(text);
   else if (target === 'levelup') checkLevelup(text, true);
+  else if (target === 'shadow') checkShadowKey(text, true);
 }
 function backFromListening() {
   if (S.view === 'review' && RV) { if (RV.phase === 'listening') RV.phase = 'ask'; paintReview(); return; }
+  if (S.view === 'shadow' && SH) { if (SH.phase === 'key-listen') SH.phase = 'key'; paintShadow(); return; }
   if (!T) return;
   if (T.phase === 'listening') T.phase = 'await';
   else if (T.phase === 'repeat-listen') T.phase = 'correction';
@@ -2125,10 +2181,14 @@ function startLesson(topicId, coachId, force, plan) {
   const step = stepOf(), rung = rungOf(L.id, step);
   plan = plan || { daily:false, focus:focusCategory(), reuse:[] };
   const goal = mode === 'ai' ? { ko:rung.ko, ex:rung.ex, focus:plan.focus || '' } : null;
-  T = { id:newId(), topicId:tp.id, coachId:c.id, level:L.id, step, mode, startedAt:Date.now(), activeMs:0, resumedAt:Date.now(),
+  const sh = mode === 'ai' && plan.shadow && plan.shadow.heard ? plan.shadow : null;
+  // After the scene the first question asks for today's line about the learner's own life; its phrase is the first challenge.
+  const first = sh && sh.question ? { kind:'question', pre_en:"Nice shadowing! Now it's your turn.", pre_ko:'쉐도잉 잘했어요! 이제 내 이야기를 해 봐요.',
+    q_en:sh.question.en, q_ko:sh.question.ko, hint:sh.phrase ? sh.phrase.en : '', hintLabel:'쉐도잉에서 들은 표현', model:null, challenge:sh.phrase || null } : null;
+  T = { id:newId(), topicId:tp.id, coachId:c.id, level:L.id, step, mode, startedAt:Date.now(), activeMs:plan.shadow && plan.shadow.ms || 0, resumedAt:Date.now(),
     plan:{ daily:!!plan.daily, quick:!!plan.quick, rung:rung.id, focus:plan.focus || '', reuse:(plan.reuse || []).slice(0, 2) }, qHelp:{ hint:false, easier:0 },
     target: Math.min(plan.quick ? Math.min(5, S.profile.lessonLen) : S.profile.lessonLen, mode === 'practice' ? bank.length : 99),
-    bank, bankPos:1, turns:[], cur:bankQ(bank[0], pre_en, pre_ko), next:null,
+    bank, bankPos:1, turns:[], cur:first || bankQ(bank[0], pre_en, pre_ko), next:null, shadow:plan.shadow ? shadowRecord(plan.shadow) : null,
     phase:'await', showKo:S.profile.showKo, flow:!!S.profile.flow && mode === 'ai', fixAll:!!S.profile.fixAll && !S.profile.flow, stops:0, held:0, showHint:false, input:Mic.ok ? 'voice' : 'text', inputAuto:true,
     ansLang:'en', draft:'', repeatDraft:'', repeat:null, selfMiss:null, error:null, failed:null, pending:null, notice:'', goal, ctl:null };
   S.resume = null;
@@ -2790,7 +2850,7 @@ function finishLesson(silent) {
     startedAt:T.startedAt, endedAt:end, durationSec:Math.round(elapsed() / 1000),
     turns:T.turns.map(t => ({ q_en:t.q_en, q_ko:t.q_ko, answer:t.answer, correction:t.correction, reaction_en:t.reaction_en,
       reaction_ko:t.reaction_ko, repeat:t.repeat, selfFix:t.selfFix || null, model:t.model, via:t.via || 'text', help:t.help || null, checked:!!t.checked, speech:t.speech || null, echo:Array.isArray(t.echo) && t.echo.length ? t.echo : null, heardFrom:t.heardFrom || null, ...(t.held ? { held:true } : {}), ...(t.challenge ? { challenge:t.challenge } : {}) })),
-    retell:T.retell && T.retell.rounds.length ? { limits:T.retell.limits, rounds:T.retell.rounds } : null, flow:!!T.flow,
+    retell:T.retell && T.retell.rounds.length ? { limits:T.retell.limits, rounds:T.retell.rounds } : null, flow:!!T.flow, shadow:T.shadow || null,
     levelup:T.levelup && T.levelup.items.some(it => it.tries.length) ? { items:T.levelup.items.filter(it => it.tries.length)
       .map(it => ({ turn:it.turn, base:it.base, en:it.en, ko:it.ko, move_ko:it.move_ko, key:it.key, used:!!it.used, said:it.said || 0 })) } : null,
     summary:null, summaryState:(T.mode === 'ai' && T.turns.length) ? 'pending' : 'none' };
@@ -2844,13 +2904,15 @@ function go(view) {
 }
 function render() {
   const app = $('#app');
-  const views = { home:viewHome, coach:viewCoach, talk:viewTalk, report:viewReport, history:viewHistory, review:viewReview, onboard:viewOnboard };
+  const views = { home:viewHome, coach:viewCoach, talk:viewTalk, report:viewReport, history:viewHistory, review:viewReview, shadow:viewShadow, onboard:viewOnboard };
   if (S.view === 'talk' && !T) S.view = 'home';
   if (S.view === 'review' && !RV) S.view = 'home';
+  if (S.view === 'shadow' && !SH) S.view = 'home';
   if (S.shownView !== S.view) { document.querySelector('.toast')?.remove(); S.shownView = S.view; }
   app.replaceChildren(views[S.view]());
   if (S.view === 'talk') paintTalk();
   if (S.view === 'review') paintReview();
+  if (S.view === 'shadow') paintShadow();
   if (S.sheet) app.append(S.sheet.el);
   document.querySelectorAll('.ava-live').forEach(el => el.classList.toggle('speaking', Voice.speaking));
 }
@@ -2945,14 +3007,15 @@ function dailyCard(plan) {
     h('p', { class:'eyebrow' }, '오늘의 수업'),
     h('b', {}, '오늘의 수업을 마쳤어요'),
     h('button', { class:'btn btn-ghost btn-block', onclick:startDaily }, `한 번 더 · ${tp.ko}`));
-  const ai = S.aiState !== 'off';
+  const ai = S.aiState !== 'off', sh = shadowOn(plan);
   return h('section', { class:'daily', 'aria-label':'오늘의 수업' },
     h('p', { class:'eyebrow' }, '오늘의 수업'),
     h('ol', {},
       n ? h('li', {}, h('span', {}, '1'), h('div', {}, `복습 ${n}문장`, h('small', {}, '지난 수업에서 교정한 문장을 다시 말해요'))) : null,
-      h('li', {}, h('span', {}, n ? '2' : '1'), h('div', {}, `${tp.ko} 대화 · ${S.profile.lessonLen}문답`,
+      sh ? h('li', {}, h('span', {}, n ? '2' : '1'), h('div', {}, '쉐도잉 · 약 1분', h('small', {}, '오늘 대화에 쓸 표현을 짧은 장면으로 듣고 따라 말해요'))) : null,
+      h('li', {}, h('span', {}, String((n ? 1 : 0) + (sh ? 1 : 0) + 1)), h('div', {}, `${tp.ko} 대화 · ${S.profile.lessonLen}문답`,
         h('small', {}, ai ? `목표 · ${rung.ko}` + (plan.focus ? ` · ${CATEGORIES[plan.focus]}도 함께` : '') : '준비된 질문으로 연습해요')))),
-    h('button', { class:'btn btn-primary btn-block', onclick:startDaily }, `오늘의 수업 시작 · 약 ${lessonMinutes(S.profile.lessonLen).min}분`),
+    h('button', { class:'btn btn-primary btn-block', onclick:startDaily }, `오늘의 수업 시작 · 약 ${lessonMinutes(S.profile.lessonLen, sh ? 70 : 0).min}분`),
     h('button', { class:'quick', onclick:() => startDaily(true) }, '바쁜 날엔 5분만 · ' + (n ? `복습 ${Math.min(3, n)} + 대화 ${Math.min(5, S.profile.lessonLen)}` : `대화 ${Math.min(5, S.profile.lessonLen)}문답`)));
 }
 // This week (Monday first) at a glance: days studied, planned days still ahead, the chapter so far.
@@ -3778,6 +3841,7 @@ function coreCard(sess, playBtn, fixes, cards) {
       : sess.mode === 'ai' && sess.turns.length ? h('p', { class:'meta' }, '이번 수업에서는 교정한 문장이 없어요.') : null,
     lv.length ? [h('p', { class:'sub-h' }, `한 단계 위로 말한 문장 ${lv.length}개`),
       h('ul', { class:'core-fix' }, lv.map(u => h('li', {}, h('p', { lang:'en' }, diffView(u.base, u.en, 'b')), playBtn(u.en))))] : null,
+    sess.shadow ? h('p', { class:'meta' }, shadowLine(sess.shadow)) : null,
     ch.length ? h('p', { class:'meta' }, `도전 표현 ${ch.length}개 중 ${ch.filter(t => t.challenge.used).length}개를 내 대답에 썼어요 · 받아쓰기로 본 것이라 대략이에요`) : null,
     pat && pat.frame ? h('p', { class:'core-pat' }, h('span', {}, '오늘의 패턴'), h('b', { lang:'en' }, pat.frame)) : null,
     total && !sess.example ? [h('button', { class:'btn btn-primary btn-block', onclick:() => startReview({ practice:true, ids:ids.concat(upIds), extra }) }, `지금 ${total}문장 말해 보기`),
@@ -3950,20 +4014,351 @@ function patternPractice(sess) {
     .filter(x => x.cue && x.target && !own.has(reviewKey(x.target))).slice(0, 3);
 }
 // practice: say today's key corrections again right after the lesson, without moving their review dates.
+/* ───────────────────────── shadowing warm-up (today's lesson) ─────────────────────────
+   After the review and before the talk: a tiny ORIGINAL sitcom-style scene on today's topic (no real show, character or
+   line), read by two voices — the coach and a friend of the other gender. One line carries today's speaking goal.
+   1 listen to the whole scene · 2 repeat each line in the pause after it (no microphone: a phone speaker would be
+   heard by it; with earphones the learner may speak along instead) · 3 say today's line alone from its meaning.
+   Its reusable phrase becomes the first challenge, and the coach's first question asks for it about the learner's
+   own life. Dictation only gives words, so nothing here judges pronunciation, rhythm or intonation.
+   Product guesses, not research values: lines and words per level, the pause length. */
+const SH_SHAPE = { starter:{ n:3, w:8, total:[16, 26] }, basic:{ n:4, w:10, total:[26, 40] }, inter:{ n:5, w:13, total:[38, 58] }, adv:{ n:6, w:15, total:[52, 74] } };
+const SH_NAMES = { m:['Sam', 'Leo', 'Ben', 'Max'], f:['Mia', 'Zoe', 'Emma', 'Lily'] };
+const SH_BANNED = /\b(ross|rachel|monica|chandler|joey|phoebe|gunther|janice|dwight|kramer|sheldon|halpert|beesly|schrute|dunder|mifflin|central perk|seinfeld|michael scott)\b/i;
+let SHP = null;   // the scene being written (started with today's lesson, used when the review ends)
+const shWait = ms => new Promise(r => setTimeout(r, ms));
+const shadowOn = plan => !!(plan && plan.daily && !plan.quick && S.profile.shadow !== false && S.aiState !== 'off'
+  && S.caps && S.caps.sample && Voice.on());
+// From the review (or straight from home) into the talk; the shadowing scene comes first when it is on.
+function beginTalk(plan) {
+  if (shadowOn(plan) && !(S.resume && S.resume.turns.length)) startShadow(plan);
+  else startLesson(plan.topicId, null, false, plan);
+}
+function shadowCast() {
+  const c = coachById(S.profile.coachId), day = Math.floor(startOfDay(Date.now()) / DAY), g = c.gender === 'm' ? 'f' : 'm';
+  const names = SH_NAMES[g];
+  return [{ ...c, name:c.name.split(' ')[0] },
+    { id:'friend', name:names[day % names.length], gender:g, voice:g === 'm' ? 'buttery' : 'rounded', lang:c.lang, rate:1, pitch:g === 'm' ? 0.95 : 1.1 }];
+}
+function shadowPrompt(plan, cast) {
+  const L = levelById(S.profile.level), tp = topicById(plan.topicId), rung = rungOf(L.id, stepOf()), sh = SH_SHAPE[L.id] || SH_SHAPE.basic;
+  const [a, b] = cast.map(x => x.name);
+  return `Write a tiny ORIGINAL sitcom-style scene for an English speaking warm-up in a Korean app for adults.
+Learner level: ${L.ai}
+Two friends, ${a} and ${b}, chat casually about ${tp.about}. Do not imitate, quote or mention any real TV show, film, character or catchphrase, and use no other names.
+Today's speaking goal: the learner should ${rung.en}, for example "${rung.ex}". Use that structure naturally in exactly ONE line, the key line, in a form the learner could reuse about their own life.
+Exactly ${sh.n} lines, alternating speakers, ${a} first. At most ${sh.w} words in a line, ${sh.total[0]} to ${sh.total[1]} words in all. Make it sound spoken: contractions, short reactions (Oh nice, Really?, I mean), one warm or lightly funny moment. Only words a learner at this level knows.
+Then write the first question ${a} will ask the learner right after the scene: it invites them to use the same structure about their OWN life, with different details from the scene, in at most 14 words.
+Write every Korean field as the natural meaning in friendly Korean, not word for word.
+Return JSON only:
+{"scene_ko": "one short Korean sentence setting the scene", "lines": [{"who": "${a}" or "${b}", "en": "...", "ko": "..."}], "key": the index of the key line from 0, "phrase": {"en": "the reusable part of the key line, 2 to 6 words, ending with … when it needs more words", "ko": "its meaning"}, "question": {"en": "...", "ko": "..."}}`;
+}
+// The model's scene is checked before anyone hears it: the line count and length for the level, two speakers,
+// English lines, no names from real shows; the key line must hold the phrase. A failed check means no shadowing today.
+function cleanShadow(r, cast) {
+  if (!r || typeof r !== 'object' || !Array.isArray(r.lines)) return null;
+  const sh = SH_SHAPE[S.profile.level] || SH_SHAPE.basic, names = cast.map(x => x.name.toLowerCase());
+  if (r.lines.length < Math.max(3, sh.n - 1) || r.lines.length > sh.n + 1) return null;
+  const lines = r.lines.map(l => {
+    if (!l || typeof l !== 'object') return null;
+    const en = str(l.en).slice(0, 200), ko = str(l.ko).slice(0, 200), who = names.indexOf(str(l.who).toLowerCase().trim());
+    return en && hasLatin(en) && tokens(en).length <= sh.w + 4 ? { who, en, ko } : null;
+  });
+  if (lines.some(l => !l)) return null;
+  if (lines.some(l => l.who < 0) || new Set(lines.map(l => l.who)).size < 2) lines.forEach((l, i) => { l.who = i % 2; });
+  const all = lines.map(l => l.en).join(' ');
+  if (tokens(all).length > sh.total[1] + 16 || SH_BANNED.test(all + ' ' + str(r.scene_ko))) return null;
+  let key = Number.isInteger(r.key) && r.key >= 0 && r.key < lines.length ? r.key : -1;
+  let phrase = r.phrase && typeof r.phrase === 'object' ? { en:str(r.phrase.en).slice(0, 80), ko:str(r.phrase.ko).slice(0, 80) } : null;
+  if (phrase && !(hasLatin(phrase.en) && tokens(phrase.en).length <= 8)) phrase = null;
+  if (phrase && !(key >= 0 && usedPhrase(lines[key].en, phrase.en))) key = lines.findIndex(l => usedPhrase(l.en, phrase.en));
+  if (key < 0 || !phrase) { key = -1; phrase = null; }    // today's line only when its phrase is really in it
+  const q = r.question && typeof r.question === 'object' ? r.question : {}, qe = str(q.en).slice(0, 160);
+  const question = qe && hasLatin(qe) && /\?\s*$/.test(qe) && tokens(qe).length <= 22 && !SH_BANNED.test(qe) ? { en:qe, ko:str(q.ko).slice(0, 160) } : null;
+  return { scene_ko:str(r.scene_ko).slice(0, 120), lines, key, phrase, question };
+}
+function prefetchShadow(plan) {
+  const cast = shadowCast(), key = [plan.topicId, S.profile.level, stepOf(), S.profile.coachId, dayKey(Date.now())].join('|');
+  if (SHP && SHP.key === key && SHP.state !== 'failed') return SHP;
+  const p = SHP = { key, cast, state:'pending', dlg:null };
+  (async () => {
+    await S.capsReady;
+    const sample = S.caps && S.caps.sample;
+    // One retry for a scene that failed the check or came without today's line or the first question. A usable scene
+    // that still lacks them after the retry is kept: listening and repeating are worth doing without the last step.
+    let spare = null;
+    for (let i = 0; i < 2 && sample; i++) {
+      try {
+        const d = cleanShadow(await sample.json(shadowPrompt(plan, cast), { modelTier:'quick', cache:false }), cast);
+        if (d && d.key >= 0 && d.phrase && d.question) { p.dlg = d; p.state = 'ready'; return; }
+        spare = spare || d;
+      } catch (e) { if (e && (e.code === 'not_granted' || e.code === 'rate_limited')) break; }
+    }
+    if (spare) { p.dlg = spare; p.state = 'ready'; } else p.state = 'failed';
+  })().then(() => { if (SH && SH.prep === p) shadowReady(); });
+  return p;
+}
+function startShadow(plan) {
+  const p = prefetchShadow(plan);
+  SH = { plan, prep:p, cast:p.cast, dlg:null, phase:'prep', pos:0, playing:-1, gapAt:0, gapMs:0, run:0, paused:false,
+    mode:'echo', heard:false, echoed:0, showKo:S.profile.showKo !== false, input:Mic.ok ? 'voice' : 'text', draft:'', result:null, tries:0,
+    startedAt:Date.now() };
+  S.view = 'shadow';
+  render();
+  if (p.state !== 'pending') shadowReady();
+}
+function shadowReady() {
+  if (!SH || SH.phase !== 'prep') return;
+  const p = SH.prep;
+  if (p.state === 'ready') { SH.dlg = p.dlg; SH.phase = 'intro'; paintShadow(); }
+  else if (p.state === 'failed') { endShadow(); toast('오늘은 쉐도잉 장면을 만들지 못해 바로 대화로 시작해요.'); }   // after the talk screen is up, so it stays
+}
+const shLine = (i, slow) => ({ text:SH.dlg.lines[i].en, coach:SH.cast[SH.dlg.lines[i].who], slow:!!slow });
+function stopShadowIO() { if (SH) SH.run++; Mic.cancel(); Voice.stop(); }
+function exitShadow() { stopShadowIO(); SH = null; R = null; go('home'); }
+// Into the talk. What happened here travels with the plan: the time joins the lesson, the scene's question and
+// phrase open the talk (only when the scene was heard), and a short record goes to the report.
+function endShadow() {
+  if (!SH) return;
+  const s = SH, d = s.dlg;
+  stopShadowIO(); SH = null; R = null;
+  const info = d ? { lines:d.lines.length, mode:s.mode, heard:s.heard, echoed:s.echoed,
+    key:d.key >= 0 ? { en:d.lines[d.key].en, ok:!!(s.result && s.result.ok), phrase:!!(s.result && s.result.phrase), said:!!(s.result && s.result.text) } : null,
+    phrase:d.phrase, question:d.question, ms:Math.min(15 * 60000, Date.now() - s.startedAt) } : null;
+  startLesson(s.plan.topicId, null, false, { ...s.plan, shadow:info });
+}
+const shadowRecord = x => x && (x.heard || x.echoed || (x.key && x.key.said))
+  ? { lines:x.lines, mode:x.mode, echoed:x.echoed, key:x.key ? { ok:x.key.ok, phrase:!!x.key.phrase, said:x.key.said } : null, phrase:x.phrase ? x.phrase.en : '', ms:x.ms || 0 } : null;
+const shadowLine = x => `시작 쉐도잉 · 장면 ${x.lines}줄 중 ${x.echoed}줄을 ${x.mode === 'overlap' ? '겹쳐' : '따라'} 말했어요`
+  + (x.key ? (x.key.ok ? ' · 오늘의 표현을 혼자 말했어요' : x.key.phrase ? ' · 오늘의 표현을 넣어 내 문장으로 말했어요' : x.key.said ? ' · 오늘의 표현은 한 번 더 들어 보세요' : '') : '');
+// 1 · the whole scene once (or, with earphones, once more to speak along with it).
+async function playScene(mode) {
+  if (!SH || !SH.dlg) return;
+  const run = ++SH.run, d = SH.dlg;
+  Mic.cancel();
+  SH.phase = mode; SH.playing = 0; SH.paused = false; paintShadow();
+  const ok = await Voice.playLines(d.lines.map((l, i) => shLine(i)), i => { if (SH && SH.run === run) { SH.playing = i; paintShadow(); } });
+  if (!SH || SH.run !== run) return;
+  SH.playing = -1;
+  if (mode === 'listen') { SH.heard = SH.heard || ok; SH.phase = 'heard'; }
+  else if (ok) { SH.mode = 'overlap'; SH.echoed = d.lines.length; afterRepeat(); return; }
+  else SH.phase = 'heard';
+  paintShadow();
+}
+// The pause to say a line back: about the time to say it plus a moment to start. A product guess.
+const echoGap = en => clamp(1200 + 480 * tokens(en).length, 2200, 6500);
+// 2 · line by line: hear it, then say it in the pause; the next line follows by itself.
+async function runEcho(from, slowFirst) {
+  if (!SH || !SH.dlg) return;
+  const run = ++SH.run, d = SH.dlg;
+  Mic.cancel();
+  SH.phase = 'echo'; SH.paused = false;
+  for (let i = from; i < d.lines.length; i++) {
+    SH.pos = i; SH.playing = i; SH.gapAt = 0; paintShadow();
+    const ok = await Voice.playLines([shLine(i, slowFirst && i === from)], null);
+    if (!SH || SH.run !== run) return;
+    SH.playing = -1;
+    if (!ok) { SH.paused = true; paintShadow(); return; }      // stopped or failed: wait for the learner
+    SH.gapMs = echoGap(d.lines[i].en); SH.gapAt = Date.now(); paintShadow();
+    await shWait(SH.gapMs);
+    if (!SH || SH.run !== run) return;
+    SH.gapAt = 0; SH.echoed = Math.max(SH.echoed, i + 1);
+  }
+  afterRepeat();
+}
+function pauseEcho() { if (!SH || SH.phase !== 'echo' || SH.paused) return; SH.run++; Voice.stop(); SH.playing = -1; SH.gapAt = 0; SH.paused = true; paintShadow(); }
+function afterRepeat() {
+  if (!SH) return;
+  SH.phase = SH.dlg.key >= 0 ? 'key' : 'ready'; SH.playing = -1; SH.gapAt = 0; SH.paused = false;
+  paintShadow();
+}
+// 3 · today's line from its meaning, said alone. Graded by words only, like the review cards.
+function onShadowOrb() {
+  if (!SH || !Mic.ok) return;
+  if (SH.phase === 'key') { Voice.stop(); Mic.start('shadow'); SH.phase = 'key-listen'; paintShadow(); return; }
+  if (SH.phase !== 'key-listen' || Mic.stopping) return;
+  const sh = SH;
+  Mic.finish().then(text => {
+    if (SH !== sh || SH.phase !== 'key-listen') return;
+    if (!text) { SH.phase = 'key'; paintShadow(); toast('목소리가 잘 들리지 않았어요. 다시 말해 볼까요?'); return; }
+    checkShadowKey(text, true);
+  });
+}
+function checkShadowKey(text, spoken) {
+  const won = spoken && Mic.timing && Mic.timing.ms >= 800 ? addTalk(Mic.timing.ms) : [];
+  if (!SH || !SH.dlg || !['key', 'key-listen'].includes(SH.phase)) return;
+  text = String(text || '').trim();
+  const d = SH.dlg, line = d.key >= 0 ? d.lines[d.key] : null;
+  if (!text || !line) return;
+  SH.tries++;
+  // Today's phrase inside the learner's own sentence counts as well: that is the use the talk asks for next.
+  SH.result = { text, score:scoreOf(text, line.en), ok:fixedIt(text, line.en, ''), phrase:!!(d.phrase && usedPhrase(text, d.phrase.en)) };
+  SH.trophies = (SH.trophies || []).concat(won);
+  SH.phase = 'key-result'; SH.draft = '';
+  paintShadow();
+  Voice.speak(line.en, SH.cast[line.who]);
+}
+function showShadowKey() {
+  if (!SH || !SH.dlg || !['key', 'key-listen'].includes(SH.phase)) return;
+  const line = SH.dlg.lines[SH.dlg.key];
+  Mic.cancel();
+  SH.result = SH.result && SH.result.text ? SH.result : { text:'', score:0, ok:false };
+  SH.phase = 'key-result';
+  paintShadow();
+  Voice.speak(line.en, SH.cast[line.who]);
+}
+function retryShadowKey() { if (!SH || SH.phase !== 'key-result') return; Voice.stop(); SH.result = null; SH.phase = 'key'; paintShadow(); }
+function viewShadow() {
+  R = { shKey:'' };
+  return h('div', { class:'screen talk' },
+    h('header', { class:'talk-top' },
+      h('button', { class:'iconbtn', 'aria-label':'수업 끝내기', html:icon('close'), onclick:exitShadow }),
+      h('div', { class:'tt-mid' },
+        h('div', { class:'tt-topic' }, '쉐도잉 ', R.shCount = h('span', { class:'num' })),
+        h('div', { class:'prog', role:'progressbar', 'aria-label':'쉐도잉 진행' }, R.shProg = h('i')))),
+    R.shBody = h('section', { class:'rv-body', 'aria-live':'polite' }),
+    R.shCtl = h('footer', { class:'controls' }));
+}
+const SH_STEP = { prep:0, intro:1, listen:1, heard:1, echo:2, overlap:2, key:3, 'key-listen':3, 'key-result':3, ready:3 };
+function shadowLines(d, hideKey) {
+  return h('ol', { class:'sh-lines' }, d.lines.map((l, i) => {
+    const who = SH.cast[l.who], on = i === SH.playing || (SH.phase === 'echo' && i === SH.pos);   // the line to say back stays lit
+    if (hideKey && i === d.key) return null;
+    return h('li', { class:'sh-line' + (on ? ' on' : ''), 'aria-current':on ? 'true' : null },
+      h('span', { class:'sh-who' + (l.who ? ' b' : '') }, who.name),
+      h('span', { class:'sh-en', lang:'en' }, l.en),
+      SH.showKo && l.ko ? h('span', { class:'sh-ko' }, l.ko) : null,
+      i === d.key && d.phrase ? h('span', { class:'sh-key' }, '오늘의 표현 · ' + d.phrase.en) : null,
+      SH.phase === 'echo' && SH.gapAt && i === SH.pos ? h('div', { class:'sh-gap', role:'img', 'aria-label':'따라 말할 시간' }, h('i')) : null);
+  }));
+}
+function paintShadow() {
+  if (!SH || !R || !R.shBody || S.view !== 'shadow') return;
+  const d = SH.dlg, P = SH.phase, step = SH_STEP[P] || 0, total = d && d.key < 0 ? 2 : 3;
+  R.shCount.textContent = step ? `${Math.min(step, total)}/${total}` : '';
+  R.shProg.style.width = (100 * Math.min(1, Math.max(0, step - (P === 'key-result' || P === 'ready' ? 0 : 1)) / total)) + '%';
+  const B = R.shBody;
+  B.replaceChildren();
+  if (P === 'prep') {
+    put(B, h('div', { class:'rv-cue' },
+      h('span', { class:'rv-lbl' }, '오늘의 수업 · 쉐도잉'),
+      h('p', { class:'rv-q ko' }, '오늘 대화에 쓸 표현을 짧은 장면으로 먼저 들어요'),
+      h('p', { class:'meta' }, '장면을 준비하고 있어요…')));
+  } else if (P === 'key' || P === 'key-listen' || P === 'key-result') {
+    const line = d.lines[d.key];
+    put(B, h('div', { class:'rv-cue' },
+      h('span', { class:'rv-lbl' }, '3 · 오늘의 표현 · 이 뜻을 영어로 혼자 말해 보세요'),
+      h('p', { class:'rv-q ko' }, line.ko || '장면 속 오늘의 표현 문장'),
+      d.phrase && P !== 'key-result' ? h('p', { class:'meta' }, '들어갈 표현 · ', h('b', { lang:'en' }, d.phrase.en)) : null));
+    if (P === 'key-listen') put(B, h('div', { class:'bubble live', style:'align-self:center' }, Mic.text() || h('span', { class:'ph' }, '말하는 내용이 여기에 보여요')));
+    else if (P === 'key-result') {
+      const r = SH.result || { text:'', score:0, ok:false };
+      if (r.text) put(B, h('div', { class:'bubble', style:'align-self:center' }, r.text));
+      put(B, h('div', { class:'rcard' },
+        h('p', { class:'rc-title' + (r.ok || r.phrase ? ' good' : '') }, r.ok ? (r.score === 1 ? '장면 속 문장 그대로 말했어요!' : '거의 그대로 말했어요!')
+          : r.phrase ? '오늘의 표현을 넣어 내 문장으로 말했어요!' : r.text ? '거의 다 왔어요. 표시한 부분을 확인해 보세요.' : '이렇게 말하면 돼요'),
+        h('p', { class:'rc-lbl' }, '장면 속 문장'),
+        h('p', { class:'rc-text', lang:'en' }, r.text && r.score < 1 ? diffView(r.text, line.en, 'b') : line.en),
+        line.ko ? h('p', { class:'rc-sub' }, line.ko) : null,
+        d.question && d.phrase ? h('p', { class:'rc-sub' }, '이제 대화에서 ', h('b', { lang:'en' }, d.phrase.en), ' 를 내 이야기로 써 봐요.') : null,
+        h('p', { class:'meta' }, '받아쓰기로 본 단어만 견줘요 · 발음과 억양은 판단하지 않아요'),
+        h('div', {}, h('button', { class:'chip', html:iconLabel('vol', '들어 보기'), onclick:() => Voice.speak(line.en, SH.cast[line.who]) }),
+          ' ', h('button', { class:'chip', html:iconLabel('slow', '천천히'), onclick:() => Voice.speak(line.en, SH.cast[line.who], null, true) })),
+        trophyLine([...new Set(SH.trophies || [])])));
+    }
+  } else {
+    const [a, b] = SH.cast;
+    const label = { intro:'1 · 장면 듣기', listen:'1 · 장면 듣기', heard:'1 · 장면 듣기', echo:`2 · 따라 말하기 ${Math.min(SH.pos + 1, d.lines.length)}/${d.lines.length}`,
+      overlap:'2 · 겹쳐 말하기', ready:'준비 끝' }[P] || '';
+    const note = { intro:`${a.name} · ${b.name}의 짧은 대화예요. 먼저 끝까지 들어 보세요.`,
+      listen:'듣는 중이에요', heard:'이제 한 줄씩 듣고, 멈추면 소리 내어 따라 말해요. 마이크는 켜지 않아요 — 휴대폰 스피커 소리까지 받아 적히기 때문이에요.',
+      echo:SH.paused ? '멈췄어요. 계속을 누르면 이 줄부터 다시 들려줘요.' : SH.gapAt ? '지금 소리 내어 따라 말해 보세요' : '듣고 나서 멈추면 따라 말해요',
+      overlap:'소리와 거의 동시에 겹쳐서 따라 말해요', ready:'이제 대화에서 오늘의 표현을 써 봐요.' }[P] || '';
+    put(B, h('div', { class:'rv-cue' },
+      h('span', { class:'rv-lbl' }, label),
+      d.scene_ko ? h('p', { class:'rv-q ko' }, d.scene_ko) : null,
+      h('p', { class:'meta' }, note)),
+      shadowLines(d, false));
+    const bar = B.querySelector('.sh-gap>i');
+    if (bar && SH.gapAt) {
+      const left = Math.max(0, SH.gapMs - (Date.now() - SH.gapAt));
+      bar.style.width = (100 * (1 - left / SH.gapMs)) + '%';
+      requestAnimationFrame(() => { bar.style.transition = `width ${left}ms linear`; bar.style.width = '100%'; });
+    }
+  }
+  paintShadowCtl();
+}
+function paintShadowCtl() {
+  const P = SH.phase, voice = SH.input === 'voice' && Mic.ok;
+  const key = [P, voice ? 1 : 0, SH.paused ? 1 : 0, SH.showKo ? 1 : 0, SH.result && SH.result.ok ? 1 : 0].join('|');
+  if (R.shKey === key) { paintShadowOrb(); return; }
+  R.shKey = key;
+  const F = R.shCtl, skip = h('button', { class:'btn btn-text btn-block', onclick:endShadow }, '건너뛰고 대화 시작');
+  const ko = h('button', { class:'chip' + (SH.showKo ? ' on' : ''), 'aria-pressed':String(SH.showKo), onclick:() => { SH.showKo = !SH.showKo; R.shKey = ''; paintShadow(); } }, SH.showKo ? '해석 숨기기' : '해석 보기');
+  F.replaceChildren(); R.orb = null; R.orbLabel = null;
+  if (P === 'prep') put(F, skip);
+  else if (P === 'intro') put(F, h('div', { class:'chips', style:'justify-content:center' }, ko),
+    h('button', { class:'btn btn-primary btn-block', html:iconLabel('vol', '장면 듣기', 18), onclick:() => playScene('listen') }), skip);
+  else if (P === 'listen' || P === 'overlap') put(F, h('button', { class:'btn btn-ghost btn-block', onclick:() => { if (!SH) return; SH.run++; Voice.stop(); SH.playing = -1; SH.phase = 'heard'; paintShadow(); } }, '멈추기'));
+  else if (P === 'heard') put(F, h('div', { class:'chips', style:'justify-content:center' }, ko,
+      h('button', { class:'chip', html:iconLabel('vol', '한 번 더 듣기'), onclick:() => playScene('listen') }),
+      h('button', { class:'chip', onclick:() => playScene('overlap') }, '이어폰이면 겹쳐 말하기')),
+    h('button', { class:'btn btn-primary btn-block', onclick:() => runEcho(0) }, '한 줄씩 따라 말하기'), skip);
+  else if (P === 'echo') put(F, h('div', { class:'chips', style:'justify-content:center' }, ko,
+      h('button', { class:'chip', html:iconLabel('vol', '이 줄 다시'), onclick:() => runEcho(SH.pos) }),
+      h('button', { class:'chip', html:iconLabel('slow', '천천히'), onclick:() => runEcho(SH.pos, true) })),
+    SH.paused ? h('button', { class:'btn btn-primary btn-block', onclick:() => runEcho(SH.pos) }, '계속')
+      : h('button', { class:'btn btn-ghost btn-block', onclick:pauseEcho }, '잠깐 멈추기'),
+    h('button', { class:'btn btn-text btn-block', onclick:() => { stopShadowIO(); afterRepeat(); } }, SH.dlg.key >= 0 ? '건너뛰고 오늘의 표현 말하기' : '건너뛰기'));
+  else if (P === 'key' || P === 'key-listen') {
+    if (voice) put(F, h('div', { class:'ctl-row' },
+        P === 'key-listen' ? sideBtn('취소', 'close', () => { Mic.cancel(); SH.phase = 'key'; paintShadow(); }) : sideBtn('키보드', 'kb', () => { SH.input = 'text'; R.shKey = ''; paintShadow(); requestAnimationFrame(() => $('#sh-in')?.focus()); }),
+        R.orb = h('button', { class:'orb', onclick:onShadowOrb }),
+        sideBtn('문장 보기', 'eye', showShadowKey, P === 'key-listen')),
+      R.orbLabel = h('p', { class:'orb-label' }));
+    else {
+      const ta = h('textarea', { id:'sh-in', rows:'1', enterkeyhint:'send', 'aria-label':'영어 문장 입력', placeholder:'영어로 적어 보세요' });
+      ta.value = SH.draft;
+      const grow = () => { ta.style.height = 'auto'; ta.style.height = Math.min(132, ta.scrollHeight + 3) + 'px'; };
+      const send = () => { const v = ta.value.trim(); if (!v) { ta.focus(); return; } checkShadowKey(v); };
+      ta.addEventListener('input', () => { grow(); SH.draft = ta.value; });
+      ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
+      requestAnimationFrame(grow);
+      put(F, h('div', { class:'typebar' },
+        Mic.ok ? h('button', { class:'iconbtn round', 'aria-label':'말로 하기', html:icon('mic'), onclick:() => { SH.input = 'voice'; R.shKey = ''; paintShadow(); } }) : null,
+        ta, h('button', { class:'sendbtn', 'aria-label':'확인', html:icon('check'), onclick:send })),
+        h('button', { class:'btn btn-ghost btn-block', html:iconLabel('eye', '문장 보기', 18), onclick:showShadowKey }));
+    }
+    put(F, skip);
+  } else if (P === 'key-result') put(F, h('div', { class:'btn-row' },
+      h('button', { class:'btn btn-ghost', onclick:retryShadowKey }, '다시 해 보기'),
+      h('button', { class:'btn btn-primary', onclick:endShadow }, '대화 시작')));
+  else if (P === 'ready') put(F, h('button', { class:'btn btn-primary btn-block', onclick:endShadow }, '대화 시작'));
+  paintShadowOrb();
+}
+function paintShadowOrb() {
+  if (!R.orb) return;
+  const listening = SH.phase === 'key-listen';
+  R.orb.classList.toggle('listening', listening);
+  R.orb.innerHTML = listening ? icon('check', 34) : icon('mic', 32);
+  R.orb.setAttribute('aria-label', listening ? '다 말했어요' : '영어로 말하기');
+  if (R.orbLabel) R.orbLabel.textContent = listening ? '다 말했으면 눌러 주세요' : '눌러서 혼자 말하기';
+}
+
 function startReview(plan) {
   const practice = plan && plan.practice ? plan : null;
   plan = plan && plan.daily ? plan : null;
   const pool = practice && Array.isArray(practice.extra) ? practice.extra : [];
   const items = practice ? practice.ids.filter(id => S.review.some(i => i.id === id)).concat(pool.map(i => i.id))
     : plan ? plan.reviewIds.filter(id => S.review.some(i => i.id === id)) : dueItems().slice(0, REVIEW_BATCH).map(i => i.id);
-  if (!items.length) { if (plan) startLesson(plan.topicId, null, false, plan); return; }
+  if (!items.length) { if (plan) beginTalk(plan); return; }
   RV = { items, pool, pos:0, phase:'ask', draft:'', input:Mic.ok ? 'voice' : 'text', result:null, right:0, showKo:false, log:[], plan, practice:!!practice };
   S.view = 'review';
   render();
 }
 function endReview() { const back = RV && RV.practice; Mic.cancel(); Voice.stop(); RV = null; R = null; go(back ? 'report' : 'home'); }
 // Daily lesson: from the warm-up straight into the conversation (this runs inside the tap).
-function continuePlan() { const plan = RV && RV.plan; Mic.cancel(); Voice.stop(); RV = null; R = null; if (plan) startLesson(plan.topicId, null, false, plan); else go('home'); }
+function continuePlan() { const plan = RV && RV.plan; Mic.cancel(); Voice.stop(); RV = null; R = null; if (plan) beginTalk(plan); else go('home'); }
 function viewReview() {
   R = { rvKey:'' };
   return h('div', { class:'screen talk' },
@@ -4270,6 +4665,9 @@ function openSettings() {
       h('div', { class:'grp' }, h('h3', {}, '한 단계 위로'),
         tog('stretch', '도전 표현과 한 단계 위로 말하기', P.stretch !== false, v => setProfile({ stretch:v })),
         h('p', { class:'meta' }, '질문마다 지금보다 조금 위의 표현을 하나 보여 줘요. 써도 되고 안 써도 되고, 대화는 멈추지 않아요. 수업이 끝나면 내가 한 말 1~2문장을 한 단계 위로 다시 말해 보고, 이어 말하기에서 한 번 더 써요.')),
+      h('div', { class:'grp' }, h('h3', {}, '쉐도잉'),
+        tog('shadow', '오늘의 수업 시작에 쉐도잉', P.shadow !== false, v => setProfile({ shadow:v })),
+        h('p', { class:'meta' }, '복습 다음, 대화 전에 오늘의 표현이 들어간 짧은 장면(3~6줄)을 두 목소리로 듣고 한 줄씩 따라 말해요. 약 1분. 바쁜 날 수업에는 나오지 않아요.')),
       h('div', { class:'grp' }, h('h3', {}, '한 수업의 질문 수'), seg('lessonLen', [5, 8, 12], P.lessonLen, v => `${v}문답`, v => setProfile({ lessonLen:v })),
         h('p', { class:'meta' }, [5, 8, 12].map(v => `${v}문답 약 ${lessonMinutes(v).min}분`).join(' · ') + (lessonMinutes(8).own ? ' · 내 지난 수업 기준' : ' · 복습과 이어 말하기 포함, 대략'))),
       h('div', { class:'grp' }, h('h3', {}, '하루 목표'), seg('goalMin', [10, 15, 20, 30], P.goalMin, v => `${v}분`, v => setProfile({ goalMin:v })),

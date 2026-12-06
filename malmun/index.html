@@ -901,7 +901,7 @@ function avatarSVG(c) {
 
 /* ───────────────────────── state ───────────────────────── */
 
-const DEFAULT_PROFILE = { coachId:'hannah', level:'basic', lessonLen:8, goalMin:15, showKo:true, voiceOn:true, selfFix:true, flow:false, fixAll:false, autoNext:true, onboarded:false,
+const DEFAULT_PROFILE = { coachId:'hannah', level:'basic', lessonLen:8, goalMin:15, showKo:true, voiceOn:true, selfFix:true, flow:false, fixAll:false, autoNext:true, stretch:true, onboarded:false,
   step:1, autoAdjust:true, goal:'', adapt:null, talkLog:[], matchdays:[1, 2, 3, 4, 5], dayLog:[], dayOld:null, trophies:{} };
 const S = {
   view:'home', profile:{ ...DEFAULT_PROFILE }, sessions:[], reportId:null, reportFrom:'home', coachPick:null,
@@ -926,6 +926,7 @@ function sanitizeProfile(p) {
   if (typeof p.flow === 'boolean') o.flow = p.flow;
   if (typeof p.fixAll === 'boolean') o.fixAll = p.fixAll;
   if (typeof p.autoNext === 'boolean') o.autoNext = p.autoNext;
+  if (typeof p.stretch === 'boolean') o.stretch = p.stretch;
   if (typeof p.onboarded === 'boolean') o.onboarded = p.onboarded;
   if ([1, 2, 3].includes(p.step)) o.step = p.step;
   if (typeof p.autoAdjust === 'boolean') o.autoAdjust = p.autoAdjust;
@@ -1280,13 +1281,14 @@ function startDaily(quick) {
 const elapsed = () => T ? T.activeMs + (Date.now() - T.resumedAt) : 0;
 function lessonSnapshot() {
   const P = T.phase;
-  const phase = { listening:'await', thinking:'await', error:'await', 'repeat-listen':'correction', 'self-listen':'selffix', 'retell-listen':'retell' }[P] || P;
+  const phase = { listening:'await', thinking:'await', error:'await', 'repeat-listen':'correction', 'self-listen':'selffix', 'retell-listen':'retell',
+    'levelup-listen':T.levelup && T.levelup.mode === 'say' ? 'levelup-result' : 'levelup' }[P] || P;
   const draft = (P === 'thinking' && T.pending) ? T.pending.answer : (P === 'error' && T.failed) ? T.failed.answer : T.draft;
   return { v:1, savedAt:Date.now(), id:T.id, topicId:T.topicId, coachId:T.coachId, level:T.level, mode:T.mode,
     startedAt:T.startedAt, activeMs:elapsed(), target:T.target, bank:T.bank, bankPos:T.bankPos, turns:T.turns,
     cur:T.cur, next:T.next, phase, showKo:T.showKo, ansLang:T.ansLang, draft:draft || '', repeat:T.repeat,
     selfMiss:T.selfMiss || null, lastAnswer:!!T.lastAnswer, asked:T.asked || null, step:T.step || null, plan:T.plan || null,
-    qHelp:T.qHelp || null, goal:T.goal || null, flow:!!T.flow, fixAll:!!T.fixAll, stops:T.stops || 0, held:T.held || 0, carrySpeech:T.carrySpeech || null, retell:T.retell ? { limits:T.retell.limits, rounds:T.retell.rounds, target:T.retell.target || '' } : null };
+    qHelp:T.qHelp || null, goal:T.goal || null, flow:!!T.flow, fixAll:!!T.fixAll, stops:T.stops || 0, held:T.held || 0, carrySpeech:T.carrySpeech || null, levelup:T.levelup === undefined ? undefined : T.levelup, retell:T.retell ? { limits:T.retell.limits, rounds:T.retell.rounds, target:T.retell.target || '', targetKind:T.retell.targetKind || '' } : null };
 }
 function saveLessonDraft() {
   if (!T) return;
@@ -1693,6 +1695,7 @@ function routeMicText(target, text) {
   else if (target === 'self') checkSelfFix(text, true);
   else if (target === 'review') checkReview(text, true);
   else if (target === 'retell') retellFromMic(text);
+  else if (target === 'levelup') checkLevelup(text, true);
 }
 function backFromListening() {
   if (S.view === 'review' && RV) { if (RV.phase === 'listening') RV.phase = 'ask'; paintReview(); return; }
@@ -1700,6 +1703,7 @@ function backFromListening() {
   if (T.phase === 'listening') T.phase = 'await';
   else if (T.phase === 'repeat-listen') T.phase = 'correction';
   else if (T.phase === 'self-listen') T.phase = 'selffix';
+  else if (T.phase === 'levelup-listen') T.phase = levelupBack();
   else if (T.phase === 'retell-listen') { clearInterval(retellTimer); retellTimer = null; T.phase = 'retell'; }
   paintTalk();
 }
@@ -1765,6 +1769,49 @@ function stepLines(turn, easier) {
   }
   return lines.join('\n');
 }
+// "One step higher" (stretch): with each new question a short phrase the learner may try (never required,
+// nothing stops for it), and each answer said one small step higher, kept for a short round at the end.
+const stretchOn = () => !!(T && T.mode === 'ai' && S.profile.stretch !== false);
+function stretchSteps(turn, isLast) {
+  const c = T.cur && T.cur.challenge;
+  return `5. challenge: ${isLast ? 'null.' : `one short phrase (2 to 7 words, ending with "…" when it needs more words) that the learner could use in a natural answer to your new question and that is one small step above the English in their answers so far: a connector, a frame for a reason or an example, a useful clause, or a more precise word. Prefer one that fits this lesson's speaking goal. Not a whole answer, and not words they already use easily. Give it with a natural Korean meaning.`}
+6. upgrade: ${hasLatin(turn.answer) && T.ansLang !== 'ko' ? `take the learner's answer (your corrected version if you corrected it) and say it one small step higher, adding ONE feature only: join two ideas with a connector (so, when, although, which), add a short reason or example frame, use this lesson's speaking goal, or choose one more precise word. Keep their meaning and their facts; if the step needs new content (a reason, an example), keep it short and obvious. At most about one and a half times as long. Give: en, ko (natural Korean), move_en (a short instruction naming the one feature, e.g. "Join your two sentences with 'so'." or "Add a reason with 'because'."), move_ko (the same in Korean), key (the one to four words the step adds, exactly as they appear in en). Use null if the answer is too short to build on or already well connected at this level.` : 'null.'}
+${c ? `7. challenge_used: with your current question the learner was offered the phrase "${c.en}". true if their answer used it or a close form of it, otherwise false.
+` : ''}`;
+}
+const stretchJson = () => ', "challenge": null or {"en": "...", "ko": "..."}, "upgrade": null or {"en": "...", "ko": "...", "move_en": "...", "move_ko": "...", "key": "..."}' + (T.cur && T.cur.challenge ? ', "challenge_used": true or false' : '');
+function cleanChallenge(c) {
+  if (!c || typeof c !== 'object') return null;
+  const en = str(c.en).slice(0, 80), ko = str(c.ko).slice(0, 80);
+  return en && hasLatin(en) && tokens(en).length <= 9 ? { en, ko } : null;
+}
+// A level-up sentence must keep the learner's sentence (at least half of it), contain the new key words, and
+// stay short; the instruction must not be the whole sentence. Otherwise it is dropped.
+function cleanUpgrade(u, base) {
+  if (!u || typeof u !== 'object' || !hasLatin(base)) return null;
+  const en = str(u.en).slice(0, 260), key = str(u.key).slice(0, 40), move_en = str(u.move_en).slice(0, 140);
+  if (!en || !key || !move_en || !hasLatin(en) || !hasLatin(key)) return null;
+  const B = tokens(base).map(nk).filter(Boolean), E = tokens(en).map(nk).filter(Boolean), K = tokens(key).map(nk).filter(Boolean);
+  if (!K.length || !K.every(w => E.includes(w)) || K.every(w => B.includes(w))) return null;
+  const kept = diffWords(base, en).filter(o => o.t === 'eq').length;
+  if (kept < Math.ceil(B.length * 0.5) || E.length > B.length * 2 + 6 || reviewKey(en) === reviewKey(base) || similarity(move_en, en) >= 0.6) return null;
+  return { base, en, ko:str(u.ko).slice(0, 200), move_en, move_ko:str(u.move_ko).slice(0, 140), key };
+}
+// Run of b inside a (both already normalized), allowing nothing in between.
+const hasRun = (a, b) => b.length > 0 && a.some((_, i) => b.every((w, k) => a[i + k] === w));
+// The attempt used the step: the key words, together, and it is still the learner's sentence (at least
+// half of its main words; a step may drop a word like "a lot" when it joins ideas).
+function usedStep(text, it) {
+  if (!hasRun(spokenKeys(text), spokenKeys(it.key))) return false;
+  const words = x => String(x || '').toLowerCase().match(/[a-z']+/g) || [];
+  const main = [...new Set(words(it.base).filter(w => w.length >= 3 && !RT_SKIP.has(w)))], said = new Set(words(text));
+  return main.length >= 2 ? main.filter(w => said.has(w)).length / main.length >= 0.5 : similarity(text, it.base) >= 0.5;
+}
+// The answer used the offered phrase: most of its words, in order (the coach also has to say so).
+function usedPhrase(text, phrase) {
+  const P = spokenKeys(String(phrase || '').replace(/…|\.\.\./g, ' ')), A = spokenKeys(text);
+  return P.length > 0 && A.length > 0 && lcsTable(P, A)[0][0] / P.length >= 0.75;
+}
 function turnPrompt(turn, isLast, easier) {
   const c = coachById(T.coachId), L = levelById(T.level), tp = topicById(T.topicId);
   const head = `${c.persona}
@@ -1782,7 +1829,7 @@ Your current question to the learner: "${T.cur.q_en}"
 The learner tapped "ask me more easily": they did not understand your current question.
 Reply with only this JSON object:
 {"correction": null, "reaction_en": "one short reassuring sentence", "reaction_ko": "the same in natural Korean", "question_en": "the same question again in much simpler, shorter English", "question_ko": "a natural Korean translation", "hint_en": "the first 4-8 words of a possible answer, ending with ..."}`;
-  const spoken = turn.via === 'voice' && hasLatin(turn.answer) && T.ansLang !== 'ko';
+  const spoken = turn.via === 'voice' && hasLatin(turn.answer) && T.ansLang !== 'ko', stretch = stretchOn();
   return head + `The learner answered (${spoken ? 'spoken and written down by speech recognition' : 'typed, or spoken and transcribed by speech recognition'}): "${turn.answer}"
 ${isLast ? "This is the learner's last answer in this lesson.\n" : ''}
 Do the following:
@@ -1795,12 +1842,12 @@ ${spoken ? `0. heard: speech recognition sometimes writes a different word that 
    - hint_ko: the same hint in natural Korean, also without the corrected words.
    - corrected_ko: a natural Korean translation of the corrected sentence.
 2. reaction: what a friendly conversation partner would say before the next question: a short comment, a feeling, or a little about yourself (one sentence, about 12 words at most). Never repeat, quote, summarize or paraphrase the learner's answer, and never say their sentence back in better English. Do not open with praise every time (no "Great!", "Nice!" or "Wow!" again and again). If the question alone follows naturally, reaction_en may be "". Use only what they actually said; do not add details they did not mention. Do not mention the correction.
-3. ${isLast ? 'question: instead of a new question, one or two short sentences that close the lesson warmly and say their report is ready.' : 'question: exactly one new question that follows naturally from their answer and stays on the topic. Keep it short for their level.' + (T.level !== 'starter' ? ` If their answer was short (fewer than ${MIN_WORDS[T.level] || 6} English words), make the question a follow-up on what they just said that invites one more detail, such as why, how or an example.` : '')}
+3. ${isLast ? 'question: instead of a new question, one or two short sentences that close the lesson warmly and say their report is ready.' : 'question: exactly one new question that follows naturally from their answer and stays on the topic. Keep it short for their level. When it fits naturally, use this lesson\'s speaking goal in your own question so they hear it.' + (T.level !== 'starter' ? ` If their answer was short (fewer than ${MIN_WORDS[T.level] || 6} English words), make the question a follow-up on what they just said that invites one more detail, such as why, how or an example.` : '')}
 4. hint: ${isLast ? 'an empty string.' : 'the first 4-8 words of a possible answer to your new question, ending with "...".'}
-Write every Korean field in natural, friendly Korean (해요체), not word for word.
+${stretch ? stretchSteps(turn, isLast) : ''}Write every Korean field in natural, friendly Korean (해요체), not word for word.
 
 Reply with only this JSON object:
-{${spoken ? '"heard": "" or the answer with the misheard words replaced, ' : ''}"correction": null or {"corrected": "...", "corrected_ko": "...", "category": "...", "stop": true or false, "hint_en": "...", "hint_ko": "...", "tip_en": "why, in one short sentence", "tip_ko": "the same tip in Korean"}, "reaction_en": "" or one sentence, "reaction_ko": "the same in Korean, or \"\"", "question_en": "...", "question_ko": "...", "hint_en": "..."}`;
+{${spoken ? '"heard": "" or the answer with the misheard words replaced, ' : ''}"correction": null or {"corrected": "...", "corrected_ko": "...", "category": "...", "stop": true or false, "hint_en": "...", "hint_ko": "...", "tip_en": "why, in one short sentence", "tip_ko": "the same tip in Korean"}, "reaction_en": "" or one sentence, "reaction_ko": "the same in Korean, or \"\"", "question_en": "...", "question_ko": "...", "hint_en": "..."${stretch ? stretchJson() : ''}}`;
 }
 // Speech recognition sometimes writes a different word that sounds alike ("bitch" for "beach"). The coach
 // may give back the answer with only such words replaced ("heard"). It is checked here so it can never fix
@@ -1916,8 +1963,12 @@ async function askTurn(turn, isLast, easier) {
     if (hasLatin(said) && tokens(correction.corrected).map(nk).join(' ') === tokens(said).map(nk).join(' ')) correction = null;
   }
   const echo = !easier && hasLatin(said) && echoes(str(r.reaction_en), said);
+  const stretch = !easier && stretchOn();
   const out = { heard, correction, reaction_en:echo ? '' : str(r.reaction_en), reaction_ko:echo ? '' : str(r.reaction_ko),
-    question_en:str(r.question_en), question_ko:str(r.question_ko), hint_en:str(r.hint_en) };
+    question_en:str(r.question_en), question_ko:str(r.question_ko), hint_en:str(r.hint_en),
+    challenge:stretch && !isLast ? cleanChallenge(r.challenge) : null,
+    upgrade:stretch && T.ansLang !== 'ko' ? cleanUpgrade(r.upgrade, correction ? correction.corrected : said) : null,
+    challenge_used:r.challenge_used === true };
   if (!out.question_en) throw { code:'invalid_json' };
   return out;
 }
@@ -2101,7 +2152,7 @@ function resumeLesson() {
   S.resume = null;
   if (T.mode === 'ai' && S.aiState === 'off') toPractice(true);
   S.view = 'talk';
-  if (T.phase === 'repeat-result') scheduleAuto();      // a good fix goes on by itself after a reload too
+  if (T.phase === 'repeat-result' || T.phase === 'levelup-result') scheduleAuto();      // a good result goes on by itself after a reload too
   render();
   if (T.phase !== 'done') Voice.speak(lineEn(T.cur));
   startClock();
@@ -2182,9 +2233,11 @@ function stopsTalk(turn) {
 function applyTurn(turn, r, isLast) {
   if (r.heard && r.heard !== turn.answer) { turn.heardFrom = turn.answer; turn.answer = r.heard; }
   turn.correction = r.correction; turn.reaction_en = r.reaction_en; turn.reaction_ko = r.reaction_ko; turn.checked = true;
+  if (T.cur.challenge) turn.challenge = { ...T.cur.challenge, used:!!r.challenge_used && usedPhrase(turn.answer, T.cur.challenge.en) };
+  if (r.upgrade) turn.upgrade = r.upgrade;
   T.turns.push(turn); T.pending = null;
   T.next = { kind:isLast ? 'closing' : 'question', pre_en:r.reaction_en, pre_ko:r.reaction_ko, q_en:r.question_en, q_ko:r.question_ko,
-    hint:r.hint_en, hintLabel:'이렇게 시작해 보세요', model:null };
+    hint:r.hint_en, hintLabel:'이렇게 시작해 보세요', model:null, challenge:r.challenge || null };
   // A mistake that does not stop the talk still goes to the report and to review.
   if (turn.correction && !stopsTalk(turn)) {
     turn.held = true;
@@ -2217,16 +2270,18 @@ const goodRepeat = () => !!(T && T.repeat && T.cur.kind === 'correction'
 function stopAuto() { clearTimeout(autoTimer); autoTimer = null; if (T) T.auto = false; }
 function scheduleAuto() {
   stopAuto();
-  if (!T || !S.profile.autoNext || T.phase !== 'repeat-result' || !goodRepeat()) return;
+  if (!T || !S.profile.autoNext) return;
+  const P = T.phase, go = P === 'repeat-result' ? goodRepeat() && advance : P === 'levelup-result' ? goodLevelup() && nextLevelup : null;
+  if (!go) return;
   const lesson = T;
   let start = Date.now(), quiet = Voice.speaking ? 0 : start;
   T.auto = true;
   const tick = () => {
-    if (T !== lesson || !T.auto || T.phase !== 'repeat-result') return;
+    if (T !== lesson || !T.auto || T.phase !== P) return;
     const now = Date.now();
     if (Voice.speaking) quiet = 0; else if (!quiet) quiet = now;
     if (S.view !== 'talk' || S.sheet || document.hidden || Mic.target) start = now;
-    else if (now - start >= AUTO_MS && quiet && now - quiet >= AUTO_QUIET) { T.auto = false; advance(); return; }
+    else if (now - start >= AUTO_MS && quiet && now - quiet >= AUTO_QUIET) { T.auto = false; go(); return; }
     autoTimer = setTimeout(tick, 250);
   };
   autoTimer = setTimeout(tick, 250);
@@ -2240,6 +2295,82 @@ function advance() {
   paintTalk();
   Voice.speak(lineEn(T.cur));
 }
+/* One step higher: at the end of the lesson, 1 or 2 of today's own answers are said again one small step
+   up (a connector, a reason, the lesson's goal, a more precise word). The learner tries first with the
+   step named; then the coach's version is shown and can be said once. Then the retell uses it. */
+const levelupCount = () => (T.target <= 5 ? 1 : 2);
+function prepLevelup() {
+  if (T.levelup !== undefined) return;
+  if (!stretchOn()) { T.levelup = null; return; }
+  const rank = x => (x.t.correction && !x.t.held ? 1 : 0);       // answers that already had their stop come last
+  const pick = [], keys = new Set();
+  T.turns.map((t, i) => ({ t, i })).filter(x => x.t.upgrade && x.t.upgrade.en).sort((a, b) => rank(a) - rank(b) || b.i - a.i)
+    .forEach(x => { const k = reviewKey(x.t.upgrade.key); if (pick.length < levelupCount() && !keys.has(k)) { pick.push(x); keys.add(k); } });
+  const items = pick.sort((a, b) => a.i - b.i).map(x => ({ turn:x.i, ...x.t.upgrade, tries:[], used:null, said:null }));
+  T.levelup = items.length ? { items, pos:0, done:false, skipped:false, mode:'try', result:null } : null;
+}
+const levelupItem = () => T.levelup && T.levelup.items[T.levelup.pos];
+const levelupPending = () => !!(T.levelup && !T.levelup.done && T.levelup.items.length);
+function startLevelup() {
+  if (!T || T.phase !== 'done' || !levelupPending()) return;
+  Voice.stop();
+  T.levelup.mode = 'try'; T.levelup.result = null; T.repeatDraft = '';
+  T.phase = 'levelup';
+  paintTalk();
+  Voice.speak(levelupItem().move_en);
+}
+function skipLevelup() {
+  if (!T || !T.levelup) return;
+  stopAuto(); Mic.cancel();
+  T.levelup.done = true; T.levelup.skipped = !T.levelup.items.some(it => it.tries.length);
+  T.phase = 'done';
+  paintTalk();
+}
+function checkLevelup(text, spoken) {
+  const it = levelupItem();
+  if (!it || !['levelup', 'levelup-listen', 'levelup-result'].includes(T.phase)) return;
+  text = String(text || '').trim();
+  if (!text) return;
+  const L = T.levelup, say = L.mode === 'say', score = scoreOf(text, it.en);
+  const used = say ? score >= 0.85 : usedStep(text, it);
+  const r = { mode:L.mode, text:text.slice(0, 400), score, used };
+  it.tries = it.tries.concat([r]).slice(-4);
+  if (say) it.said = Math.max(it.said || 0, score); else it.used = it.used || used;
+  addEcho(T.turns[it.turn], text, spoken, 'levelup');
+  L.result = r; T.repeatDraft = '';
+  T.phase = 'levelup-result';
+  if (!say) Voice.speak((used ? 'Nice. ' : '') + "Here's one way to say it. " + it.en);
+  scheduleAuto();
+  paintTalk();
+}
+function showLevelupModel() {
+  const it = levelupItem();
+  if (!it || T.phase !== 'levelup') return;
+  Mic.cancel();
+  T.levelup.result = { mode:'try', text:'', score:0, used:false, skipped:true };
+  if (it.used === null) it.used = false;
+  T.phase = 'levelup-result'; T.repeatDraft = '';
+  paintTalk();
+  Voice.speak(it.en);
+}
+function retryLevelup() {
+  stopAuto();
+  if (!T || !T.levelup) return;
+  T.levelup.mode = 'try'; T.levelup.result = null; T.repeatDraft = '';
+  T.phase = 'levelup';
+  paintTalk();
+}
+function nextLevelup() {
+  stopAuto(); Mic.cancel();
+  const L = T && T.levelup;
+  if (!L) return;
+  L.pos++; L.result = null; L.mode = 'try'; T.repeatDraft = '';
+  if (L.pos >= L.items.length) { L.done = true; T.phase = 'done'; paintTalk(); return; }
+  T.phase = 'levelup';
+  paintTalk();
+  Voice.speak(levelupItem().move_en);
+}
+const goodLevelup = () => !!(T && T.levelup && T.levelup.result && T.levelup.result.used);
 function toPractice(announce) {
   T.mode = 'practice';
   T.target = Math.max(T.turns.length + 1, Math.min(T.target, T.turns.length + (T.bank.length - T.bankPos) + 1));
@@ -2490,6 +2621,8 @@ function onOrb() {
   else if (P === 'correction' || P === 'repeat-result') { Mic.start('repeat'); T.phase = 'repeat-listen'; T.repeat = null; paintTalk(); }
   else if (P === 'retell') startRetell();
   else if (P === 'retell-listen') endRetell(false);
+  else if (P === 'levelup' || P === 'levelup-result') { stopAuto(); T.levelup.mode = P === 'levelup' ? 'try' : 'say'; Mic.start('levelup'); T.phase = 'levelup-listen'; paintTalk(); }
+  else if (P === 'levelup-listen') finishListening('levelup');
   else if (P === 'listening') finishListening('answer');
   else if (P === 'repeat-listen') finishListening('repeat');
   else if (P === 'self-listen') finishListening('self');
@@ -2500,17 +2633,18 @@ async function finishListening(kind) {
   const text = await Mic.finish();
   if (T !== lesson) return;
   if (!text) {
-    T.phase = kind === 'answer' ? 'await' : kind === 'self' ? 'selffix' : 'correction';
+    T.phase = kind === 'answer' ? 'await' : kind === 'self' ? 'selffix' : kind === 'levelup' ? levelupBack() : 'correction';
     paintTalk();
     toast('목소리가 잘 들리지 않았어요. 다시 말해 볼까요?');
     return;
   }
   routeMicText(kind, text);
 }
+const levelupBack = () => (T.levelup && T.levelup.mode === 'say' && T.levelup.result ? 'levelup-result' : 'levelup');
 function cancelListening() {
   Mic.cancel();
   if (!T) return;
-  T.phase = T.phase === 'repeat-listen' ? 'correction' : T.phase === 'self-listen' ? 'selffix' : 'await';
+  T.phase = T.phase === 'repeat-listen' ? 'correction' : T.phase === 'self-listen' ? 'selffix' : T.phase === 'levelup-listen' ? levelupBack() : 'await';
   paintTalk();
 }
 
@@ -2527,9 +2661,12 @@ let retellTimer = null;
 const retellRounds = () => T.plan && T.plan.quick ? 1 : 2;                // a busy day: one go is enough
 // One sentence corrected in this lesson, to use again inside the story (using a correction right away).
 function retellTarget() {
+  const up = T.levelup && T.levelup.items.filter(it => it.tries.length).pop();
+  if (up) return { text:up.en, kind:'up' };
   const t = T.turns.slice().reverse().find(x => x.correction && x.correction.corrected && hasLatin(x.answer) && englishWords(x.correction.corrected) >= 3);
-  return t ? t.correction.corrected : '';
+  return t ? { text:t.correction.corrected, kind:'fix' } : { text:'', kind:'' };
 }
+const retellUp = () => !!(T.retell && T.retell.targetKind === 'up');
 const RT_SKIP = new Set(['the', 'and', 'but', 'for', 'you', 'are', 'was', 'were', 'that', 'this', 'with', 'have', 'has', 'had', 'not',
   'very', 'really', 'its', "it's", 'his', 'her', 'our', 'their', 'they', 'she', 'him', 'them', 'your', 'from', 'what', 'when']);
 // Whether the main words of a sentence came back in what was said (a rough check, not a grade).
@@ -2547,10 +2684,11 @@ function retellLine() {
     : { en:'Nice work. You told your story in one go. Your report is ready.', ko:'잘했어요. 오늘 이야기를 한 번에 이어 말했어요. 리포트가 준비됐어요.' };
   if (n === 1 && T.retell && T.retell.limits[1] >= T.retell.limits[0]) return { en:'Now tell me the same story again. This time, try to keep going without stopping.', ko:'같은 이야기를 한 번 더 말해 보세요. 이번엔 멈추지 않고 이어 가 봐요.' };
   if (n === 1) return { en:`Now tell me the same story again, a little faster. Try to do it in ${sec} seconds.`, ko:`같은 이야기를 한 번 더, 이번엔 조금 더 빠르게 ${sec}초 안에 말해 보세요.` };
-  if (T.level === 'starter') return { en:`Tell me about ${tp.about} in one go. Talk for ${sec} seconds.` + (fix ? ' Use the sentence you fixed.' : ''),
-    ko:`오늘 ${tp.aboutKo} 이야기를 한 번에 해 보세요. ${sec}초 동안 말해요.` + (fix ? ' 고친 문장도 넣어 봐요.' : '') };
-  return { en:`Now, in one go, tell me everything you said about ${tp.about} today. Don't stop to fix mistakes. Just keep talking for about ${sec} seconds.` + (fix ? ' Try to use the sentence you fixed today.' : ''),
-    ko:`오늘 ${tp.aboutKo}에 대해 말한 것을 한 번에 이어서 말해 보세요. 틀려도 멈추지 말고 ${sec}초쯤 계속 말해요.` + (fix ? ' 오늘 고친 문장도 넣어 보세요.' : '') };
+  const up = retellUp();
+  if (T.level === 'starter') return { en:`Tell me about ${tp.about} in one go. Talk for ${sec} seconds.` + (fix ? (up ? ' Use your step-up sentence.' : ' Use the sentence you fixed.') : ''),
+    ko:`오늘 ${tp.aboutKo} 이야기를 한 번에 해 보세요. ${sec}초 동안 말해요.` + (fix ? (up ? ' 한 단계 위로 말한 문장도 넣어 봐요.' : ' 고친 문장도 넣어 봐요.') : '') };
+  return { en:`Now, in one go, tell me everything you said about ${tp.about} today. Don't stop to fix mistakes. Just keep talking for about ${sec} seconds.` + (fix ? (up ? ' Try to use your step-up sentence.' : ' Try to use the sentence you fixed today.') : ''),
+    ko:`오늘 ${tp.aboutKo}에 대해 말한 것을 한 번에 이어서 말해 보세요. 틀려도 멈추지 말고 ${sec}초쯤 계속 말해요.` + (fix ? (up ? ' 한 단계 위로 말한 문장도 넣어 보세요.' : ' 오늘 고친 문장도 넣어 보세요.') : '') };
 }
 function retellMaterial() {
   const fix = T.retell && T.retell.target;
@@ -2560,7 +2698,7 @@ function retellMaterial() {
 function openRetell() {
   if (!T || (T.phase !== 'done' && T.phase !== 'retell-result')) return;
   Voice.stop();
-  if (!T.retell) T.retell = { limits:(RETELL_SEC[T.level] || RETELL_SEC.basic).slice(), rounds:[], target:retellTarget() };
+  if (!T.retell) { const tg = retellTarget(); T.retell = { limits:(RETELL_SEC[T.level] || RETELL_SEC.basic).slice(), rounds:[], target:tg.text, targetKind:tg.kind }; }
   T.phase = 'retell';
   paintTalk();
   Voice.speak(retellLine().en);
@@ -2637,6 +2775,8 @@ function lessonReviewItems(sess) {
     if (hasLatin(t.answer)) items.push(newItem(sess.id, i, 'fix', t.answer, c.corrected, c.corrected_ko, c.tip_ko || c.tip_en, sess.topicId));
     else items.push(newItem(sess.id, i, 'expr', c.corrected_ko || t.answer, c.corrected, c.corrected_ko || t.answer, c.tip_ko || c.tip_en, sess.topicId));
   });
+  // sentences said one step higher come back too: my sentence -> the step-up version
+  ((sess.levelup && sess.levelup.items) || []).forEach((u, j) => items.push(newItem(sess.id, 'u' + j, 'up', u.base, u.en, u.ko, u.move_ko, sess.topicId)));
   return items;
 }
 function finishLesson(silent) {
@@ -2649,8 +2789,10 @@ function finishLesson(silent) {
     plan:T.plan ? { daily:!!T.plan.daily, quick:!!T.plan.quick, rung:T.plan.rung || '', focus:T.plan.focus || '' } : null,
     startedAt:T.startedAt, endedAt:end, durationSec:Math.round(elapsed() / 1000),
     turns:T.turns.map(t => ({ q_en:t.q_en, q_ko:t.q_ko, answer:t.answer, correction:t.correction, reaction_en:t.reaction_en,
-      reaction_ko:t.reaction_ko, repeat:t.repeat, selfFix:t.selfFix || null, model:t.model, via:t.via || 'text', help:t.help || null, checked:!!t.checked, speech:t.speech || null, echo:Array.isArray(t.echo) && t.echo.length ? t.echo : null, heardFrom:t.heardFrom || null, ...(t.held ? { held:true } : {}) })),
+      reaction_ko:t.reaction_ko, repeat:t.repeat, selfFix:t.selfFix || null, model:t.model, via:t.via || 'text', help:t.help || null, checked:!!t.checked, speech:t.speech || null, echo:Array.isArray(t.echo) && t.echo.length ? t.echo : null, heardFrom:t.heardFrom || null, ...(t.held ? { held:true } : {}), ...(t.challenge ? { challenge:t.challenge } : {}) })),
     retell:T.retell && T.retell.rounds.length ? { limits:T.retell.limits, rounds:T.retell.rounds } : null, flow:!!T.flow,
+    levelup:T.levelup && T.levelup.items.some(it => it.tries.length) ? { items:T.levelup.items.filter(it => it.tries.length)
+      .map(it => ({ turn:it.turn, base:it.base, en:it.en, ko:it.ko, move_ko:it.move_ko, key:it.key, used:!!it.used, said:it.said || 0 })) } : null,
     summary:null, summaryState:(T.mode === 'ai' && T.turns.length) ? 'pending' : 'none' };
   T = null; R = null;
   clearLessonDraft();
@@ -2993,8 +3135,14 @@ function paintTalk() {
   R.vol.innerHTML = icon(vOn ? 'vol' : 'mute');
   R.vol.setAttribute('aria-label', vOn ? '코치 목소리 끄기' : '코치 목소리 켜기');
   R.vol.hidden = !Voice.usable();
+  if (T.phase === 'done') prepLevelup();
   paintLine(); paintCaption(); paintBubble(); paintCard(); paintControls();
   saveLessonDraft();
+}
+// What "다시 듣기" plays: the level-up step or the coach's version during that round, the coach line otherwise.
+function spokenLine() {
+  const it = T.phase.startsWith('levelup') && levelupItem();
+  return it ? (T.phase === 'levelup' || (T.phase === 'levelup-listen' && T.levelup.mode === 'try') ? it.move_en : it.en) : lineEn(T.cur);
 }
 function paintLine() {
   const cur = T.cur, L = R.line, rt = T.phase.startsWith('retell') ? retellLine() : null;
@@ -3004,6 +3152,11 @@ function paintLine() {
     put(L, h('span', { class:'cl-tag' }, done ? `이어 말하기 · ${n}번째 결과` : `이어 말하기 · ${n + 1}번째`),
       h('p', { class:'cl-en', lang:'en' }, rt.en));
     if (T.showKo) put(L, h('p', { class:'cl-ko' }, rt.ko));
+  } else if (T.phase.startsWith('levelup') && levelupItem()) {
+    const it = levelupItem(), n = T.levelup.items.length, res = T.phase === 'levelup-result' || (T.phase === 'levelup-listen' && T.levelup.mode === 'say');
+    put(L, h('span', { class:'cl-tag' }, `한 단계 위로 · ${T.levelup.pos + 1}/${n}`),
+      res ? h('p', { class:'cl-en', lang:'en' }, '“', h('span', { class:'fix' }, it.en), '”') : h('p', { class:'cl-en', lang:'en' }, it.move_en));
+    if (T.showKo && (res ? it.ko : it.move_ko)) put(L, h('p', { class:'cl-ko' }, res ? it.ko : it.move_ko));
   } else if (cur.kind === 'correction' && cur.revealed === false) {
     const own = selfLine(cur);
     put(L, h('span', { class:'cl-tag' }, '스스로 고쳐 볼까요?'),
@@ -3024,8 +3177,8 @@ function paintLine() {
   }
   const on = Voice.on();
   put(L, h('div', { class:'cl-tools' },
-    on ? h('button', { class:'chip', html:iconLabel('vol', '다시 듣기'), onclick:() => Voice.speak(rt ? rt.en : lineEn(T.cur)) }) : null,
-    on ? h('button', { class:'chip', html:iconLabel('slow', '천천히'), onclick:() => Voice.speak(rt ? rt.en : lineEn(T.cur), null, null, true) }) : null,
+    on ? h('button', { class:'chip', html:iconLabel('vol', '다시 듣기'), onclick:() => Voice.speak(rt ? rt.en : spokenLine()) }) : null,
+    on ? h('button', { class:'chip', html:iconLabel('slow', '천천히'), onclick:() => Voice.speak(rt ? rt.en : spokenLine(), null, null, true) }) : null,
     h('button', { class:'chip' + (T.showKo ? ' on' : ''), 'aria-pressed':String(T.showKo),
       onclick:() => { T.showKo = !T.showKo; paintLine(); } }, T.showKo ? '해석 숨기기' : '해석 보기'),
     T.turns.length ? h('button', { class:'chip', html:iconLabel('list', '지난 대화'), onclick:openTranscript }) : null));
@@ -3046,10 +3199,13 @@ function paintCaption() {
     'repeat-result': T.repeat?.self ? '스스로 고친 결과예요' : '따라 말하기 결과예요',
     model: '모범 답안과 내 대답을 비교해 보세요',
     error: '잠시 문제가 생겼어요',
-    done: '오늘 수업 끝! 마지막으로 이어 말하기를 해 볼까요?',
+    done: levelupPending() ? '오늘 수업 끝! 먼저 한 단계 위로 말해 볼까요?' : '오늘 수업 끝! 마지막으로 이어 말하기를 해 볼까요?',
     retell: speaking || (Mic.ok ? '마이크를 누르고 한 번에 이어서 말해 보세요' : '시작을 누르고 소리 내어 말해 보세요'),
     'retell-listen': T.retell && T.retell.startedAt ? `남은 시간 ${retellLeft()}초 · 다 말했으면 체크를 누르세요` : '',
     'retell-result': '이어 말하기 결과예요',
+    levelup: speaking || (voice ? '뜻은 그대로, 한 가지를 더해 다시 말해 보세요' : '뜻은 그대로, 한 가지를 더해 다시 적어 보세요'),
+    'levelup-listen': T.levelup && T.levelup.mode === 'say' ? '코치 문장을 따라 말해 보세요 · 다 말했으면 체크를 누르세요' : '한 단계 위로 말해 보세요 · 다 말했으면 체크를 누르세요',
+    'levelup-result': speaking || '한 단계 위로 말한 결과예요',
   };
   R.cap.textContent = map[T.phase] || '';
 }
@@ -3059,7 +3215,7 @@ function paintBubble() {
   B.replaceChildren(); B.classList.remove('live');
   let show = true;
   if (P === 'retell-listen' && !T.retell.voice) put(B, h('span', { class:'ph' }, '소리 내어 말해 보세요 · 말한 내용은 기록하지 않아요'));
-  else if (P === 'listening' || P === 'repeat-listen' || P === 'self-listen' || P === 'retell-listen') {
+  else if (P === 'listening' || P === 'repeat-listen' || P === 'self-listen' || P === 'retell-listen' || P === 'levelup-listen') {
     const t = Mic.text();
     B.classList.add('live');
     put(B, t ? t : h('span', { class:'ph' }, P === 'listening' || P === 'retell-listen' ? '말하는 내용이 여기에 보여요' : P === 'self-listen' ? '고쳐 말한 내용이 여기에 보여요' : '따라 말한 내용이 여기에 보여요'));
@@ -3069,6 +3225,8 @@ function paintBubble() {
   else if (P === 'correction' && T.cur.kind === 'correction') put(B, diffView(T.cur.original, T.cur.corrected, 'a'));
   else if (P === 'repeat-result' && T.repeat) put(B, T.repeat.text);
   else if (P === 'model') put(B, T.turns[T.turns.length - 1]?.answer || '');
+  else if (P === 'levelup' && levelupItem()) put(B, levelupItem().base);
+  else if (P === 'levelup-result' && T.levelup.result && T.levelup.result.text) put(B, T.levelup.result.text);
   else show = false;
   B.hidden = !show;
   R.mis.hidden = !(show && canMisheard());
@@ -3119,6 +3277,28 @@ function paintCard() {
       h('button', { class:'chip', onclick:() => { stopAuto(); paintTalk(); } }, '멈추기')));
   } else if (P === 'error') {
     put(C, h('p', { class:'rc-title' }, T.error || '문제가 생겼어요.'));
+  } else if (P === 'done' && levelupPending()) {
+    const n = T.levelup.items.length;
+    put(C, h('p', { class:'rc-lbl' }, '마무리 · 한 단계 위로 말하기'),
+      h('p', { class:'rc-title' }, `오늘 내가 한 말 ${n}개를 한 단계 위로 다시 말해 볼까요?`),
+      h('p', { class:'rc-sub' }, '뜻은 그대로 두고 연결하는 말이나 이유처럼 한 가지만 더해요. 지금 내 수준보다 조금 위의 문장을 직접 말해 보는 연습이에요. 그다음 이어 말하기로 넘어가요.'));
+  } else if (P === 'levelup' && levelupItem()) {
+    const it = levelupItem();
+    put(C, h('p', { class:'rc-lbl' }, '내가 한 말 · 한 단계 위로'),
+      h('p', { class:'rc-title' }, it.move_ko || '뜻은 그대로 두고 한 가지만 더해 다시 말해 보세요.'),
+      h('p', { class:'rc-sub' }, '위의 내 문장을 바탕으로 말하면 돼요. 모르겠으면 ‘코치 문장’을 눌러도 괜찮아요.'));
+  } else if (P === 'levelup-result' && levelupItem() && T.levelup.result) {
+    const it = levelupItem(), r = T.levelup.result;
+    put(C, h('p', { class:'rc-title' + (r.used ? ' good' : '') }, r.skipped ? '코치는 이렇게 말해요. 한 번 따라 말해 보세요.'
+        : r.mode === 'say' ? (r.score === 1 ? '그대로 따라 말했어요!' : r.used ? '거의 그대로 말했어요.' : '한 번 더 들어 보고 따라 말해 보세요.')
+        : r.used ? `‘${it.key}’를 넣어 한 단계 위로 말했어요!` : `이번엔 ‘${it.key}’가 들리지 않았어요. 코치 문장과 비교해 보세요.`),
+      h('p', { class:'rc-lbl' }, '코치 문장 · 새로 더한 곳'), h('p', { class:'rc-text', lang:'en' }, diffView(it.base, it.en, 'b')),
+      it.ko ? h('p', { class:'rc-sub' }, it.ko) : null,
+      r.mode === 'try' && r.used ? h('p', { class:'rc-sub' }, '내 문장도 좋아요. 코치 문장은 하나의 예예요.') : null,
+      r.mode === 'say' && r.score < 1 ? h('p', { class:'rc-text' }, diffView(r.text, it.en, 'b')) : null,
+      Voice.on() ? h('div', {}, h('button', { class:'chip', html:iconLabel('vol', '들어 보기'), onclick:() => Voice.speak(it.en) })) : null);
+    if (T.auto) put(C, h('div', { class:'auto-row' }, h('span', {}, T.levelup.pos + 1 >= T.levelup.items.length ? '잠시 후 이어 말하기로 넘어가요' : '잠시 후 다음 문장으로 넘어가요'),
+      h('button', { class:'chip', onclick:() => { stopAuto(); paintTalk(); } }, '멈추기')));
   } else if (P === 'done') {
     const L = RETELL_SEC[T.level] || RETELL_SEC.basic;
     put(C, h('p', { class:'rc-lbl' }, '마무리 · 이어 말하기'),
@@ -3128,7 +3308,7 @@ function paintCard() {
   } else if (P === 'retell') {
     const mats = retellMaterial(), lk = LINKERS[T.level] || LINKERS.basic, prev = T.retell.rounds[0];
     put(C, prev ? h('p', { class:'rc-sub num' }, `1번째 · ${retellFacts(prev)}`) : null,
-      T.retell.target ? [h('p', { class:'rc-lbl' }, '넣어 볼 문장 · 오늘 고친 문장'), h('p', { class:'rc-text', lang:'en' }, T.retell.target)] : null,
+      T.retell.target ? [h('p', { class:'rc-lbl' }, '넣어 볼 문장 · ' + (retellUp() ? '한 단계 위로 말한 문장' : '오늘 고친 문장')), h('p', { class:'rc-text', lang:'en' }, T.retell.target)] : null,
       mats.length ? [h('p', { class:'rc-lbl' }, '오늘 말한 것'), h('ul', { class:'rt-list' }, mats.map(x => h('li', { lang:'en' }, x)))] : null,
       h('p', { class:'rc-lbl' }, '이어 주는 말'), h('p', { class:'rt-link', lang:'en' }, lk.map(x => h('span', {}, x))),
       T.retell.voice === false || !Mic.ok ? h('p', { class:'rc-sub' }, '이 화면에서는 받아쓰기를 쓸 수 없어요. 시간만 재고 말한 내용은 기록하지 않아요.') : null);
@@ -3137,19 +3317,21 @@ function paintCard() {
     put(C, h('p', { class:'rc-lbl' }, '이어 말하기'),
       rs.map((r, i) => h('p', { class:'rt-row num' }, h('b', {}, `${i + 1}번째`), retellFacts(r) + (r.timeUp ? ' · 시간 끝' : ''))),
       h('p', { class:'rc-sub' }, rs.length >= 2 ? retellChange(rs[0], rs[1]) : retellRounds() < 2 ? '바쁜 날은 한 번으로 충분해요.' : '같은 이야기를 한 번 더 말하면 보통 두 번째가 더 매끄러워요.'),
-      last && last.used ? h('p', { class:'rc-sub' }, '오늘 고친 문장의 단어들이 들어갔어요.')
-        : last && last.used === false && rs.length < retellRounds() ? h('p', { class:'rc-sub' }, '두 번째엔 고친 문장을 넣어 보세요: ', h('span', { lang:'en' }, T.retell.target)) : null,
+      last && last.used ? h('p', { class:'rc-sub' }, retellUp() ? '한 단계 위로 말한 문장의 단어들이 들어갔어요.' : '오늘 고친 문장의 단어들이 들어갔어요.')
+        : last && last.used === false && rs.length < retellRounds() ? h('p', { class:'rc-sub' }, retellUp() ? '두 번째엔 한 단계 위로 말한 문장을 넣어 보세요: ' : '두 번째엔 고친 문장을 넣어 보세요: ', h('span', { lang:'en' }, T.retell.target)) : null,
       last && last.text ? h('details', { class:'rt-said' }, h('summary', {}, '말한 내용 보기'), h('p', { lang:'en' }, last.text)) : null);
   } else if (P === 'await' && T.showHint && cur.hint) {
     put(C, h('p', { class:'rc-lbl' }, cur.hintLabel || '힌트'), h('p', { class:'rc-text', lang:'en' }, cur.hint));
   } else if (P === 'await' && T.notice) {
-    put(C, h('p', { class:'rc-sub' }, T.notice));
+    put(C, h('p', { class:'rc-sub' }, T.notice), challengeBox(cur));
   } else if (P === 'await' && !T.turns.length && T.mode === 'ai' && !T.goal) {
     put(C, fixStyleRow());
   } else if (P === 'await' && T.goal && !T.turns.length) {
     put(C, h('p', { class:'rc-lbl' }, `오늘의 목표 · ${T.goal.ko}`), h('p', { class:'rc-text', lang:'en' }, T.goal.ex),
       T.goal.focus && CATEGORIES[T.goal.focus] ? h('p', { class:'rc-sub' }, `${CATEGORIES[T.goal.focus]}도 함께 챙겨 봐요`) : null,
       T.mode === 'ai' ? fixStyleRow() : null);
+  } else if ((P === 'await' || P === 'listening') && cur.challenge && stretchOn()) {
+    put(C, challengeBox(cur));
   } else show = false;
   C.hidden = !show;
   C.parentElement.classList.toggle('compact', show);
@@ -3157,6 +3339,12 @@ function paintCard() {
 // When the talk stops for a mistake, chosen on the first question (only the ones worth it / every one /
 // none, all at the end). It is the same as the setting and stays as the default for later lessons.
 const FIX_STYLES = [['key', '중요한 실수만 멈춰서'], ['all', '모든 실수 고치기'], ['end', '끝나고 모아서']];
+// A phrase one small step up to try in this answer. Optional: nothing stops if it is not used.
+function challengeBox(cur) {
+  if (!cur || !cur.challenge || !stretchOn()) return null;
+  return [h('p', { class:'rc-lbl' }, '도전 표현 · 써 보면 한 단계 위'), h('p', { class:'rc-text', lang:'en' }, cur.challenge.en),
+    cur.challenge.ko ? h('p', { class:'rc-sub' }, cur.challenge.ko) : null];
+}
 function fixStyleRow() {
   const cur = T.flow ? 'end' : T.fixAll ? 'all' : 'key', opts = FIX_STYLES;
   return [h('p', { class:'rc-lbl', style:'margin-top:10px' }, '틀리면 어떻게 고쳐 줄까요?'),
@@ -3174,7 +3362,7 @@ function sideBtn(label, ic, onclick, disabled) {
 }
 function paintControls() {
   const mode = inputMode(), P = T.phase;
-  const key = [P, mode, T.mode, Mic.ok ? 1 : 0, T.cur.kind, T.lastAnswer ? 1 : 0, T.next ? T.next.kind : ''].join('|');
+  const key = [P, mode, T.mode, Mic.ok ? 1 : 0, T.cur.kind, T.lastAnswer ? 1 : 0, T.next ? T.next.kind : '', T.levelup ? (T.levelup.done ? 'd' : T.levelup.pos) : ''].join('|');
   if (R.ctlKey === key) { paintOrb(); return; }
   R.ctlKey = key;
   const F = R.ctl;
@@ -3222,6 +3410,29 @@ function paintControls() {
     put(F, h('div', { class:'btn-row' },
       h('button', { class:'btn btn-ghost', onclick:skipFailed }, '건너뛰기'),
       h('button', { class:'btn btn-primary', html:iconLabel('retry', '다시 시도', 18), onclick:retryFailed })));
+  } else if (P === 'done' && levelupPending()) {
+    put(F, h('div', { class:'btn-col', style:'margin-top:0' },
+      h('button', { class:'btn btn-primary btn-block', onclick:startLevelup }, `한 단계 위로 말하기 · ${T.levelup.items.length}문장`),
+      h('button', { class:'btn btn-ghost btn-block', onclick:skipLevelup }, '건너뛰고 이어 말하기')));
+  } else if (P === 'levelup' || (P === 'levelup-listen' && T.levelup.mode === 'try')) {
+    if (mode === 'voice') {
+      put(F, h('div', { class:'ctl-row' },
+        P === 'levelup-listen' ? sideBtn('취소', 'close', cancelListening) : sideBtn('키보드', 'kb', () => setInput('text')),
+        R.orb = h('button', { class:'orb', onclick:onOrb }),
+        sideBtn('코치 문장', 'eye', showLevelupModel, P === 'levelup-listen')),
+        R.orbLabel = h('p', { class:'orb-label' }));
+    } else put(F, typeBar('levelup'), h('button', { class:'btn btn-ghost btn-block', html:iconLabel('eye', '코치 문장 보기', 18), onclick:showLevelupModel }));
+  } else if (P === 'levelup-result' || P === 'levelup-listen') {
+    const last = T.levelup.pos + 1 >= T.levelup.items.length, next = last ? '이어 말하기' : '다음 문장';
+    if (mode === 'voice') {
+      put(F, h('div', { class:'ctl-row' },
+        P === 'levelup-listen' ? sideBtn('취소', 'close', cancelListening) : sideBtn('다시 해 보기', 'retry', retryLevelup),
+        R.orb = h('button', { class:'orb', onclick:onOrb }),
+        sideBtn(next, 'next', nextLevelup, P === 'levelup-listen')),
+        R.orbLabel = h('p', { class:'orb-label' }));
+    } else put(F, typeBar('levelup'), h('div', { class:'btn-row' },
+      h('button', { class:'btn btn-ghost', onclick:retryLevelup }, '다시 해 보기'),
+      h('button', { class:'btn btn-primary', onclick:nextLevelup }, next)));
   } else if (P === 'done') {
     put(F, h('div', { class:'btn-col', style:'margin-top:0' },
       h('button', { class:'btn btn-primary btn-block', onclick:openRetell }, `이어 말하기 · ${(RETELL_SEC[T.level] || RETELL_SEC.basic)[0]}초`),
@@ -3249,27 +3460,30 @@ function paintControls() {
 function paintOrb() {
   if (!R.orb) return;
   const P = T.phase, O = R.orb;
-  const listening = P === 'listening' || P === 'repeat-listen' || P === 'self-listen' || P === 'retell-listen';
+  const listening = P === 'listening' || P === 'repeat-listen' || P === 'self-listen' || P === 'retell-listen' || P === 'levelup-listen';
   O.classList.toggle('listening', listening);
   O.disabled = P === 'thinking';
   const idle = P === 'await' ? ['말로 대답하기', '눌러서 대답하기'] : P === 'selffix' ? ['고쳐서 말하기', '눌러서 고쳐 말하기']
-    : P === 'retell' ? ['이어 말하기', `눌러서 이어 말하기 · ${retellLimit()}초`] : ['따라 말하기', '눌러서 따라 말하기'];
+    : P === 'retell' ? ['이어 말하기', `눌러서 이어 말하기 · ${retellLimit()}초`] : P === 'levelup' ? ['한 단계 위로 말하기', '눌러서 한 단계 위로 말하기']
+    : P === 'levelup-result' ? ['코치 문장 따라 말하기', '눌러서 코치 문장 따라 말하기'] : ['따라 말하기', '눌러서 따라 말하기'];
   if (P === 'thinking') { O.innerHTML = '<span class="spin" aria-hidden="true"></span>'; O.setAttribute('aria-label', '확인하는 중'); }
   else if (listening) { O.innerHTML = icon('check', 34); O.setAttribute('aria-label', '다 말했어요'); }
   else { O.innerHTML = icon('mic', 32); O.setAttribute('aria-label', idle[0]); }
   if (R.orbLabel) R.orbLabel.textContent = P === 'thinking' ? '확인하고 있어요' : listening ? '다 말했으면 눌러 주세요' : idle[1];
 }
 function typeBar(kind) {
-  const answer = kind === 'answer', self = kind === 'self';
+  const answer = kind === 'answer', self = kind === 'self', up = kind === 'levelup', upSay = up && T.phase === 'levelup-result';
   const ta = h('textarea', { id:kind, rows:'1', enterkeyhint:'send',
-    'aria-label':answer ? '대답 입력' : self ? '고친 문장 입력' : '따라 쓰기 입력',
-    placeholder:answer ? (T.ansLang === 'ko' ? '한국어로 적어도 돼요' : '영어로 대답을 적어 보세요') : self ? '고친 문장을 적어 보세요' : '교정된 문장을 따라 적어 보세요',
+    'aria-label':answer ? '대답 입력' : self ? '고친 문장 입력' : up ? (upSay ? '코치 문장 따라 쓰기' : '한 단계 위로 쓴 문장 입력') : '따라 쓰기 입력',
+    placeholder:answer ? (T.ansLang === 'ko' ? '한국어로 적어도 돼요' : '영어로 대답을 적어 보세요') : self ? '고친 문장을 적어 보세요'
+      : up ? (upSay ? '코치 문장을 따라 적어 보세요' : '한 가지를 더해 다시 적어 보세요') : '교정된 문장을 따라 적어 보세요',
     disabled:T.phase === 'thinking' });
   // Self-repair in text starts from the learner's own sentence, so the fix is an edit, not a retype.
   if (self && !T.repeatDraft && T.cur.original) T.repeatDraft = T.cur.original;
+  if (up && !upSay && !T.repeatDraft && levelupItem()) T.repeatDraft = levelupItem().base;
   ta.value = answer ? T.draft : T.repeatDraft;
   const grow = () => { ta.style.height = 'auto'; ta.style.height = Math.min(132, ta.scrollHeight + 3) + 'px'; };
-  const send = () => { const v = ta.value.trim(); if (!v) { ta.focus(); return; } if (answer) submitAnswer(v); else if (self) checkSelfFix(v); else checkRepeat(v); };
+  const send = () => { const v = ta.value.trim(); if (!v) { ta.focus(); return; } if (answer) submitAnswer(v); else if (self) checkSelfFix(v); else if (up) { stopAuto(); T.levelup.mode = upSay ? 'say' : 'try'; checkLevelup(v); } else checkRepeat(v); };
   ta.addEventListener('input', () => { grow(); if (answer) T.draft = ta.value; else T.repeatDraft = ta.value; });
   ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
   requestAnimationFrame(grow);
@@ -3283,7 +3497,7 @@ function typeBar(kind) {
 function setInput(m) {
   T.input = m; T.inputAuto = false;
   paintTalk();
-  if (m === 'text') requestAnimationFrame(() => $('#answer, #repeat, #self')?.focus());
+  if (m === 'text') requestAnimationFrame(() => $('#answer, #repeat, #self, #levelup')?.focus());
 }
 function toggleHint() { T.showHint = !T.showHint; if (T.showHint) (T.qHelp = T.qHelp || { hint:false, easier:0 }).hint = true; paintCard(); }
 function toggleVoice() {
@@ -3430,9 +3644,9 @@ function noteToItem(sess, kind, i, x) {
   return newItem(sess.id, key, 'expr', x.note ? `${x.ko} · ${x.note}` : x.ko, x.en, x.ko, tip, sess.topicId);
 }
 function cardMix(sess) {
-  const n = { fix:0, x:0, v:0, i:0, p:0, q:0 }, pre = 'r' + sess.id + '_';
+  const n = { fix:0, x:0, v:0, i:0, p:0, q:0, u:0 }, pre = 'r' + sess.id + '_';
   S.review.filter(it => it.id.startsWith(pre)).forEach(it => { const k = (it.id.slice(pre.length).match(/^[a-z]*/) || [''])[0]; n[k in n ? k : 'fix']++; });
-  return [['교정 문장', n.fix], ['문장', n.x], ['단어', n.v], ['표현', n.i], ['패턴', n.p], ['물어본 문장', n.q]].filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join(' · ');
+  return [['교정 문장', n.fix], ['한 단계 위 문장', n.u], ['문장', n.x], ['단어', n.v], ['표현', n.i], ['패턴', n.p], ['물어본 문장', n.q]].filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join(' · ');
 }
 // The stretched forms go to review together: "지난여름에 제주에 갔어요? (의문문)" → say it in English.
 function togglePatternCards(sess) {
@@ -3547,7 +3761,9 @@ function coreCard(sess, playBtn, fixes, cards) {
   for (const t of fixes) if (pick.length < 2 && hasLatin(t.answer) && !pick.some(p => p.correction.category === t.correction.category)) pick.push(t);
   for (const t of fixes) if (pick.length < 2 && !pick.includes(t)) pick.push(t);
   const ids = pick.map(t => `r${sess.id}_${sess.turns.indexOf(t)}`).filter(id => S.review.some(i => i.id === id));
-  const extra = sess.example ? [] : patternPractice(sess), total = ids.length + extra.length;
+  const lv = (sess.levelup && sess.levelup.items) || [], ch = sess.turns.filter(t => t.challenge && t.challenge.en);
+  const upIds = lv.map((u, j) => `r${sess.id}_u${j}`).filter(id => S.review.some(i => i.id === id));
+  const extra = sess.example ? [] : patternPractice(sess), total = ids.length + upIds.length + extra.length;
   const rs = st.rounds, pat = sess.summary && sess.summary.pattern;
   return h('section', { class:'card core', 'aria-label':'오늘의 핵심' },
     h('h2', {}, '오늘의 핵심'),
@@ -3560,9 +3776,12 @@ function coreCard(sess, playBtn, fixes, cards) {
     pick.length ? [h('p', { class:'sub-h' }, `꼭 기억할 교정 ${pick.length}개` + (sess.flow ? ' · 흐름 우선이라 수업 중엔 넘어갔어요' : '')),
       h('ul', { class:'core-fix' }, pick.map(t => h('li', {}, h('p', { lang:'en' }, diffView(t.answer, t.correction.corrected, 'ab')), playBtn(t.correction.corrected))))]
       : sess.mode === 'ai' && sess.turns.length ? h('p', { class:'meta' }, '이번 수업에서는 교정한 문장이 없어요.') : null,
+    lv.length ? [h('p', { class:'sub-h' }, `한 단계 위로 말한 문장 ${lv.length}개`),
+      h('ul', { class:'core-fix' }, lv.map(u => h('li', {}, h('p', { lang:'en' }, diffView(u.base, u.en, 'b')), playBtn(u.en))))] : null,
+    ch.length ? h('p', { class:'meta' }, `도전 표현 ${ch.length}개 중 ${ch.filter(t => t.challenge.used).length}개를 내 대답에 썼어요 · 받아쓰기로 본 것이라 대략이에요`) : null,
     pat && pat.frame ? h('p', { class:'core-pat' }, h('span', {}, '오늘의 패턴'), h('b', { lang:'en' }, pat.frame)) : null,
-    total && !sess.example ? [h('button', { class:'btn btn-primary btn-block', onclick:() => startReview({ practice:true, ids:ids.slice(), extra }) }, `지금 ${total}문장 말해 보기`),
-      h('p', { class:'meta core-say' }, [ids.length ? `고친 문장 ${ids.length}개` : '', extra.length ? `오늘의 패턴 ${extra.length}문장` : ''].filter(Boolean).join(' · ')
+    total && !sess.example ? [h('button', { class:'btn btn-primary btn-block', onclick:() => startReview({ practice:true, ids:ids.concat(upIds), extra }) }, `지금 ${total}문장 말해 보기`),
+      h('p', { class:'meta core-say' }, [ids.length ? `고친 문장 ${ids.length}개` : '', upIds.length ? `한 단계 위 문장 ${upIds.length}개` : '', extra.length ? `오늘의 패턴 ${extra.length}문장` : ''].filter(Boolean).join(' · ')
         + ' · 연습이라 복습 일정은 그대로예요')] : null,
     cards ? h('p', { class:'meta' }, `복습 카드 ${cards}개 (${cardMix(sess)}) · 내일부터 홈의 ‘오늘 복습할 문장’에 나와요`) : null,
     sess.example ? null : trophyLine(sess.trophies));
@@ -3774,9 +3993,10 @@ function paintReview() {
   } else {
     const it = rvItem();
     if (!it) { RV.phase = 'end'; paintReview(); return; }
-    const fix = it.kind === 'fix', blank = it.kind === 'blank', pat = it.kind === 'pat';
+    const up = it.kind === 'up', fix = it.kind === 'fix' || up, blank = it.kind === 'blank', pat = it.kind === 'pat';
     put(B, h('div', { class:'rv-cue' },
-      h('span', { class:'rv-lbl' }, fix ? (RV.practice ? '오늘 내가 한 말 · 고쳐서 말해 보세요' : '지난 수업에서 내가 한 말 · 고쳐서 말해 보세요')
+      h('span', { class:'rv-lbl' }, up ? `내가 한 말 · 한 단계 위로 말해 보세요${it.tip ? ' · ' + it.tip : ''}`
+        : fix ? (RV.practice ? '오늘 내가 한 말 · 고쳐서 말해 보세요' : '지난 수업에서 내가 한 말 · 고쳐서 말해 보세요')
         : blank ? '빈칸에 들어갈 말만 영어로 말해 보세요' : pat ? '오늘의 패턴 · 이 뜻을 영어로 말해 보세요' : '이 뜻을 영어로 말해 보세요'),
       h('p', { class:'rv-q' + (fix || blank ? '' : ' ko'), lang:fix || blank ? 'en' : 'ko' }, it.cue),
       pat && (it.scene || it.frame) ? h('p', { class:'meta' }, [it.scene, it.frame ? '패턴 ' : ''].filter(Boolean).join(' · '), it.frame ? h('span', { lang:'en' }, it.frame) : null) : null,
@@ -3877,7 +4097,7 @@ function checkReview(text, spoken) {
   if (!text || !it) return;
   RV.trophies = (RV.trophies || []).concat(won, recordDay(startOfDay(Date.now()), { v:1 }));
   const score = scoreOf(text, it.target);
-  gradeReview(it, fixedIt(text, it.target, it.kind === 'fix' ? it.cue : ''), text, score);
+  gradeReview(it, fixedIt(text, it.target, it.kind === 'fix' || it.kind === 'up' ? it.cue : ''), text, score);
   paintReview();
   Voice.speak(it.target);
 }
@@ -4047,6 +4267,9 @@ function openSettings() {
         P.flow ? null : tog('selfFix', '틀린 문장은 먼저 스스로 고쳐 보기', P.selfFix, v => setProfile({ selfFix:v })),
         P.flow ? null : h('p', { class:'meta' }, '초급 이상에서 교정 문장을 바로 보여 주지 않고, 고칠 곳에 밑줄을 긋고 영어 힌트를 먼저 줘요. 스스로 고쳐 말해 보는 연습이 오래 기억에 남아요.'),
         P.flow ? null : tog('autoNext', '잘 고치면 다음 질문으로 자동으로 넘어가기', P.autoNext, v => setProfile({ autoNext:v }))),
+      h('div', { class:'grp' }, h('h3', {}, '한 단계 위로'),
+        tog('stretch', '도전 표현과 한 단계 위로 말하기', P.stretch !== false, v => setProfile({ stretch:v })),
+        h('p', { class:'meta' }, '질문마다 지금보다 조금 위의 표현을 하나 보여 줘요. 써도 되고 안 써도 되고, 대화는 멈추지 않아요. 수업이 끝나면 내가 한 말 1~2문장을 한 단계 위로 다시 말해 보고, 이어 말하기에서 한 번 더 써요.')),
       h('div', { class:'grp' }, h('h3', {}, '한 수업의 질문 수'), seg('lessonLen', [5, 8, 12], P.lessonLen, v => `${v}문답`, v => setProfile({ lessonLen:v })),
         h('p', { class:'meta' }, [5, 8, 12].map(v => `${v}문답 약 ${lessonMinutes(v).min}분`).join(' · ') + (lessonMinutes(8).own ? ' · 내 지난 수업 기준' : ' · 복습과 이어 말하기 포함, 대략'))),
       h('div', { class:'grp' }, h('h3', {}, '하루 목표'), seg('goalMin', [10, 15, 20, 30], P.goalMin, v => `${v}분`, v => setProfile({ goalMin:v })),

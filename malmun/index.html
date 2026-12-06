@@ -518,7 +518,7 @@ const COACHES = [
     greet:["Hi! I'm Lumi.","안녕하세요! 저는 루미예요.","Let's talk about {t}. Slow and easy!","오늘은 {t} 이야기를 천천히 해 봐요!"],
     persona:'You are Lumi, a cheerful, very patient mascot coach made for absolute beginners. You use very short, simple sentences and plenty of encouragement. Korean or one-word answers are welcome; you gently turn them into a short English sentence.',
     look:{bg:'#D5ECFF', body:'#FFC93C'} },
-  { id:'hannah', name:'Hannah Brooks', ko:'해나', subj:'해나가', gender:'f', voice:'buttery', lang:'en-US', rate:1, pitch:1.1, rec:'basic',
+  { id:'hannah', name:'Hannah Brooks', ko:'해나', subj:'해나가', gender:'f', voice:'rounded', lang:'en-US', rate:1, pitch:1.1, rec:'basic',
     tags:['#밝은에너지','#자신감코치','#초보환영'],
     lines:['틀려도 괜찮아요, 일단 말해 보는 게 먼저예요','단어만 말해도 완전한 문장으로 바꿔서 알려 줘요','일상 대화로 입을 여는 데 집중해요'],
     hello:"Hi, I'm Hannah! Don't worry about mistakes. Just start talking, and I'll help you.",
@@ -532,14 +532,14 @@ const COACHES = [
     greet:["Hello, I'm Olivia.","안녕하세요, 올리비아입니다.","Today we'll practice talking about {t}.","오늘은 {t}에 대해 말하는 연습을 해 볼게요."],
     persona:'You are Olivia Grant, a poised, professional coach for business English, interviews and presentations. You are warm but direct, and you favor clear, concise, polite phrasing.',
     look:{bg:'#DCE5FB', skin:'#E6B08A', hair:'#2A1C15', shirt:'#2E3B6E', style:'bun', collar:true} },
-  { id:'jake', name:'Jake Miller', ko:'제이크', subj:'제이크가', gender:'m', voice:'rounded', lang:'en-US', rate:1.02, pitch:0.9, rec:'basic',
+  { id:'jake', name:'Jake Miller', ko:'제이크', subj:'제이크가', gender:'m', voice:'buttery', lang:'en-US', rate:1.02, pitch:0.9, rec:'basic',
     tags:['#친구같은','#캐주얼','#원어민표현'],
     lines:['친구랑 수다 떨듯 편하게 대화해요','교과서 말고 원어민이 실제로 쓰는 표현을 알려 줘요','여행, 취미, 일상 이야기에 강해요'],
     hello:"Hey, I'm Jake! Let's just hang out and chat. No pressure at all.",
     greet:["Hey, I'm Jake!","안녕하세요, 제이크예요!","Let's talk about {t}.","오늘은 {t} 얘기 좀 해 봐요."],
     persona:'You are Jake Miller, a laid-back, funny American in his late twenties who talks like a friend. You use everyday spoken English and casual expressions native speakers really use, and you explain them simply.',
     look:{bg:'#D3F0E1', skin:'#D7A276', hair:'#4E321D', shirt:'#2F9D72', style:'short', stubble:true} },
-  { id:'oliver', name:'Oliver Hughes', ko:'올리버', subj:'올리버가', gender:'m', voice:'glassy', lang:'en-GB', rate:0.98, pitch:0.95, rec:'inter',
+  { id:'oliver', name:'Oliver Hughes', ko:'올리버', subj:'올리버가', gender:'m', voice:'buttery', lang:'en-GB', rate:0.98, pitch:0.95, rec:'inter',
     tags:['#영국영어','#차분한','#정확한문법'],
     lines:['차분한 영국식 영어로 대화해요','문법과 어순을 꼼꼼하게 짚어 줘요','정확하게 말하고 싶은 중급 이상에게 맞아요'],
     hello:"Hello there, I'm Oliver. Shall we practise speaking clearly and accurately?",
@@ -1535,9 +1535,10 @@ function trophyLine(ids) {
 // macOS, iOS and Chrome. A voice whose name says neither is used only when nothing better is there.
 const MALE_VOICE = /\b(male|man|david|mark|guy|daniel|alex|fred|tom|aaron|arthur|gordon|oliver|ryan|brian|christopher|george|james|thomas|rishi|reed|ralph|albert|bruce|junior|rocko|andrew|william|liam)\b/i;
 const FEMALE_VOICE = /\b(female|woman|zira|samantha|karen|moira|tessa|fiona|victoria|susan|hazel|jenny|aria|libby|sonia|emma|ava|allison|serena|kate|martha|catherine|nicky|joanna|salli|kimberly|amy|sandy|shelley|flo|grandma|michelle|natasha|clara|ana)\b/i;
-// Claude voices checked by ear to sound male. A male coach whose Claude voice is not in this list speaks in
-// a male browser voice when the device has one (by name), and in his Claude voice otherwise.
-const MALE_CLAUDE_VOICES = [];
+// Claude voices checked by ear to sound male (2026-12: only buttery; airy, glassy and rounded sound female).
+// A male coach whose Claude voice is not in this list speaks in a male browser voice when the device has one
+// (by name), and in his Claude voice otherwise.
+const MALE_CLAUDE_VOICES = ['buttery'];
 const Voice = {
   t:null, mode:'none', speaking:false, blocked:false, voices:[], browser:false,
   init(t) {

@@ -485,6 +485,8 @@ details.fb-all[open]{padding-bottom:12px}
 .rt-row b{flex:none;font-size:12.5px;color:var(--muted)}
 .rt-said summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-size:13.5px;font-weight:600;color:var(--coach)}
 .rt-said p{font-family:var(--f-display);font-size:14.5px;line-height:1.45;max-height:30vh;overflow-y:auto}
+.rt-held{display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding-bottom:12px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+.rt-held .chip{min-height:40px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:600}
 .daily.done{background:var(--surface-2);color:var(--ink);box-shadow:none}
 .daily.done .eyebrow{color:var(--muted)}
 .daily ol{display:flex;flex-direction:column;gap:8px;padding:0;margin:0}
@@ -1410,7 +1412,7 @@ function lessonSnapshot() {
     startedAt:T.startedAt, activeMs:elapsed(), target:T.target, bank:T.bank, bankPos:T.bankPos, turns:T.turns,
     cur:T.cur, next:T.next, phase, showKo:T.showKo, ansLang:T.ansLang, draft:draft || '', repeat:T.repeat,
     selfMiss:T.selfMiss || null, lastAnswer:!!T.lastAnswer, asked:T.asked || null, step:T.step || null, plan:T.plan || null,
-    qHelp:T.qHelp || null, goal:T.goal || null, flow:!!T.flow, fixAll:!!T.fixAll, stops:T.stops || 0, held:T.held || 0, carrySpeech:T.carrySpeech || null, shadow:T.shadow || null, quiet:!!T.quiet, sound:!!T.sound, levelup:T.levelup === undefined ? undefined : T.levelup, retell:T.retell ? { limits:T.retell.limits, rounds:T.retell.rounds, target:T.retell.target || '', targetKind:T.retell.targetKind || '' } : null };
+    qHelp:T.qHelp || null, goal:T.goal || null, flow:!!T.flow, fixAll:!!T.fixAll, stops:T.stops || 0, held:T.held || 0, carrySpeech:T.carrySpeech || null, shadow:T.shadow || null, quiet:!!T.quiet, sound:!!T.sound, levelup:T.levelup === undefined ? undefined : T.levelup, retell:T.retell ? { limits:T.retell.limits, rounds:T.retell.rounds, target:T.retell.target || '', targetKind:T.retell.targetKind || '', carry:retellCarryNow() } : null };
 }
 function saveLessonDraft() {
   if (!T) return;
@@ -1785,6 +1787,26 @@ const Voice = {
 
 /* ───────────────────────── voice in ───────────────────────── */
 
+// Keep the screen on while the learner is speaking. Phones turn the display off after about 30 seconds
+// without a touch; the page then goes hidden and the microphone stops — a 45-second retell was cut off
+// this way. The lock is asked for only while listening and given back right after; a refusal is fine.
+const Awake = {
+  lock:null, asking:false, denied:!(typeof navigator !== 'undefined' && navigator.wakeLock),
+  want() { return !!Mic.target || !!(T && S.view === 'talk' && T.phase === 'retell-listen'); },
+  sync() {
+    if (!this.want()) { const l = this.lock; this.lock = null; if (l) l.release().catch(() => {}); return; }
+    if (this.lock || this.asking || document.hidden) return;
+    const wl = typeof navigator !== 'undefined' && navigator.wakeLock;
+    if (!wl || typeof wl.request !== 'function') { this.denied = true; return; }
+    this.asking = true;
+    wl.request('screen').then(l => {
+      this.asking = false; this.denied = false;
+      if (!this.want()) { l.release().catch(() => {}); return; }
+      this.lock = l;
+      l.addEventListener('release', () => { if (this.lock === l) this.lock = null; });
+    }).catch(() => { this.asking = false; this.denied = true; });
+  },
+};
 const Mic = {
   d:null, ok:false, final:'', partial:'', target:null, stopping:false, langOK:true, tFirst:0, tLast:0, timing:null,
   init(d) {
@@ -1816,17 +1838,18 @@ const Mic = {
     Voice.stop();
     const lang = (target === 'answer' && T && T.ansLang === 'ko') ? 'ko' : (this.langOK ? 'en' : null);
     this.d.start(lang ? { language:lang } : undefined).catch(err => this.failed(err, lang));
+    Awake.sync();
   },
   async finish() {
     this.stopping = true;
     this.timing = this.measure(Date.now());
     try { await this.d.stop(); } catch (e) {}
     const t = this.text();
-    this.target = null;
+    this.target = null; Awake.sync();
     return t;
   },
   cancel() {
-    this.stopping = true; this.target = null;
+    this.stopping = true; this.target = null; Awake.sync();
     try { if (this.d && this.d.active()) this.d.stop().catch(() => {}); } catch (e) {}
   },
   failed(err, lang) {
@@ -1837,15 +1860,15 @@ const Mic = {
     else if (code === 'dismissed') toast('마이크 사용을 허락하면 말로 대답할 수 있어요.');
     else if (code === 'rate_limited') toast('음성 입력이 잠시 붐벼요. 조금 뒤에 다시 눌러 주세요.');
     else toast('마이크를 켜지 못했어요. 다시 눌러 주세요.');
-    this.target = null;
+    this.target = null; Awake.sync();
     backFromListening();
   },
   ended(reason) {
     if (this.stopping || !this.target) return;            // our own finish() handles it
     const target = this.target, text = this.text();
     this.timing = this.measure(Date.now());
-    this.target = null;
-    if (target === 'retell') { retellFromMic(text); return; }
+    this.target = null; Awake.sync();
+    if (target === 'retell') { retellFromMic(text, reason); return; }
     if (reason === 'viewer_stopped' && text) { routeMicText(target, text); return; }
     if (reason === 'not_granted' || reason === 'unavailable') { this.ok = false; if (T) T.input = 'text'; if (RV) RV.input = 'text'; }
     if (text) {
@@ -2367,6 +2390,8 @@ function restoreLesson(o) {
     repeatDraft:'', error:null, failed:null, pending:null, notice:'', ctl:null };
   delete t.v; delete t.savedAt;
   if (t.draft) { t.input = 'text'; t.inputAuto = false; }   // a half-written answer must stay visible
+  const c = t.retell && t.retell.carry;
+  if (c && !(typeof c.text === 'string' && c.text && Number.isFinite(c.ms) && Number.isFinite(c.left))) t.retell = { ...t.retell, carry:null };
   return t;
 }
 function resumeLesson() {
@@ -2948,10 +2973,18 @@ function openRetell() {
   paintTalk();
   Voice.speak(retellLine().en);
 }
-const retellLeft = () => Math.max(0, Math.ceil((T.retell.startedAt + retellLimit() * 1000 - Date.now()) / 1000));
+const retellLeftAt = at => Math.max(0, Math.ceil((T.retell.startedAt + retellLimit() * 1000 - at) / 1000));
+const retellLeft = () => retellLeftAt(Date.now());
+// A retell cut off before its time (the screen went dark, the app was switched, the connection dropped) keeps
+// what was heard and the seconds left in T.retell.carry; the next tap goes on for those seconds only.
+const RETELL_RESUME_MIN = 3;   // fewer seconds left than this: the cut-off take is simply kept
+const joinSaid = (a, b) => [a, b].map(x => String(x || '').trim()).filter(Boolean).join(' ');
 function startRetell() {
   if (!T || T.phase !== 'retell') return;
-  T.retell.voice = Mic.ok; T.retell.startedAt = Date.now(); T.retell.busy = false;
+  const RT = T.retell, c = RT.carry;
+  if (c && (c.left < RETELL_RESUME_MIN || !Mic.ok)) { keepRetellCarry(); return; }
+  RT.voice = Mic.ok; RT.busy = false; RT.hidAt = 0; RT.segAt = Date.now(); RT.dark = [];
+  RT.startedAt = c ? Date.now() - (retellLimit() - c.left) * 1000 : Date.now();
   if (Mic.ok) Mic.start('retell'); else Voice.stop();
   T.phase = 'retell-listen';
   paintTalk();
@@ -2970,26 +3003,100 @@ async function endRetell(timeUp) {
   RT.busy = true;
   clearInterval(retellTimer); retellTimer = null;
   let text = '', ms = Math.min(Date.now() - RT.startedAt, limit * 1000);
-  if (RT.voice) { text = await Mic.finish(); ms = Mic.timing ? Mic.timing.ms : 0; }
+  if (RT.voice) {
+    const said = await Mic.finish();
+    text = joinSaid(RT.carry && RT.carry.text, said);
+    ms = (RT.carry ? RT.carry.ms : 0) + segMs(RT, Date.now());
+  }
   if (T !== lesson) return;
   RT.busy = false;
   if (RT.voice && !englishWords(text)) { T.phase = 'retell'; paintTalk(); toast('목소리가 잘 들리지 않았어요. 다시 눌러 말해 볼까요?'); return; }
   recordRetell(text, ms, timeUp);
 }
-// The microphone closed by itself (hidden tab, the viewer stopped it): keep what was heard.
-function retellFromMic(text) {
+// Speaking time of the part just heard: the mic's own measure, never more than the time this part ran,
+// and never the time the screen was dark (a late word can stretch the measure across that gap).
+function spokenSeg(RT, m, at) {
+  const t = m ? m.ms : 0, from = Mic.tFirst || RT.segAt || RT.startedAt, dark = RT.dark || [];
+  const overlap = dark.reduce((n, [a, b]) => n + Math.max(0, Math.min(b, from + t) - Math.max(a, from)), 0);
+  const ran = Math.max(0, at - (RT.segAt || RT.startedAt) - dark.reduce((n, [a, b]) => n + Math.max(0, b - a), 0));
+  return Math.max(0, Math.min(t - overlap, ran));
+}
+const segMs = (RT, at) => spokenSeg(RT, Mic.timing, at);
+// The microphone closed by itself. The viewer stopped it, or it can't come back: keep what was heard.
+// Cut off before its time (screen off, app switch, a dropped connection): hold it and let the rest be said.
+function retellFromMic(text, reason) {
   if (!T || T.phase !== 'retell-listen' || T.retell.busy) return;
   clearInterval(retellTimer); retellTimer = null;
-  if (!englishWords(text)) { T.phase = 'retell'; paintTalk(); return; }
-  recordRetell(text, Mic.timing ? Mic.timing.ms : 0, false);
+  const RT = T.retell, at = RT.hidAt || Date.now(), left = retellLeftAt(at);
+  const said = joinSaid(RT.carry && RT.carry.text, text), ms = (RT.carry ? RT.carry.ms : 0) + segMs(RT, at);
+  const hidden = reason === 'hidden' || !!RT.hidAt;
+  RT.hidAt = 0;
+  const final = !reason || reason === 'viewer_stopped' || reason === 'not_granted' || reason === 'unavailable' || !Mic.ok;
+  if (!englishWords(said)) {
+    T.phase = 'retell'; paintTalk();
+    if (hidden) toast('화면이 꺼져서 듣기가 멈췄어요. 다시 눌러 말해 볼까요?');
+    return;
+  }
+  if (final || left < RETELL_RESUME_MIN) { recordRetell(said, ms, left <= 0); return; }
+  RT.carry = { text:said.slice(0, 1500), ms:Math.round(ms), left };
+  T.phase = 'retell'; paintTalk();
+  toast(hidden ? `화면이 꺼져서 듣기가 멈췄어요. 남은 ${left}초를 이어서 말할 수 있어요.` : `듣기가 끊겼어요. 남은 ${left}초를 이어서 말할 수 있어요.`);
 }
-function recordRetell(text, ms, timeUp) {
+function pushRetellRound(text, ms, timeUp) {
   const RT = T.retell, limit = retellLimit();
   const used = RT.voice && RT.target ? usesSentence(text, RT.target) : null;
-  RT.rounds.push({ text:String(text || '').slice(0, 1500), ms:Math.round(Math.max(0, ms)), words:englishWords(text || ''), voice:!!RT.voice, limit, timeUp:!!timeUp, used });
+  RT.rounds.push({ text:String(text || '').slice(0, 1500), ms:Math.round(Math.max(0, Math.min(ms, limit * 1000))), words:englishWords(text || ''), voice:!!RT.voice, limit, timeUp:!!timeUp, used });
+  RT.carry = null; RT.hidAt = 0;
+}
+function recordRetell(text, ms, timeUp) {
+  pushRetellRound(text, ms, timeUp);
   T.phase = 'retell-result';
   paintTalk();
-  if (RT.rounds.length >= retellRounds()) Voice.speak(retellLine().en);
+  if (T.retell.rounds.length >= retellRounds()) Voice.speak(retellLine().en);
+}
+// The learner keeps a cut-off retell as it is.
+function keepRetellCarry() {
+  if (!T || T.phase !== 'retell' || !T.retell.carry) return;
+  const c = T.retell.carry;
+  T.retell.voice = true;
+  recordRetell(c.text, c.ms, false);
+}
+// What a cut-off retell holds right now: the part kept earlier plus what the open microphone has heard.
+function retellCarryNow() {
+  const RT = T.retell;
+  if (!RT) return null;
+  if (T.phase !== 'retell-listen' || !RT.voice || Mic.target !== 'retell') return RT.carry || null;
+  const at = RT.hidAt || Date.now(), text = joinSaid(RT.carry && RT.carry.text, Mic.text());
+  if (!englishWords(text)) return RT.carry || null;
+  const seg = spokenSeg(RT, Mic.measure(at), at);
+  return { text:text.slice(0, 1500), ms:Math.round((RT.carry ? RT.carry.ms : 0) + seg), left:retellLeftAt(at) };
+}
+// The screen goes dark during a retell: stop the countdown there. Back on screen, either the microphone
+// is still open (go on as before) or it closed with the screen (hold what was heard, see retellFromMic).
+function retellHidden() {
+  if (!T || T.phase !== 'retell-listen' || !T.retell.voice || T.retell.busy) return;
+  T.retell.hidAt = T.retell.hidAt || Date.now();
+  clearInterval(retellTimer); retellTimer = null;
+}
+function retellShown() {
+  if (!T || T.phase !== 'retell-listen' || !T.retell.hidAt) return;
+  const RT = T.retell;
+  if (Mic.target === 'retell' && Mic.d && Mic.d.active()) {
+    // The dark time is not counted here either: the microphone may only look open for a moment before it
+    // reports that it closed, and a deadline already passed would record the cut-off take as finished.
+    RT.startedAt += Math.max(0, Date.now() - RT.hidAt);
+    (RT.dark || (RT.dark = [])).push([RT.hidAt, Date.now()]);
+    RT.hidAt = 0;
+    clearInterval(retellTimer); retellTimer = setInterval(retellTick, 250);
+    return;
+  }
+  setTimeout(() => {                    // give the microphone a moment to report how it ended
+    if (!T || T.phase !== 'retell-listen' || T.retell !== RT || !RT.hidAt || Mic.target !== 'retell') return;
+    const text = Mic.text();
+    Mic.timing = Mic.measure(RT.hidAt);
+    Mic.cancel();
+    retellFromMic(text, 'hidden');
+  }, 1200);
 }
 function cancelRetell() {
   if (!T || T.phase !== 'retell-listen') return;
@@ -3039,6 +3146,8 @@ function lessonReviewItems(sess) {
 }
 function finishLesson(silent) {
   if (!T) return;
+  const held = T.retell && retellCarryNow();             // a retell cut off by the screen going dark is kept as said
+  if (held) { T.retell.voice = true; pushRetellRound(held.text, held.ms, false); }
   stopLessonIO();
   if (T.pending) { T.turns.push(T.pending); T.pending = null; }          // an answer still being checked is kept as said
   if (T.failed) { T.turns.push(T.failed); T.failed = null; }
@@ -3094,7 +3203,7 @@ function openTranscript() {
   });
 }
 // Keep the paused point fresh when the page goes away (app switch, tab close, reload).
-document.addEventListener('visibilitychange', () => { if (document.hidden) saveLessonDraft(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { retellHidden(); saveLessonDraft(); } else { retellShown(); Awake.sync(); } });
 window.addEventListener('pagehide', saveLessonDraft);
 
 /* ───────────────────────── views ───────────────────────── */
@@ -3117,6 +3226,7 @@ function render() {
   if (S.view === 'shadow') paintShadow();
   if (S.sheet) app.append(S.sheet.el);
   document.querySelectorAll('.ava-live').forEach(el => el.classList.toggle('speaking', Voice.speaking));
+  Awake.sync();
 }
 function topbar(title, onBack) {
   return h('header', { class:'topbar' },
@@ -3594,6 +3704,7 @@ function paintTalk() {
   if (T.phase === 'done') prepLevelup();
   paintLine(); paintCaption(); paintBubble(); paintCard(); paintControls();
   saveLessonDraft();
+  Awake.sync();
 }
 // What "다시 듣기" plays: the level-up step or the coach's version during that round, the coach line otherwise.
 function spokenLine() {
@@ -3656,7 +3767,7 @@ function paintCaption() {
     model: '모범 답안과 내 대답을 비교해 보세요',
     error: '잠시 문제가 생겼어요',
     done: T.quiet ? '조용한 수업 끝! 이따 소리 내어 말할 문장을 확인해 보세요.' : T.plan && T.plan.extra ? '더 말하기 끝! 리포트에서 고칠 점을 확인해 보세요.' : levelupPending() ? '오늘 수업 끝! 먼저 한 단계 위로 말해 볼까요?' : '오늘 수업 끝! 마지막으로 이어 말하기를 해 볼까요?',
-    retell: speaking || (Mic.ok ? '마이크를 누르고 한 번에 이어서 말해 보세요' : '시작을 누르고 소리 내어 말해 보세요'),
+    retell: speaking || (T.retell && T.retell.carry && Mic.ok ? `멈춘 곳에서 이어서 말해 보세요 · 남은 ${T.retell.carry.left}초` : Mic.ok ? '마이크를 누르고 한 번에 이어서 말해 보세요' : '시작을 누르고 소리 내어 말해 보세요'),
     'retell-listen': T.retell && T.retell.startedAt ? `남은 시간 ${retellLeft()}초 · 다 말했으면 체크를 누르세요` : '',
     'retell-result': '이어 말하기 결과예요',
     levelup: speaking || (voice ? '뜻은 그대로, 한 가지를 더해 다시 말해 보세요' : '뜻은 그대로, 한 가지를 더해 다시 적어 보세요'),
@@ -3774,12 +3885,18 @@ function paintCard() {
       h('p', { class:'rc-sub' }, (retellRounds() < 2 ? `한 번, ${L[0]}초 동안 이어 말해요. ` : `같은 이야기를 두 번 말해요 (${L[0]}초 · ${L[1]}초). `)
         + '수업에서 내가 말하는 시간이 가장 많이 늘어나는 단계예요. 건너뛸 수도 있어요.'));
   } else if (P === 'retell') {
-    const mats = retellMaterial(), lk = LINKERS[T.level] || LINKERS.basic, prev = T.retell.rounds[0];
-    put(C, prev ? h('p', { class:'rc-sub num' }, `1번째 · ${retellFacts(prev)}`) : null,
+    const mats = retellMaterial(), lk = LINKERS[T.level] || LINKERS.basic, prev = T.retell.rounds[0], held = T.retell.carry;
+    put(C, held ? h('section', { class:'rt-held', 'aria-label':'멈춘 이어 말하기' },
+        h('p', { class:'rc-lbl' }, `여기까지 들었어요 · 남은 ${held.left}초`),
+        h('p', { class:'rc-sub' }, held.left >= RETELL_RESUME_MIN && Mic.ok ? '마이크를 누르면 남은 시간 동안 이어서 말해요. 앞에서 말한 것에 이어 붙여요.' : '남은 시간이 거의 없어 여기까지 기록해요.'),
+        h('details', { class:'rt-said' }, h('summary', {}, '들은 내용 보기'), h('p', { lang:'en' }, held.text)),
+        h('button', { class:'chip', onclick:keepRetellCarry }, '여기까지만 기록하기')) : null,
+      prev ? h('p', { class:'rc-sub num' }, `1번째 · ${retellFacts(prev)}`) : null,
       T.retell.target ? [h('p', { class:'rc-lbl' }, '넣어 볼 문장 · ' + (retellUp() ? '한 단계 위로 말한 문장' : '오늘 고친 문장')), h('p', { class:'rc-text', lang:'en' }, T.retell.target)] : null,
       mats.length ? [h('p', { class:'rc-lbl' }, '오늘 말한 것'), h('ul', { class:'rt-list' }, mats.map(x => h('li', { lang:'en' }, x)))] : null,
       h('p', { class:'rc-lbl' }, '이어 주는 말'), h('p', { class:'rt-link', lang:'en' }, lk.map(x => h('span', {}, x))),
-      T.retell.voice === false || !Mic.ok ? h('p', { class:'rc-sub' }, '이 화면에서는 받아쓰기를 쓸 수 없어요. 시간만 재고 말한 내용은 기록하지 않아요.') : null);
+      T.retell.voice === false || !Mic.ok ? h('p', { class:'rc-sub' }, '이 화면에서는 받아쓰기를 쓸 수 없어요. 시간만 재고 말한 내용은 기록하지 않아요.')
+        : !held && Awake.denied ? h('p', { class:'rc-sub' }, '이 기기는 말하는 동안 화면을 켜 둘 수 없어요. 화면이 꺼지면 남은 시간을 이어서 말할 수 있어요.') : null);
   } else if (P === 'retell-result') {
     const rs = T.retell.rounds, last = rs[rs.length - 1];
     put(C, h('p', { class:'rc-lbl' }, '이어 말하기'),
@@ -3934,7 +4051,7 @@ function paintOrb() {
   O.classList.toggle('listening', listening);
   O.disabled = P === 'thinking';
   const idle = P === 'await' ? ['말로 대답하기', '눌러서 대답하기'] : P === 'selffix' ? ['고쳐서 말하기', '눌러서 고쳐 말하기']
-    : P === 'retell' ? ['이어 말하기', `눌러서 이어 말하기 · ${retellLimit()}초`] : P === 'levelup' ? ['한 단계 위로 말하기', '눌러서 한 단계 위로 말하기']
+    : P === 'retell' ? (T.retell.carry ? ['남은 시간 이어서 말하기', `눌러서 남은 ${T.retell.carry.left}초 이어 말하기`] : ['이어 말하기', `눌러서 이어 말하기 · ${retellLimit()}초`]) : P === 'levelup' ? ['한 단계 위로 말하기', '눌러서 한 단계 위로 말하기']
     : P === 'levelup-result' ? ['코치 문장 따라 말하기', '눌러서 코치 문장 따라 말하기'] : ['따라 말하기', '눌러서 따라 말하기'];
   if (P === 'thinking') { O.innerHTML = '<span class="spin" aria-hidden="true"></span>'; O.setAttribute('aria-label', '확인하는 중'); }
   else if (listening) { O.innerHTML = icon('check', 34); O.setAttribute('aria-label', '다 말했어요'); }

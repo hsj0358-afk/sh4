@@ -3213,18 +3213,50 @@ function go(view) {
   render();
   $('.scroll')?.scrollTo(0, 0);
 }
+// Redrawing the same screen (a tab, '+ 복습', a toggle, a summary arriving) keeps the reader where they were:
+// the scroll position, the folded parts they opened, and the button they pressed. A new screen starts at the top.
+// A new lesson, review or shadowing run, another report, or the next onboarding step is a new page, not a redraw.
+const placeKey = () => S.view + '|' + (S.view === 'report' ? S.reportId : S.view === 'onboard' && S.ob ? S.ob.step : '');
+const placeRef = () => S.view === 'talk' ? T : S.view === 'review' ? RV : S.view === 'shadow' ? SH : null;
+const STATE_CLASS = new Set(['sel', 'on', 'warn', 'live', 'listening']);
+// What kind of control an element is, apart from its state (a tab that becomes selected is still that tab),
+// and which item it belongs to: after a phrase is taken out, the next phrase's button sits in the same place
+// and must not take the focus. The item is read without the control's own text, which may change ('+' → '✓').
+const ctlItem = el => { const box = el.closest('li, article'); return box && box !== el ? box.textContent.replace(el.textContent, '').trim() : ''; };
+const ctlSig = el => [el.tagName, el.getAttribute('role') || '', (el.getAttribute('class') || '').split(/\s+/).filter(c => c && !STATE_CLASS.has(c))[0] || '', ctlItem(el)].join('|');
+function keepPlace(app) {
+  const root = app.firstElementChild;
+  if (!root) return null;
+  const sc = root.querySelector('.scroll'), a = document.activeElement, path = [];
+  if (a && a !== app && app.contains(a)) for (let el = a; el !== app; el = el.parentElement) path.unshift([...el.parentElement.children].indexOf(el));
+  return { top:sc ? sc.scrollTop : 0, open:[...root.querySelectorAll('details')].map(d => d.open), path:path.length ? path : null, sig:path.length ? ctlSig(a) : '' };
+}
+function restorePlace(app, k) {
+  const root = app.firstElementChild;
+  if (!root) return;
+  const ds = root.querySelectorAll('details');
+  if (ds.length === k.open.length) ds.forEach((d, i) => { if (d.open !== k.open[i]) d.open = k.open[i]; });
+  const sc = root.querySelector('.scroll');
+  if (sc) sc.scrollTop = k.top;
+  let el = app;
+  if (k.path) for (const i of k.path) el = el && el.children[i];
+  if (k.path && el && el.nodeType === 1 && ctlSig(el) === k.sig && typeof el.focus === 'function') { try { el.focus({ preventScroll:true }); } catch (e) {} }
+}
 function render() {
   const app = $('#app');
   const views = { home:viewHome, coach:viewCoach, talk:viewTalk, report:viewReport, history:viewHistory, review:viewReview, shadow:viewShadow, onboard:viewOnboard, phrases:viewPhrases };
   if (S.view === 'talk' && !T) S.view = 'home';
   if (S.view === 'review' && !RV) S.view = 'home';
   if (S.view === 'shadow' && !SH) S.view = 'home';
+  const place = S.shownKey === placeKey() && S.shownRef === placeRef() ? keepPlace(app) : null;
   if (S.shownView !== S.view) { document.querySelector('.toast')?.remove(); S.shownView = S.view; }
+  S.shownKey = placeKey(); S.shownRef = placeRef();
   app.replaceChildren(views[S.view]());
   if (S.view === 'talk') paintTalk();
   if (S.view === 'review') paintReview();
   if (S.view === 'shadow') paintShadow();
   if (S.sheet) app.append(S.sheet.el);
+  if (place) restorePlace(app, place);
   document.querySelectorAll('.ava-live').forEach(el => el.classList.toggle('speaking', Voice.speaking));
   Awake.sync();
 }
@@ -3499,11 +3531,9 @@ function phraseRow(it) {
 function openPhrases() { S.phDel = null; go('phrases'); }
 // Two taps to take a phrase out (the viewer shows no confirm dialogs). The list keeps its place.
 function removePhrase(id) {
-  const y = $('.scroll')?.scrollTop || 0;
   if (S.phDel !== id) S.phDel = id;
   else { S.phDel = null; S.review = S.review.filter(it => it.id !== id); Store.saveReview(); toast('내 표현장에서 뺐어요.'); }
   render();
-  const sc = $('.scroll'); if (sc) sc.scrollTop = y;
 }
 
 /* My situation: the learner writes a scene; Claude builds the role-play once; it is kept to practise again. */

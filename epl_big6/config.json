@@ -1,0 +1,10 @@
+{
+  "xi": 0.003,
+  "ridge": 1.0,
+  "w_dc": 1.0,
+  "w_elo": 0.8,
+  "market_share": 1.0,
+  "draw_min": 0.28,
+  "draw_gap": 0.08,
+  "double_below": 0.5
+}

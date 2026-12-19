@@ -19,7 +19,7 @@ from pathlib import Path
 
 from . import backtest as bt
 from .data import DATA_DIR, Match, current_season, load_all, season_label
-from .predictor import LABEL, Config, Predictor, big6_fixtures, choose
+from .predictor import LABEL, Config, Predictor, big6_fixtures, blend, choose
 from .teams import BIG6, is_big6, label, normalize
 
 JOURNAL_DIR = DATA_DIR / "predictions"
@@ -152,24 +152,24 @@ def cmd_backtest(args) -> None:
                             f"({'전체' if args.all else '빅6'} 경기)"))
 
 
-def _eval_rows(rows, w_dc, w_elo, w_mk, draw_min, draw_gap, cfg) -> tuple[float, float]:
+def _eval_rows(rows, w_dc, w_elo, share, draw_min, draw_gap, cfg) -> tuple[float, float]:
     ll = hit = 0.0
+    c = Config(**{**cfg.__dict__, "draw_min": draw_min, "draw_gap": draw_gap})
     for m, p in rows:
-        comps = [(w_dc, p.parts["dc"]), (w_elo, p.parts["elo"])]
-        if "market" in p.parts and w_mk > 0:
-            comps.append((w_mk, p.parts["market"]))
-        ws = sum(w for w, _ in comps)
-        q = [sum(w * c[i] for w, c in comps) / ws for i in range(3)]
+        q = blend(p.parts["dc"], p.parts["elo"], p.parts.get("market"), w_dc, w_elo, share)
         r = "HDA".index(m.result)
         ll += -math.log(max(q[r], 1e-12))
-        c = Config(**{**cfg.__dict__, "draw_min": draw_min, "draw_gap": draw_gap})
-        pick, _, _ = choose(*q, c)
-        hit += pick == m.result
+        hit += choose(*q, c)[0] == m.result
     return ll / len(rows), hit / len(rows)
 
 
 def cmd_tune(args) -> None:
-    """학습 구간에서 고르고, 검증 구간에서 따로 확인한다(과적합 점검)."""
+    """학습 구간에서 고르고, 검증 구간에서 따로 확인한다(과적합 점검).
+
+    1단계: 시간 감쇠 xi, Dixon-Coles·Elo 가중 — 배당 없이 로그 손실 기준
+    2단계: 배당 반영 비율 market_share — 배당 있는 경기의 로그 손실 기준
+    3단계: 무승부 픽 기준 — 적중률 기준
+    """
     ms = _load(args)
     cur = current_season(_today(args))
     tune_s = _seasons(args.tune_seasons, [cur - 5, cur - 4, cur - 3])
@@ -177,27 +177,28 @@ def cmd_tune(args) -> None:
     base = Config.load()
     best = None
     for xi in args.xi_grid:
-        cfg = Config(**{**base.__dict__, "xi": xi, "w_market": 1.0})
-        sc = bt.run(ms, tune_s, cfg)
-        rows = sc.rows
-        has_mk = any("market" in p.parts for _, p in rows)
-        for w_dc, w_elo, w_mk in itertools.product([0.2, 0.4, 0.6, 0.8, 1.0], [0.0, 0.2, 0.4, 0.6],
-                                                   [0.0, 0.5, 1.0, 2.0] if has_mk else [0.0]):
-            ll, _ = _eval_rows(rows, w_dc, w_elo, w_mk, 1.0, 0.0, base)
+        sc = bt.run(ms, tune_s, Config(**{**base.__dict__, "xi": xi}))
+        for w_dc, w_elo in itertools.product([0.2, 0.4, 0.6, 0.8, 1.0], [0.0, 0.2, 0.4, 0.6, 0.8]):
+            ll, _ = _eval_rows(sc.rows, w_dc, w_elo, 0.0, 1.0, 0.0, base)
             if best is None or ll < best[0]:
-                best = (ll, xi, w_dc, w_elo, w_mk, rows)
-        print(f"  xi={xi}: 현재 최선 로그손실 {best[0]:.4f}")
-    ll, xi, w_dc, w_elo, w_mk, rows = best
-    # 무승부 픽 기준: 적중률 기준으로 고르되, 무 픽을 아예 안 하는 경우(1.0)도 후보
+                best = (ll, xi, w_dc, w_elo, sc.rows)
+        print(f"  xi={xi}: 현재 최선 로그손실(배당 제외) {best[0]:.4f}")
+    _, xi, w_dc, w_elo, rows = best
+    mk_rows = [(m, p) for m, p in rows if "market" in p.parts]
+    share = 0.0
+    if mk_rows:
+        share = min((round(s_ / 10, 1) for s_ in range(11)),
+                    key=lambda s_: _eval_rows(mk_rows, w_dc, w_elo, s_, 1.0, 0.0, base)[0])
+        print(f"  배당 있는 경기 {len(mk_rows)}개로 market_share={share} 선택")
     best_d = None
     for dm, dg in itertools.product([0.26, 0.28, 0.30, 0.32, 1.0], [0.0, 0.04, 0.08, 0.12, 0.16]):
-        _, acc = _eval_rows(rows, w_dc, w_elo, w_mk, dm, dg, base)
+        _, acc = _eval_rows(rows, w_dc, w_elo, share, dm, dg, base)
         if best_d is None or acc > best_d[0] + 1e-9:
             best_d = (acc, dm, dg)
-    new = Config(**{**base.__dict__, "xi": xi, "w_dc": w_dc, "w_elo": w_elo, "w_market": w_mk,
+    new = Config(**{**base.__dict__, "xi": xi, "w_dc": w_dc, "w_elo": w_elo, "market_share": share,
                     "draw_min": best_d[1], "draw_gap": best_d[2]})
     print(f"\n학습 구간({bt.seasons_label(tune_s)}) 선택: xi={xi} w_dc={w_dc} w_elo={w_elo} "
-          f"w_market={w_mk} draw_min={best_d[1]} draw_gap={best_d[2]}")
+          f"market_share={share} draw_min={best_d[1]} draw_gap={best_d[2]}")
     old_sc = bt.run(ms, test_s, base)
     new_sc = bt.run(ms, test_s, new)
     print(bt.format_summary(old_sc.summary(), f"검증 {bt.seasons_label(test_s)} — 기존 설정"))

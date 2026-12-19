@@ -26,9 +26,9 @@ LABEL = {"H": "승", "D": "무", "A": "패"}  # 홈팀 기준 (베트맨 승무�
 class Config:
     xi: float = 0.0019          # 시간 가중 감쇠(1/일). 0.0019 ≈ 반감기 1년
     ridge: float = 1.0          # 팀 능력치 L2 벌점
-    w_dc: float = 0.6           # Dixon-Coles 가중
+    w_dc: float = 0.6           # Dixon-Coles 가중 (모델끼리 결합)
     w_elo: float = 0.4          # Elo 가중
-    w_market: float = 0.0       # 시장 배당 가중 (배당이 있을 때만)
+    market_share: float = 0.0   # 배당이 있을 때 최종 확률에서 시장 배당이 차지하는 비율(0~1)
     draw_min: float = 0.30      # '무' 픽을 고려할 최소 무승부 확률
     draw_gap: float = 0.06      # 승·패 확률 차이가 이보다 작으면 '무' 픽
     double_below: float = 0.50  # 최고 확률이 이보다 낮으면 복수 픽 추천
@@ -75,6 +75,16 @@ def market_probs(odds: tuple[float, float, float] | None) -> tuple[float, float,
     return tuple(x / s for x in inv)  # type: ignore[return-value]
 
 
+def blend(p_dc, p_elo, p_mk, w_dc: float, w_elo: float, market_share: float) -> tuple[float, float, float]:
+    """모델 확률 = Dixon-Coles·Elo 가중 평균. 배당이 있으면 그 결과와 시장 확률을
+    market_share 비율로 섞는다. 배당이 없는 경기는 모델 확률만 쓴다."""
+    ws = (w_dc + w_elo) or 1.0
+    model = [(w_dc * p_dc[i] + w_elo * p_elo[i]) / ws for i in range(3)]
+    if p_mk and market_share > 0:
+        model = [(1 - market_share) * model[i] + market_share * p_mk[i] for i in range(3)]
+    return model[0], model[1], model[2]
+
+
 def choose(ph: float, pd: float, pa: float, cfg: Config) -> tuple[str, str | None, str]:
     probs = {"H": ph, "D": pd, "A": pa}
     pick = max(probs, key=probs.get)
@@ -108,16 +118,16 @@ class Predictor:
         p_elo = self.elo.probs(home, away)
         p_mk = market_probs(odds)
         parts = {"dc": p_dc, "elo": p_elo}
-        comps = [(cfg.w_dc, p_dc), (cfg.w_elo, p_elo)]
-        if p_mk and cfg.w_market > 0:
+        if p_mk:
             parts["market"] = p_mk
-            comps.append((cfg.w_market, p_mk))
-        wsum = sum(w for w, _ in comps) or 1.0
-        ph, pd, pa = (sum(w * p[i] for w, p in comps) / wsum for i in range(3))
+        ph, pd, pa = blend(p_dc, p_elo, p_mk, cfg.w_dc, cfg.w_elo, cfg.market_share)
         pick, double, conf = choose(ph, pd, pa, cfg)
-        best = dc.top_scores(M, 1, result=pick)[0]
-        return Prediction(d, home, away, ph, pd, pa, lam, nu, pick, double, conf,
-                          (best[0], best[1]), dc.top_scores(M, 3), parts)
+        # 스코어는 최종 확률에 맞춘 행렬에서 고른다 (배당을 섞었을 때도 확률과 스코어가 어긋나지 않게)
+        Mf = dc.rescale(M, (ph, pd, pa))
+        xh, xa = dc.expected_goals(Mf)
+        best = dc.top_scores(Mf, 1, result=pick)[0]
+        return Prediction(d, home, away, ph, pd, pa, xh, xa, pick, double, conf,
+                          (best[0], best[1]), dc.top_scores(Mf, 3), parts)
 
 
 def big6_fixtures(matches: list[Match], start: date, end: date) -> list[Match]:

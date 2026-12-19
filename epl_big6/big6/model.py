@@ -155,6 +155,25 @@ def outcome_probs(M: np.ndarray) -> tuple[float, float, float]:
     return ph, pd, pa
 
 
+def rescale(M: np.ndarray, target: tuple[float, float, float]) -> np.ndarray:
+    """스코어 행렬의 홈승·무·원정승 영역 합이 target(최종 확률)과 같아지도록
+    영역별로 비율을 맞춘다. 영역 안의 스코어 분포 모양은 그대로 둔다."""
+    cur = outcome_probs(M)
+    out = M.copy()
+    low = np.tril(np.ones_like(M, dtype=bool), -1)
+    up = np.triu(np.ones_like(M, dtype=bool), 1)
+    diag = np.eye(M.shape[0], dtype=bool)
+    for mask, c, t in ((low, cur[0], target[0]), (diag, cur[1], target[1]), (up, cur[2], target[2])):
+        if c > 0:
+            out[mask] *= t / c
+    return out / out.sum()
+
+
+def expected_goals(M: np.ndarray) -> tuple[float, float]:
+    g = np.arange(M.shape[0])
+    return float(M.sum(axis=1) @ g), float(M.sum(axis=0) @ g)
+
+
 def top_scores(M: np.ndarray, k: int = 3, result: str | None = None) -> list[tuple[int, int, float]]:
     """확률 높은 스코어 k개. result 를 주면 그 결과(H/D/A)에 맞는 스코어만."""
     cells = []

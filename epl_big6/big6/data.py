@@ -27,6 +27,8 @@ MANUAL_RESULTS = DATA_DIR / "manual_results.csv"
 
 OPENFOOTBALL_URL = "https://raw.githubusercontent.com/openfootball/football.json/master/{season}/en.1.json"
 FOOTBALL_DATA_URL = "https://www.football-data.co.uk/mmz4281/{code}/E0.csv"
+# 앞으로 열릴 경기와 배당 (여러 리그가 섞여 있어 Div == E0 만 쓴다)
+FOOTBALL_DATA_FIXTURES_URL = "https://www.football-data.co.uk/fixtures.csv"
 
 FIRST_SEASON = 2015  # 2015-16
 
@@ -156,6 +158,8 @@ def parse_football_data(raw: bytes) -> list[Match]:
     for r in csv.DictReader(io.StringIO(text)):
         if not r.get("HomeTeam") or not r.get("Date"):
             continue
+        if r.get("Div", "E0").strip() != "E0":  # 프리미어리그만
+            continue
         ds = r["Date"].strip()
         dt = None
         for fmt in ("%d/%m/%Y", "%d/%m/%y"):
@@ -236,4 +240,10 @@ def load_all(first_season: int = FIRST_SEASON, refresh: bool = False, offline: b
         of += load_openfootball(s, refresh=refresh and live, offline=offline)
         if use_football_data:
             fd += load_football_data(s, refresh=refresh and live, offline=offline)
-    return merge(of, fd, load_manual())
+    upcoming = []
+    if use_football_data:
+        raw = _cached(FOOTBALL_DATA_FIXTURES_URL, CACHE_DIR / "football-data_fixtures.csv",
+                      refresh=True, offline=offline)
+        # 결과가 없는 행만 '배당이 붙은 예정 경기'로 쓴다
+        upcoming = [m for m in parse_football_data(raw) if not m.played] if raw else []
+    return merge(of, fd, upcoming, load_manual())

@@ -96,6 +96,13 @@ class Models(unittest.TestCase):
         for i, j, _ in dc.top_scores(M, 3, result="A"):
             self.assertLess(i, j)
 
+    def test_rescale(self):
+        M = dc.score_matrix(1.2, 1.2, -0.1)
+        Mf = dc.rescale(M, (0.7, 0.2, 0.1))
+        for a, b in zip(dc.outcome_probs(Mf), (0.7, 0.2, 0.1)):
+            self.assertAlmostEqual(a, b, places=9)
+        self.assertGreater(dc.expected_goals(Mf)[0], dc.expected_goals(Mf)[1])
+
     def test_fit_recovers_order_without_leak(self):
         ms, teams = synthetic()
         cut = date(2025, 6, 1)

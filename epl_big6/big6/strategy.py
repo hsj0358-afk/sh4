@@ -195,3 +195,21 @@ def bet_options(pred, payout=None, side=()) -> list[dict]:
     for o in out:
         o["ev"] = round(o["prob"] * o["odds"], 3)
     return out
+
+
+def margin_table(matches, first_season: int = 2015, width: float = 0.05) -> dict:
+    """정배 승률 구간별 '정배 기준 점수 차' 분포 (과거 실제 빈도). 앱이 핸디캡 확률을 과거 빈도로 확인하는 데 쓴다.
+    키: 구간 아래 경계(예 0.70), 값: {"n": 경기 수, "d": {점수 차(-5~5, 양끝은 이하/이상 묶음): 비율}}."""
+    from collections import Counter
+    bins: dict[float, Counter] = {}
+    for m in matches:
+        if not (m.played and m.odds and m.season >= first_season):
+            continue
+        inv = [1 / o for o in m.odds]
+        t = sum(inv)
+        ph, pa = inv[0] / t, inv[2] / t
+        fav, g = (ph, m.hg - m.ag) if ph >= pa else (pa, m.ag - m.hg)
+        lo = round(int(fav / width) * width, 2)
+        bins.setdefault(lo, Counter())[max(-5, min(5, g))] += 1
+    return {f"{lo:.2f}": {"n": sum(c.values()), "d": {str(k): round(v / sum(c.values()), 4) for k, v in sorted(c.items())}}
+            for lo, c in sorted(bins.items())}

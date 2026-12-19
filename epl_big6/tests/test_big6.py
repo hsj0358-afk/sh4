@@ -322,3 +322,31 @@ def test_bet_options_and_read_markets(tmp_path):
     hd = [o for o in opts if o["type"] == "핸디캡 -1.0"]
     assert [o["prob"] for o in hd] == [0.5, 0.3, 0.2] and hd[1]["ev"] == round(0.3 * 3.8, 3)
     assert [o["sel"] for o in opts if o["type"] == "SUM"] == ["홀", "짝"]
+
+
+def test_teamstats_table_and_detail():
+    import datetime as dt
+    from big6.data import Match
+    from big6 import teamstats
+    st = {"HxG": 2.0, "AxG": 0.5, "HS": 15, "AS": 5, "HST": 6, "AST": 2, "HC": 7, "AC": 2,
+          "HY": 1, "AY": 3, "HR": 0, "AR": 0}
+    ms = [Match(dt.date(2026, 9, 1), "Arsenal", "Chelsea", 2, 0, extra={"st": st}),
+          Match(dt.date(2026, 9, 8), "Chelsea", "Liverpool", 1, 1, extra={"st": st}),
+          Match(dt.date(2026, 9, 15), "Liverpool", "Arsenal", None, None)]
+    out = teamstats.build(ms, 2026, dt.date(2026, 9, 10))
+    t = {r["team"]: r for r in out["table"]}
+    assert t["Arsenal"]["pts"] == 3 and t["Arsenal"]["rank"] == 1 and t["Chelsea"]["form"] == ["패", "무"]
+    a = out["detail"]["Arsenal"]
+    assert a["per"]["xg"] == 2.0 and a["per"]["xg_a"] == 0.5 and a["cs"] == 1.0
+    assert a["sched"]["next"] == "2026-09-15" and a["sched"]["next_venue"] == "A" and a["sched"]["rest"] == 14
+    assert out["detail"]["Chelsea"]["per"]["sh"] == 10.0  # 원정 5개 + 홈 15개 평균
+
+
+def test_latest_fixtures_picks_current_round(tmp_path):
+    import datetime as dt
+    from big6.cli import latest_fixtures
+    (tmp_path / "old.csv").write_text("date,home,away\n2026-11-01,리버풀,토트넘\n", encoding="utf-8")
+    (tmp_path / "260150.csv").write_text("date,home,away\n2026-12-20,리버풀,토트넘\n", encoding="utf-8")
+    (tmp_path / "260150_markets.csv").write_text("no,home,away,market,line,odds_1,odds_2,odds_3\n", encoding="utf-8")
+    assert latest_fixtures(dt.date(2026, 12, 19), tmp_path).endswith("260150.csv")
+    assert latest_fixtures(dt.date(2027, 1, 5), tmp_path) is None

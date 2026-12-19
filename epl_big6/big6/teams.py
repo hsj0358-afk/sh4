@@ -103,3 +103,8 @@ def team_aliases() -> dict[str, str]:
         for n in names + [std.lower()]:
             out[re.sub(r"\s+", "", n.lower())] = std
     return out
+
+
+# 앱 표시용 한글 이름: 빅6 는 BIG6_KO, 나머지는 별칭 중 첫 한글 이름
+TEAM_KO = {std: BIG6_KO.get(std) or next((n for n in names if re.search(r"[가-힣]", n)), std)
+           for std, names in _ALIASES.items()}

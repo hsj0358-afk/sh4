@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-19 12:12",
+ "generated": "2026-12-19 13:21",
  "as_of": "2026-12-19",
  "last_result": "2026-12-14",
  "season": "2026-27",
@@ -2806,6 +2806,4902 @@
   "huddersfieldtown": "Huddersfield",
   "huddersfield": "Huddersfield",
   "허더즈필드": "Huddersfield"
+ },
+ "league": {
+  "table": [
+   {
+    "team": "Arsenal",
+    "p": 15,
+    "w": 10,
+    "d": 4,
+    "l": 1,
+    "gf": 25,
+    "ga": 12,
+    "gd": 13,
+    "pts": 34,
+    "form": [
+     "무",
+     "무",
+     "무",
+     "무",
+     "승"
+    ],
+    "rank": 1
+   },
+   {
+    "team": "Man City",
+    "p": 15,
+    "w": 8,
+    "d": 4,
+    "l": 3,
+    "gf": 30,
+    "ga": 20,
+    "gd": 10,
+    "pts": 28,
+    "form": [
+     "무",
+     "무",
+     "승",
+     "무",
+     "무"
+    ],
+    "rank": 2
+   },
+   {
+    "team": "Brighton",
+    "p": 15,
+    "w": 8,
+    "d": 3,
+    "l": 4,
+    "gf": 28,
+    "ga": 11,
+    "gd": 17,
+    "pts": 27,
+    "form": [
+     "패",
+     "패",
+     "무",
+     "무",
+     "승"
+    ],
+    "rank": 3
+   },
+   {
+    "team": "Liverpool",
+    "p": 15,
+    "w": 7,
+    "d": 5,
+    "l": 3,
+    "gf": 21,
+    "ga": 15,
+    "gd": 6,
+    "pts": 26,
+    "form": [
+     "승",
+     "무",
+     "승",
+     "패",
+     "무"
+    ],
+    "rank": 4
+   },
+   {
+    "team": "Brentford",
+    "p": 15,
+    "w": 6,
+    "d": 7,
+    "l": 2,
+    "gf": 28,
+    "ga": 13,
+    "gd": 15,
+    "pts": 25,
+    "form": [
+     "승",
+     "승",
+     "무",
+     "무",
+     "승"
+    ],
+    "rank": 5
+   },
+   {
+    "team": "Hull",
+    "p": 15,
+    "w": 6,
+    "d": 6,
+    "l": 3,
+    "gf": 21,
+    "ga": 14,
+    "gd": 7,
+    "pts": 24,
+    "form": [
+     "승",
+     "승",
+     "무",
+     "승",
+     "승"
+    ],
+    "rank": 6
+   },
+   {
+    "team": "Leeds",
+    "p": 15,
+    "w": 6,
+    "d": 6,
+    "l": 3,
+    "gf": 19,
+    "ga": 12,
+    "gd": 7,
+    "pts": 24,
+    "form": [
+     "승",
+     "승",
+     "패",
+     "승",
+     "무"
+    ],
+    "rank": 7
+   },
+   {
+    "team": "Chelsea",
+    "p": 15,
+    "w": 7,
+    "d": 2,
+    "l": 6,
+    "gf": 30,
+    "ga": 27,
+    "gd": 3,
+    "pts": 23,
+    "form": [
+     "패",
+     "패",
+     "승",
+     "승",
+     "무"
+    ],
+    "rank": 8
+   },
+   {
+    "team": "Aston Villa",
+    "p": 15,
+    "w": 5,
+    "d": 7,
+    "l": 3,
+    "gf": 27,
+    "ga": 23,
+    "gd": 4,
+    "pts": 22,
+    "form": [
+     "무",
+     "무",
+     "승",
+     "무",
+     "승"
+    ],
+    "rank": 9
+   },
+   {
+    "team": "Newcastle",
+    "p": 15,
+    "w": 6,
+    "d": 4,
+    "l": 5,
+    "gf": 21,
+    "ga": 20,
+    "gd": 1,
+    "pts": 22,
+    "form": [
+     "무",
+     "승",
+     "승",
+     "패",
+     "승"
+    ],
+    "rank": 10
+   },
+   {
+    "team": "Bournemouth",
+    "p": 15,
+    "w": 6,
+    "d": 4,
+    "l": 5,
+    "gf": 21,
+    "ga": 21,
+    "gd": 0,
+    "pts": 22,
+    "form": [
+     "승",
+     "승",
+     "무",
+     "패",
+     "패"
+    ],
+    "rank": 11
+   },
+   {
+    "team": "Tottenham",
+    "p": 15,
+    "w": 5,
+    "d": 5,
+    "l": 5,
+    "gf": 16,
+    "ga": 15,
+    "gd": 1,
+    "pts": 20,
+    "form": [
+     "승",
+     "승",
+     "무",
+     "무",
+     "패"
+    ],
+    "rank": 12
+   },
+   {
+    "team": "Everton",
+    "p": 15,
+    "w": 4,
+    "d": 6,
+    "l": 5,
+    "gf": 17,
+    "ga": 21,
+    "gd": -4,
+    "pts": 18,
+    "form": [
+     "패",
+     "무",
+     "패",
+     "무",
+     "패"
+    ],
+    "rank": 13
+   },
+   {
+    "team": "Nott'm Forest",
+    "p": 15,
+    "w": 3,
+    "d": 6,
+    "l": 6,
+    "gf": 15,
+    "ga": 20,
+    "gd": -5,
+    "pts": 15,
+    "form": [
+     "패",
+     "승",
+     "무",
+     "무",
+     "무"
+    ],
+    "rank": 14
+   },
+   {
+    "team": "Coventry",
+    "p": 15,
+    "w": 5,
+    "d": 0,
+    "l": 10,
+    "gf": 16,
+    "ga": 33,
+    "gd": -17,
+    "pts": 15,
+    "form": [
+     "승",
+     "패",
+     "승",
+     "패",
+     "패"
+    ],
+    "rank": 15
+   },
+   {
+    "team": "Fulham",
+    "p": 15,
+    "w": 2,
+    "d": 7,
+    "l": 6,
+    "gf": 15,
+    "ga": 20,
+    "gd": -5,
+    "pts": 13,
+    "form": [
+     "무",
+     "패",
+     "무",
+     "무",
+     "패"
+    ],
+    "rank": 16
+   },
+   {
+    "team": "Sunderland",
+    "p": 15,
+    "w": 3,
+    "d": 4,
+    "l": 8,
+    "gf": 12,
+    "ga": 23,
+    "gd": -11,
+    "pts": 13,
+    "form": [
+     "무",
+     "패",
+     "패",
+     "승",
+     "무"
+    ],
+    "rank": 17
+   },
+   {
+    "team": "Ipswich",
+    "p": 15,
+    "w": 3,
+    "d": 3,
+    "l": 9,
+    "gf": 18,
+    "ga": 31,
+    "gd": -13,
+    "pts": 12,
+    "form": [
+     "패",
+     "무",
+     "패",
+     "패",
+     "패"
+    ],
+    "rank": 18
+   },
+   {
+    "team": "Man United",
+    "p": 15,
+    "w": 2,
+    "d": 5,
+    "l": 8,
+    "gf": 19,
+    "ga": 32,
+    "gd": -13,
+    "pts": 11,
+    "form": [
+     "패",
+     "패",
+     "패",
+     "승",
+     "패"
+    ],
+    "rank": 19
+   },
+   {
+    "team": "Crystal Palace",
+    "p": 15,
+    "w": 3,
+    "d": 2,
+    "l": 10,
+    "gf": 20,
+    "ga": 36,
+    "gd": -16,
+    "pts": 11,
+    "form": [
+     "패",
+     "패",
+     "패",
+     "무",
+     "승"
+    ],
+    "rank": 20
+   }
+  ],
+  "detail": {
+   "Arsenal": {
+    "rank": 1,
+    "per": {
+     "xg": 1.81,
+     "xg_a": 1.0,
+     "sh": 13.6,
+     "sh_a": 12.07,
+     "sot": 5.0,
+     "sot_a": 3.0,
+     "cor": 5.07,
+     "cor_a": 4.2,
+     "yel": 1.73,
+     "yel_a": 2.93,
+     "red": 0.0,
+     "red_a": 0.07,
+     "gf": 1.67,
+     "ga": 0.8
+    },
+    "cs": 0.467,
+    "btts": 0.467,
+    "o25": 0.467,
+    "home": [
+     7,
+     6,
+     1,
+     0,
+     16,
+     5
+    ],
+    "away": [
+     8,
+     4,
+     3,
+     1,
+     9,
+     7
+    ],
+    "last": [
+     {
+      "date": "2026-12-13",
+      "opp": "Bournemouth",
+      "venue": "H",
+      "gf": 4,
+      "ga": 1,
+      "res": "승",
+      "xg": 3.71,
+      "xga": 1.72,
+      "opp_rank": 11
+     },
+     {
+      "date": "2026-12-06",
+      "opp": "Tottenham",
+      "venue": "A",
+      "gf": 1,
+      "ga": 1,
+      "res": "무",
+      "xg": 0.92,
+      "xga": 1.51,
+      "opp_rank": 12
+     },
+     {
+      "date": "2026-12-02",
+      "opp": "Brentford",
+      "venue": "A",
+      "gf": 1,
+      "ga": 1,
+      "res": "무",
+      "xg": 2.9,
+      "xga": 1.41,
+      "opp_rank": 5
+     },
+     {
+      "date": "2026-11-29",
+      "opp": "Man City",
+      "venue": "H",
+      "gf": 2,
+      "ga": 2,
+      "res": "무",
+      "xg": 1.92,
+      "xga": 1.1,
+      "opp_rank": 2
+     },
+     {
+      "date": "2026-11-21",
+      "opp": "Newcastle",
+      "venue": "A",
+      "gf": 2,
+      "ga": 2,
+      "res": "무",
+      "xg": 1.49,
+      "xga": 1.71,
+      "opp_rank": 10
+     },
+     {
+      "date": "2026-11-07",
+      "opp": "Hull",
+      "venue": "H",
+      "gf": 1,
+      "ga": 0,
+      "res": "승",
+      "xg": 1.26,
+      "xga": 0.36,
+      "opp_rank": 6
+     },
+     {
+      "date": "2026-11-01",
+      "opp": "Liverpool",
+      "venue": "A",
+      "gf": 1,
+      "ga": 0,
+      "res": "승",
+      "xg": 0.96,
+      "xga": 1.05,
+      "opp_rank": 4
+     },
+     {
+      "date": "2026-10-24",
+      "opp": "Everton",
+      "venue": "H",
+      "gf": 2,
+      "ga": 0,
+      "res": "승",
+      "xg": 1.96,
+      "xga": 0.63,
+      "opp_rank": 13
+     },
+     {
+      "date": "2026-10-18",
+      "opp": "Nott'm Forest",
+      "venue": "A",
+      "gf": 1,
+      "ga": 0,
+      "res": "승",
+      "xg": 1.14,
+      "xga": 0.9,
+      "opp_rank": 14
+     },
+     {
+      "date": "2026-10-10",
+      "opp": "Leeds",
+      "venue": "H",
+      "gf": 2,
+      "ga": 1,
+      "res": "승",
+      "xg": 2.33,
+      "xga": 0.62,
+      "opp_rank": 7
+     }
+    ],
+    "sched": {
+     "last": "2026-12-13",
+     "next": "2026-12-20",
+     "next_opp": "Man United",
+     "next_venue": "H",
+     "rest": 7,
+     "n14": 2
+    },
+    "opp5_rank": 8.0,
+    "elo": 1710,
+    "rk": {
+     "gf": 6,
+     "ga": 2,
+     "xg": 5,
+     "xg_a": 1,
+     "sh": 11,
+     "sh_a": 6,
+     "sot": 7,
+     "sot_a": 1,
+     "cor": 9
+    }
+   },
+   "Aston Villa": {
+    "rank": 9,
+    "per": {
+     "xg": 1.6,
+     "xg_a": 1.56,
+     "sh": 14.13,
+     "sh_a": 14.67,
+     "sot": 4.47,
+     "sot_a": 4.33,
+     "cor": 5.0,
+     "cor_a": 4.53,
+     "yel": 2.2,
+     "yel_a": 3.0,
+     "red": 0.07,
+     "red_a": 0.0,
+     "gf": 1.8,
+     "ga": 1.53
+    },
+    "cs": 0.267,
+    "btts": 0.6,
+    "o25": 0.667,
+    "home": [
+     8,
+     2,
+     4,
+     2,
+     11,
+     11
+    ],
+    "away": [
+     7,
+     3,
+     3,
+     1,
+     16,
+     12
+    ],
+    "last": [
+     {
+      "date": "2026-12-13",
+      "opp": "Coventry",
+      "venue": "A",
+      "gf": 6,
+      "ga": 0,
+      "res": "승",
+      "xg": 3.3,
+      "xga": 0.87,
+      "opp_rank": 15
+     },
+     {
+      "date": "2026-12-05",
+      "opp": "Crystal Palace",
+      "venue": "H",
+      "gf": 3,
+      "ga": 3,
+      "res": "무",
+      "xg": 1.96,
+      "xga": 0.62,
+      "opp_rank": 20
+     },
+     {
+      "date": "2026-12-02",
+      "opp": "Everton",
+      "venue": "H",
+      "gf": 2,
+      "ga": 1,
+      "res": "승",
+      "xg": 1.77,
+      "xga": 2.18,
+      "opp_rank": 13
+     },
+     {
+      "date": "2026-11-28",
+      "opp": "Ipswich",
+      "venue": "A",
+      "gf": 2,
+      "ga": 2,
+      "res": "무",
+      "xg": 2.21,
+      "xga": 0.83,
+      "opp_rank": 18
+     },
+     {
+      "date": "2026-11-21",
+      "opp": "Sunderland",
+      "venue": "H",
+      "gf": 0,
+      "ga": 0,
+      "res": "무",
+      "xg": 1.03,
+      "xga": 0.25,
+      "opp_rank": 17
+     },
+     {
+      "date": "2026-11-08",
+      "opp": "Man United",
+      "venue": "A",
+      "gf": 4,
+      "ga": 4,
+      "res": "무",
+      "xg": 2.88,
+      "xga": 3.55,
+      "opp_rank": 19
+     },
+     {
+      "date": "2026-10-31",
+      "opp": "Fulham",
+      "venue": "H",
+      "gf": 1,
+      "ga": 1,
+      "res": "무",
+      "xg": 1.83,
+      "xga": 2.24,
+      "opp_rank": 16
+     },
+     {
+      "date": "2026-10-24",
+      "opp": "Man City",
+      "venue": "H",
+      "gf": 2,
+      "ga": 1,
+      "res": "승",
+      "xg": 0.61,
+      "xga": 1.56,
+      "opp_rank": 2
+     },
+     {
+      "date": "2026-10-17",
+      "opp": "Newcastle",
+      "venue": "A",
+      "gf": 1,
+      "ga": 0,
+      "res": "승",
+      "xg": 1.57,
+      "xga": 0.99,
+      "opp_rank": 10
+     },
+     {
+      "date": "2026-10-10",
+      "opp": "Brentford",
+      "venue": "H",
+      "gf": 2,
+      "ga": 2,
+      "res": "무",
+      "xg": 2.28,
+      "xga": 1.06,
+      "opp_rank": 5
+     }
+    ],
+    "sched": {
+     "last": "2026-12-13",
+     "next": "2026-12-21",
+     "next_opp": "Chelsea",
+     "next_venue": "A",
+     "rest": 8,
+     "n14": 2
+    },
+    "opp5_rank": 16.6,
+    "elo": 1564,
+    "rk": {
+     "gf": 5,
+     "ga": 14,
+     "xg": 8,
+     "xg_a": 12,
+     "sh": 9,
+     "sh_a": 12,
+     "sot": 11,
+     "sot_a": 10,
+     "cor": 11
+    }
+   },
+   "Bournemouth": {
+    "rank": 11,
+    "per": {
+     "xg": 1.82,
+     "xg_a": 1.38,
+     "sh": 15.13,
+     "sh_a": 10.93,
+     "sot": 5.13,
+     "sot_a": 3.53,
+     "cor": 5.07,
+     "cor_a": 3.93,
+     "yel": 2.4,
+     "yel_a": 1.8,
+     "red": 0.07,
+     "red_a": 0.07,
+     "gf": 1.4,
+     "ga": 1.4
+    },
+    "cs": 0.333,
+    "btts": 0.533,
+    "o25": 0.533,
+    "home": [
+     8,
+     3,
+     3,
+     2,
+     9,
+     6
+    ],
+    "away": [
+     7,
+     3,
+     1,
+     3,
+     12,
+     15
+    ],
+    "last": [
+     {
+      "date": "2026-12-13",
+      "opp": "Arsenal",
+      "venue": "A",
+      "gf": 1,
+      "ga": 4,
+      "res": "패",
+      "xg": 1.72,
+      "xga": 3.71,
+      "opp_rank": 1
+     },
+     {
+      "date": "2026-12-05",
+      "opp": "Hull",
+      "venue": "H",
+      "gf": 0,
+      "ga": 2,
+      "res": "패",
+      "xg": 1.46,
+      "xga": 0.82,
+      "opp_rank": 6
+     },
+     {
+      "date": "2026-12-02",
+      "opp": "Brighton",
+      "venue": "H",
+      "gf": 0,
+      "ga": 0,
+      "res": "무",
+      "xg": 1.46,
+      "xga": 1.2,
+      "opp_rank": 3
+     },
+     {
+      "date": "2026-11-29",
+      "opp": "Fulham",
+      "venue": "A",
+      "gf": 2,
+      "ga": 1,
+      "res": "승",
+      "xg": 1.85,
+      "xga": 1.6,
+      "opp_rank": 16
+     },
+     {
+      "date": "2026-11-21",
+      "opp": "Nott'm Forest",
+      "venue": "H",
+      "gf": 2,
+      "ga": 0,
+      "res": "승",
+      "xg": 2.89,
+      "xga": 1.99,
+      "opp_rank": 14
+     },
+     {
+      "date": "2026-11-08",
+      "opp": "Ipswich",
+      "venue": "A",
+      "gf": 2,
+      "ga": 1,
+      "res": "승",
+      "xg": 2.23,
+      "xga": 1.26,
+      "opp_rank": 18
+     },
+     {
+      "date": "2026-10-31",
+      "opp": "Leeds",
+      "venue": "H",
+      "gf": 2,
+      "ga": 0,
+      "res": "승",
+      "xg": 1.29,
+      "xga": 0.71,
+      "opp_rank": 7
+     },
+     {
+      "date": "2026-10-25",
+      "opp": "Man United",
+      "venue": "A",
+      "gf": 3,
+      "ga": 0,
+      "res": "승",
+      "xg": 2.15,
+      "xga": 1.17,
+      "opp_rank": 19
+     },
+     {
+      "date": "2026-10-18",
+      "opp": "Sunderland",
+      "venue": "H",
+      "gf": 2,
+      "ga": 0,
+      "res": "승",
+      "xg": 4.23,
+      "xga": 0.07,
+      "opp_rank": 17
+     },
+     {
+      "date": "2026-10-10",
+      "opp": "Chelsea",
+      "venue": "A",
+      "gf": 1,
+      "ga": 5,
+      "res": "패",
+      "xg": 1.38,
+      "xga": 1.1,
+      "opp_rank": 8
+     }
+    ],
+    "sched": {
+     "last": "2026-12-13",
+     "next": "2026-12-19",
+     "next_opp": "Coventry",
+     "next_venue": "H",
+     "rest": 6,
+     "n14": 2
+    },
+    "opp5_rank": 8.0,
+    "elo": 1562,
+    "rk": {
+     "gf": 7,
+     "ga": 12,
+     "xg": 4,
+     "xg_a": 7,
+     "sh": 6,
+     "sh_a": 2,
+     "sot": 5,
+     "sot_a": 5,
+     "cor": 10
+    }
+   },
+   "Brentford": {
+    "rank": 5,
+    "per": {
+     "xg": 1.68,
+     "xg_a": 1.65,
+     "sh": 13.6,
+     "sh_a": 16.0,
+     "sot": 3.93,
+     "sot_a": 4.93,
+     "cor": 4.13,
+     "cor_a": 5.0,
+     "yel": 1.87,
+     "yel_a": 2.0,
+     "red": 0.2,
+     "red_a": 0.07,
+     "gf": 1.87,
+     "ga": 0.87
+    },
+    "cs": 0.4,
+    "btts": 0.533,
+    "o25": 0.467,
+    "home": [
+     8,
+     4,
+     3,
+     1,
+     16,
+     5
+    ],
+    "away": [
+     7,
+     2,
+     4,
+     1,
+     12,
+     8
+    ],
+    "last": [
+     {
+      "date": "2026-12-12",
+      "opp": "Fulham",
+      "venue": "A",
+      "gf": 2,
+      "ga": 0,
+      "res": "승",
+      "xg": 1.78,
+      "xga": 2.02,
+      "opp_rank": 16
+     },
+     {
+      "date": "2026-12-05",
+      "opp": "Man City",
+      "venue": "H",
+      "gf": 1,
+      "ga": 1,
+      "res": "무",
+      "xg": 2.22,
+      "xga": 2.37,
+      "opp_rank": 2
+     },
+     {
+      "date": "2026-12-02",
+      "opp": "Arsenal",
+      "venue": "H",
+      "gf": 1,
+      "ga": 1,
+      "res": "무",
+      "xg": 1.41,
+      "xga": 2.9,
+      "opp_rank": 1
+     },
+     {
+      "date": "2026-11-28",
+      "opp": "Man United",
+      "venue": "A",
+      "gf": 4,
+      "ga": 0,
+      "res": "승",
+      "xg": 2.43,
+      "xga": 2.39,
+      "opp_rank": 19
+     },
+     {
+      "date": "2026-11-23",
+      "opp": "Everton",
+      "venue": "H",
+      "gf": 4,
+      "ga": 0,
+      "res": "승",
+      "xg": 2.77,
+      "xga": 0.23,
+      "opp_rank": 13
+     },
+     {
+      "date": "2026-11-08",
+      "opp": "Brighton",
+      "venue": "A",
+      "gf": 0,
+      "ga": 2,
+      "res": "패",
+      "xg": 0.59,
+      "xga": 2.11,
+      "opp_rank": 3
+     },
+     {
+      "date": "2026-10-31",
+      "opp": "Nott'm Forest",
+      "venue": "H",
+      "gf": 2,
+      "ga": 0,
+      "res": "승",
+      "xg": 0.46,
+      "xga": 0.86,
+      "opp_rank": 14
+     },
+     {
+      "date": "2026-10-25",
+      "opp": "Hull",
+      "venue": "A",
+      "gf": 1,
+      "ga": 1,
+      "res": "무",
+      "xg": 1.74,
+      "xga": 1.57,
+      "opp_rank": 6
+     },
+     {
+      "date": "2026-10-17",
+      "opp": "Liverpool",
+      "venue": "H",
+      "gf": 1,
+      "ga": 2,
+      "res": "패",
+      "xg": 0.88,
+      "xga": 1.64,
+      "opp_rank": 4
+     },
+     {
+      "date": "2026-10-10",
+      "opp": "Aston Villa",
+      "venue": "A",
+      "gf": 2,
+      "ga": 2,
+      "res": "무",
+      "xg": 1.06,
+      "xga": 2.28,
+      "opp_rank": 9
+     }
+    ],
+    "sched": {
+     "last": "2026-12-12",
+     "next": "2026-12-19",
+     "next_opp": "Newcastle",
+     "next_venue": "H",
+     "rest": 7,
+     "n14": 2
+    },
+    "opp5_rank": 10.2,
+    "elo": 1592,
+    "rk": {
+     "gf": 3,
+     "ga": 4,
+     "xg": 7,
+     "xg_a": 15,
+     "sh": 12,
+     "sh_a": 17,
+     "sot": 12,
+     "sot_a": 14,
+     "cor": 15
+    }
+   },
+   "Brighton": {
+    "rank": 3,
+    "per": {
+     "xg": 1.87,
+     "xg_a": 1.35,
+     "sh": 17.27,
+     "sh_a": 11.4,
+     "sot": 5.2,
+     "sot_a": 3.27,
+     "cor": 4.67,
+     "cor_a": 4.67,
+     "yel": 2.47,
+     "yel_a": 1.4,
+     "red": 0.13,
+     "red_a": 0.2,
+     "gf": 1.87,
+     "ga": 0.73
+    },
+    "cs": 0.6,
+    "btts": 0.2,
+    "o25": 0.4,
+    "home": [
+     7,
+     5,
+     1,
+     1,
+     17,
+     3
+    ],
+    "away": [
+     8,
+     3,
+     2,
+     3,
+     11,
+     8
+    ],
+    "last": [
+     {
+      "date": "2026-12-13",
+      "opp": "Everton",
+      "venue": "H",
+      "gf": 2,
+      "ga": 1,
+      "res": "승",
+      "xg": 2.05,
+      "xga": 0.73,
+      "opp_rank": 13
+     },
+     {
+      "date": "2026-12-05",
+      "opp": "Nott'm Forest",
+      "venue": "A",
+      "gf": 0,
+      "ga": 0,
+      "res": "무",
+      "xg": 1.56,
+      "xga": 1.66,
+      "opp_rank": 14
+     },
+     {
+      "date": "2026-12-02",
+      "opp": "Bournemouth",
+      "venue": "A",
+      "gf": 0,
+      "ga": 0,
+      "res": "무",
+      "xg": 1.2,
+      "xga": 1.46,
+      "opp_rank": 11
+     },
+     {
+      "date": "2026-11-29",
+      "opp": "Newcastle",
+      "venue": "H",
+      "gf": 0,
+      "ga": 1,
+      "res": "패",
+      "xg": 1.73,
+      "xga": 1.0,
+      "opp_rank": 10
+     },
+     {
+      "date": "2026-11-22",
+      "opp": "Hull",
+      "venue": "A",
+      "gf": 0,
+      "ga": 2,
+      "res": "패",
+      "xg": 2.23,
+      "xga": 1.83,
+      "opp_rank": 6
+     },
+     {
+      "date": "2026-11-08",
+      "opp": "Brentford",
+      "venue": "H",
+      "gf": 2,
+      "ga": 0,
+      "res": "승",
+      "xg": 2.11,
+      "xga": 0.59,
+      "opp_rank": 5
+     },
+     {
+      "date": "2026-10-31",
+      "opp": "Man City",
+      "venue": "A",
+      "gf": 1,
+      "ga": 0,
+      "res": "승",
+      "xg": 1.0,
+      "xga": 1.64,
+      "opp_rank": 2
+     },
+     {
+      "date": "2026-10-25",
+      "opp": "Liverpool",
+      "venue": "A",
+      "gf": 0,
+      "ga": 2,
+      "res": "패",
+      "xg": 1.32,
+      "xga": 1.2,
+      "opp_rank": 4
+     },
+     {
+      "date": "2026-10-18",
+      "opp": "Crystal Palace",
+      "venue": "H",
+      "gf": 5,
+      "ga": 0,
+      "res": "승",
+      "xg": 2.0,
+      "xga": 0.77,
+      "opp_rank": 20
+     },
+     {
+      "date": "2026-10-10",
+      "opp": "Sunderland",
+      "venue": "A",
+      "gf": 2,
+      "ga": 0,
+      "res": "승",
+      "xg": 1.41,
+      "xga": 0.72,
+      "opp_rank": 17
+     }
+    ],
+    "sched": {
+     "last": "2026-12-13",
+     "next": "2026-12-20",
+     "next_opp": "Ipswich",
+     "next_venue": "H",
+     "rest": 7,
+     "n14": 2
+    },
+    "opp5_rank": 10.8,
+    "elo": 1586,
+    "rk": {
+     "gf": 4,
+     "ga": 1,
+     "xg": 2,
+     "xg_a": 6,
+     "sh": 3,
+     "sh_a": 3,
+     "sot": 3,
+     "sot_a": 2,
+     "cor": 12
+    }
+   },
+   "Chelsea": {
+    "rank": 8,
+    "per": {
+     "xg": 1.43,
+     "xg_a": 1.61,
+     "sh": 14.2,
+     "sh_a": 12.47,
+     "sot": 5.73,
+     "sot_a": 5.13,
+     "cor": 5.6,
+     "cor_a": 4.87,
+     "yel": 2.33,
+     "yel_a": 3.4,
+     "red": 0.07,
+     "red_a": 0.13,
+     "gf": 2.0,
+     "ga": 1.8
+    },
+    "cs": 0.2,
+    "btts": 0.6,
+    "o25": 0.733,
+    "home": [
+     8,
+     5,
+     1,
+     2,
+     19,
+     13
+    ],
+    "away": [
+     7,
+     2,
+     1,
+     4,
+     11,
+     14
+    ],
+    "last": [
+     {
+      "date": "2026-12-12",
+      "opp": "Man City",
+      "venue": "A",
+      "gf": 3,
+      "ga": 3,
+      "res": "무",
+      "xg": 1.51,
+      "xga": 3.12,
+      "opp_rank": 2
+     },
+     {
+      "date": "2026-12-05",
+      "opp": "Liverpool",
+      "venue": "H",
+      "gf": 3,
+      "ga": 0,
+      "res": "승",
+      "xg": 2.76,
+      "xga": 0.65,
+      "opp_rank": 4
+     },
+     {
+      "date": "2026-12-02",
+      "opp": "Crystal Palace",
+      "venue": "H",
+      "gf": 2,
+      "ga": 1,
+      "res": "승",
+      "xg": 1.83,
+      "xga": 1.18,
+      "opp_rank": 20
+     },
+     {
+      "date": "2026-11-27",
+      "opp": "Nott'm Forest",
+      "venue": "A",
+      "gf": 2,
+      "ga": 3,
+      "res": "패",
+      "xg": 1.19,
+      "xga": 1.36,
+      "opp_rank": 14
+     },
+     {
+      "date": "2026-11-21",
+      "opp": "Leeds",
+      "venue": "H",
+      "gf": 1,
+      "ga": 4,
+      "res": "패",
+      "xg": 0.64,
+      "xga": 2.77,
+      "opp_rank": 7
+     },
+     {
+      "date": "2026-11-08",
+      "opp": "Sunderland",
+      "venue": "A",
+      "gf": 0,
+      "ga": 1,
+      "res": "패",
+      "xg": 0.66,
+      "xga": 2.38,
+      "opp_rank": 17
+     },
+     {
+      "date": "2026-10-31",
+      "opp": "Man United",
+      "venue": "H",
+      "gf": 2,
+      "ga": 0,
+      "res": "승",
+      "xg": 3.0,
+      "xga": 1.24,
+      "opp_rank": 19
+     },
+     {
+      "date": "2026-10-24",
+      "opp": "Tottenham",
+      "venue": "H",
+      "gf": 0,
+      "ga": 2,
+      "res": "패",
+      "xg": 0.47,
+      "xga": 0.74,
+      "opp_rank": 12
+     },
+     {
+      "date": "2026-10-17",
+      "opp": "Everton",
+      "venue": "A",
+      "gf": 2,
+      "ga": 0,
+      "res": "승",
+      "xg": 1.47,
+      "xga": 0.43,
+      "opp_rank": 13
+     },
+     {
+      "date": "2026-10-10",
+      "opp": "Bournemouth",
+      "venue": "H",
+      "gf": 5,
+      "ga": 1,
+      "res": "승",
+      "xg": 1.1,
+      "xga": 1.38,
+      "opp_rank": 11
+     }
+    ],
+    "sched": {
+     "last": "2026-12-12",
+     "next": "2026-12-21",
+     "next_opp": "Aston Villa",
+     "next_venue": "H",
+     "rest": 9,
+     "n14": 2
+    },
+    "opp5_rank": 9.4,
+    "elo": 1533,
+    "rk": {
+     "gf": 1,
+     "ga": 16,
+     "xg": 10,
+     "xg_a": 13,
+     "sh": 8,
+     "sh_a": 7,
+     "sot": 1,
+     "sot_a": 16,
+     "cor": 5
+    }
+   },
+   "Coventry": {
+    "rank": 15,
+    "per": {
+     "xg": 1.09,
+     "xg_a": 1.75,
+     "sh": 11.73,
+     "sh_a": 17.13,
+     "sot": 3.8,
+     "sot_a": 5.07,
+     "cor": 3.73,
+     "cor_a": 5.13,
+     "yel": 1.13,
+     "yel_a": 1.53,
+     "red": 0.07,
+     "red_a": 0.07,
+     "gf": 1.07,
+     "ga": 2.2
+    },
+    "cs": 0.133,
+    "btts": 0.4,
+    "o25": 0.667,
+    "home": [
+     8,
+     4,
+     0,
+     4,
+     12,
+     17
+    ],
+    "away": [
+     7,
+     1,
+     0,
+     6,
+     4,
+     16
+    ],
+    "last": [
+     {
+      "date": "2026-12-13",
+      "opp": "Aston Villa",
+      "venue": "H",
+      "gf": 0,
+      "ga": 6,
+      "res": "패",
+      "xg": 0.87,
+      "xga": 3.3,
+      "opp_rank": 9
+     },
+     {
+      "date": "2026-12-05",
+      "opp": "Man United",
+      "venue": "A",
+      "gf": 1,
+      "ga": 3,
+      "res": "패",
+      "xg": 1.18,
+      "xga": 2.21,
+      "opp_rank": 19
+     },
+     {
+      "date": "2026-12-01",
+      "opp": "Ipswich",
+      "venue": "H",
+      "gf": 2,
+      "ga": 0,
+      "res": "승",
+      "xg": 2.12,
+      "xga": 1.09,
+      "opp_rank": 18
+     },
+     {
+      "date": "2026-11-28",
+      "opp": "Leeds",
+      "venue": "A",
+      "gf": 0,
+      "ga": 3,
+      "res": "패",
+      "xg": 0.58,
+      "xga": 2.82,
+      "opp_rank": 7
+     },
+     {
+      "date": "2026-11-21",
+      "opp": "Crystal Palace",
+      "venue": "H",
+      "gf": 3,
+      "ga": 2,
+      "res": "승",
+      "xg": 2.06,
+      "xga": 1.73,
+      "opp_rank": 20
+     },
+     {
+      "date": "2026-11-06",
+      "opp": "Everton",
+      "venue": "A",
+      "gf": 1,
+      "ga": 3,
+      "res": "패",
+      "xg": 1.21,
+      "xga": 1.43,
+      "opp_rank": 13
+     },
+     {
+      "date": "2026-10-31",
+      "opp": "Sunderland",
+      "venue": "H",
+      "gf": 3,
+      "ga": 1,
+      "res": "승",
+      "xg": 0.69,
+      "xga": 1.82,
+      "opp_rank": 17
+     },
+     {
+      "date": "2026-10-24",
+      "opp": "Fulham",
+      "venue": "H",
+      "gf": 0,
+      "ga": 1,
+      "res": "패",
+      "xg": 0.51,
+      "xga": 0.55,
+      "opp_rank": 16
+     },
+     {
+      "date": "2026-10-19",
+      "opp": "Tottenham",
+      "venue": "A",
+      "gf": 1,
+      "ga": 3,
+      "res": "패",
+      "xg": 0.82,
+      "xga": 0.87,
+      "opp_rank": 12
+     },
+     {
+      "date": "2026-10-12",
+      "opp": "Newcastle",
+      "venue": "H",
+      "gf": 4,
+      "ga": 1,
+      "res": "승",
+      "xg": 1.43,
+      "xga": 1.84,
+      "opp_rank": 10
+     }
+    ],
+    "sched": {
+     "last": "2026-12-13",
+     "next": "2026-12-19",
+     "next_opp": "Bournemouth",
+     "next_venue": "A",
+     "rest": 6,
+     "n14": 2
+    },
+    "opp5_rank": 14.6,
+    "elo": 1392,
+    "rk": {
+     "gf": 16,
+     "ga": 19,
+     "xg": 20,
+     "xg_a": 17,
+     "sh": 16,
+     "sh_a": 19,
+     "sot": 13,
+     "sot_a": 15,
+     "cor": 17
+    }
+   },
+   "Crystal Palace": {
+    "rank": 20,
+    "per": {
+     "xg": 1.35,
+     "xg_a": 2.12,
+     "sh": 10.33,
+     "sh_a": 18.8,
+     "sot": 3.8,
+     "sot_a": 6.6,
+     "cor": 3.0,
+     "cor_a": 7.53,
+     "yel": 1.93,
+     "yel_a": 1.8,
+     "red": 0.13,
+     "red_a": 0.0,
+     "gf": 1.33,
+     "ga": 2.4
+    },
+    "cs": 0.067,
+    "btts": 0.667,
+    "o25": 0.733,
+    "home": [
+     7,
+     2,
+     0,
+     5,
+     11,
+     17
+    ],
+    "away": [
+     8,
+     1,
+     2,
+     5,
+     9,
+     19
+    ],
+    "last": [
+     {
+      "date": "2026-12-13",
+      "opp": "Man United",
+      "venue": "H",
+      "gf": 2,
+      "ga": 1,
+      "res": "승",
+      "xg": 1.86,
+      "xga": 2.78,
+      "opp_rank": 19
+     },
+     {
+      "date": "2026-12-05",
+      "opp": "Aston Villa",
+      "venue": "A",
+      "gf": 3,
+      "ga": 3,
+      "res": "무",
+      "xg": 0.62,
+      "xga": 1.96,
+      "opp_rank": 9
+     },
+     {
+      "date": "2026-12-02",
+      "opp": "Chelsea",
+      "venue": "A",
+      "gf": 1,
+      "ga": 2,
+      "res": "패",
+      "xg": 1.18,
+      "xga": 1.83,
+      "opp_rank": 8
+     },
+     {
+      "date": "2026-11-29",
+      "opp": "Hull",
+      "venue": "H",
+      "gf": 2,
+      "ga": 3,
+      "res": "패",
+      "xg": 1.14,
+      "xga": 1.28,
+      "opp_rank": 6
+     },
+     {
+      "date": "2026-11-21",
+      "opp": "Coventry",
+      "venue": "A",
+      "gf": 2,
+      "ga": 3,
+      "res": "패",
+      "xg": 1.73,
+      "xga": 2.06,
+      "opp_rank": 15
+     },
+     {
+      "date": "2026-11-08",
+      "opp": "Liverpool",
+      "venue": "H",
+      "gf": 1,
+      "ga": 3,
+      "res": "패",
+      "xg": 2.6,
+      "xga": 2.65,
+      "opp_rank": 4
+     },
+     {
+      "date": "2026-10-31",
+      "opp": "Tottenham",
+      "venue": "A",
+      "gf": 0,
+      "ga": 2,
+      "res": "패",
+      "xg": 0.14,
+      "xga": 3.47,
+      "opp_rank": 12
+     },
+     {
+      "date": "2026-10-25",
+      "opp": "Newcastle",
+      "venue": "H",
+      "gf": 0,
+      "ga": 2,
+      "res": "패",
+      "xg": 1.59,
+      "xga": 0.95,
+      "opp_rank": 10
+     },
+     {
+      "date": "2026-10-18",
+      "opp": "Brighton",
+      "venue": "A",
+      "gf": 0,
+      "ga": 5,
+      "res": "패",
+      "xg": 0.77,
+      "xga": 2.0,
+      "opp_rank": 3
+     },
+     {
+      "date": "2026-10-11",
+      "opp": "Nott'm Forest",
+      "venue": "H",
+      "gf": 3,
+      "ga": 1,
+      "res": "승",
+      "xg": 2.41,
+      "xga": 3.34,
+      "opp_rank": 14
+     }
+    ],
+    "sched": {
+     "last": "2026-12-13",
+     "next": "2026-12-20",
+     "next_opp": "Sunderland",
+     "next_venue": "A",
+     "rest": 7,
+     "n14": 2
+    },
+    "opp5_rank": 11.4,
+    "elo": 1421,
+    "rk": {
+     "gf": 11,
+     "ga": 20,
+     "xg": 14,
+     "xg_a": 20,
+     "sh": 20,
+     "sh_a": 20,
+     "sot": 14,
+     "sot_a": 20,
+     "cor": 20
+    }
+   },
+   "Everton": {
+    "rank": 13,
+    "per": {
+     "xg": 1.34,
+     "xg_a": 1.61,
+     "sh": 13.67,
+     "sh_a": 15.8,
+     "sot": 4.53,
+     "sot_a": 4.4,
+     "cor": 5.13,
+     "cor_a": 5.6,
+     "yel": 1.87,
+     "yel_a": 1.87,
+     "red": 0.07,
+     "red_a": 0.13,
+     "gf": 1.13,
+     "ga": 1.4
+    },
+    "cs": 0.267,
+    "btts": 0.533,
+    "o25": 0.467,
+    "home": [
+     7,
+     3,
+     3,
+     1,
+     11,
+     8
+    ],
+    "away": [
+     8,
+     1,
+     3,
+     4,
+     6,
+     13
+    ],
+    "last": [
+     {
+      "date": "2026-12-13",
+      "opp": "Brighton",
+      "venue": "A",
+      "gf": 1,
+      "ga": 2,
+      "res": "패",
+      "xg": 0.73,
+      "xga": 2.05,
+      "opp_rank": 3
+     },
+     {
+      "date": "2026-12-06",
+      "opp": "Fulham",
+      "venue": "H",
+      "gf": 2,
+      "ga": 2,
+      "res": "무",
+      "xg": 2.57,
+      "xga": 1.63,
+      "opp_rank": 16
+     },
+     {
+      "date": "2026-12-02",
+      "opp": "Aston Villa",
+      "venue": "A",
+      "gf": 1,
+      "ga": 2,
+      "res": "패",
+      "xg": 2.18,
+      "xga": 1.77,
+      "opp_rank": 9
+     },
+     {
+      "date": "2026-11-29",
+      "opp": "Liverpool",
+      "venue": "H",
+      "gf": 1,
+      "ga": 1,
+      "res": "무",
+      "xg": 0.71,
+      "xga": 1.59,
+      "opp_rank": 4
+     },
+     {
+      "date": "2026-11-23",
+      "opp": "Brentford",
+      "venue": "A",
+      "gf": 0,
+      "ga": 4,
+      "res": "패",
+      "xg": 0.23,
+      "xga": 2.77,
+      "opp_rank": 5
+     },
+     {
+      "date": "2026-11-06",
+      "opp": "Coventry",
+      "venue": "H",
+      "gf": 3,
+      "ga": 1,
+      "res": "승",
+      "xg": 1.43,
+      "xga": 1.21,
+      "opp_rank": 15
+     },
+     {
+      "date": "2026-11-02",
+      "opp": "Newcastle",
+      "venue": "A",
+      "gf": 1,
+      "ga": 0,
+      "res": "승",
+      "xg": 2.15,
+      "xga": 1.47,
+      "opp_rank": 10
+     },
+     {
+      "date": "2026-10-24",
+      "opp": "Arsenal",
+      "venue": "A",
+      "gf": 0,
+      "ga": 2,
+      "res": "패",
+      "xg": 0.63,
+      "xga": 1.96,
+      "opp_rank": 1
+     },
+     {
+      "date": "2026-10-17",
+      "opp": "Chelsea",
+      "venue": "H",
+      "gf": 0,
+      "ga": 2,
+      "res": "패",
+      "xg": 0.43,
+      "xga": 1.47,
+      "opp_rank": 8
+     },
+     {
+      "date": "2026-10-11",
+      "opp": "Hull",
+      "venue": "A",
+      "gf": 2,
+      "ga": 2,
+      "res": "무",
+      "xg": 1.68,
+      "xga": 1.33,
+      "opp_rank": 6
+     }
+    ],
+    "sched": {
+     "last": "2026-12-13",
+     "next": "2026-12-20",
+     "next_opp": "Nott'm Forest",
+     "next_venue": "A",
+     "rest": 7,
+     "n14": 2
+    },
+    "opp5_rank": 7.4,
+    "elo": 1488,
+    "rk": {
+     "gf": 15,
+     "ga": 13,
+     "xg": 15,
+     "xg_a": 14,
+     "sh": 10,
+     "sh_a": 16,
+     "sot": 8,
+     "sot_a": 12,
+     "cor": 8
+    }
+   },
+   "Fulham": {
+    "rank": 16,
+    "per": {
+     "xg": 1.42,
+     "xg_a": 1.46,
+     "sh": 13.27,
+     "sh_a": 13.87,
+     "sot": 4.53,
+     "sot_a": 3.93,
+     "cor": 5.47,
+     "cor_a": 4.8,
+     "yel": 2.07,
+     "yel_a": 1.47,
+     "red": 0.07,
+     "red_a": 0.07,
+     "gf": 1.0,
+     "ga": 1.33
+    },
+    "cs": 0.2,
+    "btts": 0.667,
+    "o25": 0.333,
+    "home": [
+     7,
+     1,
+     2,
+     4,
+     8,
+     12
+    ],
+    "away": [
+     8,
+     1,
+     5,
+     2,
+     7,
+     8
+    ],
+    "last": [
+     {
+      "date": "2026-12-12",
+      "opp": "Brentford",
+      "venue": "H",
+      "gf": 0,
+      "ga": 2,
+      "res": "패",
+      "xg": 2.02,
+      "xga": 1.78,
+      "opp_rank": 5
+     },
+     {
+      "date": "2026-12-06",
+      "opp": "Everton",
+      "venue": "A",
+      "gf": 2,
+      "ga": 2,
+      "res": "무",
+      "xg": 1.63,
+      "xga": 2.57,
+      "opp_rank": 13
+     },
+     {
+      "date": "2026-12-03",
+      "opp": "Tottenham",
+      "venue": "A",
+      "gf": 1,
+      "ga": 1,
+      "res": "무",
+      "xg": 0.85,
+      "xga": 0.49,
+      "opp_rank": 12
+     },
+     {
+      "date": "2026-11-29",
+      "opp": "Bournemouth",
+      "venue": "H",
+      "gf": 1,
+      "ga": 2,
+      "res": "패",
+      "xg": 1.6,
+      "xga": 1.85,
+      "opp_rank": 11
+     },
+     {
+      "date": "2026-11-21",
+      "opp": "Man City",
+      "venue": "A",
+      "gf": 1,
+      "ga": 1,
+      "res": "무",
+      "xg": 0.74,
+      "xga": 1.87,
+      "opp_rank": 2
+     },
+     {
+      "date": "2026-11-07",
+      "opp": "Newcastle",
+      "venue": "H",
+      "gf": 1,
+      "ga": 1,
+      "res": "무",
+      "xg": 0.7,
+      "xga": 1.14,
+      "opp_rank": 10
+     },
+     {
+      "date": "2026-10-31",
+      "opp": "Aston Villa",
+      "venue": "A",
+      "gf": 1,
+      "ga": 1,
+      "res": "무",
+      "xg": 2.24,
+      "xga": 1.83,
+      "opp_rank": 9
+     },
+     {
+      "date": "2026-10-24",
+      "opp": "Coventry",
+      "venue": "A",
+      "gf": 1,
+      "ga": 0,
+      "res": "승",
+      "xg": 0.55,
+      "xga": 0.51,
+      "opp_rank": 15
+     },
+     {
+      "date": "2026-10-17",
+      "opp": "Hull",
+      "venue": "H",
+      "gf": 1,
+      "ga": 0,
+      "res": "승",
+      "xg": 1.38,
+      "xga": 0.16,
+      "opp_rank": 6
+     },
+     {
+      "date": "2026-10-10",
+      "opp": "Ipswich",
+      "venue": "A",
+      "gf": 1,
+      "ga": 2,
+      "res": "패",
+      "xg": 1.81,
+      "xga": 1.15,
+      "opp_rank": 18
+     }
+    ],
+    "sched": {
+     "last": "2026-12-12",
+     "next": "2026-12-19",
+     "next_opp": "Leeds",
+     "next_venue": "A",
+     "rest": 7,
+     "n14": 2
+    },
+    "opp5_rank": 8.6,
+    "elo": 1477,
+    "rk": {
+     "gf": 18,
+     "ga": 8,
+     "xg": 12,
+     "xg_a": 9,
+     "sh": 13,
+     "sh_a": 11,
+     "sot": 9,
+     "sot_a": 8,
+     "cor": 6
+    }
+   },
+   "Hull": {
+    "rank": 6,
+    "per": {
+     "xg": 1.11,
+     "xg_a": 1.48,
+     "sh": 10.6,
+     "sh_a": 15.53,
+     "sot": 3.73,
+     "sot_a": 5.53,
+     "cor": 4.27,
+     "cor_a": 6.53,
+     "yel": 2.8,
+     "yel_a": 1.47,
+     "red": 0.0,
+     "red_a": 0.13,
+     "gf": 1.4,
+     "ga": 0.93
+    },
+    "cs": 0.4,
+    "btts": 0.467,
+    "o25": 0.333,
+    "home": [
+     8,
+     3,
+     5,
+     0,
+     12,
+     6
+    ],
+    "away": [
+     7,
+     3,
+     1,
+     3,
+     9,
+     8
+    ],
+    "last": [
+     {
+      "date": "2026-12-14",
+      "opp": "Tottenham",
+      "venue": "H",
+      "gf": 2,
+      "ga": 0,
+      "res": "승",
+      "xg": 1.33,
+      "xga": 1.72,
+      "opp_rank": 12
+     },
+     {
+      "date": "2026-12-05",
+      "opp": "Bournemouth",
+      "venue": "A",
+      "gf": 2,
+      "ga": 0,
+      "res": "승",
+      "xg": 0.82,
+      "xga": 1.46,
+      "opp_rank": 11
+     },
+     {
+      "date": "2026-12-02",
+      "opp": "Nott'm Forest",
+      "venue": "H",
+      "gf": 1,
+      "ga": 1,
+      "res": "무",
+      "xg": 1.96,
+      "xga": 1.09,
+      "opp_rank": 14
+     },
+     {
+      "date": "2026-11-29",
+      "opp": "Crystal Palace",
+      "venue": "A",
+      "gf": 3,
+      "ga": 2,
+      "res": "승",
+      "xg": 1.28,
+      "xga": 1.14,
+      "opp_rank": 20
+     },
+     {
+      "date": "2026-11-22",
+      "opp": "Brighton",
+      "venue": "H",
+      "gf": 2,
+      "ga": 0,
+      "res": "승",
+      "xg": 1.83,
+      "xga": 2.23,
+      "opp_rank": 3
+     },
+     {
+      "date": "2026-11-07",
+      "opp": "Arsenal",
+      "venue": "A",
+      "gf": 0,
+      "ga": 1,
+      "res": "패",
+      "xg": 0.36,
+      "xga": 1.26,
+      "opp_rank": 1
+     },
+     {
+      "date": "2026-10-31",
+      "opp": "Ipswich",
+      "venue": "H",
+      "gf": 2,
+      "ga": 2,
+      "res": "무",
+      "xg": 0.78,
+      "xga": 1.06,
+      "opp_rank": 18
+     },
+     {
+      "date": "2026-10-25",
+      "opp": "Brentford",
+      "venue": "H",
+      "gf": 1,
+      "ga": 1,
+      "res": "무",
+      "xg": 1.57,
+      "xga": 1.74,
+      "opp_rank": 5
+     },
+     {
+      "date": "2026-10-17",
+      "opp": "Fulham",
+      "venue": "A",
+      "gf": 0,
+      "ga": 1,
+      "res": "패",
+      "xg": 0.16,
+      "xga": 1.38,
+      "opp_rank": 16
+     },
+     {
+      "date": "2026-10-11",
+      "opp": "Everton",
+      "venue": "H",
+      "gf": 2,
+      "ga": 2,
+      "res": "무",
+      "xg": 1.33,
+      "xga": 1.68,
+      "opp_rank": 13
+     }
+    ],
+    "sched": {
+     "last": "2026-12-14",
+     "next": "2026-12-19",
+     "next_opp": "Man City",
+     "next_venue": "A",
+     "rest": 5,
+     "n14": 2
+    },
+    "opp5_rank": 12.0,
+    "elo": 1502,
+    "rk": {
+     "gf": 8,
+     "ga": 5,
+     "xg": 19,
+     "xg_a": 10,
+     "sh": 19,
+     "sh_a": 14,
+     "sot": 15,
+     "sot_a": 19,
+     "cor": 14
+    }
+   },
+   "Ipswich": {
+    "rank": 18,
+    "per": {
+     "xg": 1.13,
+     "xg_a": 1.91,
+     "sh": 11.07,
+     "sh_a": 16.07,
+     "sot": 3.47,
+     "sot_a": 5.47,
+     "cor": 3.47,
+     "cor_a": 5.13,
+     "yel": 2.0,
+     "yel_a": 2.33,
+     "red": 0.07,
+     "red_a": 0.07,
+     "gf": 1.2,
+     "ga": 2.07
+    },
+    "cs": 0.0,
+    "btts": 0.667,
+    "o25": 0.667,
+    "home": [
+     7,
+     2,
+     2,
+     3,
+     8,
+     12
+    ],
+    "away": [
+     8,
+     1,
+     1,
+     6,
+     10,
+     19
+    ],
+    "last": [
+     {
+      "date": "2026-12-12",
+      "opp": "Newcastle",
+      "venue": "H",
+      "gf": 0,
+      "ga": 3,
+      "res": "패",
+      "xg": 0.78,
+      "xga": 1.13,
+      "opp_rank": 10
+     },
+     {
+      "date": "2026-12-05",
+      "opp": "Leeds",
+      "venue": "A",
+      "gf": 1,
+      "ga": 2,
+      "res": "패",
+      "xg": 0.44,
+      "xga": 1.14,
+      "opp_rank": 7
+     },
+     {
+      "date": "2026-12-01",
+      "opp": "Coventry",
+      "venue": "A",
+      "gf": 0,
+      "ga": 2,
+      "res": "패",
+      "xg": 1.09,
+      "xga": 2.12,
+      "opp_rank": 15
+     },
+     {
+      "date": "2026-11-28",
+      "opp": "Aston Villa",
+      "venue": "H",
+      "gf": 2,
+      "ga": 2,
+      "res": "무",
+      "xg": 0.83,
+      "xga": 2.21,
+      "opp_rank": 9
+     },
+     {
+      "date": "2026-11-21",
+      "opp": "Tottenham",
+      "venue": "A",
+      "gf": 0,
+      "ga": 2,
+      "res": "패",
+      "xg": 0.47,
+      "xga": 2.65,
+      "opp_rank": 12
+     },
+     {
+      "date": "2026-11-08",
+      "opp": "Bournemouth",
+      "venue": "H",
+      "gf": 1,
+      "ga": 2,
+      "res": "패",
+      "xg": 1.26,
+      "xga": 2.23,
+      "opp_rank": 11
+     },
+     {
+      "date": "2026-10-31",
+      "opp": "Hull",
+      "venue": "A",
+      "gf": 2,
+      "ga": 2,
+      "res": "무",
+      "xg": 1.06,
+      "xga": 0.78,
+      "opp_rank": 6
+     },
+     {
+      "date": "2026-10-23",
+      "opp": "Nott'm Forest",
+      "venue": "H",
+      "gf": 1,
+      "ga": 1,
+      "res": "무",
+      "xg": 0.46,
+      "xga": 2.31,
+      "opp_rank": 14
+     },
+     {
+      "date": "2026-10-17",
+      "opp": "Man City",
+      "venue": "A",
+      "gf": 2,
+      "ga": 3,
+      "res": "패",
+      "xg": 1.66,
+      "xga": 3.53,
+      "opp_rank": 2
+     },
+     {
+      "date": "2026-10-10",
+      "opp": "Fulham",
+      "venue": "H",
+      "gf": 2,
+      "ga": 1,
+      "res": "승",
+      "xg": 1.15,
+      "xga": 1.81,
+      "opp_rank": 16
+     }
+    ],
+    "sched": {
+     "last": "2026-12-12",
+     "next": "2026-12-20",
+     "next_opp": "Brighton",
+     "next_venue": "A",
+     "rest": 8,
+     "n14": 2
+    },
+    "opp5_rank": 10.6,
+    "elo": 1355,
+    "rk": {
+     "gf": 14,
+     "ga": 17,
+     "xg": 18,
+     "xg_a": 18,
+     "sh": 17,
+     "sh_a": 18,
+     "sot": 18,
+     "sot_a": 18,
+     "cor": 18
+    }
+   },
+   "Leeds": {
+    "rank": 7,
+    "per": {
+     "xg": 1.43,
+     "xg_a": 1.17,
+     "sh": 13.0,
+     "sh_a": 12.6,
+     "sot": 3.73,
+     "sot_a": 4.0,
+     "cor": 4.33,
+     "cor_a": 4.2,
+     "yel": 1.67,
+     "yel_a": 1.93,
+     "red": 0.0,
+     "red_a": 0.0,
+     "gf": 1.27,
+     "ga": 0.8
+    },
+    "cs": 0.4,
+    "btts": 0.467,
+    "o25": 0.333,
+    "home": [
+     7,
+     4,
+     3,
+     0,
+     12,
+     4
+    ],
+    "away": [
+     8,
+     2,
+     3,
+     3,
+     7,
+     8
+    ],
+    "last": [
+     {
+      "date": "2026-12-12",
+      "opp": "Liverpool",
+      "venue": "A",
+      "gf": 0,
+      "ga": 0,
+      "res": "무",
+      "xg": 1.16,
+      "xga": 2.4,
+      "opp_rank": 4
+     },
+     {
+      "date": "2026-12-05",
+      "opp": "Ipswich",
+      "venue": "H",
+      "gf": 2,
+      "ga": 1,
+      "res": "승",
+      "xg": 1.14,
+      "xga": 0.44,
+      "opp_rank": 18
+     },
+     {
+      "date": "2026-12-02",
+      "opp": "Man City",
+      "venue": "A",
+      "gf": 0,
+      "ga": 2,
+      "res": "패",
+      "xg": 0.49,
+      "xga": 1.03,
+      "opp_rank": 2
+     },
+     {
+      "date": "2026-11-28",
+      "opp": "Coventry",
+      "venue": "H",
+      "gf": 3,
+      "ga": 0,
+      "res": "승",
+      "xg": 2.82,
+      "xga": 0.58,
+      "opp_rank": 15
+     },
+     {
+      "date": "2026-11-21",
+      "opp": "Chelsea",
+      "venue": "A",
+      "gf": 4,
+      "ga": 1,
+      "res": "승",
+      "xg": 2.77,
+      "xga": 0.64,
+      "opp_rank": 8
+     },
+     {
+      "date": "2026-11-07",
+      "opp": "Tottenham",
+      "venue": "H",
+      "gf": 1,
+      "ga": 0,
+      "res": "승",
+      "xg": 1.96,
+      "xga": 0.72,
+      "opp_rank": 12
+     },
+     {
+      "date": "2026-10-31",
+      "opp": "Bournemouth",
+      "venue": "A",
+      "gf": 0,
+      "ga": 2,
+      "res": "패",
+      "xg": 0.71,
+      "xga": 1.29,
+      "opp_rank": 11
+     },
+     {
+      "date": "2026-10-25",
+      "opp": "Sunderland",
+      "venue": "A",
+      "gf": 0,
+      "ga": 0,
+      "res": "무",
+      "xg": 0.76,
+      "xga": 0.83,
+      "opp_rank": 17
+     },
+     {
+      "date": "2026-10-18",
+      "opp": "Man United",
+      "venue": "H",
+      "gf": 1,
+      "ga": 1,
+      "res": "무",
+      "xg": 1.41,
+      "xga": 0.92,
+      "opp_rank": 19
+     },
+     {
+      "date": "2026-10-10",
+      "opp": "Arsenal",
+      "venue": "A",
+      "gf": 1,
+      "ga": 2,
+      "res": "패",
+      "xg": 0.62,
+      "xga": 2.33,
+      "opp_rank": 1
+     }
+    ],
+    "sched": {
+     "last": "2026-12-12",
+     "next": "2026-12-19",
+     "next_opp": "Fulham",
+     "next_venue": "H",
+     "rest": 7,
+     "n14": 2
+    },
+    "opp5_rank": 9.4,
+    "elo": 1543,
+    "rk": {
+     "gf": 12,
+     "ga": 3,
+     "xg": 11,
+     "xg_a": 3,
+     "sh": 14,
+     "sh_a": 8,
+     "sot": 16,
+     "sot_a": 9,
+     "cor": 13
+    }
+   },
+   "Liverpool": {
+    "rank": 4,
+    "per": {
+     "xg": 1.83,
+     "xg_a": 1.28,
+     "sh": 17.53,
+     "sh_a": 13.2,
+     "sot": 5.13,
+     "sot_a": 3.67,
+     "cor": 6.53,
+     "cor_a": 4.2,
+     "yel": 2.47,
+     "yel_a": 2.13,
+     "red": 0.13,
+     "red_a": 0.2,
+     "gf": 1.4,
+     "ga": 1.0
+    },
+    "cs": 0.4,
+    "btts": 0.4,
+    "o25": 0.533,
+    "home": [
+     8,
+     3,
+     3,
+     2,
+     10,
+     7
+    ],
+    "away": [
+     7,
+     4,
+     2,
+     1,
+     11,
+     8
+    ],
+    "last": [
+     {
+      "date": "2026-12-12",
+      "opp": "Leeds",
+      "venue": "H",
+      "gf": 0,
+      "ga": 0,
+      "res": "무",
+      "xg": 2.4,
+      "xga": 1.16,
+      "opp_rank": 7
+     },
+     {
+      "date": "2026-12-05",
+      "opp": "Chelsea",
+      "venue": "A",
+      "gf": 0,
+      "ga": 3,
+      "res": "패",
+      "xg": 0.65,
+      "xga": 2.76,
+      "opp_rank": 8
+     },
+     {
+      "date": "2026-12-02",
+      "opp": "Sunderland",
+      "venue": "H",
+      "gf": 2,
+      "ga": 1,
+      "res": "승",
+      "xg": 2.68,
+      "xga": 0.72,
+      "opp_rank": 17
+     },
+     {
+      "date": "2026-11-29",
+      "opp": "Everton",
+      "venue": "A",
+      "gf": 1,
+      "ga": 1,
+      "res": "무",
+      "xg": 1.59,
+      "xga": 0.71,
+      "opp_rank": 13
+     },
+     {
+      "date": "2026-11-22",
+      "opp": "Man United",
+      "venue": "H",
+      "gf": 4,
+      "ga": 0,
+      "res": "승",
+      "xg": 4.35,
+      "xga": 0.65,
+      "opp_rank": 19
+     },
+     {
+      "date": "2026-11-08",
+      "opp": "Crystal Palace",
+      "venue": "A",
+      "gf": 3,
+      "ga": 1,
+      "res": "승",
+      "xg": 2.65,
+      "xga": 2.6,
+      "opp_rank": 20
+     },
+     {
+      "date": "2026-11-01",
+      "opp": "Arsenal",
+      "venue": "H",
+      "gf": 0,
+      "ga": 1,
+      "res": "패",
+      "xg": 1.05,
+      "xga": 0.96,
+      "opp_rank": 1
+     },
+     {
+      "date": "2026-10-25",
+      "opp": "Brighton",
+      "venue": "H",
+      "gf": 2,
+      "ga": 0,
+      "res": "승",
+      "xg": 1.2,
+      "xga": 1.32,
+      "opp_rank": 3
+     },
+     {
+      "date": "2026-10-17",
+      "opp": "Brentford",
+      "venue": "A",
+      "gf": 2,
+      "ga": 1,
+      "res": "승",
+      "xg": 1.64,
+      "xga": 0.88,
+      "opp_rank": 5
+     },
+     {
+      "date": "2026-10-11",
+      "opp": "Man City",
+      "venue": "H",
+      "gf": 0,
+      "ga": 3,
+      "res": "패",
+      "xg": 0.94,
+      "xga": 1.29,
+      "opp_rank": 2
+     }
+    ],
+    "sched": {
+     "last": "2026-12-12",
+     "next": "2026-12-19",
+     "next_opp": "Tottenham",
+     "next_venue": "H",
+     "rest": 7,
+     "n14": 2
+    },
+    "opp5_rank": 12.8,
+    "elo": 1595,
+    "rk": {
+     "gf": 9,
+     "ga": 6,
+     "xg": 3,
+     "xg_a": 4,
+     "sh": 2,
+     "sh_a": 10,
+     "sot": 6,
+     "sot_a": 6,
+     "cor": 2
+    }
+   },
+   "Man City": {
+    "rank": 2,
+    "per": {
+     "xg": 1.99,
+     "xg_a": 1.29,
+     "sh": 14.87,
+     "sh_a": 10.27,
+     "sot": 5.2,
+     "sot_a": 3.73,
+     "cor": 6.27,
+     "cor_a": 4.47,
+     "yel": 1.53,
+     "yel_a": 2.13,
+     "red": 0.07,
+     "red_a": 0.07,
+     "gf": 2.0,
+     "ga": 1.33
+    },
+    "cs": 0.267,
+    "btts": 0.667,
+    "o25": 0.6,
+    "home": [
+     8,
+     5,
+     2,
+     1,
+     17,
+     11
+    ],
+    "away": [
+     7,
+     3,
+     2,
+     2,
+     13,
+     9
+    ],
+    "last": [
+     {
+      "date": "2026-12-12",
+      "opp": "Chelsea",
+      "venue": "H",
+      "gf": 3,
+      "ga": 3,
+      "res": "무",
+      "xg": 3.12,
+      "xga": 1.51,
+      "opp_rank": 8
+     },
+     {
+      "date": "2026-12-05",
+      "opp": "Brentford",
+      "venue": "A",
+      "gf": 1,
+      "ga": 1,
+      "res": "무",
+      "xg": 2.37,
+      "xga": 2.22,
+      "opp_rank": 5
+     },
+     {
+      "date": "2026-12-02",
+      "opp": "Leeds",
+      "venue": "H",
+      "gf": 2,
+      "ga": 0,
+      "res": "승",
+      "xg": 1.03,
+      "xga": 0.49,
+      "opp_rank": 7
+     },
+     {
+      "date": "2026-11-29",
+      "opp": "Arsenal",
+      "venue": "A",
+      "gf": 2,
+      "ga": 2,
+      "res": "무",
+      "xg": 1.1,
+      "xga": 1.92,
+      "opp_rank": 1
+     },
+     {
+      "date": "2026-11-21",
+      "opp": "Fulham",
+      "venue": "H",
+      "gf": 1,
+      "ga": 1,
+      "res": "무",
+      "xg": 1.87,
+      "xga": 0.74,
+      "opp_rank": 16
+     },
+     {
+      "date": "2026-11-07",
+      "opp": "Nott'm Forest",
+      "venue": "A",
+      "gf": 1,
+      "ga": 3,
+      "res": "패",
+      "xg": 1.76,
+      "xga": 1.06,
+      "opp_rank": 14
+     },
+     {
+      "date": "2026-10-31",
+      "opp": "Brighton",
+      "venue": "H",
+      "gf": 0,
+      "ga": 1,
+      "res": "패",
+      "xg": 1.64,
+      "xga": 1.0,
+      "opp_rank": 3
+     },
+     {
+      "date": "2026-10-24",
+      "opp": "Aston Villa",
+      "venue": "A",
+      "gf": 1,
+      "ga": 2,
+      "res": "패",
+      "xg": 1.56,
+      "xga": 0.61,
+      "opp_rank": 9
+     },
+     {
+      "date": "2026-10-17",
+      "opp": "Ipswich",
+      "venue": "H",
+      "gf": 3,
+      "ga": 2,
+      "res": "승",
+      "xg": 3.53,
+      "xga": 1.66,
+      "opp_rank": 18
+     },
+     {
+      "date": "2026-10-11",
+      "opp": "Liverpool",
+      "venue": "A",
+      "gf": 3,
+      "ga": 0,
+      "res": "승",
+      "xg": 1.29,
+      "xga": 0.94,
+      "opp_rank": 4
+     }
+    ],
+    "sched": {
+     "last": "2026-12-12",
+     "next": "2026-12-19",
+     "next_opp": "Hull",
+     "next_venue": "H",
+     "rest": 7,
+     "n14": 2
+    },
+    "opp5_rank": 7.4,
+    "elo": 1665,
+    "rk": {
+     "gf": 2,
+     "ga": 9,
+     "xg": 1,
+     "xg_a": 5,
+     "sh": 7,
+     "sh_a": 1,
+     "sot": 4,
+     "sot_a": 7,
+     "cor": 3
+    }
+   },
+   "Man United": {
+    "rank": 19,
+    "per": {
+     "xg": 1.79,
+     "xg_a": 1.97,
+     "sh": 19.4,
+     "sh_a": 12.6,
+     "sot": 5.73,
+     "sot_a": 5.4,
+     "cor": 6.0,
+     "cor_a": 4.47,
+     "yel": 2.07,
+     "yel_a": 2.0,
+     "red": 0.13,
+     "red_a": 0.13,
+     "gf": 1.27,
+     "ga": 2.13
+    },
+    "cs": 0.0,
+    "btts": 0.6,
+    "o25": 0.6,
+    "home": [
+     7,
+     2,
+     2,
+     3,
+     13,
+     16
+    ],
+    "away": [
+     8,
+     0,
+     3,
+     5,
+     6,
+     16
+    ],
+    "last": [
+     {
+      "date": "2026-12-13",
+      "opp": "Crystal Palace",
+      "venue": "A",
+      "gf": 1,
+      "ga": 2,
+      "res": "패",
+      "xg": 2.78,
+      "xga": 1.86,
+      "opp_rank": 20
+     },
+     {
+      "date": "2026-12-05",
+      "opp": "Coventry",
+      "venue": "H",
+      "gf": 3,
+      "ga": 1,
+      "res": "승",
+      "xg": 2.21,
+      "xga": 1.18,
+      "opp_rank": 15
+     },
+     {
+      "date": "2026-12-02",
+      "opp": "Newcastle",
+      "venue": "A",
+      "gf": 1,
+      "ga": 2,
+      "res": "패",
+      "xg": 1.4,
+      "xga": 1.97,
+      "opp_rank": 10
+     },
+     {
+      "date": "2026-11-28",
+      "opp": "Brentford",
+      "venue": "H",
+      "gf": 0,
+      "ga": 4,
+      "res": "패",
+      "xg": 2.39,
+      "xga": 2.43,
+      "opp_rank": 5
+     },
+     {
+      "date": "2026-11-22",
+      "opp": "Liverpool",
+      "venue": "A",
+      "gf": 0,
+      "ga": 4,
+      "res": "패",
+      "xg": 0.65,
+      "xga": 4.35,
+      "opp_rank": 4
+     },
+     {
+      "date": "2026-11-08",
+      "opp": "Aston Villa",
+      "venue": "H",
+      "gf": 4,
+      "ga": 4,
+      "res": "무",
+      "xg": 3.55,
+      "xga": 2.88,
+      "opp_rank": 9
+     },
+     {
+      "date": "2026-10-31",
+      "opp": "Chelsea",
+      "venue": "A",
+      "gf": 0,
+      "ga": 2,
+      "res": "패",
+      "xg": 1.24,
+      "xga": 3.0,
+      "opp_rank": 8
+     },
+     {
+      "date": "2026-10-25",
+      "opp": "Bournemouth",
+      "venue": "H",
+      "gf": 0,
+      "ga": 3,
+      "res": "패",
+      "xg": 1.17,
+      "xga": 2.15,
+      "opp_rank": 11
+     },
+     {
+      "date": "2026-10-18",
+      "opp": "Leeds",
+      "venue": "A",
+      "gf": 1,
+      "ga": 1,
+      "res": "무",
+      "xg": 0.92,
+      "xga": 1.41,
+      "opp_rank": 7
+     },
+     {
+      "date": "2026-10-10",
+      "opp": "Tottenham",
+      "venue": "H",
+      "gf": 1,
+      "ga": 1,
+      "res": "무",
+      "xg": 0.8,
+      "xga": 1.62,
+      "opp_rank": 12
+     }
+    ],
+    "sched": {
+     "last": "2026-12-13",
+     "next": "2026-12-20",
+     "next_opp": "Arsenal",
+     "next_venue": "A",
+     "rest": 7,
+     "n14": 2
+    },
+    "opp5_rank": 10.8,
+    "elo": 1491,
+    "rk": {
+     "gf": 13,
+     "ga": 18,
+     "xg": 6,
+     "xg_a": 19,
+     "sh": 1,
+     "sh_a": 9,
+     "sot": 2,
+     "sot_a": 17,
+     "cor": 4
+    }
+   },
+   "Newcastle": {
+    "rank": 10,
+    "per": {
+     "xg": 1.25,
+     "xg_a": 1.52,
+     "sh": 12.27,
+     "sh_a": 15.73,
+     "sot": 3.4,
+     "sot_a": 4.73,
+     "cor": 5.2,
+     "cor_a": 4.4,
+     "yel": 3.07,
+     "yel_a": 2.4,
+     "red": 0.13,
+     "red_a": 0.0,
+     "gf": 1.4,
+     "ga": 1.33
+    },
+    "cs": 0.267,
+    "btts": 0.533,
+    "o25": 0.533,
+    "home": [
+     8,
+     2,
+     3,
+     3,
+     10,
+     11
+    ],
+    "away": [
+     7,
+     4,
+     1,
+     2,
+     11,
+     9
+    ],
+    "last": [
+     {
+      "date": "2026-12-12",
+      "opp": "Ipswich",
+      "venue": "A",
+      "gf": 3,
+      "ga": 0,
+      "res": "승",
+      "xg": 1.13,
+      "xga": 0.78,
+      "opp_rank": 18
+     },
+     {
+      "date": "2026-12-06",
+      "opp": "Sunderland",
+      "venue": "H",
+      "gf": 0,
+      "ga": 1,
+      "res": "패",
+      "xg": 1.28,
+      "xga": 1.02,
+      "opp_rank": 17
+     },
+     {
+      "date": "2026-12-02",
+      "opp": "Man United",
+      "venue": "H",
+      "gf": 2,
+      "ga": 1,
+      "res": "승",
+      "xg": 1.97,
+      "xga": 1.4,
+      "opp_rank": 19
+     },
+     {
+      "date": "2026-11-29",
+      "opp": "Brighton",
+      "venue": "A",
+      "gf": 1,
+      "ga": 0,
+      "res": "승",
+      "xg": 1.0,
+      "xga": 1.73,
+      "opp_rank": 3
+     },
+     {
+      "date": "2026-11-21",
+      "opp": "Arsenal",
+      "venue": "H",
+      "gf": 2,
+      "ga": 2,
+      "res": "무",
+      "xg": 1.71,
+      "xga": 1.49,
+      "opp_rank": 1
+     },
+     {
+      "date": "2026-11-07",
+      "opp": "Fulham",
+      "venue": "A",
+      "gf": 1,
+      "ga": 1,
+      "res": "무",
+      "xg": 1.14,
+      "xga": 0.7,
+      "opp_rank": 16
+     },
+     {
+      "date": "2026-11-02",
+      "opp": "Everton",
+      "venue": "H",
+      "gf": 0,
+      "ga": 1,
+      "res": "패",
+      "xg": 1.47,
+      "xga": 2.15,
+      "opp_rank": 13
+     },
+     {
+      "date": "2026-10-25",
+      "opp": "Crystal Palace",
+      "venue": "A",
+      "gf": 2,
+      "ga": 0,
+      "res": "승",
+      "xg": 0.95,
+      "xga": 1.59,
+      "opp_rank": 20
+     },
+     {
+      "date": "2026-10-17",
+      "opp": "Aston Villa",
+      "venue": "H",
+      "gf": 0,
+      "ga": 1,
+      "res": "패",
+      "xg": 0.99,
+      "xga": 1.57,
+      "opp_rank": 9
+     },
+     {
+      "date": "2026-10-12",
+      "opp": "Coventry",
+      "venue": "A",
+      "gf": 1,
+      "ga": 4,
+      "res": "패",
+      "xg": 1.84,
+      "xga": 1.43,
+      "opp_rank": 15
+     }
+    ],
+    "sched": {
+     "last": "2026-12-12",
+     "next": "2026-12-19",
+     "next_opp": "Brentford",
+     "next_venue": "A",
+     "rest": 7,
+     "n14": 2
+    },
+    "opp5_rank": 11.6,
+    "elo": 1523,
+    "rk": {
+     "gf": 10,
+     "ga": 10,
+     "xg": 17,
+     "xg_a": 11,
+     "sh": 15,
+     "sh_a": 15,
+     "sot": 19,
+     "sot_a": 13,
+     "cor": 7
+    }
+   },
+   "Nott'm Forest": {
+    "rank": 14,
+    "per": {
+     "xg": 1.59,
+     "xg_a": 1.39,
+     "sh": 15.33,
+     "sh_a": 11.6,
+     "sot": 3.67,
+     "sot_a": 3.4,
+     "cor": 3.93,
+     "cor_a": 4.47,
+     "yel": 2.0,
+     "yel_a": 1.8,
+     "red": 0.0,
+     "red_a": 0.0,
+     "gf": 1.0,
+     "ga": 1.33
+    },
+    "cs": 0.133,
+    "btts": 0.533,
+    "o25": 0.4,
+    "home": [
+     7,
+     2,
+     2,
+     3,
+     6,
+     6
+    ],
+    "away": [
+     8,
+     1,
+     4,
+     3,
+     9,
+     14
+    ],
+    "last": [
+     {
+      "date": "2026-12-13",
+      "opp": "Sunderland",
+      "venue": "A",
+      "gf": 2,
+      "ga": 2,
+      "res": "무",
+      "xg": 2.08,
+      "xga": 2.27,
+      "opp_rank": 17
+     },
+     {
+      "date": "2026-12-05",
+      "opp": "Brighton",
+      "venue": "H",
+      "gf": 0,
+      "ga": 0,
+      "res": "무",
+      "xg": 1.66,
+      "xga": 1.56,
+      "opp_rank": 3
+     },
+     {
+      "date": "2026-12-02",
+      "opp": "Hull",
+      "venue": "A",
+      "gf": 1,
+      "ga": 1,
+      "res": "무",
+      "xg": 1.09,
+      "xga": 1.96,
+      "opp_rank": 6
+     },
+     {
+      "date": "2026-11-27",
+      "opp": "Chelsea",
+      "venue": "H",
+      "gf": 3,
+      "ga": 2,
+      "res": "승",
+      "xg": 1.36,
+      "xga": 1.19,
+      "opp_rank": 8
+     },
+     {
+      "date": "2026-11-21",
+      "opp": "Bournemouth",
+      "venue": "A",
+      "gf": 0,
+      "ga": 2,
+      "res": "패",
+      "xg": 1.99,
+      "xga": 2.89,
+      "opp_rank": 11
+     },
+     {
+      "date": "2026-11-07",
+      "opp": "Man City",
+      "venue": "H",
+      "gf": 3,
+      "ga": 1,
+      "res": "승",
+      "xg": 1.06,
+      "xga": 1.76,
+      "opp_rank": 2
+     },
+     {
+      "date": "2026-10-31",
+      "opp": "Brentford",
+      "venue": "A",
+      "gf": 0,
+      "ga": 2,
+      "res": "패",
+      "xg": 0.86,
+      "xga": 0.46,
+      "opp_rank": 5
+     },
+     {
+      "date": "2026-10-23",
+      "opp": "Ipswich",
+      "venue": "A",
+      "gf": 1,
+      "ga": 1,
+      "res": "무",
+      "xg": 2.31,
+      "xga": 0.46,
+      "opp_rank": 18
+     },
+     {
+      "date": "2026-10-18",
+      "opp": "Arsenal",
+      "venue": "H",
+      "gf": 0,
+      "ga": 1,
+      "res": "패",
+      "xg": 0.9,
+      "xga": 1.14,
+      "opp_rank": 1
+     },
+     {
+      "date": "2026-10-11",
+      "opp": "Crystal Palace",
+      "venue": "A",
+      "gf": 1,
+      "ga": 3,
+      "res": "패",
+      "xg": 3.34,
+      "xga": 2.41,
+      "opp_rank": 20
+     }
+    ],
+    "sched": {
+     "last": "2026-12-13",
+     "next": "2026-12-20",
+     "next_opp": "Everton",
+     "next_venue": "H",
+     "rest": 7,
+     "n14": 2
+    },
+    "opp5_rank": 9.0,
+    "elo": 1497,
+    "rk": {
+     "gf": 19,
+     "ga": 11,
+     "xg": 9,
+     "xg_a": 8,
+     "sh": 4,
+     "sh_a": 5,
+     "sot": 17,
+     "sot_a": 4,
+     "cor": 16
+    }
+   },
+   "Sunderland": {
+    "rank": 17,
+    "per": {
+     "xg": 1.37,
+     "xg_a": 1.66,
+     "sh": 10.93,
+     "sh_a": 14.93,
+     "sot": 3.07,
+     "sot_a": 4.33,
+     "cor": 3.2,
+     "cor_a": 5.33,
+     "yel": 2.13,
+     "yel_a": 2.0,
+     "red": 0.27,
+     "red_a": 0.13,
+     "gf": 0.8,
+     "ga": 1.53
+    },
+    "cs": 0.333,
+    "btts": 0.4,
+    "o25": 0.333,
+    "home": [
+     7,
+     2,
+     2,
+     3,
+     4,
+     8
+    ],
+    "away": [
+     8,
+     1,
+     2,
+     5,
+     8,
+     15
+    ],
+    "last": [
+     {
+      "date": "2026-12-13",
+      "opp": "Nott'm Forest",
+      "venue": "H",
+      "gf": 2,
+      "ga": 2,
+      "res": "무",
+      "xg": 2.27,
+      "xga": 2.08,
+      "opp_rank": 14
+     },
+     {
+      "date": "2026-12-06",
+      "opp": "Newcastle",
+      "venue": "A",
+      "gf": 1,
+      "ga": 0,
+      "res": "승",
+      "xg": 1.02,
+      "xga": 1.28,
+      "opp_rank": 10
+     },
+     {
+      "date": "2026-12-02",
+      "opp": "Liverpool",
+      "venue": "A",
+      "gf": 1,
+      "ga": 2,
+      "res": "패",
+      "xg": 0.72,
+      "xga": 2.68,
+      "opp_rank": 4
+     },
+     {
+      "date": "2026-11-29",
+      "opp": "Tottenham",
+      "venue": "H",
+      "gf": 0,
+      "ga": 2,
+      "res": "패",
+      "xg": 0.71,
+      "xga": 1.4,
+      "opp_rank": 12
+     },
+     {
+      "date": "2026-11-21",
+      "opp": "Aston Villa",
+      "venue": "A",
+      "gf": 0,
+      "ga": 0,
+      "res": "무",
+      "xg": 0.25,
+      "xga": 1.03,
+      "opp_rank": 9
+     },
+     {
+      "date": "2026-11-08",
+      "opp": "Chelsea",
+      "venue": "H",
+      "gf": 1,
+      "ga": 0,
+      "res": "승",
+      "xg": 2.38,
+      "xga": 0.66,
+      "opp_rank": 8
+     },
+     {
+      "date": "2026-10-31",
+      "opp": "Coventry",
+      "venue": "A",
+      "gf": 1,
+      "ga": 3,
+      "res": "패",
+      "xg": 1.82,
+      "xga": 0.69,
+      "opp_rank": 15
+     },
+     {
+      "date": "2026-10-25",
+      "opp": "Leeds",
+      "venue": "H",
+      "gf": 0,
+      "ga": 0,
+      "res": "무",
+      "xg": 0.83,
+      "xga": 0.76,
+      "opp_rank": 7
+     },
+     {
+      "date": "2026-10-18",
+      "opp": "Bournemouth",
+      "venue": "A",
+      "gf": 0,
+      "ga": 2,
+      "res": "패",
+      "xg": 0.07,
+      "xga": 4.23,
+      "opp_rank": 11
+     },
+     {
+      "date": "2026-10-10",
+      "opp": "Brighton",
+      "venue": "H",
+      "gf": 0,
+      "ga": 2,
+      "res": "패",
+      "xg": 0.72,
+      "xga": 1.41,
+      "opp_rank": 3
+     }
+    ],
+    "sched": {
+     "last": "2026-12-13",
+     "next": "2026-12-20",
+     "next_opp": "Crystal Palace",
+     "next_venue": "H",
+     "rest": 7,
+     "n14": 2
+    },
+    "opp5_rank": 9.8,
+    "elo": 1446,
+    "rk": {
+     "gf": 20,
+     "ga": 15,
+     "xg": 13,
+     "xg_a": 16,
+     "sh": 18,
+     "sh_a": 13,
+     "sot": 20,
+     "sot_a": 11,
+     "cor": 19
+    }
+   },
+   "Tottenham": {
+    "rank": 12,
+    "per": {
+     "xg": 1.34,
+     "xg_a": 1.09,
+     "sh": 15.27,
+     "sh_a": 11.53,
+     "sot": 4.53,
+     "sot_a": 3.33,
+     "cor": 7.2,
+     "cor_a": 3.8,
+     "yel": 1.8,
+     "yel_a": 2.13,
+     "red": 0.07,
+     "red_a": 0.2,
+     "gf": 1.07,
+     "ga": 1.0
+    },
+    "cs": 0.4,
+    "btts": 0.333,
+    "o25": 0.2,
+    "home": [
+     8,
+     3,
+     3,
+     2,
+     11,
+     8
+    ],
+    "away": [
+     7,
+     2,
+     2,
+     3,
+     5,
+     7
+    ],
+    "last": [
+     {
+      "date": "2026-12-14",
+      "opp": "Hull",
+      "venue": "A",
+      "gf": 0,
+      "ga": 2,
+      "res": "패",
+      "xg": 1.72,
+      "xga": 1.33,
+      "opp_rank": 6
+     },
+     {
+      "date": "2026-12-06",
+      "opp": "Arsenal",
+      "venue": "H",
+      "gf": 1,
+      "ga": 1,
+      "res": "무",
+      "xg": 1.51,
+      "xga": 0.92,
+      "opp_rank": 1
+     },
+     {
+      "date": "2026-12-03",
+      "opp": "Fulham",
+      "venue": "H",
+      "gf": 1,
+      "ga": 1,
+      "res": "무",
+      "xg": 0.49,
+      "xga": 0.85,
+      "opp_rank": 16
+     },
+     {
+      "date": "2026-11-29",
+      "opp": "Sunderland",
+      "venue": "A",
+      "gf": 2,
+      "ga": 0,
+      "res": "승",
+      "xg": 1.4,
+      "xga": 0.71,
+      "opp_rank": 17
+     },
+     {
+      "date": "2026-11-21",
+      "opp": "Ipswich",
+      "venue": "H",
+      "gf": 2,
+      "ga": 0,
+      "res": "승",
+      "xg": 2.65,
+      "xga": 0.47,
+      "opp_rank": 18
+     },
+     {
+      "date": "2026-11-07",
+      "opp": "Leeds",
+      "venue": "A",
+      "gf": 0,
+      "ga": 1,
+      "res": "패",
+      "xg": 0.72,
+      "xga": 1.96,
+      "opp_rank": 7
+     },
+     {
+      "date": "2026-10-31",
+      "opp": "Crystal Palace",
+      "venue": "H",
+      "gf": 2,
+      "ga": 0,
+      "res": "승",
+      "xg": 3.47,
+      "xga": 0.14,
+      "opp_rank": 20
+     },
+     {
+      "date": "2026-10-24",
+      "opp": "Chelsea",
+      "venue": "A",
+      "gf": 2,
+      "ga": 0,
+      "res": "승",
+      "xg": 0.74,
+      "xga": 0.47,
+      "opp_rank": 8
+     },
+     {
+      "date": "2026-10-19",
+      "opp": "Coventry",
+      "venue": "H",
+      "gf": 3,
+      "ga": 1,
+      "res": "승",
+      "xg": 0.87,
+      "xga": 0.82,
+      "opp_rank": 15
+     },
+     {
+      "date": "2026-10-10",
+      "opp": "Man United",
+      "venue": "A",
+      "gf": 1,
+      "ga": 1,
+      "res": "무",
+      "xg": 1.62,
+      "xga": 0.8,
+      "opp_rank": 19
+     }
+    ],
+    "sched": {
+     "last": "2026-12-14",
+     "next": "2026-12-19",
+     "next_opp": "Liverpool",
+     "next_venue": "A",
+     "rest": 5,
+     "n14": 2
+    },
+    "opp5_rank": 11.6,
+    "elo": 1483,
+    "rk": {
+     "gf": 17,
+     "ga": 7,
+     "xg": 16,
+     "xg_a": 2,
+     "sh": 5,
+     "sh_a": 4,
+     "sot": 10,
+     "sot_a": 3,
+     "cor": 1
+    }
+   }
+  },
+  "n_teams": 20
+ },
+ "results": [
+  {
+   "date": "2026-08-21",
+   "home": "Arsenal",
+   "away": "Coventry",
+   "hg": 3,
+   "ag": 0
+  },
+  {
+   "date": "2026-08-22",
+   "home": "Brentford",
+   "away": "Tottenham",
+   "hg": 3,
+   "ag": 0
+  },
+  {
+   "date": "2026-08-22",
+   "home": "Everton",
+   "away": "Crystal Palace",
+   "hg": 2,
+   "ag": 0
+  },
+  {
+   "date": "2026-08-22",
+   "home": "Hull",
+   "away": "Man United",
+   "hg": 2,
+   "ag": 0
+  },
+  {
+   "date": "2026-08-22",
+   "home": "Ipswich",
+   "away": "Sunderland",
+   "hg": 2,
+   "ag": 1
+  },
+  {
+   "date": "2026-08-22",
+   "home": "Nott'm Forest",
+   "away": "Leeds",
+   "hg": 0,
+   "ag": 1
+  },
+  {
+   "date": "2026-08-23",
+   "home": "Brighton",
+   "away": "Aston Villa",
+   "hg": 4,
+   "ag": 0
+  },
+  {
+   "date": "2026-08-23",
+   "home": "Man City",
+   "away": "Bournemouth",
+   "hg": 2,
+   "ag": 1
+  },
+  {
+   "date": "2026-08-23",
+   "home": "Newcastle",
+   "away": "Liverpool",
+   "hg": 2,
+   "ag": 2
+  },
+  {
+   "date": "2026-08-24",
+   "home": "Fulham",
+   "away": "Chelsea",
+   "hg": 2,
+   "ag": 3
+  },
+  {
+   "date": "2026-08-28",
+   "home": "Crystal Palace",
+   "away": "Man City",
+   "hg": 1,
+   "ag": 4
+  },
+  {
+   "date": "2026-08-29",
+   "home": "Bournemouth",
+   "away": "Everton",
+   "hg": 1,
+   "ag": 1
+  },
+  {
+   "date": "2026-08-29",
+   "home": "Coventry",
+   "away": "Hull",
+   "hg": 0,
+   "ag": 1
+  },
+  {
+   "date": "2026-08-29",
+   "home": "Liverpool",
+   "away": "Nott'm Forest",
+   "hg": 2,
+   "ag": 2
+  },
+  {
+   "date": "2026-08-29",
+   "home": "Tottenham",
+   "away": "Newcastle",
+   "hg": 0,
+   "ag": 2
+  },
+  {
+   "date": "2026-08-30",
+   "home": "Chelsea",
+   "away": "Brighton",
+   "hg": 4,
+   "ag": 3
+  },
+  {
+   "date": "2026-08-30",
+   "home": "Leeds",
+   "away": "Brentford",
+   "hg": 1,
+   "ag": 1
+  },
+  {
+   "date": "2026-08-30",
+   "home": "Man United",
+   "away": "Ipswich",
+   "hg": 5,
+   "ag": 2
+  },
+  {
+   "date": "2026-08-30",
+   "home": "Sunderland",
+   "away": "Fulham",
+   "hg": 1,
+   "ag": 0
+  },
+  {
+   "date": "2026-08-31",
+   "home": "Aston Villa",
+   "away": "Arsenal",
+   "hg": 0,
+   "ag": 1
+  },
+  {
+   "date": "2026-09-04",
+   "home": "Ipswich",
+   "away": "Liverpool",
+   "hg": 0,
+   "ag": 2
+  },
+  {
+   "date": "2026-09-05",
+   "home": "Brentford",
+   "away": "Sunderland",
+   "hg": 1,
+   "ag": 1
+  },
+  {
+   "date": "2026-09-05",
+   "home": "Brighton",
+   "away": "Leeds",
+   "hg": 1,
+   "ag": 1
+  },
+  {
+   "date": "2026-09-05",
+   "home": "Fulham",
+   "away": "Crystal Palace",
+   "hg": 2,
+   "ag": 3
+  },
+  {
+   "date": "2026-09-05",
+   "home": "Hull",
+   "away": "Aston Villa",
+   "hg": 0,
+   "ag": 0
+  },
+  {
+   "date": "2026-09-05",
+   "home": "Man City",
+   "away": "Coventry",
+   "hg": 1,
+   "ag": 0
+  },
+  {
+   "date": "2026-09-05",
+   "home": "Newcastle",
+   "away": "Bournemouth",
+   "hg": 2,
+   "ag": 2
+  },
+  {
+   "date": "2026-09-05",
+   "home": "Nott'm Forest",
+   "away": "Tottenham",
+   "hg": 0,
+   "ag": 0
+  },
+  {
+   "date": "2026-09-06",
+   "home": "Arsenal",
+   "away": "Chelsea",
+   "hg": 2,
+   "ag": 1
+  },
+  {
+   "date": "2026-09-06",
+   "home": "Everton",
+   "away": "Man United",
+   "hg": 2,
+   "ag": 2
+  },
+  {
+   "date": "2026-09-12",
+   "home": "Aston Villa",
+   "away": "Nott'm Forest",
+   "hg": 1,
+   "ag": 2
+  },
+  {
+   "date": "2026-09-12",
+   "home": "Bournemouth",
+   "away": "Brentford",
+   "hg": 2,
+   "ag": 2
+  },
+  {
+   "date": "2026-09-12",
+   "home": "Chelsea",
+   "away": "Hull",
+   "hg": 2,
+   "ag": 2
+  },
+  {
+   "date": "2026-09-12",
+   "home": "Crystal Palace",
+   "away": "Ipswich",
+   "hg": 2,
+   "ag": 3
+  },
+  {
+   "date": "2026-09-12",
+   "home": "Liverpool",
+   "away": "Fulham",
+   "hg": 0,
+   "ag": 0
+  },
+  {
+   "date": "2026-09-12",
+   "home": "Sunderland",
+   "away": "Arsenal",
+   "hg": 0,
+   "ag": 2
+  },
+  {
+   "date": "2026-09-12",
+   "home": "Tottenham",
+   "away": "Everton",
+   "hg": 0,
+   "ag": 0
+  },
+  {
+   "date": "2026-09-13",
+   "home": "Coventry",
+   "away": "Brighton",
+   "hg": 0,
+   "ag": 5
+  },
+  {
+   "date": "2026-09-13",
+   "home": "Man United",
+   "away": "Man City",
+   "hg": 0,
+   "ag": 1
+  },
+  {
+   "date": "2026-09-14",
+   "home": "Leeds",
+   "away": "Newcastle",
+   "hg": 4,
+   "ag": 1
+  },
+  {
+   "date": "2026-09-18",
+   "home": "Brentford",
+   "away": "Chelsea",
+   "hg": 3,
+   "ag": 0
+  },
+  {
+   "date": "2026-09-19",
+   "home": "Brighton",
+   "away": "Arsenal",
+   "hg": 3,
+   "ag": 0
+  },
+  {
+   "date": "2026-09-19",
+   "home": "Everton",
+   "away": "Ipswich",
+   "hg": 1,
+   "ag": 0
+  },
+  {
+   "date": "2026-09-19",
+   "home": "Newcastle",
+   "away": "Hull",
+   "hg": 2,
+   "ag": 1
+  },
+  {
+   "date": "2026-09-19",
+   "home": "Nott'm Forest",
+   "away": "Coventry",
+   "hg": 0,
+   "ag": 1
+  },
+  {
+   "date": "2026-09-19",
+   "home": "Tottenham",
+   "away": "Aston Villa",
+   "hg": 2,
+   "ag": 3
+  },
+  {
+   "date": "2026-09-20",
+   "home": "Bournemouth",
+   "away": "Liverpool",
+   "hg": 0,
+   "ag": 1
+  },
+  {
+   "date": "2026-09-20",
+   "home": "Fulham",
+   "away": "Man United",
+   "hg": 1,
+   "ag": 1
+  },
+  {
+   "date": "2026-09-20",
+   "home": "Leeds",
+   "away": "Crystal Palace",
+   "hg": 0,
+   "ag": 0
+  },
+  {
+   "date": "2026-09-20",
+   "home": "Man City",
+   "away": "Sunderland",
+   "hg": 5,
+   "ag": 3
+  },
+  {
+   "date": "2026-10-10",
+   "home": "Arsenal",
+   "away": "Leeds",
+   "hg": 2,
+   "ag": 1
+  },
+  {
+   "date": "2026-10-10",
+   "home": "Aston Villa",
+   "away": "Brentford",
+   "hg": 2,
+   "ag": 2
+  },
+  {
+   "date": "2026-10-10",
+   "home": "Chelsea",
+   "away": "Bournemouth",
+   "hg": 5,
+   "ag": 1
+  },
+  {
+   "date": "2026-10-10",
+   "home": "Ipswich",
+   "away": "Fulham",
+   "hg": 2,
+   "ag": 1
+  },
+  {
+   "date": "2026-10-10",
+   "home": "Man United",
+   "away": "Tottenham",
+   "hg": 1,
+   "ag": 1
+  },
+  {
+   "date": "2026-10-10",
+   "home": "Sunderland",
+   "away": "Brighton",
+   "hg": 0,
+   "ag": 2
+  },
+  {
+   "date": "2026-10-11",
+   "home": "Crystal Palace",
+   "away": "Nott'm Forest",
+   "hg": 3,
+   "ag": 1
+  },
+  {
+   "date": "2026-10-11",
+   "home": "Hull",
+   "away": "Everton",
+   "hg": 2,
+   "ag": 2
+  },
+  {
+   "date": "2026-10-11",
+   "home": "Liverpool",
+   "away": "Man City",
+   "hg": 0,
+   "ag": 3
+  },
+  {
+   "date": "2026-10-12",
+   "home": "Coventry",
+   "away": "Newcastle",
+   "hg": 4,
+   "ag": 1
+  },
+  {
+   "date": "2026-10-17",
+   "home": "Brentford",
+   "away": "Liverpool",
+   "hg": 1,
+   "ag": 2
+  },
+  {
+   "date": "2026-10-17",
+   "home": "Everton",
+   "away": "Chelsea",
+   "hg": 0,
+   "ag": 2
+  },
+  {
+   "date": "2026-10-17",
+   "home": "Fulham",
+   "away": "Hull",
+   "hg": 1,
+   "ag": 0
+  },
+  {
+   "date": "2026-10-17",
+   "home": "Man City",
+   "away": "Ipswich",
+   "hg": 3,
+   "ag": 2
+  },
+  {
+   "date": "2026-10-17",
+   "home": "Newcastle",
+   "away": "Aston Villa",
+   "hg": 0,
+   "ag": 1
+  },
+  {
+   "date": "2026-10-18",
+   "home": "Bournemouth",
+   "away": "Sunderland",
+   "hg": 2,
+   "ag": 0
+  },
+  {
+   "date": "2026-10-18",
+   "home": "Brighton",
+   "away": "Crystal Palace",
+   "hg": 5,
+   "ag": 0
+  },
+  {
+   "date": "2026-10-18",
+   "home": "Leeds",
+   "away": "Man United",
+   "hg": 1,
+   "ag": 1
+  },
+  {
+   "date": "2026-10-18",
+   "home": "Nott'm Forest",
+   "away": "Arsenal",
+   "hg": 0,
+   "ag": 1
+  },
+  {
+   "date": "2026-10-19",
+   "home": "Tottenham",
+   "away": "Coventry",
+   "hg": 3,
+   "ag": 1
+  },
+  {
+   "date": "2026-10-23",
+   "home": "Ipswich",
+   "away": "Nott'm Forest",
+   "hg": 1,
+   "ag": 1
+  },
+  {
+   "date": "2026-10-24",
+   "home": "Arsenal",
+   "away": "Everton",
+   "hg": 2,
+   "ag": 0
+  },
+  {
+   "date": "2026-10-24",
+   "home": "Aston Villa",
+   "away": "Man City",
+   "hg": 2,
+   "ag": 1
+  },
+  {
+   "date": "2026-10-24",
+   "home": "Chelsea",
+   "away": "Tottenham",
+   "hg": 0,
+   "ag": 2
+  },
+  {
+   "date": "2026-10-24",
+   "home": "Coventry",
+   "away": "Fulham",
+   "hg": 0,
+   "ag": 1
+  },
+  {
+   "date": "2026-10-25",
+   "home": "Crystal Palace",
+   "away": "Newcastle",
+   "hg": 0,
+   "ag": 2
+  },
+  {
+   "date": "2026-10-25",
+   "home": "Hull",
+   "away": "Brentford",
+   "hg": 1,
+   "ag": 1
+  },
+  {
+   "date": "2026-10-25",
+   "home": "Liverpool",
+   "away": "Brighton",
+   "hg": 2,
+   "ag": 0
+  },
+  {
+   "date": "2026-10-25",
+   "home": "Man United",
+   "away": "Bournemouth",
+   "hg": 0,
+   "ag": 3
+  },
+  {
+   "date": "2026-10-25",
+   "home": "Sunderland",
+   "away": "Leeds",
+   "hg": 0,
+   "ag": 0
+  },
+  {
+   "date": "2026-10-31",
+   "home": "Aston Villa",
+   "away": "Fulham",
+   "hg": 1,
+   "ag": 1
+  },
+  {
+   "date": "2026-10-31",
+   "home": "Bournemouth",
+   "away": "Leeds",
+   "hg": 2,
+   "ag": 0
+  },
+  {
+   "date": "2026-10-31",
+   "home": "Brentford",
+   "away": "Nott'm Forest",
+   "hg": 2,
+   "ag": 0
+  },
+  {
+   "date": "2026-10-31",
+   "home": "Chelsea",
+   "away": "Man United",
+   "hg": 2,
+   "ag": 0
+  },
+  {
+   "date": "2026-10-31",
+   "home": "Coventry",
+   "away": "Sunderland",
+   "hg": 3,
+   "ag": 1
+  },
+  {
+   "date": "2026-10-31",
+   "home": "Hull",
+   "away": "Ipswich",
+   "hg": 2,
+   "ag": 2
+  },
+  {
+   "date": "2026-10-31",
+   "home": "Man City",
+   "away": "Brighton",
+   "hg": 0,
+   "ag": 1
+  },
+  {
+   "date": "2026-10-31",
+   "home": "Tottenham",
+   "away": "Crystal Palace",
+   "hg": 2,
+   "ag": 0
+  },
+  {
+   "date": "2026-11-01",
+   "home": "Liverpool",
+   "away": "Arsenal",
+   "hg": 0,
+   "ag": 1
+  },
+  {
+   "date": "2026-11-02",
+   "home": "Newcastle",
+   "away": "Everton",
+   "hg": 0,
+   "ag": 1
+  },
+  {
+   "date": "2026-11-06",
+   "home": "Everton",
+   "away": "Coventry",
+   "hg": 3,
+   "ag": 1
+  },
+  {
+   "date": "2026-11-07",
+   "home": "Arsenal",
+   "away": "Hull",
+   "hg": 1,
+   "ag": 0
+  },
+  {
+   "date": "2026-11-07",
+   "home": "Fulham",
+   "away": "Newcastle",
+   "hg": 1,
+   "ag": 1
+  },
+  {
+   "date": "2026-11-07",
+   "home": "Leeds",
+   "away": "Tottenham",
+   "hg": 1,
+   "ag": 0
+  },
+  {
+   "date": "2026-11-07",
+   "home": "Nott'm Forest",
+   "away": "Man City",
+   "hg": 3,
+   "ag": 1
+  },
+  {
+   "date": "2026-11-08",
+   "home": "Brighton",
+   "away": "Brentford",
+   "hg": 2,
+   "ag": 0
+  },
+  {
+   "date": "2026-11-08",
+   "home": "Crystal Palace",
+   "away": "Liverpool",
+   "hg": 1,
+   "ag": 3
+  },
+  {
+   "date": "2026-11-08",
+   "home": "Ipswich",
+   "away": "Bournemouth",
+   "hg": 1,
+   "ag": 2
+  },
+  {
+   "date": "2026-11-08",
+   "home": "Man United",
+   "away": "Aston Villa",
+   "hg": 4,
+   "ag": 4
+  },
+  {
+   "date": "2026-11-08",
+   "home": "Sunderland",
+   "away": "Chelsea",
+   "hg": 1,
+   "ag": 0
+  },
+  {
+   "date": "2026-11-21",
+   "home": "Aston Villa",
+   "away": "Sunderland",
+   "hg": 0,
+   "ag": 0
+  },
+  {
+   "date": "2026-11-21",
+   "home": "Bournemouth",
+   "away": "Nott'm Forest",
+   "hg": 2,
+   "ag": 0
+  },
+  {
+   "date": "2026-11-21",
+   "home": "Chelsea",
+   "away": "Leeds",
+   "hg": 1,
+   "ag": 4
+  },
+  {
+   "date": "2026-11-21",
+   "home": "Coventry",
+   "away": "Crystal Palace",
+   "hg": 3,
+   "ag": 2
+  },
+  {
+   "date": "2026-11-21",
+   "home": "Man City",
+   "away": "Fulham",
+   "hg": 1,
+   "ag": 1
+  },
+  {
+   "date": "2026-11-21",
+   "home": "Newcastle",
+   "away": "Arsenal",
+   "hg": 2,
+   "ag": 2
+  },
+  {
+   "date": "2026-11-21",
+   "home": "Tottenham",
+   "away": "Ipswich",
+   "hg": 2,
+   "ag": 0
+  },
+  {
+   "date": "2026-11-22",
+   "home": "Hull",
+   "away": "Brighton",
+   "hg": 2,
+   "ag": 0
+  },
+  {
+   "date": "2026-11-22",
+   "home": "Liverpool",
+   "away": "Man United",
+   "hg": 4,
+   "ag": 0
+  },
+  {
+   "date": "2026-11-23",
+   "home": "Brentford",
+   "away": "Everton",
+   "hg": 4,
+   "ag": 0
+  },
+  {
+   "date": "2026-11-27",
+   "home": "Nott'm Forest",
+   "away": "Chelsea",
+   "hg": 3,
+   "ag": 2
+  },
+  {
+   "date": "2026-11-28",
+   "home": "Ipswich",
+   "away": "Aston Villa",
+   "hg": 2,
+   "ag": 2
+  },
+  {
+   "date": "2026-11-28",
+   "home": "Leeds",
+   "away": "Coventry",
+   "hg": 3,
+   "ag": 0
+  },
+  {
+   "date": "2026-11-28",
+   "home": "Man United",
+   "away": "Brentford",
+   "hg": 0,
+   "ag": 4
+  },
+  {
+   "date": "2026-11-29",
+   "home": "Arsenal",
+   "away": "Man City",
+   "hg": 2,
+   "ag": 2
+  },
+  {
+   "date": "2026-11-29",
+   "home": "Brighton",
+   "away": "Newcastle",
+   "hg": 0,
+   "ag": 1
+  },
+  {
+   "date": "2026-11-29",
+   "home": "Crystal Palace",
+   "away": "Hull",
+   "hg": 2,
+   "ag": 3
+  },
+  {
+   "date": "2026-11-29",
+   "home": "Everton",
+   "away": "Liverpool",
+   "hg": 1,
+   "ag": 1
+  },
+  {
+   "date": "2026-11-29",
+   "home": "Fulham",
+   "away": "Bournemouth",
+   "hg": 1,
+   "ag": 2
+  },
+  {
+   "date": "2026-11-29",
+   "home": "Sunderland",
+   "away": "Tottenham",
+   "hg": 0,
+   "ag": 2
+  },
+  {
+   "date": "2026-12-01",
+   "home": "Coventry",
+   "away": "Ipswich",
+   "hg": 2,
+   "ag": 0
+  },
+  {
+   "date": "2026-12-02",
+   "home": "Aston Villa",
+   "away": "Everton",
+   "hg": 2,
+   "ag": 1
+  },
+  {
+   "date": "2026-12-02",
+   "home": "Bournemouth",
+   "away": "Brighton",
+   "hg": 0,
+   "ag": 0
+  },
+  {
+   "date": "2026-12-02",
+   "home": "Brentford",
+   "away": "Arsenal",
+   "hg": 1,
+   "ag": 1
+  },
+  {
+   "date": "2026-12-02",
+   "home": "Chelsea",
+   "away": "Crystal Palace",
+   "hg": 2,
+   "ag": 1
+  },
+  {
+   "date": "2026-12-02",
+   "home": "Hull",
+   "away": "Nott'm Forest",
+   "hg": 1,
+   "ag": 1
+  },
+  {
+   "date": "2026-12-02",
+   "home": "Liverpool",
+   "away": "Sunderland",
+   "hg": 2,
+   "ag": 1
+  },
+  {
+   "date": "2026-12-02",
+   "home": "Man City",
+   "away": "Leeds",
+   "hg": 2,
+   "ag": 0
+  },
+  {
+   "date": "2026-12-02",
+   "home": "Newcastle",
+   "away": "Man United",
+   "hg": 2,
+   "ag": 1
+  },
+  {
+   "date": "2026-12-03",
+   "home": "Tottenham",
+   "away": "Fulham",
+   "hg": 1,
+   "ag": 1
+  },
+  {
+   "date": "2026-12-05",
+   "home": "Aston Villa",
+   "away": "Crystal Palace",
+   "hg": 3,
+   "ag": 3
+  },
+  {
+   "date": "2026-12-05",
+   "home": "Bournemouth",
+   "away": "Hull",
+   "hg": 0,
+   "ag": 2
+  },
+  {
+   "date": "2026-12-05",
+   "home": "Brentford",
+   "away": "Man City",
+   "hg": 1,
+   "ag": 1
+  },
+  {
+   "date": "2026-12-05",
+   "home": "Chelsea",
+   "away": "Liverpool",
+   "hg": 3,
+   "ag": 0
+  },
+  {
+   "date": "2026-12-05",
+   "home": "Leeds",
+   "away": "Ipswich",
+   "hg": 2,
+   "ag": 1
+  },
+  {
+   "date": "2026-12-05",
+   "home": "Man United",
+   "away": "Coventry",
+   "hg": 3,
+   "ag": 1
+  },
+  {
+   "date": "2026-12-05",
+   "home": "Nott'm Forest",
+   "away": "Brighton",
+   "hg": 0,
+   "ag": 0
+  },
+  {
+   "date": "2026-12-06",
+   "home": "Everton",
+   "away": "Fulham",
+   "hg": 2,
+   "ag": 2
+  },
+  {
+   "date": "2026-12-06",
+   "home": "Newcastle",
+   "away": "Sunderland",
+   "hg": 0,
+   "ag": 1
+  },
+  {
+   "date": "2026-12-06",
+   "home": "Tottenham",
+   "away": "Arsenal",
+   "hg": 1,
+   "ag": 1
+  },
+  {
+   "date": "2026-12-12",
+   "home": "Fulham",
+   "away": "Brentford",
+   "hg": 0,
+   "ag": 2
+  },
+  {
+   "date": "2026-12-12",
+   "home": "Ipswich",
+   "away": "Newcastle",
+   "hg": 0,
+   "ag": 3
+  },
+  {
+   "date": "2026-12-12",
+   "home": "Liverpool",
+   "away": "Leeds",
+   "hg": 0,
+   "ag": 0
+  },
+  {
+   "date": "2026-12-12",
+   "home": "Man City",
+   "away": "Chelsea",
+   "hg": 3,
+   "ag": 3
+  },
+  {
+   "date": "2026-12-13",
+   "home": "Arsenal",
+   "away": "Bournemouth",
+   "hg": 4,
+   "ag": 1
+  },
+  {
+   "date": "2026-12-13",
+   "home": "Brighton",
+   "away": "Everton",
+   "hg": 2,
+   "ag": 1
+  },
+  {
+   "date": "2026-12-13",
+   "home": "Coventry",
+   "away": "Aston Villa",
+   "hg": 0,
+   "ag": 6
+  },
+  {
+   "date": "2026-12-13",
+   "home": "Crystal Palace",
+   "away": "Man United",
+   "hg": 2,
+   "ag": 1
+  },
+  {
+   "date": "2026-12-13",
+   "home": "Sunderland",
+   "away": "Nott'm Forest",
+   "hg": 2,
+   "ag": 2
+  },
+  {
+   "date": "2026-12-14",
+   "home": "Hull",
+   "away": "Tottenham",
+   "hg": 2,
+   "ag": 0
+  }
+ ],
+ "ko": {
+  "Liverpool": "리버풀",
+  "Man United": "맨유",
+  "Man City": "맨시티",
+  "Arsenal": "아스날",
+  "Chelsea": "첼시",
+  "Tottenham": "토트넘",
+  "Aston Villa": "애스턴빌",
+  "Newcastle": "뉴캐슬",
+  "Brighton": "브라이턴",
+  "West Ham": "웨스트햄",
+  "Everton": "에버턴",
+  "Fulham": "풀럼",
+  "Brentford": "브렌트퍼",
+  "Crystal Palace": "크리스탈",
+  "Nott'm Forest": "노팅엄포",
+  "Bournemouth": "본머스",
+  "Wolves": "울버햄프",
+  "Leeds": "리즈",
+  "Sunderland": "선덜랜드",
+  "Burnley": "번리",
+  "Leicester": "레스터",
+  "Southampton": "사우샘프",
+  "Ipswich": "입스위치",
+  "Luton": "루턴",
+  "Sheffield United": "셰필드u",
+  "Hull": "헐시티",
+  "Coventry": "코번트리",
+  "Middlesbrough": "미들즈브러",
+  "Watford": "왓포드",
+  "Norwich": "노리치",
+  "West Brom": "웨스트브롬",
+  "Swansea": "스완지",
+  "Stoke": "스토크",
+  "Cardiff": "카디프",
+  "Huddersfield": "허더즈필드"
  },
  "simulation": {
   "betman_overround": 1.15,

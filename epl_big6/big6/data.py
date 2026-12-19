@@ -191,6 +191,14 @@ def parse_football_data(raw: bytes) -> list[Match]:
                 odds = trio  # type: ignore[assignment]
                 break
         extra = {}
+        st = {}
+        for k in ("HxG", "AxG", "HS", "AS", "HST", "AST", "HC", "AC", "HY", "AY", "HR", "AR", "HTHG", "HTAG"):
+            try:
+                st[k] = float(r[k])
+            except (KeyError, TypeError, ValueError):
+                pass
+        if st:
+            extra["st"] = st  # 경기 기록 (xG·슈팅·유효슈팅·코너·카드·전반 득점)
         for o, u in (("Avg>2.5", "Avg<2.5"), ("P>2.5", "P<2.5"), ("B365>2.5", "B365<2.5")):
             pair = (_f(r.get(o)), _f(r.get(u)))
             if all(pair):

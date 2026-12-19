@@ -20,10 +20,10 @@ from pathlib import Path
 
 from . import backtest as bt
 from . import context as ctx
-from . import simulate, strategy
+from . import simulate, strategy, teamstats
 from .data import DATA_DIR, Match, current_season, load_all, season_label
 from .predictor import LABEL, Config, Predictor, big6_fixtures, blend, choose
-from .teams import BIG6, is_big6, label, normalize, team_aliases
+from .teams import BIG6, TEAM_KO, is_big6, label, normalize, team_aliases
 
 JOURNAL_DIR = DATA_DIR / "predictions"
 
@@ -96,6 +96,21 @@ def read_markets(path: Path) -> dict:
             out.setdefault((normalize(r["home"]), normalize(r["away"])), []).append(
                 (r.get("no", "").strip(), r["market"], line, odds))
     return out
+
+
+def latest_fixtures(today, folder: Path | None = None) -> str | None:
+    folder = folder or DATA_DIR.parent / "fixtures"
+    best = None
+    for f in sorted(folder.glob("*.csv")):
+        if f.stem.endswith("_markets") or f.stem.startswith("example"):
+            continue
+        try:
+            ds = [m.date for m in read_fixtures(f)]
+        except Exception:
+            continue
+        if ds and max(ds) >= today - timedelta(days=1) and (best is None or max(ds) > best[0]):
+            best = (max(ds), str(f))
+    return best[1] if best else None
 
 
 def _float(v):
@@ -408,6 +423,10 @@ def cmd_export(args) -> None:
     ms = _load(args)
     today = _today(args)
     fx = [m for m in big6_fixtures(ms, today, today + timedelta(days=args.days)) if not m.played]
+    if not args.fixtures:  # 자동 갱신용: 아직 끝나지 않은 경기가 든 가장 최근 회차 파일을 쓴다
+        args.fixtures = latest_fixtures(today)
+        if args.fixtures:
+            print(f"회차 파일 자동 사용: {args.fixtures}")
     if args.fixtures:  # 회차 파일의 베트맨 배당을 붙이고, 일정에 없던 경기는 더한다
         given = _with_market([m for m in read_fixtures(Path(args.fixtures)) if is_big6(m.home) or is_big6(m.away)], ms)
         keys = {(m.date, m.home, m.away) for m in given}
@@ -469,6 +488,9 @@ def cmd_export(args) -> None:
         "tier_history": strategy.tier_history(ms),
         "combo_history": strategy.combo_history(ms),
         "aliases": team_aliases(),
+        "league": teamstats.build(ms, current_season(today), today, pr.elo),
+        "results": teamstats.recent_results(ms, today),
+        "ko": TEAM_KO,
         "simulation": {"betman_overround": simulate.BETMAN_1X2, "rows": simulate.run(ms, with_model=not args.quick)},
         # README 의 검증 성적 (tune 의 검증 구간). 바뀌면 여기와 README 를 함께 고친다.
         "validation": {"label": "2024-25~2025-26 빅6 396경기", "acc": 0.556, "acc2": 0.662,

@@ -370,45 +370,69 @@ function renderRec(){
   '<p class="hint">같은 배당대에서 적중 확률이 가장 높은 조합입니다(2%p 이내로 비슷하면 기대 회수가 높은 쪽). 확률은 우리 모델 확률이고, SUM(홀짝)은 예측력이 없어 50%로 봅니다. 기대 회수 100% 미만이면 오래 반복할수록 잃는 쪽입니다. "균형 추천"은 적중 25% 이상 중 기대 회수가 가장 높은 것입니다.</p>';
 }
 // ---- 배당 붙여넣기 (피클 등에서 받은 표, 베트맨 화면 복사)
+// 팀 찾기: 줄 안의 낱말(1~3개 붙여 보기)을 별칭표와 맞춘다. 띄어 쓴 이름(맨체스터 시티), 표 칸(| 맨체스C | 헐시티 |)도 된다.
+function teamsIn(line){
+ const A=D.aliases||{},w=line.replace(/[|*#•·:()\[\],/]/g,' ').split(/\s+/).filter(Boolean),found=[];
+ for(let i=0;i<w.length;i++){
+  for(let L=3;L>=1;L--){if(i+L>w.length)continue;const t=A[w.slice(i,i+L).join('').toLowerCase()];
+   if(t){if(!found.includes(t))found.push(t);i+=L-1;break}}
+ }
+ return found;
+}
 function parseOdds(text){
- const A=D.aliases||{},norm=t=>A[String(t).toLowerCase().replace(/\s+/g,'')]||null;
- const entries={},unknown=[];let cur=null,pendNo='';
+ const entries={},unknown=[],seen=[];let cur=null,pendNo='';
  for(const raw of text.split(/\n/)){
-  const line=raw.replace(/\*\*/g,'');
-  const vs=line.match(/([가-힣A-Za-z.'&]+)\s*(?:vs\.?|VS|대|v)\s*([가-힣A-Za-z.'&]+)/);
-  if(vs){const h=norm(vs[1]),a=norm(vs[2]);const m=h&&a&&(D.matches||[]).find(m=>m.home===h&&m.away===a);
-   cur=m?key(m):null;if(!m)unknown.push(`${vs[1]} vs ${vs[2]}`);const lead=line.match(/^\W*(\d{4,5})\b/);pendNo=lead?lead[1]:''}
+  const line=raw.replace(/\*\*/g,'').replace(/[–—]/g,'-');
+  const ts=teamsIn(line);
+  if(ts.length>=2){
+   const m=(D.matches||[]).find(m=>m.home===ts[0]&&m.away===ts[1])||(D.matches||[]).find(m=>m.home===ts[1]&&m.away===ts[0]);
+   cur=m?key(m):null;if(!m)unknown.push(`${ts[0]} vs ${ts[1]}`);else if(!seen.includes(cur))seen.push(cur);
+   const lead=line.match(/^\W*(\d{4,5})\b/);pendNo=lead?lead[1]:'';
+  }
   if(!cur)continue;
-  for(const seg of line.split(/(?=승무패|소수핸디캡|핸디캡|언더오버|U\/O|SUM|홀짝)/)){
+  for(const seg of line.split(/(?=승무패|소수\s*핸디캡|핸디캡|언더\s*오버|U\/O|SUM|홀짝)/i)){
    let mk=null,ln=null;
    if(/^승무패/.test(seg))mk='1X2';
-   else if(/^(소수)?핸디캡/.test(seg)){mk='H';const x=seg.match(/(?:H|핸디캡)\s*\(?\s*([+-]?\d+(?:\.\d+)?)/);ln=x?+x[1]:null}
-   else if(/^(언더오버|U\/O)/.test(seg)){mk='U';const x=seg.match(/(?:U\/O|언더오버)[^\d]{0,6}(\d+(?:\.\d+)?)/);ln=x?+x[1]:null}
-   else if(/^(SUM|홀짝)/.test(seg))mk='S';
-   if(!mk||(mk!=='1X2'&&mk!=='S'&&ln===null))continue;
-   const od=SELS[mk].map(()=>null);let n=0;
-   for(const x of seg.matchAll(/(승|무|패|언더|오버|홀|짝)\s*[:=]?\s*(\d+\.\d+|\d+)/g)){const i=SELS[mk].indexOf(x[1]);if(i>=0&&+x[2]>1){od[i]=+x[2];n++}}
+   else if(/^(소수\s*)?핸디캡/.test(seg)){mk='H';const x=seg.match(/(?:H|핸디캡)\s*[:(]?\s*([+-]\s?\d+(?:\.\d+)?|0(?:\.0)?)/);ln=x?+x[1].replace(/\s/g,''):null}
+   else if(/^(언더\s*오버|U\/O)/i.test(seg)){mk='U';const x=seg.match(/(?:U\/O|오버)[^\d]{0,6}(\d+(?:\.\d+)?)/i);ln=x?+x[1]:null}
+   else if(/^(SUM|홀짝)/i.test(seg))mk='S';
+   if(!mk||(mk==='H'||mk==='U')&&ln===null)continue;
+   const sels=SELS[mk],od=sels.map(()=>null);let n=0;
+   // 유형 이름과 기준점은 떼고 배당을 찾는다 ("언더오버 3.5"의 "오버 3.5"를 배당으로 읽지 않게)
+   const body=mk==='U'?seg.replace(/^(?:언더\s*오버)?\s*(?:U\/O)?\s*[:(]?\s*\d+(?:\.\d+)?/i,''):mk==='H'?seg.replace(/^(?:소수\s*)?핸디캡(?:\s*H)?\s*[:(]?\s*[+-]?\s?\d+(?:\.\d+)?/,''):seg.replace(/^(?:승무패|SUM|홀짝)/i,'');
+   for(const x of body.matchAll(/(승|무|패|언더|오버|홀|짝)\s*[:=]?\s*(\d+\.\d+|\d+)/g)){const i=sels.indexOf(x[1]);if(i>=0&&+x[2]>1&&od[i]===null){od[i]=+x[2];n++}}
+   if(n<2){ // 결과 이름 없이 숫자만 있는 표: 번호(4~5자리)·기준점을 빼고 소수점 숫자를 순서대로
+    const rest=body.replace(/\(\d{4,5}\)|\b\d{4,5}\b/g,' ');
+    const nums=[...rest.matchAll(/(?<![\d.])(\d{1,3}\.\d{1,2})(?![\d.])/g)].map(x=>+x[1]).filter(v=>v>1);
+    const half=mk==='H'&&Math.abs(ln%1)===.5,need=mk==='1X2'||(mk==='H'&&!half)?3:2;
+    if(nums.length===need){if(half){od[0]=nums[0];od[2]=nums[1]}else nums.forEach((v,i)=>od[i]=v);n=need}
+   }
    if(n<2)continue;
-   const no=(seg.match(/\((\d{4,5})\)/)||[])[1]||(mk==='1X2'?pendNo:'')||'';
+   const no=(seg.match(/\((\d{4,5})\)/)||seg.match(/\b(\d{4,5})\b/)||[])[1]||(mk==='1X2'?pendNo:'')||'';
    const list=entries[cur]||(entries[cur]=[]);const at=list.findIndex(e=>e.market===mk&&e.line===ln);
    const e={no,market:mk,line:ln,odds:od.map(o=>o||0)};if(at>=0)list[at]=e;else list.push(e);
   }
  }
- return {entries,unknown};
+ return {entries,unknown,seen};
 }
 const ASK='베트맨(m.betman.co.kr) 프로토 승부식 이번 회차에서 프리미어리그 빅6(리버풀, 맨유, 맨시티, 아스널, 첼시, 토트넘) 경기의 배당률을 정리해 줘. 경기마다 "### 홈팀 vs 원정팀" 제목 아래 "| 유형 (번호) | 배당률 |" 표로, 승무패·핸디캡(H -1.0 등)·소수핸디캡·언더오버(U/O 3.5 등)·SUM을 모두 넣어 줘. 배당은 "승 1.16 · 무 5.70 · 패 8.90", "언더 1.68 · 오버 1.85", "홀 1.80 · 짝 1.80"처럼 결과 이름과 함께 쓰고, 팀 이름은 베트맨 표기 그대로 써 줘. 조회 시각도 적어 줘.';
 document.addEventListener('click',async e=>{
  const r=e.target.closest('[data-rec]');
  if(r){const c=RECS[+r.dataset.rec];for(const m of simMatches())delete sel[key(m)];for(const {m,o} of c.legs)sel[key(m)]=optKey(o);saveSel();renderSim();$('legs').scrollIntoView({behavior:'smooth'});return}
  if(e.target.id==='applyodds'){
+  const sig=()=>(D.matches||[]).map(m=>betmanOf(m).map(e=>`${key(m)}|${e.market}|${e.line??''}|${e.odds.filter(o=>o>1).join('/')}`).sort().join(';')).join(';');
+  const before=sig();
   const {entries,unknown}=parseOdds($('oddstext').value);const n=Object.keys(entries).length;
-  if(!n){$('pastemsg').textContent='배당을 하나도 읽지 못했습니다.'+(unknown.length?` 일정에 없는 경기: ${unknown.join(', ')}`:' "홈팀 vs 원정팀" 줄과 "승 1.16 · 무 5.70" 같은 배당 줄이 있는지 확인해 주세요.');return}
+  const box=$('pastemsg');box.className='res';
+  if(!n){box.innerHTML=`<b>배당을 하나도 읽지 못했습니다.</b><p>${unknown.length?`일정에 없는 경기만 있었습니다: ${esc(unknown.join(', '))}. 앱 데이터의 경기 일정과 다른 회차일 수 있습니다.`:'팀 이름(예: 맨체스C, 리버풀)과 배당 숫자가 들어 있는지 확인해 주세요. 계속 안 되면 붙여넣은 글을 채팅으로 보내 주세요.'}</p>`;box.scrollIntoView({behavior:'smooth',block:'center'});return}
   const d=new Date();pasted={saved_at:`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`,entries};
   try{localStorage.setItem('big6.odds',JSON.stringify(pasted))}catch(_){}
-  const cnt=Object.values(entries).reduce((x,l)=>x+l.length,0);
-  $('pastemsg').textContent=`${n}경기 ${cnt}개 유형을 읽었습니다.`+(unknown.length?` 일정에 없어 건너뛴 경기: ${unknown.join(', ')}`:'');renderSim();
+  const after=sig();
+  const rows=(D.matches||[]).filter(m=>entries[key(m)]).map(m=>`<li>${esc(m.home_ko||m.home)} vs ${esc(m.away_ko||m.away)}: ${entries[key(m)].map(e=>`${esc(typeName(e.market,e.line))} ${e.odds.filter(o=>o>1).map(o=>o.toFixed(2)).join('/')}`).join(' · ')}</li>`).join('');
+  box.innerHTML=`<b>${n}경기 ${Object.values(entries).reduce((x,l)=>x+l.length,0)}개 유형을 읽어 적용했습니다.</b> ${before===after?'(앱에 이미 들어 있던 배당과 같아서 추천은 바뀌지 않습니다.)':'추천과 기대 회수를 새 배당으로 다시 계산했습니다.'}<ul style="margin:8px 0 0;padding-left:18px;font-size:13px">${rows}</ul>${unknown.length?`<p>일정에 없어 건너뛴 경기: ${esc(unknown.join(', '))}</p>`:''}`;
+  renderSim();box.scrollIntoView({behavior:'smooth',block:'center'});
  }
- if(e.target.id==='clearodds'){pasted=null;try{localStorage.removeItem('big6.odds')}catch(_){}$('pastemsg').textContent='붙여넣은 배당을 지웠습니다.';renderSim()}
+ if(e.target.id==='clearodds'){pasted=null;try{localStorage.removeItem('big6.odds')}catch(_){}$('pastemsg').className='hint';$('pastemsg').textContent='붙여넣은 배당을 지웠습니다.';renderSim()}
  if(e.target.id==='copyask'){try{await navigator.clipboard.writeText(ASK);$('pastemsg').textContent='요청 문구를 복사했습니다. 피클 등에 붙여넣으세요.'}catch(_){$('pastemsg').textContent=ASK}}
 });
 // 제세금 (스포츠토토 안내): 환급금 10만 원 이하, 또는 배당 100배 이하이면서 200만 원 이하는 비과세.

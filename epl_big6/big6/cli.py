@@ -200,7 +200,8 @@ def cmd_predict(args) -> None:
             print(f"[주의] '{t}' 는 최근 4년 데이터에 없는 팀입니다. 승격팀이 아니라면 이름을 확인하세요 "
                   "(big6/teams.py 별칭 목록).")
     ctxs = [] if args.no_context else ctx.load_context()
-    preds = [pr.predict(m.date, m.home, m.away, m.odds, ctx.find(ctxs, m.date, m.home, m.away))
+    preds = [pr.predict(m.date, m.home, m.away, m.odds, ctx.find(ctxs, m.date, m.home, m.away),
+                        m.extra.get("ou25"))
              for m in fx]
     print_predictions(preds)
     print_combos(strategy.combos(preds, _odds_lookup(fx)))
@@ -392,7 +393,7 @@ def cmd_export(args) -> None:
     preds = []
     for m in sorted(fx, key=lambda m: m.date):
         mc = ctx.find(ctxs, m.date, m.home, m.away)
-        p = pr.predict(m.date, m.home, m.away, m.odds, mc)
+        p = pr.predict(m.date, m.home, m.away, m.odds, mc, m.extra.get("ou25"))
         preds.append(p)
         items = [{"type": it.type, "side": it.side, "impact": it.impact, "pick": it.pick,
                   "area": it.area, "note": it.note, "source": it.source} for it in (mc.items if mc else [])]

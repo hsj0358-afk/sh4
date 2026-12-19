@@ -277,3 +277,13 @@ def test_fixture_odds_are_payout_only(tmp_path):
     m = _with_market(fx, ms)[0]
     assert m.date == dt.date(2026, 12, 19) and m.odds == (1.84, 3.79, 3.9)
     assert m.extra["payout"] == (1.72, 3.65, 3.40) and m.extra["no"] == "9704"
+
+
+def test_match_under_hits_market_and_keeps_1x2():
+    from big6.predictor import match_under, market_under, _under25
+    from big6 import model as dc
+    probs = (0.75, 0.15, 0.10)
+    target = market_under((1.39, 2.88))
+    M = match_under((1.8, 0.6), -0.05, probs, target)
+    assert M is not None and abs(_under25(M) - target) < 1e-4
+    assert all(abs(a - b) < 1e-6 for a, b in zip(dc.outcome_probs(M), probs))

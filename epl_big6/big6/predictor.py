@@ -34,6 +34,7 @@ class Config:
     draw_min: float = 0.30      # '무' 픽을 고려할 최소 무승부 확률
     draw_gap: float = 0.06      # 승·패 확률 차이가 이보다 작으면 '무' 픽
     double_below: float = 0.60  # 최고 확률이 이보다 낮으면 복수 픽 추천 (= '확신' 등급 경계)
+    match_totals: bool = True   # 시장 2.5골 배당이 있으면 스코어 행렬 골 수준을 맞춘다 (부가 유형용)
     # 경기 외 정보(context/*.json) 반영 — 백테스트 불가, review 로 효과 확인 후 조정
     goal_per_point: float = 0.06  # 결장 impact 1점당 기대득점 로그 변화
     w_expert: float = 0.10        # 전문가 픽 분포 반영 비율
@@ -109,6 +110,36 @@ def choose(ph: float, pd: float, pa: float, cfg: Config) -> tuple[str, str | Non
     return pick, double, conf
 
 
+def market_under(ou25) -> float | None:
+    """(오버, 언더) 배당 -> 마진을 뺀 2.5골 이하 확률."""
+    if not ou25 or not all(ou25):
+        return None
+    o, u = 1 / ou25[0], 1 / ou25[1]
+    return u / (o + u)
+
+
+def _under25(M) -> float:
+    n = len(M)
+    return float(sum(M[i][j] for i in range(n) for j in range(n) if i + j <= 2) / M.sum())
+
+
+def match_under(rates, rho, probs, target: float, lo: float = 0.4, hi: float = 2.5):
+    """두 팀 득점률에 같은 배수를 곱해, 승무패 확률에 맞춘 뒤의 2.5골 이하 확률이 시장과 같아지게 한다."""
+    lam, nu = rates
+
+    def mat(s):
+        return dc.rescale(dc.score_matrix(lam * s, nu * s, rho), probs)
+    if not (_under25(mat(hi)) <= target <= _under25(mat(lo))):
+        return None
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        if _under25(mat(mid)) > target:
+            lo = mid
+        else:
+            hi = mid
+    return mat((lo + hi) / 2)
+
+
 class Predictor:
     """as_of 시점까지의 데이터로 학습한 예측기."""
 
@@ -119,8 +150,11 @@ class Predictor:
         self.elo = elo_mod.build(matches, as_of)
 
     def predict(self, d: date, home: str, away: str,
-                odds: tuple[float, float, float] | None = None, mc=None) -> Prediction:
-        """mc: context.MatchContext (경기 외 정보). 없으면 반영 전 = 반영 후."""
+                odds: tuple[float, float, float] | None = None, mc=None,
+                ou25: tuple[float, float] | None = None) -> Prediction:
+        """mc: context.MatchContext (경기 외 정보). 없으면 반영 전 = 반영 후.
+        ou25: 시장의 2.5골 (오버, 언더) 배당. 있으면 스코어 행렬의 골 수준을 시장에 맞춘다
+        (승무패 확률은 그대로, 핸디캡·언더오버 확률이 바뀐다)."""
         cfg = self.cfg
         lam, nu = self.dc.rates(home, away)
         M = dc.score_matrix(lam, nu, self.dc.rho)
@@ -145,7 +179,13 @@ class Predictor:
             notes = ctx.summary(mc)
         pick, double, conf = choose(ph, pd, pa, cfg)
         # 스코어는 최종 확률에 맞춘 행렬에서 고른다 (배당을 섞었을 때도 확률과 스코어가 어긋나지 않게)
+        rates = (lam2, nu2) if mc is not None and mc.items else (lam, nu)
         Mf = dc.rescale(M, (ph, pd, pa))
+        u_mk = market_under(ou25)
+        if u_mk is not None and cfg.match_totals:
+            Mt = match_under(rates, self.dc.rho, (ph, pd, pa), u_mk)
+            if Mt is not None:
+                Mf = Mt
         xh, xa = dc.expected_goals(Mf)
         best = dc.top_scores(Mf, 1, result=pick)[0]
         return Prediction(d, home, away, ph, pd, pa, xh, xa, pick, double, conf,

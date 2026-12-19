@@ -181,8 +181,14 @@ def parse_football_data(raw: bytes) -> list[Match]:
             if all(trio):
                 odds = trio  # type: ignore[assignment]
                 break
+        extra = {}
+        for o, u in (("Avg>2.5", "Avg<2.5"), ("P>2.5", "P<2.5"), ("B365>2.5", "B365<2.5")):
+            pair = (_f(r.get(o)), _f(r.get(u)))
+            if all(pair):
+                extra["ou25"] = pair  # (오버, 언더) 2.5골 배당
+                break
         out.append(Match(dt, normalize(r["HomeTeam"]), normalize(r["AwayTeam"]), hg, ag,
-                         "football-data", odds=odds))
+                         "football-data", odds=odds, extra=extra))
     return out
 
 

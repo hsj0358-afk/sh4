@@ -23,7 +23,7 @@ from . import context as ctx
 from . import simulate, strategy
 from .data import DATA_DIR, Match, current_season, load_all, season_label
 from .predictor import LABEL, Config, Predictor, big6_fixtures, blend, choose
-from .teams import BIG6, is_big6, label, normalize
+from .teams import BIG6, is_big6, label, normalize, team_aliases
 
 JOURNAL_DIR = DATA_DIR / "predictions"
 
@@ -438,6 +438,12 @@ def cmd_export(args) -> None:
             "no": m.extra.get("no", ""),
             "markets": strategy.markets(p.matrix) if p.matrix is not None else None,
             "options": strategy.bet_options(p, m.extra.get("payout"), side.get((m.home, m.away), ())),
+            # 앱이 붙여넣은 베트맨 배당으로 직접 계산하도록: 스코어 행렬(0~7골)과 회차 파일 배당
+            "mx": [[round(float(x), 5) for x in row[:8]] for row in p.matrix[:8]] if p.matrix is not None else None,
+            "betman": ([{"no": m.extra.get("no", ""), "market": "1X2", "line": None,
+                         "odds": list(m.extra["payout"])}] if m.extra.get("payout") else [])
+                      + [{"no": no, "market": mk, "line": ln, "odds": list(od)}
+                         for no, mk, ln, od in side.get((m.home, m.away), ())],
             "items": items,
         })
     graded, t = grade_journal(ms)
@@ -462,6 +468,7 @@ def cmd_export(args) -> None:
         "combos": strategy.combos(preds, _odds_lookup(fx)),
         "tier_history": strategy.tier_history(ms),
         "combo_history": strategy.combo_history(ms),
+        "aliases": team_aliases(),
         "simulation": {"betman_overround": simulate.BETMAN_1X2, "rows": simulate.run(ms, with_model=not args.quick)},
         # README 의 검증 성적 (tune 의 검증 구간). 바뀌면 여기와 README 를 함께 고친다.
         "validation": {"label": "2024-25~2025-26 빅6 396경기", "acc": 0.556, "acc2": 0.662,

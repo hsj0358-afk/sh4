@@ -94,3 +94,12 @@ def label(name: str) -> str:
     """출력용: 빅6는 한글 이름을 함께 붙인다."""
     c = normalize(name)
     return f"{BIG6_KO[c]}({c})" if c in BIG6_KO else c
+
+
+def team_aliases() -> dict[str, str]:
+    """앱의 배당 붙여넣기용: 공백 없앤 소문자 별칭 -> 표준 이름."""
+    out = {}
+    for std, names in _ALIASES.items():
+        for n in names + [std.lower()]:
+            out[re.sub(r"\s+", "", n.lower())] = std
+    return out

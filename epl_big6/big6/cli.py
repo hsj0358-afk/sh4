@@ -18,6 +18,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from . import backtest as bt
+from . import context as ctx
 from .data import DATA_DIR, Match, current_season, load_all, season_label
 from .predictor import LABEL, Config, Predictor, big6_fixtures, blend, choose
 from .teams import BIG6, is_big6, label, normalize
@@ -80,28 +81,53 @@ def _pct(p: float) -> str:
 def print_predictions(preds) -> None:
     for p in preds:
         dbl = f" / 복수: {'+'.join(LABEL[k] for k in p.double)}" if p.double else ""
+        changed = p.base and max(abs(a - b) for a, b in zip(p.base, p.probs)) > 0.005
         tops = ", ".join(f"{i}-{j}({q * 100:.0f}%)" for i, j, q in p.top_scores)
         print(f"\n{p.date}  {label(p.home)}  vs  {label(p.away)}")
         print(f"  확률  승 {_pct(p.p_home)} | 무 {_pct(p.p_draw)} | 패 {_pct(p.p_away)}   "
               f"기대득점 {p.xg_home:.2f} : {p.xg_away:.2f}")
         print(f"  추천  {LABEL[p.pick]} (신뢰도 {p.confidence}){dbl}   추천 스코어 {p.score[0]}-{p.score[1]}")
+        if changed:
+            print(f"  정보 반영 전  승 {_pct(p.base[0])} | 무 {_pct(p.base[1])} | 패 {_pct(p.base[2])}")
         print(f"  상위 스코어  {tops}")
         parts = "  ".join(f"{k}=" + "/".join(f"{x * 100:.0f}" for x in v) for k, v in p.parts.items())
         print(f"  모델별(승/무/패 %)  {parts}")
+        for n in p.notes:
+            print(f"  · {n}")
+
+
+JOURNAL_FIELDS = ["made_on", "date", "home", "away", "p_home", "p_draw", "p_away",
+                  "pick", "double", "confidence", "score", "xg_home", "xg_away",
+                  "base_home", "base_draw", "base_away", "n_context"]
 
 
 def save_journal(preds, path: Path) -> None:
+    """예측을 날짜별 CSV 에 덧붙인다. 기존 파일의 열이 다르면(예전 형식) 새 열로 다시 쓴다."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    new = not path.exists()
-    with path.open("a", encoding="utf-8", newline="") as f:
-        w = csv.writer(f)
-        if new:
-            w.writerow(["made_on", "date", "home", "away", "p_home", "p_draw", "p_away",
-                        "pick", "double", "confidence", "score", "xg_home", "xg_away"])
-        for p in preds:
-            w.writerow([date.today().isoformat(), p.date.isoformat(), p.home, p.away,
-                        f"{p.p_home:.4f}", f"{p.p_draw:.4f}", f"{p.p_away:.4f}", p.pick, p.double or "",
-                        p.confidence, f"{p.score[0]}-{p.score[1]}", f"{p.xg_home:.2f}", f"{p.xg_away:.2f}"])
+    old_rows: list[dict] = []
+    rewrite = False
+    if path.exists():
+        with path.open(encoding="utf-8") as f:
+            rd = csv.DictReader(f)
+            if rd.fieldnames != JOURNAL_FIELDS:
+                rewrite = True
+                old_rows = list(rd)
+    new_rows = [{
+        "made_on": date.today().isoformat(), "date": p.date.isoformat(), "home": p.home, "away": p.away,
+        "p_home": f"{p.p_home:.4f}", "p_draw": f"{p.p_draw:.4f}", "p_away": f"{p.p_away:.4f}",
+        "pick": p.pick, "double": p.double or "", "confidence": p.confidence,
+        "score": f"{p.score[0]}-{p.score[1]}", "xg_home": f"{p.xg_home:.2f}", "xg_away": f"{p.xg_away:.2f}",
+        "base_home": f"{(p.base or p.probs)[0]:.4f}", "base_draw": f"{(p.base or p.probs)[1]:.4f}",
+        "base_away": f"{(p.base or p.probs)[2]:.4f}", "n_context": len(p.notes),
+    } for p in preds]
+    mode = "w" if (rewrite or not path.exists()) else "a"
+    with path.open(mode, encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=JOURNAL_FIELDS, restval="")
+        if mode == "w":
+            w.writeheader()
+            for r in old_rows:  # 예전 행: 없는 열은 빈칸 (review 는 빈 base 를 반영 후 확률로 본다)
+                w.writerow({k: r.get(k, "") for k in JOURNAL_FIELDS})
+        w.writerows(new_rows)
 
 
 def cmd_predict(args) -> None:
@@ -127,7 +153,9 @@ def cmd_predict(args) -> None:
         if t not in known:
             print(f"[주의] '{t}' 는 최근 4년 데이터에 없는 팀입니다. 승격팀이 아니라면 이름을 확인하세요 "
                   "(big6/teams.py 별칭 목록).")
-    preds = [pr.predict(m.date, m.home, m.away, m.odds) for m in fx]
+    ctxs = [] if args.no_context else ctx.load_context()
+    preds = [pr.predict(m.date, m.home, m.away, m.odds, ctx.find(ctxs, m.date, m.home, m.away))
+             for m in fx]
     print_predictions(preds)
     if not args.no_save:
         path = JOURNAL_DIR / f"{today.isoformat()}.csv"
@@ -174,6 +202,11 @@ def cmd_tune(args) -> None:
     cur = current_season(_today(args))
     tune_s = _seasons(args.tune_seasons, [cur - 5, cur - 4, cur - 3])
     test_s = _seasons(args.test_seasons, [cur - 2, cur - 1])
+    overlap = sorted(set(tune_s) & set(test_s))
+    if overlap:
+        print(f"학습 구간과 검증 구간이 겹칩니다({bt.seasons_label(overlap)}). "
+              "같은 경기로 고르고 채점하면 검증이 의미가 없으므로 중단합니다.")
+        return
     base = Config.load()
     best = None
     for xi in args.xi_grid:
@@ -222,6 +255,9 @@ def cmd_review(args) -> None:
         print("저장된 예측이 없습니다. 먼저 predict 를 실행하세요.")
         return
     n = hit = hit2 = exact = 0
+    ll = ll_base = 0.0
+    n_ctx = hit_ctx = hit_ctx_base = 0
+    ll_ctx = ll_ctx_base = 0.0
     seen = set()
     for f in files:
         with f.open(encoding="utf-8") as fh:
@@ -234,17 +270,77 @@ def cmd_review(args) -> None:
                 if not m:
                     continue
                 seen.add(key)
+                q = {"H": float(r["p_home"]), "D": float(r["p_draw"]), "A": float(r["p_away"])}
+                qb = {k: float(r.get(c) or q[k]) for k, c in (("H", "base_home"), ("D", "base_draw"),
+                                                              ("A", "base_away"))}
                 n += 1
                 hit += r["pick"] == m.result
                 hit2 += m.result in (r["double"] or r["pick"])
                 exact += r["score"] == f"{m.hg}-{m.ag}"
+                ll += -math.log(max(q[m.result], 1e-12))
+                ll_base += -math.log(max(qb[m.result], 1e-12))
+                if int(r.get("n_context") or 0) > 0:
+                    n_ctx += 1
+                    hit_ctx += max(q, key=q.get) == m.result
+                    hit_ctx_base += max(qb, key=qb.get) == m.result
+                    ll_ctx += -math.log(max(q[m.result], 1e-12))
+                    ll_ctx_base += -math.log(max(qb[m.result], 1e-12))
                 mark = "O" if r["pick"] == m.result else "X"
                 print(f"{d} {label(r['home'])} {m.hg}-{m.ag} {label(r['away'])}  "
                       f"픽 {LABEL[r['pick']]} {mark}  예상 {r['score']}")
-    if n:
-        print(f"\n채점 {n}경기: 단일 적중 {hit}/{n} ({hit / n:.0%}), 복수 포함 {hit2}/{n}, 정확 스코어 {exact}/{n}")
-    else:
+    if not n:
         print("아직 결과가 나온 예측이 없습니다.")
+        return
+    print(f"\n채점 {n}경기: 단일 적중 {hit}/{n} ({hit / n:.0%}), 복수 포함 {hit2}/{n}, "
+          f"정확 스코어 {exact}/{n}, 로그 손실 {ll / n:.3f}")
+    if n_ctx:
+        print(f"경기 외 정보를 반영한 {n_ctx}경기: 반영 전 적중 {hit_ctx_base}/{n_ctx}·로그 손실 "
+              f"{ll_ctx_base / n_ctx:.3f} → 반영 후 적중 {hit_ctx}/{n_ctx}·로그 손실 {ll_ctx / n_ctx:.3f}")
+        if n_ctx < 30:
+            print("  (30경기 미만이라 우연의 영향이 큽니다. 가중치 조정은 더 쌓인 뒤에 하세요.)")
+
+
+# ---------------------------------------------------------------- context
+def cmd_context(args) -> None:
+    ms = _load(args)
+    today = _today(args)
+    if args.fixtures:
+        fx = [m for m in read_fixtures(Path(args.fixtures)) if is_big6(m.home) or is_big6(m.away)]
+    else:
+        fx = [m for m in big6_fixtures(ms, today, today + timedelta(days=args.days)) if not m.played]
+    rows = [(m.date, m.home, m.away) for m in fx]
+    if not rows:
+        print("대상 빅6 경기가 없습니다.")
+        return
+    ctx.CONTEXT_DIR.mkdir(exist_ok=True)
+    if args.fpl:
+        try:
+            data = ctx.fetch_fpl()
+        except Exception as e:
+            print(f"FPL 정보를 받지 못했습니다 ({e.__class__.__name__}: {e}). "
+                  "fantasy.premierleague.com 접속이 허용돼 있는지 확인하세요.")
+            return
+        nxt: dict = {}
+        for m in sorted((m for m in ms if not m.played and m.date >= today), key=lambda m: m.date):
+            nxt.setdefault(m.home, m.date)
+            nxt.setdefault(m.away, m.date)
+        out = ctx.fpl_context(rows, data, today, nxt)
+        path = ctx.CONTEXT_DIR / f"fpl_{today.isoformat()}.json"
+    else:
+        out = ctx.template(rows)
+        path = ctx.CONTEXT_DIR / f"manual_{today.isoformat()}.json"
+        if path.exists():
+            print(f"{path.name} 이 이미 있어 덮어쓰지 않았습니다.")
+            return
+    import json as _json
+    path.write_text(_json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    n_items = sum(len(m["items"]) for m in out["matches"])
+    print(f"{path.relative_to(DATA_DIR.parent)} 저장 ({len(out['matches'])}경기, 항목 {n_items}개)")
+    for m in out["matches"]:
+        for it in m["items"]:
+            print(f"  {m['date']} {m['home']} vs {m['away']}  [{it['type']}·{it.get('side', '')}"
+                  f"·{it.get('area') or '공수'} {it.get('impact', '')}] "
+                  f"{it.get('note', '')}")
 
 
 # ---------------------------------------------------------------- ratings
@@ -280,6 +376,7 @@ def main(argv=None) -> None:
     p.add_argument("--all", action="store_true", help="빅6가 아닌 경기도 예측")
     p.add_argument("--refresh", action="store_true", help="예측 전에 최신 결과 받기")
     p.add_argument("--no-save", action="store_true", help="예측 기록을 저장하지 않음")
+    p.add_argument("--no-context", action="store_true", help="context/ 의 경기 외 정보를 반영하지 않음")
     p.set_defaults(fn=cmd_predict)
 
     p = sub.add_parser("backtest", help="과거 시즌 적중률")
@@ -297,6 +394,12 @@ def main(argv=None) -> None:
     p.set_defaults(fn=cmd_tune)
 
     sub.add_parser("review", help="예측 기록 채점").set_defaults(fn=cmd_review)
+
+    p = sub.add_parser("context", help="경기 외 정보 파일 만들기 (빈 양식 / FPL 자동)")
+    p.add_argument("--fpl", action="store_true", help="FPL 공식 API 의 부상·결장 정보로 자동 작성")
+    p.add_argument("--fixtures", help="회차 경기 CSV")
+    p.add_argument("--days", type=int, default=7)
+    p.set_defaults(fn=cmd_context)
     sub.add_parser("ratings", help="빅6 전력 지표").set_defaults(fn=cmd_ratings)
 
     args = ap.parse_args(argv)

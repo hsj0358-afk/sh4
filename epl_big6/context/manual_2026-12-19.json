@@ -1,0 +1,26 @@
+{
+  "made_on": "2026-12-19",
+  "source": "manual",
+  "collected_by": "Claude 웹 검색 (검색 결과 요약 기준, 기사 원문 미확인)",
+  "matches": [
+    {
+      "date": "2026-12-19", "home": "Liverpool", "away": "Tottenham",
+      "items": [
+        {"type": "expert_pick", "pick": "H", "note": "Goal: 리버풀 3-1", "source": "https://www.goal.com/en-in/betting/tips/liverpool-vs-tottenham-hotspur-predictions-19-12-2026/A%3Ablt9c60db97cce7154a"},
+        {"type": "expert_pick", "pick": "H", "note": "Football Whispers: 리버풀 3-0", "source": "https://footballwhispers.com/blog/liverpool-vs-tottenham-prediction-preview-19-12-2026/"},
+        {"type": "expert_pick", "pick": "H", "note": "Sportskeeda: 리버풀 2-1, 반 다이크 결장 가능성", "source": "https://www.sportskeeda.com/football/liverpool-vs-tottenham-hotspur-prediction-betting-tips-december-19th-2026"},
+        {"type": "expert_pick", "pick": "H", "note": "ATS: 리버풀 1-0", "source": "https://ats.io/soccer/epl/liverpool-vs-tottenham-expert-preview-12-19-2026/"},
+        {"type": "expert_pick", "pick": "H", "note": "Dimers 모델: 리버풀 승 59.5%", "source": "https://www.dimers.com/epl/news/liverpool-vs-tottenham-prediction-12-19-2026-ac"}
+      ]
+    },
+    {
+      "date": "2026-12-20", "home": "Arsenal", "away": "Man United",
+      "items": [
+        {"type": "expert_pick", "pick": "H", "note": "Goal: 아스날 승 (두 골 차)", "source": "https://www.goal.com/en-ca/betting/tips/arsenal-vs-manchester-united-predictions-20-12-2026/A%3Abltbdc24d9ca541b97e"},
+        {"type": "expert_pick", "pick": "H", "note": "Sportskeeda: 아스날 3-1", "source": "https://www.sportskeeda.com/football/arsenal-vs-manchester-united-prediction-betting-tips-december-20th-2026"},
+        {"type": "expert_pick", "pick": "H", "note": "The Football Faithful: 아스날 2-1", "source": "https://thefootballfaithful.com/arsenal-vs-manchester-united-prediction-odds-20-12-2026/"},
+        {"type": "expert_pick", "pick": "H", "note": "SoccerNews: 아스날 2-1", "source": "https://www.soccernews.com/prediction-arsenal-vs-manchester-united/410304/"}
+      ]
+    }
+  ]
+}

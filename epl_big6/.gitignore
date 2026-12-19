@@ -1,5 +1,5 @@
 # 내려받은 데이터 캐시 (언제든 다시 받을 수 있음)
 data/cache/
-# 예측 기록은 개인 기록이므로 기본은 제외. 남기고 싶으면 이 줄을 지우세요.
-data/predictions/
+# FPL 자동 결장 정보는 실행할 때마다 새로 만든다 (예측 기록에 반영 결과가 남음)
+context/fpl_*.json
 config.local.json

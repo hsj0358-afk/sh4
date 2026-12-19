@@ -14,6 +14,7 @@ import json
 from pathlib import Path
 
 from . import elo as elo_mod
+from . import context as ctx
 from . import model as dc
 from .data import Match
 from .teams import is_big6
@@ -32,6 +33,10 @@ class Config:
     draw_min: float = 0.30      # '무' 픽을 고려할 최소 무승부 확률
     draw_gap: float = 0.06      # 승·패 확률 차이가 이보다 작으면 '무' 픽
     double_below: float = 0.50  # 최고 확률이 이보다 낮으면 복수 픽 추천
+    # 경기 외 정보(context/*.json) 반영 — 백테스트 불가, review 로 효과 확인 후 조정
+    goal_per_point: float = 0.06  # 결장 impact 1점당 기대득점 로그 변화
+    w_expert: float = 0.10        # 전문가 픽 분포 반영 비율
+    w_fan: float = 0.0            # 팬 여론 반영 비율 (기본은 기록만)
 
     @classmethod
     def load(cls, path: Path = CONFIG_PATH) -> "Config":
@@ -60,6 +65,8 @@ class Prediction:
     score: tuple[int, int]       # 픽과 일치하는 최빈 스코어
     top_scores: list[tuple[int, int, float]] = field(default_factory=list)
     parts: dict = field(default_factory=dict)  # 모델별 확률 (분석용)
+    base: tuple[float, float, float] | None = None  # 경기 외 정보 반영 전 확률
+    notes: list[str] = field(default_factory=list)  # 반영한 정보 요약
 
     @property
     def probs(self) -> tuple[float, float, float]:
@@ -110,7 +117,8 @@ class Predictor:
         self.elo = elo_mod.build(matches, as_of)
 
     def predict(self, d: date, home: str, away: str,
-                odds: tuple[float, float, float] | None = None) -> Prediction:
+                odds: tuple[float, float, float] | None = None, mc=None) -> Prediction:
+        """mc: context.MatchContext (경기 외 정보). 없으면 반영 전 = 반영 후."""
         cfg = self.cfg
         lam, nu = self.dc.rates(home, away)
         M = dc.score_matrix(lam, nu, self.dc.rho)
@@ -120,14 +128,26 @@ class Predictor:
         parts = {"dc": p_dc, "elo": p_elo}
         if p_mk:
             parts["market"] = p_mk
-        ph, pd, pa = blend(p_dc, p_elo, p_mk, cfg.w_dc, cfg.w_elo, cfg.market_share)
+        base = blend(p_dc, p_elo, p_mk, cfg.w_dc, cfg.w_elo, cfg.market_share)
+        ph, pd, pa = base
+        notes: list[str] = []
+        if mc is not None and mc.items:
+            w = ctx.ContextWeights(cfg.goal_per_point, cfg.w_expert, cfg.w_fan)
+            lam2, nu2 = ctx.adjust_rates(lam, nu, mc, w)
+            M = dc.score_matrix(lam2, nu2, self.dc.rho)
+            p_adj = dc.outcome_probs(M)
+            # 결장 효과를 '우리 모델 확률이 변한 비율'로 최종 확률에도 적용 (배당 비중이 커도 반영되게)
+            q = [base[i] * p_adj[i] / max(p_dc[i], 1e-9) for i in range(3)]
+            s = sum(q)
+            ph, pd, pa = ctx.apply_opinions((q[0] / s, q[1] / s, q[2] / s), mc, w)
+            notes = ctx.summary(mc)
         pick, double, conf = choose(ph, pd, pa, cfg)
         # 스코어는 최종 확률에 맞춘 행렬에서 고른다 (배당을 섞었을 때도 확률과 스코어가 어긋나지 않게)
         Mf = dc.rescale(M, (ph, pd, pa))
         xh, xa = dc.expected_goals(Mf)
         best = dc.top_scores(Mf, 1, result=pick)[0]
         return Prediction(d, home, away, ph, pd, pa, xh, xa, pick, double, conf,
-                          (best[0], best[1]), dc.top_scores(Mf, 3), parts)
+                          (best[0], best[1]), dc.top_scores(Mf, 3), parts, base, notes)
 
 
 def big6_fixtures(matches: list[Match], start: date, end: date) -> list[Match]:

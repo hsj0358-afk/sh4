@@ -143,5 +143,84 @@ class Models(unittest.TestCase):
         self.assertIsNone(market_probs(None))
 
 
+class Context(unittest.TestCase):
+    def setUp(self):
+        from big6 import context as ctx
+        self.ctx = ctx
+        self.w = ctx.ContextWeights(goal_per_point=0.1, w_expert=0.2, w_fan=0.0)
+
+    def mc(self, *items):
+        return self.ctx.MatchContext(date(2026, 12, 19), "Liverpool", "Tottenham", list(items))
+
+    def test_absence_direction(self):
+        I = self.ctx.Item
+        lam, nu = 1.5, 1.0
+        # 홈 공격수 결장 -> 홈 득점만 감소
+        l2, n2 = self.ctx.adjust_rates(lam, nu, self.mc(I("injury", "home", -1, area="att", source="x")), self.w)
+        self.assertLess(l2, lam)
+        self.assertAlmostEqual(n2, nu)
+        # 홈 수비수 결장 -> 원정 득점만 증가
+        l2, n2 = self.ctx.adjust_rates(lam, nu, self.mc(I("injury", "home", -1, area="def", source="x")), self.w)
+        self.assertAlmostEqual(l2, lam)
+        self.assertGreater(n2, nu)
+        # 상한
+        big = self.mc(*[I("injury", "away", -2, source="x") for _ in range(5)])
+        self.assertEqual(self.ctx.absence_impact(big, "away", 3.0), (-1.5, -1.5))
+
+    def test_expert_blend(self):
+        I = self.ctx.Item
+        mc = self.mc(*[I("expert_pick", pick="H", source="x") for _ in range(3)])
+        p = self.ctx.apply_opinions((0.5, 0.25, 0.25), mc, self.w)
+        self.assertAlmostEqual(sum(p), 1.0)
+        self.assertGreater(p[0], 0.5)
+        self.assertEqual(self.ctx.apply_opinions((0.5, 0.25, 0.25), None, self.w), (0.5, 0.25, 0.25))
+
+    def test_back_date(self):
+        t = date(2026, 12, 19)
+        self.assertEqual(self.ctx.back_date("Thigh injury - Expected back 27 Dec", t), date(2026, 12, 27))
+        self.assertEqual(self.ctx.back_date("Suspended until 02 Jan", t), date(2027, 1, 2))
+        self.assertIsNone(self.ctx.back_date("Knee injury - 25% chance of playing", t))
+        self.assertEqual(self.ctx.back_date("Expected back 01 Dec", t), date(2026, 12, 1))  # 지난 날짜는 과거로
+
+    def test_journal_upgrade(self):
+        import csv, tempfile
+        from pathlib import Path
+        from big6.cli import JOURNAL_FIELDS, save_journal
+        from big6.predictor import Prediction
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "j.csv"
+            path.write_text("made_on,date,home,away,p_home,p_draw,p_away,pick,double,confidence,score,"
+                            "xg_home,xg_away\n2026-12-01,2026-12-02,Arsenal,Chelsea,0.5,0.3,0.2,H,,중,1-0,1.5,0.9\n",
+                            encoding="utf-8")
+            pr = Prediction(date(2026, 12, 20), "Liverpool", "Tottenham", 0.6, 0.2, 0.2, 1.8, 1.0, "H", None,
+                            "상", (2, 0), [], {}, (0.55, 0.25, 0.2), ["x"])
+            save_journal([pr], path)
+            rows = list(csv.DictReader(path.open(encoding="utf-8")))
+            self.assertEqual(list(rows[0].keys()), JOURNAL_FIELDS)
+            self.assertEqual(rows[0]["home"], "Arsenal")
+            self.assertEqual((rows[1]["base_home"], rows[1]["n_context"]), ("0.5500", "1"))
+
+    def test_fpl_context_rules(self):
+        data = {"teams": [{"id": 1, "name": "Liverpool"}, {"id": 2, "name": "Spurs"}],
+                "elements": [
+                    {"id": 1, "team": 1, "web_name": "Star", "element_type": 4, "minutes": 1000,
+                     "total_points": 80, "status": "i", "chance_of_playing_next_round": 0,
+                     "news": "Thigh injury - Expected back 27 Dec"},
+                    {"id": 2, "team": 2, "web_name": "Doubt", "element_type": 2, "minutes": 1000,
+                     "total_points": 60, "status": "d", "chance_of_playing_next_round": 50, "news": "Knock"},
+                    {"id": 3, "team": 1, "web_name": "Fit", "element_type": 3, "minutes": 1000,
+                     "total_points": 70, "status": "a", "chance_of_playing_next_round": None, "news": ""},
+                    {"id": 4, "team": 2, "web_name": "Fit2", "element_type": 3, "minutes": 1000,
+                     "total_points": 70, "status": "a", "chance_of_playing_next_round": None, "news": ""}]}
+        fx = [(date(2026, 12, 20), "Liverpool", "Tottenham"), (date(2026, 12, 28), "Tottenham", "Liverpool")]
+        out = self.ctx.fpl_context(fx, data, date(2026, 12, 19))
+        by = {(m["home"], m["date"]): m["items"] for m in out["matches"]}
+        first = by[("Liverpool", "2026-12-20")]
+        self.assertEqual({i["note"].split()[0] for i in first}, {"Star", "Doubt"})
+        self.assertEqual([i["area"] for i in first if i["note"].startswith("Star")], ["att"])
+        # 복귀일 이후 경기, 날짜 없는 '다음 라운드' 정보는 다음 경기에만
+        self.assertNotIn(("Tottenham", "2026-12-28"), by)
+
+
 if __name__ == "__main__":
     unittest.main()

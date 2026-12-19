@@ -20,7 +20,7 @@ from pathlib import Path
 
 from . import backtest as bt
 from . import context as ctx
-from . import strategy
+from . import simulate, strategy
 from .data import DATA_DIR, Match, current_season, load_all, season_label
 from .predictor import LABEL, Config, Predictor, big6_fixtures, blend, choose
 from .teams import BIG6, is_big6, label, normalize
@@ -78,6 +78,31 @@ def read_fixtures(path: Path) -> list[Match]:
             out.append(Match(_d(r["date"].strip()), normalize(r["home"]), normalize(r["away"]),
                              source="fixtures", extra=extra))
     return out
+
+
+def read_markets(path: Path) -> dict:
+    """회차 부가 유형 CSV -> {(홈, 원정): [(번호, 유형, 기준점, 배당들)]}."""
+    out: dict = {}
+    if not path.exists():
+        return out
+    with path.open(encoding="utf-8-sig") as f:
+        for r in csv.DictReader(line for line in f if not line.lstrip().startswith("#")):
+            if not r.get("home") or r.get("market") not in ("H", "U", "S"):
+                continue
+            odds = tuple(_float(r.get(k)) for k in ("odds_1", "odds_2", "odds_3"))
+            if r["market"] != "H":
+                odds = odds[:2]
+            line = _float(r.get("line"))
+            out.setdefault((normalize(r["home"]), normalize(r["away"])), []).append(
+                (r.get("no", "").strip(), r["market"], line, odds))
+    return out
+
+
+def _float(v):
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return None
 
 
 def _with_market(fx: list[Match], ms: list[Match], days: int = 2) -> list[Match]:
@@ -387,6 +412,8 @@ def cmd_export(args) -> None:
         given = _with_market([m for m in read_fixtures(Path(args.fixtures)) if is_big6(m.home) or is_big6(m.away)], ms)
         keys = {(m.date, m.home, m.away) for m in given}
         fx = given + [m for m in fx if (m.date, m.home, m.away) not in keys]
+    side = read_markets(Path(args.fixtures).with_name(Path(args.fixtures).stem + "_markets.csv")) \
+        if args.fixtures else {}
     pr = Predictor(ms, min([today] + [m.date for m in fx]))
     ctxs = ctx.load_context()
     matches = []
@@ -410,6 +437,7 @@ def cmd_export(args) -> None:
             "payout": list(m.extra["payout"]) if m.extra.get("payout") else None,
             "no": m.extra.get("no", ""),
             "markets": strategy.markets(p.matrix) if p.matrix is not None else None,
+            "options": strategy.bet_options(p, m.extra.get("payout"), side.get((m.home, m.away), ())),
             "items": items,
         })
     graded, t = grade_journal(ms)
@@ -434,6 +462,7 @@ def cmd_export(args) -> None:
         "combos": strategy.combos(preds, _odds_lookup(fx)),
         "tier_history": strategy.tier_history(ms),
         "combo_history": strategy.combo_history(ms),
+        "simulation": {"betman_overround": simulate.BETMAN_1X2, "rows": simulate.run(ms, with_model=not args.quick)},
         # README 의 검증 성적 (tune 의 검증 구간). 바뀌면 여기와 README 를 함께 고친다.
         "validation": {"label": "2024-25~2025-26 빅6 396경기", "acc": 0.556, "acc2": 0.662,
                        "exact": 0.106, "market": 0.556, "home": 0.439, "model_only": 0.525},
@@ -442,6 +471,20 @@ def cmd_export(args) -> None:
     out = APP_DIR / "data.json"
     out.write_text(_json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"{out.relative_to(DATA_DIR.parent)} 저장: 예측 {len(matches)}경기, 채점 {len(graded)}경기")
+
+
+# ---------------------------------------------------------------- simulate
+def cmd_simulate(args) -> None:
+    ms = _load(args)
+    rows = simulate.run(ms, with_model=not args.quick)
+    print(f"과거 빅6 경기 베팅 방법별 성적 (1단위 균등, 베트맨 수준 배당 = 시장 확률 × {simulate.BETMAN_1X2} 수수료)")
+    print(f"{'방법':<22} {'건수':>5} {'적중':>5} {'베트맨':>6} {'해외':>6} {'90% 구간':>13} {'이익시즌':>7}")
+    for r in rows:
+        print(f"{r['name']:<22} {r['n']:>5} {r['hit'] * 100:>4.0f}% {100 + r['roi'] * 100:>5.0f}% "
+              f"{100 + r['roi_market'] * 100:>5.0f}% "
+              f"{f"{100 + r['ci'][0] * 100:.0f}~{100 + r['ci'][1] * 100:.0f}%":>13} "
+              f"{r['seasons_up']:>3}/{r['n_seasons']}")
+    print("회수율 100% = 본전. 베트맨 과거 배당이 없어 해외 평균 배당의 확률에 수수료를 씌운 추정입니다.")
 
 
 # ---------------------------------------------------------------- context
@@ -546,9 +589,14 @@ def main(argv=None) -> None:
     p.set_defaults(fn=cmd_context)
     sub.add_parser("ratings", help="빅6 전력 지표").set_defaults(fn=cmd_ratings)
 
+    p = sub.add_parser("simulate", help="과거 빅6 경기로 베팅 방법별 회수율 시뮬레이션")
+    p.add_argument("--quick", action="store_true", help="모델 가치 방법(느림) 빼기")
+    p.set_defaults(fn=cmd_simulate)
+
     p = sub.add_parser("export", help="모바일 앱 데이터(app/data.json) 만들기")
     p.add_argument("--fixtures", help="회차 경기 CSV")
     p.add_argument("--days", type=int, default=9)
+    p.add_argument("--quick", action="store_true", help="시뮬레이션에서 모델 가치 방법(느림) 빼기")
     p.set_defaults(fn=cmd_export)
 
     args = ap.parse_args(argv)

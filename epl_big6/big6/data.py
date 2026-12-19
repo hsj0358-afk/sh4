@@ -144,6 +144,15 @@ def load_openfootball(season: int, refresh: bool = False, offline: bool = False)
 
 # ---------------------------------------------------------------- football-data.co.uk
 
+def _line(x: str) -> float | None:
+    """핸디캡 기준점 (음수·0 허용, 0.25 단위)."""
+    try:
+        v = float(x)
+    except (TypeError, ValueError):
+        return None
+    return v if abs(v * 4 - round(v * 4)) < 1e-9 and abs(v) <= 6 else None
+
+
 def _f(x: str) -> float | None:
     try:
         v = float(x)
@@ -186,6 +195,11 @@ def parse_football_data(raw: bytes) -> list[Match]:
             pair = (_f(r.get(o)), _f(r.get(u)))
             if all(pair):
                 extra["ou25"] = pair  # (오버, 언더) 2.5골 배당
+                break
+        for hh, oh, oa in (("AHh", "AvgAHH", "AvgAHA"), ("AHh", "PAHH", "PAHA"), ("AHh", "B365AHH", "B365AHA")):
+            trio = (_line(r.get(hh)), _f(r.get(oh)), _f(r.get(oa)))
+            if trio[1] and trio[2] and trio[0] is not None:
+                extra["ah"] = trio  # (홈 핸디캡, 홈 배당, 원정 배당) — 검증용. 행렬을 여기에 맞추면 과거 핸디캡 예측이 나빠져 쓰지 않는다
                 break
         out.append(Match(dt, normalize(r["HomeTeam"]), normalize(r["AwayTeam"]), hg, ag,
                          "football-data", odds=odds, extra=extra))

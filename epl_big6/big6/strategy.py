@@ -155,3 +155,43 @@ def markets(M, handicaps=(-1.0, -2.0), half_handicaps=(-3.5,), totals=(2.5, 3.5)
     odd = sum(q for i, j, q in cells if (i + j) % 2) / tot
     out["sum"] = [round(odd, 4), round(1 - odd, 4)]
     return out
+
+
+def line_probs(M, market: str, line: float | None) -> list[float]:
+    """한 부가 유형의 결과별 확률. H: 승/무/패(반 핸디캡은 무=0), U: 언더/오버, S: 홀/짝."""
+    n = len(M)
+    cells = [(i, j, float(M[i][j])) for i in range(n) for j in range(n)]
+    tot = sum(q for _, _, q in cells) or 1.0
+    if market == "H":
+        w = sum(q for i, j, q in cells if i + line > j) / tot
+        d = sum(q for i, j, q in cells if i + line == j) / tot
+        return [w, d, 1 - w - d]
+    if market == "U":
+        u = sum(q for i, j, q in cells if i + j < line) / tot
+        return [u, 1 - u]
+    odd = sum(q for i, j, q in cells if (i + j) % 2) / tot
+    return [odd, 1 - odd]
+
+
+SEL = {"1X2": ("승", "무", "패"), "H": ("승", "무", "패"), "U": ("언더", "오버"), "S": ("홀", "짝")}
+
+
+def bet_options(pred, payout=None, side=()) -> list[dict]:
+    """한 경기에서 고를 수 있는 베트맨 선택지 (확률·배당·기대 회수). 배당 없는 유형은 뺀다."""
+    out = []
+    if payout:
+        for k, (q, o) in enumerate(zip(pred.probs, payout)):
+            if not o or o <= 1:
+                continue
+            out.append({"no": "", "type": "승무패", "sel": SEL["1X2"][k], "prob": round(q, 4), "odds": o})
+    for no, market, line, odds in side:
+        if pred.matrix is None:
+            break
+        ps = line_probs(pred.matrix, market, line)
+        name = "SUM" if market == "S" else (f"핸디캡 {line:+.1f}" if market == "H" else f"언더오버 {line}")
+        for k, (q, o) in enumerate(zip(ps, odds)):
+            if o and o > 1:
+                out.append({"no": no, "type": name, "sel": SEL[market][k], "prob": round(q, 4), "odds": o})
+    for o in out:
+        o["ev"] = round(o["prob"] * o["odds"], 3)
+    return out

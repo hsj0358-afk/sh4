@@ -287,3 +287,38 @@ def test_match_under_hits_market_and_keeps_1x2():
     M = match_under((1.8, 0.6), -0.05, probs, target)
     assert M is not None and abs(_under25(M) - target) < 1e-4
     assert all(abs(a - b) < 1e-6 for a, b in zip(dc.outcome_probs(M), probs))
+
+
+def test_simulate_market_strategies_fair_odds_roi():
+    import datetime as dt
+    from big6.data import Match
+    from big6 import simulate as sim
+    ms = []
+    d = dt.date(2021, 8, 3)
+    for w in range(40):  # 홈 정배 2.0/3.5/4.0, 홈이 짝수 주에 이긴다
+        hg, ag = (1, 0) if w % 2 == 0 else (0, 1)
+        ms.append(Match(d + dt.timedelta(days=7 * w), "Arsenal", "Everton", hg, ag, odds=(2.0, 3.5, 4.0)))
+    g = sim.market_strategies(ms)
+    rows = g["단일 · 모든 경기 1순위"]
+    assert len(rows) == 40
+    s = sim.summarize(rows, n_boot=200)
+    assert s["hit"] == 0.5 and abs(s["roi_market"]) < 1e-9   # 배당 2.0 반반 적중 = 본전
+    assert s["roi"] < 0                                     # 베트맨 수수료면 손해
+
+
+def test_bet_options_and_read_markets(tmp_path):
+    import numpy as np
+    from types import SimpleNamespace
+    from big6.cli import read_markets
+    from big6.strategy import bet_options
+    f = tmp_path / "m.csv"
+    f.write_text("no,home,away,market,line,odds_1,odds_2,odds_3\n"
+                 "9687,맨체스C,헐시티,H,-1.0,1.62,3.80,3.70\n9691,맨체스C,헐시티,S,,1.80,1.80,\n",
+                 encoding="utf-8")
+    side = read_markets(f)[("Man City", "Hull")]
+    M = np.zeros((6, 6)); M[2, 0] = 0.5; M[1, 0] = 0.3; M[1, 1] = 0.2
+    pred = SimpleNamespace(probs=(0.8, 0.2, 0.0), matrix=M)
+    opts = bet_options(pred, (1.16, 5.7, 8.9), side)
+    hd = [o for o in opts if o["type"] == "핸디캡 -1.0"]
+    assert [o["prob"] for o in hd] == [0.5, 0.3, 0.2] and hd[1]["ev"] == round(0.3 * 3.8, 3)
+    assert [o["sel"] for o in opts if o["type"] == "SUM"] == ["홀", "짝"]

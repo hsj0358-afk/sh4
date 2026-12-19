@@ -105,6 +105,25 @@ h2:first-child{margin-top:4px}
 .ad{display:grid;grid-template-columns:minmax(0,1fr) 4em 4em;gap:6px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
 .ad .num{font-size:20px;text-align:right}
 .foot{color:var(--mute);font-size:13px;margin-top:22px}
+/* 시뮬 */
+.leg{background:var(--card);border-radius:16px;padding:12px 14px;margin:10px 0}
+.leg h3{font:800 16px "Noto Sans KR",sans-serif;margin:0 0 8px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts button{min-height:44px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);
+ font:600 14px "Noto Sans KR",sans-serif;padding:4px 10px;cursor:pointer;text-align:left;line-height:1.25}
+.opts button small{display:block;color:var(--mute);font-weight:500}
+.opts button.plus{border-color:#1f9d55}
+.opts button[aria-pressed=true]{background:var(--pitch);border-color:var(--pitch);color:var(--chalk)}
+.opts button[aria-pressed=true] small{color:#d6e8dc}
+.res{background:var(--pitch);color:var(--chalk);border-radius:18px;padding:16px;margin:14px 0}
+.res .big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.res .big b{display:block;font:900 24px "Noto Sans KR",sans-serif}
+.res .big span{font-size:12px;color:#d6e8dc}
+.res p{margin:10px 0 0;font-size:14px;color:#e8f1ea}
+.inp{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+.inp label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.inp input{min-height:44px;width:9em;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 16px "Noto Sans KR",sans-serif;padding:0 10px}
+.good{color:#1f9d55;font-weight:800}.bad{color:#c0392b;font-weight:800}
 @media (prefers-reduced-motion:no-preference){.bar div,.hbar .t div{transition:width .4s}}
 </style>
 </head>
@@ -121,6 +140,7 @@ h2:first-child{margin-top:4px}
    <a href="#predict" data-v="predict">예측</a>
    <a href="#picks" data-v="picks">내 마킹</a>
    <a href="#graded" data-v="graded">채점</a>
+   <a href="#sim" data-v="sim">시뮬</a>
    <a href="#teams" data-v="teams">전력</a>
   </nav>
  </div>
@@ -136,6 +156,17 @@ h2:first-child{margin-top:4px}
   <p class="hint" id="copied" aria-live="polite"></p>
  </section>
  <section id="v-graded" hidden><div id="gr"></div></section>
+ <section id="v-sim" hidden>
+  <h2>이번 회차 조합 만들기</h2>
+  <p class="hint">경기마다 하나만 고르세요(베트맨 규칙). 초록 테두리는 우리 계산으로 기대 회수 100% 이상인 선택지입니다. '기대 회수 최고로'는 100% 이상인 경기만 담습니다(손해 나는 경기를 섞으면 조합 전체 기대 회수가 떨어지므로).</p>
+  <div><button class="btn" id="fillev" type="button">기대 회수 최고로</button><button class="btn ghost" id="fillsafe" type="button">적중 확률 최고로</button><button class="btn ghost" id="fillnone" type="button">비우기</button></div>
+  <div id="legs"></div>
+  <div class="inp"><label>한 번에 거는 금액(원)<input id="stake" type="number" inputmode="numeric" min="1000" step="1000" value="10000"></label>
+   <label>반복 횟수(회차)<input id="reps" type="number" inputmode="numeric" min="1" max="200" value="20"></label></div>
+  <div id="simres" aria-live="polite"></div>
+  <h2>과거라면: 방법별 성적</h2>
+  <div id="hist"></div>
+ </section>
  <section id="v-teams" hidden><div id="tm"></div></section>
 </main>
 <script>
@@ -263,8 +294,66 @@ function renderTeams(){
  <p class="foot">홈 이점: 기대득점 ×${Math.exp(D.home_adv).toFixed(2)}</p>`;
 }
 
+// ---------------------------------------------------------------- 시뮬
+let sel={};try{sel=JSON.parse(localStorage.getItem('big6.sim')||'{}')}catch(e){}
+const saveSel=()=>{try{localStorage.setItem('big6.sim',JSON.stringify(sel))}catch(e){}};
+const won=n=>Math.round(n).toLocaleString('ko-KR');
+const simMatches=()=>(D.matches||[]).filter(m=>m.options&&m.options.length);
+const optKey=o=>`${o.type}|${o.sel}`;
+function chosen(){const out=[];for(const m of simMatches()){const k=sel[key(m)];const o=k&&m.options.find(o=>optKey(o)===k);if(o)out.push({m,o})}return out}
+function renderSim(){
+ const ms=simMatches();
+ $('legs').innerHTML=ms.length?ms.map(m=>{const cur=sel[key(m)];
+  return `<div class="leg"><h3>${esc(dlabel(m.date))} · ${esc(m.home_ko||m.home)} vs ${esc(m.away_ko||m.away)}</h3><div class="opts">${m.options.map(o=>{const k=optKey(o);
+   return `<button type="button" class="${o.ev>=1?'plus':''}" data-k="${esc(key(m))}" data-o="${esc(k)}" aria-pressed="${cur===k}">${esc(o.type)} ${esc(o.sel)} ×${o.odds.toFixed(2)}<small>확률 ${pct(o.prob)}% · 기대 회수 ${Math.round(o.ev*100)}%</small></button>`}).join('')}</div></div>`}).join('')
+  :'<div class="empty"><b>베트맨 배당이 들어간 경기가 없습니다</b>회차 파일(fixtures/회차.csv)에 배당을 넣고 다시 내보내 주세요.</div>';
+ renderResult();renderHist();
+}
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function renderResult(){
+ const c=chosen();
+ if(!c.length){$('simres').innerHTML='<p class="hint">선택지를 고르면 적중 확률·배당·반복 결과가 나옵니다.</p>';return}
+ let p=1,o=1;for(const {o:x} of c){p*=x.prob;o*=x.odds}
+ const ev=p*o,stake=Math.max(1000,+$('stake').value||10000),n=Math.min(200,Math.max(1,+$('reps').value||20));
+ const R=rng(20261219),T=4000,res=[];let bust=0;
+ for(let t=0;t<T;t++){let tot=0,hits=0;for(let i=0;i<n;i++){if(R()<p){tot+=stake*(o-1);hits++}else tot-=stake}res.push(tot);if(!hits)bust++}
+ res.sort((a,b)=>a-b);const q=f=>res[Math.min(T-1,Math.floor(f*T))],up=res.filter(x=>x>0).length/T;
+ const kelly=ev>1?(p*o-1)/(o-1):0,side=c.some(({o:x})=>x.type!=='승무패');
+ $('simres').innerHTML=`<div class="res"><div class="big"><div><b>${pct(p)}%</b><span>적중 확률</span></div><div><b>×${o.toFixed(2)}</b><span>${c.length}경기 배당</span></div><div><b class="${ev>=1?'':''}">${Math.round(ev*100)}%</b><span>기대 회수</span></div></div>
+ <p>같은 조건으로 <b>${n}회</b>, 매번 <b>${won(stake)}원</b>(총 ${won(stake*n)}원)을 건다면 — 4,000번 모의 실험:</p>
+ <p>이익으로 끝날 확률 <b>${pct(up)}%</b> · 중간값 <b>${res[T>>1]>=0?'+':''}${won(q(.5))}원</b> · 운 나쁜 10% ${won(q(.1))}원 이하 · 운 좋은 10% +${won(Math.max(0,q(.9)))}원 이상${p<.5?` · 한 번도 못 맞힐 확률 ${pct(bust/T)}%`:''}</p>
+ <p>평균으로는 ${ev>=1?'+':''}${won(stake*n*(ev-1))}원. ${ev<1?'기대 회수가 100% 미만이라 오래 할수록 손해가 쌓입니다. 켈리 기준으로는 걸지 않는 것이 최선입니다.':`켈리 기준 권장 비중은 자금의 ${(kelly*100).toFixed(1)}%이지만, 모델 오차가 있으니 그 1/4 이하를 권합니다.`}</p>
+ ${side?'<p>핸디캡·SUM 확률은 우리 스코어 모델 추정치입니다. 해외 핸디캡 시장과 크게 다를 수 있고(예: 맨시티 2골 차 이상 승리 — 우리 45~47%, 해외 시장 약 56%, 과거 비슷한 경기의 실제 빈도 48%), 그 차이가 진짜 기회인지는 검증되지 않았습니다. 승무패 기대 회수가 더 믿을 만합니다.</p>':''}
+ <p>경기 결과는 서로 독립이라고 가정했습니다.</p></div>`;
+}
+function renderHist(){
+ const S=D.simulation;if(!S||!S.rows.length){$('hist').innerHTML='';return}
+ const best=S.rows[0],ups=S.rows.filter(r=>r.roi>0);
+ $('hist').innerHTML=`<p class="hint">2020-21 시즌부터 빅6 경기에 1단위씩 걸었다면. 베트맨 과거 배당은 없어서, 해외 평균 배당의 확률에 베트맨 수수료(합계 ${S.betman_overround})를 씌워 계산했습니다. 회수율 100%가 본전입니다.</p>
+ <p><b>${ups.length?`이익이 난 방법: ${ups.map(r=>esc(r.name)).join(', ')}`:'베트맨 수준 배당으로 이익이 난 방법은 하나도 없습니다.'}</b> 손해가 가장 적은 방법은 '${esc(best.name)}'(회수율 ${Math.round(100+best.roi*100)}%)입니다. 조합은 경기를 늘릴수록 수수료가 곱해져 손해가 커집니다.</p>
+ <div class="scroll"><table class="t"><thead><tr><th>방법</th><th>건수</th><th>적중</th><th>베트맨 수준</th><th>해외 배당</th><th>이익 시즌</th></tr></thead><tbody>
+ ${S.rows.map(r=>`<tr><td>${esc(r.name)}</td><td class="num">${r.n}</td><td class="num">${(r.hit*100).toFixed(0)}%</td><td class="num ${r.roi>0?'good':'bad'}">${Math.round(100+r.roi*100)}%</td><td class="num">${Math.round(100+r.roi_market*100)}%</td><td class="num">${r.seasons_up}/${r.n_seasons}</td></tr>`).join('')}
+ </tbody></table></div>
+ <p class="hint">'모델 가치'는 배당을 섞지 않은 우리 모델이 시장보다 높게 본 결과에만 건 방법입니다(2022-23~, 매주 그 전 결과로만 학습). 크게 잃었습니다. 우리 모델이 시장과 다르게 볼 때는 대개 시장이 맞았습니다.</p>`;
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('.opts button');if(!b)return;
+ const k=b.dataset.k;sel[k]=sel[k]===b.dataset.o?undefined:b.dataset.o;if(!sel[k])delete sel[k];saveSel();renderSim();
+});
+function fill(score){for(const m of simMatches()){const o=[...m.options].sort((a,b)=>score(b)-score(a))[0];sel[key(m)]=optKey(o)}saveSel();renderSim()}
+// 기대 회수 100% 미만 경기를 섞으면 조합 기대 회수가 떨어지므로, 100% 이상인 경기만 넣는다 (없으면 가장 나은 한 경기)
+function fillEv(){const best=simMatches().map(m=>({m,o:[...m.options].sort((a,b)=>b.ev-a.ev)[0]}));
+ for(const {m} of best)delete sel[key(m)];
+ const plus=best.filter(x=>x.o.ev>=1),use=plus.length?plus:best.sort((a,b)=>b.o.ev-a.o.ev).slice(0,1);
+ for(const {m,o} of use)sel[key(m)]=optKey(o);saveSel();renderSim()}
+$('fillev').addEventListener('click',fillEv);
+$('fillsafe').addEventListener('click',()=>fill(o=>o.prob));
+$('fillnone').addEventListener('click',()=>{for(const m of simMatches())delete sel[key(m)];saveSel();renderSim()});
+$('stake').addEventListener('input',()=>renderResult());
+$('reps').addEventListener('input',()=>renderResult());
+
 function route(){
- const v=(location.hash||'#predict').slice(1),ok=['predict','picks','graded','teams'].includes(v)?v:'predict';
+ const v=(location.hash||'#predict').slice(1),ok=['predict','picks','graded','sim','teams'].includes(v)?v:'predict';
  for(const a of document.querySelectorAll('#tabs a')){if(a.dataset.v===ok)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
  for(const s of document.querySelectorAll('main section'))s.hidden=s.id!=='v-'+ok;
  if(ok==='picks'&&D)renderSlip();
@@ -291,7 +380,7 @@ fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
  $('meta').textContent=`${d.season} 시즌 · ${d.as_of} 기준 · 최근 결과 ${d.last_result||'없음'}`;
  if(d.last_result){const [y,m,dd]=d.last_result.split('-').map(Number),gap=Math.round((new Date()-new Date(y,m-1,dd))/864e5);
   if(gap>10){$('warn').hidden=false;$('warn').textContent=`최근 결과가 ${gap}일 전입니다. 데이터를 새로 내보내야 정확합니다.`}}
- renderPredict();renderGraded();renderTeams();route();
+ renderPredict();renderGraded();renderTeams();renderSim();route();
 }).catch(err=>{$('meta').textContent='데이터를 불러오지 못했습니다 ('+err.message+')';});
 }
 </script>

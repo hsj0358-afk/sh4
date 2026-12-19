@@ -469,7 +469,6 @@ def cmd_export(args) -> None:
         "tier_history": strategy.tier_history(ms),
         "combo_history": strategy.combo_history(ms),
         "aliases": team_aliases(),
-        "margins": strategy.margin_table(ms),
         "simulation": {"betman_overround": simulate.BETMAN_1X2, "rows": simulate.run(ms, with_model=not args.quick)},
         # README 의 검증 성적 (tune 의 검증 구간). 바뀌면 여기와 README 를 함께 고친다.
         "validation": {"label": "2024-25~2025-26 빅6 396경기", "acc": 0.556, "acc2": 0.662,

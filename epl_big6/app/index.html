@@ -167,7 +167,7 @@ h2:first-child{margin-top:4px}
   <h2>조합 추천</h2>
   <div id="rec"></div>
   <h2>이번 회차 조합 만들기</h2>
-  <p class="hint">경기마다 하나만 고르세요(베트맨 규칙). 초록 테두리는 보수 확률로도 기대 회수 100% 이상인 선택지입니다. 핸디캡의 "보수"는 우리 모델·베트맨 배당의 내재 확률·과거 비슷한 경기의 실제 빈도의 평균, SUM은 베트맨 배당의 확률입니다. '기대 회수 최고로'는 100% 이상인 경기만 담습니다.</p>
+  <p class="hint">경기마다 하나만 고르세요(베트맨 규칙). 초록 테두리는 우리 모델 확률로 기대 회수 100% 이상인 선택지입니다. 여러 선택지 중 가장 높은 것을 고르면 확률을 약간 높게 본 것이 뽑히기 쉬우니, 100~105%는 본전 수준으로 보세요. '기대 회수 최고로'는 100% 이상인 경기만 담습니다.</p>
   <div><button class="btn" id="fillev" type="button">기대 회수 최고로</button><button class="btn ghost" id="fillsafe" type="button">적중 확률 최고로</button><button class="btn ghost" id="fillnone" type="button">비우기</button></div>
   <div id="legs"></div>
   <div class="inp"><label>한 번에 거는 금액(원)<input id="stake" type="number" inputmode="numeric" min="1000" step="1000" value="10000"></label>
@@ -318,27 +318,15 @@ function lineProbs(mx,mk,ln){
   if(mk==='H'){if(i+ln>j)a+=q;else if(i+ln===j)b+=q}else if(mk==='U'){if(i+j<ln)a+=q}else if((i+j)%2)a+=q}
  a/=tot;b/=tot;return mk==='H'?[a,b,1-a-b]:[a,1-a];
 }
-// 과거 빈도: 정배 승률이 비슷한(±5%p 구간) 과거 경기의 점수 차 분포로 본 핸디캡 결과 확률
-function baseH(m,ln){
- const T=D.margins;if(!T)return null;
- const homeFav=m.p[0]>=m.p[2],f=Math.max(m.p[0],m.p[2]),lo=Math.floor(f/.05+1e-9)*.05;
- const dist={};let n=0;
- for(const b of [lo-.05,lo,lo+.05]){const t=T[b.toFixed(2)];if(!t)continue;for(const [g,r] of Object.entries(t.d)){dist[g]=(dist[g]||0)+r*t.n}n+=t.n}
- if(n<100)return null;
- let w=0,d=0;for(const [g,c] of Object.entries(dist)){const hg=homeFav?+g:-g;if(hg+ln>0)w+=c;else if(hg+ln===0)d+=c}
- return [w/n,d/n,1-(w+d)/n];
-}
-// 선택지: 우리 확률(prob), 베트맨 배당의 내재 확률(pb), 과거 빈도(pf), 보수 확률(pc).
-// 승무패·언더오버는 해외 배당에 맞춘 확률이라 그대로, 핸디캡은 우리 스코어 모델 추정이라 베트맨 내재 확률·과거 빈도와 평균한다.
-// SUM(홀짝)은 과거에 동전 던지기보다 나은 예측력이 없어 베트맨 내재 확률만 쓴다.
+// 선택지 확률 = 우리 모델 확률. 승무패·언더오버 2.5는 해외 배당에 맞춘 값, 핸디캡·다른 기준점은 같은 스코어 행렬에서 계산.
+// 검증(2021-22~ 빅6 1068경기, 매주 그 전 결과로만 학습): 핸디캡·언더오버 확률이 실제 빈도와 맞음.
+// SUM(홀짝)만 예측력이 없어(상수 50%보다 못함) 50%로 둔다.
 function optionsOf(m){
  const out=[];
  for(const e of betmanOf(m)){
   const ps=e.market==='1X2'?m.p:(m.mx?lineProbs(m.mx,e.market,e.line):null);if(!ps)continue;
-  const inv=e.odds.map(o=>o>1?1/o:0),si=inv.reduce((x,y)=>x+y,0),bf=e.market==='H'?baseH(m,e.line):null;
-  e.odds.forEach((o,i)=>{if(!(o>1))return;const prob=ps[i],pb=inv[i]/si,pf=bf?bf[i]:null;
-   const pc=e.market==='H'?(pf==null?(prob+pb)/2:(prob+pb+pf)/3):e.market==='S'?pb:prob;
-   out.push({no:e.no||'',market:e.market,type:typeName(e.market,e.line),sel:SELS[e.market][i],prob,pb,pf,pc,odds:o,ev:prob*o,evc:pc*o})});
+  e.odds.forEach((o,i)=>{if(!(o>1))return;const prob=e.market==='S'?.5:ps[i];
+   out.push({no:e.no||'',market:e.market,type:typeName(e.market,e.line),sel:SELS[e.market][i],prob,odds:o,ev:prob*o})});
  }
  return out;
 }
@@ -351,16 +339,15 @@ function renderSim(){
  const ms=simMatches();
  $('oddsrc').textContent=pasted?`붙여넣은 배당 사용 중 (${pasted.saved_at}, ${Object.keys(pasted.entries).length}경기)`:'회차 파일 배당 사용 중';
  $('legs').innerHTML=ms.length?ms.map(m=>{const cur=sel[key(m)];
-  return `<div class="leg"><h3>${esc(dlabel(m.date))} · ${esc(m.home_ko||m.home)} vs ${esc(m.away_ko||m.away)}</h3><div class="opts">${OPTS[key(m)].map(o=>{const k=optKey(o),cons=Math.abs(o.pc-o.prob)>.005;
-   return `<button type="button" class="${o.evc>=1?'plus':''}" data-k="${esc(key(m))}" data-o="${esc(k)}" aria-pressed="${cur===k}">${esc(o.type)} ${esc(o.sel)} ×${o.odds.toFixed(2)}<small>확률 ${pct(o.prob)}%${cons?`(보수 ${pct(o.pc)}%${o.pf!=null?` · 과거 ${pct(o.pf)}%`:''})`:''} · 기대 회수 ${Math.round((cons?o.evc:o.ev)*100)}%</small></button>`}).join('')}</div></div>`}).join('')
+  return `<div class="leg"><h3>${esc(dlabel(m.date))} · ${esc(m.home_ko||m.home)} vs ${esc(m.away_ko||m.away)}</h3><div class="opts">${OPTS[key(m)].map(o=>{const k=optKey(o);
+   return `<button type="button" class="${o.ev>=1?'plus':''}" data-k="${esc(key(m))}" data-o="${esc(k)}" aria-pressed="${cur===k}">${esc(o.type)} ${esc(o.sel)} ×${o.odds.toFixed(2)}<small>확률 ${pct(o.prob)}% · 기대 회수 ${Math.round(o.ev*100)}%</small></button>`}).join('')}</div></div>`}).join('')
   :'<div class="empty"><b>베트맨 배당이 들어간 경기가 없습니다</b>위 "베트맨 배당 붙여넣기"에 배당 표를 붙여넣어 주세요.</div>';
  renderRec();renderResult();renderHist();
 }
-// ---- 조합 추천: 배당 크기별로 보수 확률이 가장 높은 조합
+// ---- 조합 추천: 배당 크기별로 적중 확률이 가장 높은 조합
 const BANDS=[[1.7,2.4,'약 2배'],[2.4,3.3,'약 3배'],[3.3,4.8,'약 4배'],[4.8,7.5,'약 6배'],[7.5,13,'약 10배']];
 let RECS=[];
-let MODE='pc';try{MODE=localStorage.getItem('big6.mode')==='prob'?'prob':'pc'}catch(e){}
-const P=o=>o[MODE];
+const P=o=>o.prob;
 function renderRec(){
  const ms=simMatches();
  // 기대 회수 80% 이상인 선택지는 모두 후보 (경기당 기대 회수 상위 12개까지)
@@ -376,11 +363,11 @@ function renderRec(){
   const top=Math.max(...inb.map(c=>c.pc)),c=inb.filter(c=>c.pc>=top-.02).sort((a,b)=>b.pc*b.od-a.pc*a.od)[0];return c?{...c,lab}:null}).filter(Boolean);
  if(!RECS.length){$('rec').innerHTML='<p class="hint">추천할 조합이 없습니다.</p>';return}
  const best=RECS.filter(r=>r.pc>=.25).sort((a,b)=>b.pc*b.od-a.pc*a.od)[0];
- $('rec').innerHTML=`<div class="opts" role="group" aria-label="확률 기준" style="margin-bottom:8px"><button type="button" data-mode="pc" aria-pressed="${MODE==='pc'}">보수 확률<small>핸디캡은 모델·베트맨·과거 빈도 평균</small></button><button type="button" data-mode="prob" aria-pressed="${MODE==='prob'}">우리 모델 확률<small>채팅 추천과 같은 기준</small></button></div>`+RECS.map((r,i)=>`<div class="combo"><h3>${esc(r.lab)} · ×${r.od.toFixed(2)}${r===best?' <span class="k">균형 추천</span>':''}</h3>
+ $('rec').innerHTML=RECS.map((r,i)=>`<div class="combo"><h3>${esc(r.lab)} · ×${r.od.toFixed(2)}${r===best?' <span class="k">균형 추천</span>':''}</h3>
   <div class="opt"><span class="k">${pct(r.pc)}%</span><span class="legs">${r.legs.map(({m,o})=>`${esc(m.home_ko||m.home)}-${esc(m.away_ko||m.away)} <b>${esc(o.type)} ${esc(o.sel)}</b>${o.no?` (${esc(o.no)})`:''} ×${o.odds.toFixed(2)}`).join('<br>')}</span><span class="num">${Math.round(r.pc*r.od*100)}%</span></div>
-  <p>적중 확률 ${pct(r.pc)}%${MODE==='pc'?`(보수) · 우리 확률 ${pct(r.p)}%`:'(우리 모델)'} · 기대 회수 ${Math.round(r.pc*r.od*100)}% · 마감은 가장 이른 경기 기준</p>
+  <p>적중 확률 ${pct(r.pc)}% · 기대 회수 ${Math.round(r.pc*r.od*100)}% · 마감은 가장 이른 경기 기준</p>
   <button class="btn" type="button" data-rec="${i}">이 조합 담기</button></div>`).join('')+
-  '<p class="hint">같은 배당대에서 적중 확률이 가장 높은 조합입니다. "보수 확률"은 핸디캡을 우리 모델·베트맨 배당의 내재 확률·과거 비슷한 경기의 실제 빈도의 평균으로, SUM을 베트맨 배당의 확률로만 봅니다(과거에 예측력이 없었음). "우리 모델 확률"은 모델 추정을 그대로 씁니다 — 핸디캡에서 모델이 시장과 크게 다를 때 더 공격적입니다. 기대 회수 100% 미만이면 오래 반복할수록 잃는 쪽입니다. "균형 추천"은 적중 25% 이상 중 기대 회수가 가장 높은 것입니다.</p>';
+  '<p class="hint">같은 배당대에서 적중 확률이 가장 높은 조합입니다(2%p 이내로 비슷하면 기대 회수가 높은 쪽). 확률은 우리 모델 확률이고, SUM(홀짝)은 예측력이 없어 50%로 봅니다. 기대 회수 100% 미만이면 오래 반복할수록 잃는 쪽입니다. "균형 추천"은 적중 25% 이상 중 기대 회수가 가장 높은 것입니다.</p>';
 }
 // ---- 배당 붙여넣기 (피클 등에서 받은 표, 베트맨 화면 복사)
 function parseOdds(text){
@@ -434,14 +421,14 @@ function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(see
 function renderResult(){
  const c=chosen();
  if(!c.length){$('simres').innerHTML='<p class="hint">선택지를 고르면 적중 확률·배당·반복 결과가 나옵니다.</p>';return}
- let p=1,o=1,p0=1;for(const {o:x} of c){p*=P(x);p0*=x.prob;o*=x.odds}
+ let p=1,o=1;for(const {o:x} of c){p*=x.prob;o*=x.odds}
  const stake=Math.max(1000,+$('stake').value||10000),n=Math.min(200,Math.max(1,+$('reps').value||20));
  const pay=stake*o,tx=tax(pay,o,stake),net=pay-tx,on=net/stake,ev=p*on;
  const R=rng(20261219),T=4000,res=[];let bust=0;
  for(let t=0;t<T;t++){let tot=0,hits=0;for(let i=0;i<n;i++){if(R()<p){tot+=net-stake;hits++}else tot-=stake}res.push(tot);if(!hits)bust++}
  res.sort((a,b)=>a-b);const q=f=>res[Math.min(T-1,Math.floor(f*T))],up=res.filter(x=>x>0).length/T;
  const kelly=ev>1?(p*on-1)/(on-1):0,side=c.some(({o:x})=>x.type!=='승무패');
- $('simres').innerHTML=`<div class="res"><div class="big"><div><b>${pct(p)}%</b><span>적중 확률${Math.abs(p-p0)>.005?` (우리 ${pct(p0)}%)`:''}</span></div><div><b>×${o.toFixed(2)}</b><span>${c.length}경기 배당</span></div><div><b class="${ev>=1?'':''}">${Math.round(ev*100)}%</b><span>기대 회수${tx?' (세후)':''}</span></div></div>
+ $('simres').innerHTML=`<div class="res"><div class="big"><div><b>${pct(p)}%</b><span>적중 확률</span></div><div><b>×${o.toFixed(2)}</b><span>${c.length}경기 배당</span></div><div><b class="${ev>=1?'':''}">${Math.round(ev*100)}%</b><span>기대 회수${tx?' (세후)':''}</span></div></div>
  <p>맞히면 ${won(pay)}원 환급${tx?` — 제세금 ${won(tx)}원을 떼고 <b>${won(net)}원</b>을 받습니다(${pay>2e6?'환급금 200만 원 초과':'배당 100배 초과·환급금 10만 원 초과'}).`:' (비과세: 10만 원 이하이거나, 배당 100배 이하·200만 원 이하).'}</p>
  <p>같은 조건으로 <b>${n}회</b>, 매번 <b>${won(stake)}원</b>(총 ${won(stake*n)}원)을 건다면 — 4,000번 모의 실험:</p>
  <p>이익으로 끝날 확률 <b>${pct(up)}%</b> · 중간값 <b>${res[T>>1]>=0?'+':''}${won(q(.5))}원</b> · 운 나쁜 10% ${won(q(.1))}원 이하 · 운 좋은 10% +${won(Math.max(0,q(.9)))}원 이상${p<.5?` · 한 번도 못 맞힐 확률 ${pct(bust/T)}%`:''}</p>
@@ -460,19 +447,17 @@ function renderHist(){
  <p class="hint">'모델 가치'는 배당을 섞지 않은 우리 모델이 시장보다 높게 본 결과에만 건 방법입니다(2022-23~, 매주 그 전 결과로만 학습). 크게 잃었습니다. 우리 모델이 시장과 다르게 볼 때는 대개 시장이 맞았습니다.</p>`;
 }
 document.addEventListener('click',e=>{
- const md=e.target.closest('[data-mode]');
- if(md){MODE=md.dataset.mode;try{localStorage.setItem('big6.mode',MODE)}catch(_){}renderSim();return}
  const b=e.target.closest('.opts button');if(!b||!b.dataset.k)return;
  const k=b.dataset.k;sel[k]=sel[k]===b.dataset.o?undefined:b.dataset.o;if(!sel[k])delete sel[k];saveSel();renderSim();
 });
 function fill(score){for(const m of simMatches()){const o=[...OPTS[key(m)]].sort((a,b)=>score(b)-score(a))[0];sel[key(m)]=optKey(o)}saveSel();renderSim()}
 // 기대 회수 100% 미만 경기를 섞으면 조합 기대 회수가 떨어지므로, 100% 이상인 경기만 넣는다 (없으면 가장 나은 한 경기)
-function fillEv(){const best=simMatches().map(m=>({m,o:[...OPTS[key(m)]].sort((a,b)=>b.evc-a.evc)[0]}));
+function fillEv(){const best=simMatches().map(m=>({m,o:[...OPTS[key(m)]].sort((a,b)=>b.ev-a.ev)[0]}));
  for(const {m} of best)delete sel[key(m)];
- const plus=best.filter(x=>x.o.evc>=1),use=plus.length?plus:best.sort((a,b)=>b.o.evc-a.o.evc).slice(0,1);
+ const plus=best.filter(x=>x.o.ev>=1),use=plus.length?plus:best.sort((a,b)=>b.o.ev-a.o.ev).slice(0,1);
  for(const {m,o} of use)sel[key(m)]=optKey(o);saveSel();renderSim()}
 $('fillev').addEventListener('click',fillEv);
-$('fillsafe').addEventListener('click',()=>fill(o=>o.pc));
+$('fillsafe').addEventListener('click',()=>fill(o=>o.prob));
 $('fillnone').addEventListener('click',()=>{for(const m of simMatches())delete sel[key(m)];saveSel();renderSim()});
 $('stake').addEventListener('input',()=>renderResult());
 $('reps').addEventListener('input',()=>renderResult());

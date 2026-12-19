@@ -38,6 +38,25 @@ python -m big6 predict --fixtures fixtures/이번회차.csv
 - **추천 스코어**: 추천 픽과 같은 결과 안에서 가장 가능성 높은 스코어.
   **상위 스코어**는 결과와 상관없이 확률 순.
 
+## 📱 모바일 앱
+
+휴대폰에서 **https://claude.ai/artifact/K48brNbwVkTsR3B3abjYS6** 를 열면 됩니다 (claude.ai 로그인 필요,
+홈 화면에 추가하면 앱처럼 쓸 수 있음). 화면은 네 가지입니다.
+
+- **예측**: 경기별 승·무·패 확률 막대, 추천 픽·복수 픽·추천 스코어, "근거 보기"에 모델별 확률과 부상·전문가 정보(출처 링크)
+- **내 마킹**: 예측 화면에서 누른 승·무·패를 모아 보고 복사 (이 기기 브라우저에만 저장)
+- **채점**: 지난 예측의 적중 여부와 누적 적중률, 과거 백테스트 성적
+- **전력**: 빅6 Elo 순위, 공격·수비 지표
+
+앱은 `app/index.html`(화면) 과 `app/data.json`(데이터) 두 파일입니다. 회차마다 데이터를 새로 만들어 올립니다.
+
+```bash
+python -m big6 update && python -m big6 context --fpl && python -m big6 predict
+python -m big6 export          # app/data.json 생성
+```
+그다음 클로드에게 "앱 갱신해줘" 라고 하면 `data.json` 만 다시 올립니다
+(앱 slug: `92346951-8f70-435b-a3a1-f6e652c9fcdb`).
+
 ## 명령
 
 | 명령 | 하는 일 |
@@ -49,6 +68,7 @@ python -m big6 predict --fixtures fixtures/이번회차.csv
 | `backtest [--seasons 2021 2025] [--all]` | 과거 시즌 워크포워드 백테스트 |
 | `tune [--dry-run]` | 가중치·시간 감쇠·무승부 기준을 학습 구간에서 고르고 검증 구간에서 확인, 나아질 때만 `config.json` 저장 |
 | `ratings` | 빅6 Elo·공격·수비 지표 |
+| `export [--days N \| --fixtures CSV]` | 모바일 앱 데이터 `app/data.json` 생성 |
 
 공통 옵션: `--offline`(캐시만 사용), `--today YYYY-MM-DD`(기준일 바꾸기).
 

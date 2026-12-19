@@ -7,6 +7,7 @@
   python -m big6 tune                       가중치·무승부 기준 조정 후 config.json 저장
   python -m big6 review                     저장한 예측과 실제 결과 비교
   python -m big6 ratings                    빅6 전력 지표
+  python -m big6 export                     모바일 앱 데이터(app/data.json) 만들기
 """
 from __future__ import annotations
 
@@ -247,24 +248,20 @@ def cmd_tune(args) -> None:
 
 
 # ---------------------------------------------------------------- review
-def cmd_review(args) -> None:
-    ms = _load(args)
+def grade_journal(ms: list[Match]) -> tuple[list[dict], dict]:
+    """예측 기록을 실제 결과와 맞춰 본다. 같은 경기를 여러 번 예측했으면 처음 기록만 채점.
+    돌려주는 것: (경기별 행, 합계)."""
     by_pair = {(m.season, m.home, m.away): m for m in ms if m.played}
-    files = sorted(JOURNAL_DIR.glob("*.csv"))
-    if not files:
-        print("저장된 예측이 없습니다. 먼저 predict 를 실행하세요.")
-        return
-    n = hit = hit2 = exact = 0
-    ll = ll_base = 0.0
-    n_ctx = hit_ctx = hit_ctx_base = 0
-    ll_ctx = ll_ctx_base = 0.0
+    rows: list[dict] = []
+    t = dict(n=0, hit=0, hit2=0, exact=0, ll=0.0, ll_base=0.0,
+             n_ctx=0, hit_ctx=0, hit_ctx_base=0, ll_ctx=0.0, ll_ctx_base=0.0)
     seen = set()
-    for f in files:
+    for f in sorted(JOURNAL_DIR.glob("*.csv")):
         with f.open(encoding="utf-8") as fh:
             for r in csv.DictReader(fh):
                 d = _d(r["date"])
                 key = (d, r["home"], r["away"])
-                if key in seen:  # 같은 경기를 여러 번 예측했으면 처음 기록만 채점
+                if key in seen:
                     continue
                 m = by_pair.get((d.year if d.month >= 7 else d.year - 1, r["home"], r["away"]))
                 if not m:
@@ -273,31 +270,108 @@ def cmd_review(args) -> None:
                 q = {"H": float(r["p_home"]), "D": float(r["p_draw"]), "A": float(r["p_away"])}
                 qb = {k: float(r.get(c) or q[k]) for k, c in (("H", "base_home"), ("D", "base_draw"),
                                                               ("A", "base_away"))}
-                n += 1
-                hit += r["pick"] == m.result
-                hit2 += m.result in (r["double"] or r["pick"])
-                exact += r["score"] == f"{m.hg}-{m.ag}"
-                ll += -math.log(max(q[m.result], 1e-12))
-                ll_base += -math.log(max(qb[m.result], 1e-12))
+                t["n"] += 1
+                t["hit"] += r["pick"] == m.result
+                t["hit2"] += m.result in (r["double"] or r["pick"])
+                t["exact"] += r["score"] == f"{m.hg}-{m.ag}"
+                t["ll"] += -math.log(max(q[m.result], 1e-12))
+                t["ll_base"] += -math.log(max(qb[m.result], 1e-12))
                 if int(r.get("n_context") or 0) > 0:
-                    n_ctx += 1
-                    hit_ctx += max(q, key=q.get) == m.result
-                    hit_ctx_base += max(qb, key=qb.get) == m.result
-                    ll_ctx += -math.log(max(q[m.result], 1e-12))
-                    ll_ctx_base += -math.log(max(qb[m.result], 1e-12))
-                mark = "O" if r["pick"] == m.result else "X"
-                print(f"{d} {label(r['home'])} {m.hg}-{m.ag} {label(r['away'])}  "
-                      f"픽 {LABEL[r['pick']]} {mark}  예상 {r['score']}")
+                    t["n_ctx"] += 1
+                    t["hit_ctx"] += max(q, key=q.get) == m.result
+                    t["hit_ctx_base"] += max(qb, key=qb.get) == m.result
+                    t["ll_ctx"] += -math.log(max(q[m.result], 1e-12))
+                    t["ll_ctx_base"] += -math.log(max(qb[m.result], 1e-12))
+                rows.append({"date": d.isoformat(), "home": r["home"], "away": r["away"],
+                             "hg": m.hg, "ag": m.ag, "result": m.result, "pick": r["pick"],
+                             "double": r["double"], "score": r["score"],
+                             "p": [q["H"], q["D"], q["A"]]})
+    return rows, t
+
+
+def cmd_review(args) -> None:
+    ms = _load(args)
+    if not list(JOURNAL_DIR.glob("*.csv")):
+        print("저장된 예측이 없습니다. 먼저 predict 를 실행하세요.")
+        return
+    rows, t = grade_journal(ms)
+    for r in rows:
+        mark = "O" if r["pick"] == r["result"] else "X"
+        print(f"{r['date']} {label(r['home'])} {r['hg']}-{r['ag']} {label(r['away'])}  "
+              f"픽 {LABEL[r['pick']]} {mark}  예상 {r['score']}")
+    n = t["n"]
     if not n:
         print("아직 결과가 나온 예측이 없습니다.")
         return
-    print(f"\n채점 {n}경기: 단일 적중 {hit}/{n} ({hit / n:.0%}), 복수 포함 {hit2}/{n}, "
-          f"정확 스코어 {exact}/{n}, 로그 손실 {ll / n:.3f}")
-    if n_ctx:
-        print(f"경기 외 정보를 반영한 {n_ctx}경기: 반영 전 적중 {hit_ctx_base}/{n_ctx}·로그 손실 "
-              f"{ll_ctx_base / n_ctx:.3f} → 반영 후 적중 {hit_ctx}/{n_ctx}·로그 손실 {ll_ctx / n_ctx:.3f}")
-        if n_ctx < 30:
+    print(f"\n채점 {n}경기: 단일 적중 {t['hit']}/{n} ({t['hit'] / n:.0%}), 복수 포함 {t['hit2']}/{n}, "
+          f"정확 스코어 {t['exact']}/{n}, 로그 손실 {t['ll'] / n:.3f}")
+    k = t["n_ctx"]
+    if k:
+        print(f"경기 외 정보를 반영한 {k}경기: 반영 전 적중 {t['hit_ctx_base']}/{k}·로그 손실 "
+              f"{t['ll_ctx_base'] / k:.3f} → 반영 후 적중 {t['hit_ctx']}/{k}·로그 손실 {t['ll_ctx'] / k:.3f}")
+        if k < 30:
             print("  (30경기 미만이라 우연의 영향이 큽니다. 가중치 조정은 더 쌓인 뒤에 하세요.)")
+
+
+# ---------------------------------------------------------------- export (모바일 앱 데이터)
+APP_DIR = DATA_DIR.parent / "app"
+
+
+def cmd_export(args) -> None:
+    """모바일 앱(app/index.html)이 읽는 app/data.json 을 만든다."""
+    import json as _json
+    from .teams import BIG6_KO
+    ms = _load(args)
+    today = _today(args)
+    if args.fixtures:
+        fx = [m for m in read_fixtures(Path(args.fixtures)) if is_big6(m.home) or is_big6(m.away)]
+    else:
+        fx = [m for m in big6_fixtures(ms, today, today + timedelta(days=args.days)) if not m.played]
+    pr = Predictor(ms, min([today] + [m.date for m in fx]))
+    ctxs = ctx.load_context()
+    matches = []
+    for m in sorted(fx, key=lambda m: m.date):
+        mc = ctx.find(ctxs, m.date, m.home, m.away)
+        p = pr.predict(m.date, m.home, m.away, m.odds, mc)
+        items = [{"type": it.type, "side": it.side, "impact": it.impact, "pick": it.pick,
+                  "area": it.area, "note": it.note, "source": it.source} for it in (mc.items if mc else [])]
+        matches.append({
+            "date": p.date.isoformat(), "home": p.home, "away": p.away,
+            "home_ko": BIG6_KO.get(p.home, ""), "away_ko": BIG6_KO.get(p.away, ""),
+            "p": [round(x, 4) for x in p.probs], "base": [round(x, 4) for x in (p.base or p.probs)],
+            "xg": [round(p.xg_home, 2), round(p.xg_away, 2)],
+            "pick": p.pick, "double": p.double or "", "confidence": p.confidence,
+            "score": list(p.score), "top": [[i, j, round(q, 4)] for i, j, q in p.top_scores],
+            "parts": {k: [round(x, 4) for x in v] for k, v in p.parts.items()},
+            "odds": list(m.odds) if m.odds else None, "items": items,
+        })
+    graded, t = grade_journal(ms)
+    ratings = []
+    for team in BIG6:
+        i = pr.dc.index(team)
+        ratings.append({"team": team, "ko": BIG6_KO[team], "elo": round(pr.elo.get(team)),
+                        "att": round(float(pr.dc.att[i]), 3) if i is not None else None,
+                        "def": round(float(pr.dc.dfn[i]), 3) if i is not None else None})
+    ratings.sort(key=lambda r: -r["elo"])
+    last = max((m.date for m in ms if m.played), default=None)
+    data = {
+        "generated": datetime.now().strftime("%Y-%m-%d %H:%M"),
+        "as_of": today.isoformat(),
+        "last_result": last.isoformat() if last else None,
+        "season": season_label(current_season(today)),
+        "matches": matches,
+        "graded": graded[::-1],
+        "totals": t,
+        "ratings": ratings,
+        "home_adv": round(float(pr.dc.home), 3),
+        # README 의 검증 성적 (tune 의 검증 구간). 바뀌면 여기와 README 를 함께 고친다.
+        "validation": {"label": "2024-25~2025-26 빅6 396경기", "acc": 0.556, "acc2": 0.662,
+                       "exact": 0.106, "market": 0.556, "home": 0.439, "model_only": 0.525},
+    }
+    APP_DIR.mkdir(exist_ok=True)
+    out = APP_DIR / "data.json"
+    out.write_text(_json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"{out.relative_to(DATA_DIR.parent)} 저장: 예측 {len(matches)}경기, 채점 {len(graded)}경기")
 
 
 # ---------------------------------------------------------------- context
@@ -401,6 +475,11 @@ def main(argv=None) -> None:
     p.add_argument("--days", type=int, default=7)
     p.set_defaults(fn=cmd_context)
     sub.add_parser("ratings", help="빅6 전력 지표").set_defaults(fn=cmd_ratings)
+
+    p = sub.add_parser("export", help="모바일 앱 데이터(app/data.json) 만들기")
+    p.add_argument("--fixtures", help="회차 경기 CSV")
+    p.add_argument("--days", type=int, default=9)
+    p.set_defaults(fn=cmd_export)
 
     args = ap.parse_args(argv)
     args.fn(args)

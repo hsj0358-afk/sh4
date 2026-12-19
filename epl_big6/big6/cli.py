@@ -477,14 +477,14 @@ def cmd_export(args) -> None:
 def cmd_simulate(args) -> None:
     ms = _load(args)
     rows = simulate.run(ms, with_model=not args.quick)
-    print(f"과거 빅6 경기 베팅 방법별 성적 (1단위 균등, 베트맨 수준 배당 = 시장 확률 × {simulate.BETMAN_1X2} 수수료)")
+    print(f"과거 빅6 경기 베팅 방법별 성적 (1단위 균등, 베트맨 수준 배당 = 시장 확률 확률 합 {simulate.BETMAN_1X2}, 환급률 약 {100 / simulate.BETMAN_1X2:.0f}%)")
     print(f"{'방법':<22} {'건수':>5} {'적중':>5} {'베트맨':>6} {'해외':>6} {'90% 구간':>13} {'이익시즌':>7}")
     for r in rows:
         print(f"{r['name']:<22} {r['n']:>5} {r['hit'] * 100:>4.0f}% {100 + r['roi'] * 100:>5.0f}% "
               f"{100 + r['roi_market'] * 100:>5.0f}% "
               f"{f"{100 + r['ci'][0] * 100:.0f}~{100 + r['ci'][1] * 100:.0f}%":>13} "
               f"{r['seasons_up']:>3}/{r['n_seasons']}")
-    print("회수율 100% = 본전. 베트맨 과거 배당이 없어 해외 평균 배당의 확률에 수수료를 씌운 추정입니다.")
+    print("회수율 100% = 본전. 베트맨 과거 배당이 없어 해외 평균 배당의 확률에 베트맨 배당 수준을 적용한 추정입니다.")
 
 
 # ---------------------------------------------------------------- context

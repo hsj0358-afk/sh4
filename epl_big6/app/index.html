@@ -309,17 +309,25 @@ function renderSim(){
   :'<div class="empty"><b>베트맨 배당이 들어간 경기가 없습니다</b>회차 파일(fixtures/회차.csv)에 배당을 넣고 다시 내보내 주세요.</div>';
  renderResult();renderHist();
 }
+// 제세금 (스포츠토토 안내): 환급금 10만 원 이하, 또는 배당 100배 이하이면서 200만 원 이하는 비과세.
+// 그 밖에는 (환급금 - 구매금액)의 22%, 3억 원 초과분은 33%를 떼고 지급.
+function tax(amt,odds,stake){
+ if(amt<=100000||(odds<=100&&amt<=2000000))return 0;
+ const inc=Math.max(0,amt-stake);return Math.min(inc,3e8)*0.22+Math.max(0,inc-3e8)*0.33;
+}
 function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function renderResult(){
  const c=chosen();
  if(!c.length){$('simres').innerHTML='<p class="hint">선택지를 고르면 적중 확률·배당·반복 결과가 나옵니다.</p>';return}
  let p=1,o=1;for(const {o:x} of c){p*=x.prob;o*=x.odds}
- const ev=p*o,stake=Math.max(1000,+$('stake').value||10000),n=Math.min(200,Math.max(1,+$('reps').value||20));
+ const stake=Math.max(1000,+$('stake').value||10000),n=Math.min(200,Math.max(1,+$('reps').value||20));
+ const pay=stake*o,tx=tax(pay,o,stake),net=pay-tx,on=net/stake,ev=p*on;
  const R=rng(20261219),T=4000,res=[];let bust=0;
- for(let t=0;t<T;t++){let tot=0,hits=0;for(let i=0;i<n;i++){if(R()<p){tot+=stake*(o-1);hits++}else tot-=stake}res.push(tot);if(!hits)bust++}
+ for(let t=0;t<T;t++){let tot=0,hits=0;for(let i=0;i<n;i++){if(R()<p){tot+=net-stake;hits++}else tot-=stake}res.push(tot);if(!hits)bust++}
  res.sort((a,b)=>a-b);const q=f=>res[Math.min(T-1,Math.floor(f*T))],up=res.filter(x=>x>0).length/T;
- const kelly=ev>1?(p*o-1)/(o-1):0,side=c.some(({o:x})=>x.type!=='승무패');
- $('simres').innerHTML=`<div class="res"><div class="big"><div><b>${pct(p)}%</b><span>적중 확률</span></div><div><b>×${o.toFixed(2)}</b><span>${c.length}경기 배당</span></div><div><b class="${ev>=1?'':''}">${Math.round(ev*100)}%</b><span>기대 회수</span></div></div>
+ const kelly=ev>1?(p*on-1)/(on-1):0,side=c.some(({o:x})=>x.type!=='승무패');
+ $('simres').innerHTML=`<div class="res"><div class="big"><div><b>${pct(p)}%</b><span>적중 확률</span></div><div><b>×${o.toFixed(2)}</b><span>${c.length}경기 배당</span></div><div><b class="${ev>=1?'':''}">${Math.round(ev*100)}%</b><span>기대 회수${tx?' (세후)':''}</span></div></div>
+ <p>맞히면 ${won(pay)}원 환급${tx?` — 제세금 ${won(tx)}원을 떼고 <b>${won(net)}원</b>을 받습니다(${pay>2e6?'환급금 200만 원 초과':'배당 100배 초과·환급금 10만 원 초과'}).`:' (비과세: 10만 원 이하이거나, 배당 100배 이하·200만 원 이하).'}</p>
  <p>같은 조건으로 <b>${n}회</b>, 매번 <b>${won(stake)}원</b>(총 ${won(stake*n)}원)을 건다면 — 4,000번 모의 실험:</p>
  <p>이익으로 끝날 확률 <b>${pct(up)}%</b> · 중간값 <b>${res[T>>1]>=0?'+':''}${won(q(.5))}원</b> · 운 나쁜 10% ${won(q(.1))}원 이하 · 운 좋은 10% +${won(Math.max(0,q(.9)))}원 이상${p<.5?` · 한 번도 못 맞힐 확률 ${pct(bust/T)}%`:''}</p>
  <p>평균으로는 ${ev>=1?'+':''}${won(stake*n*(ev-1))}원. ${ev<1?'기대 회수가 100% 미만이라 오래 할수록 손해가 쌓입니다. 켈리 기준으로는 걸지 않는 것이 최선입니다.':`켈리 기준 권장 비중은 자금의 ${(kelly*100).toFixed(1)}%이지만, 모델 오차가 있으니 그 1/4 이하를 권합니다.`}</p>
@@ -329,8 +337,8 @@ function renderResult(){
 function renderHist(){
  const S=D.simulation;if(!S||!S.rows.length){$('hist').innerHTML='';return}
  const best=S.rows[0],ups=S.rows.filter(r=>r.roi>0);
- $('hist').innerHTML=`<p class="hint">2020-21 시즌부터 빅6 경기에 1단위씩 걸었다면. 베트맨 과거 배당은 없어서, 해외 평균 배당의 확률에 베트맨 수수료(합계 ${S.betman_overround})를 씌워 계산했습니다. 회수율 100%가 본전입니다.</p>
- <p><b>${ups.length?`이익이 난 방법: ${ups.map(r=>esc(r.name)).join(', ')}`:'베트맨 수준 배당으로 이익이 난 방법은 하나도 없습니다.'}</b> 손해가 가장 적은 방법은 '${esc(best.name)}'(회수율 ${Math.round(100+best.roi*100)}%)입니다. 조합은 경기를 늘릴수록 수수료가 곱해져 손해가 커집니다.</p>
+ $('hist').innerHTML=`<p class="hint">2020-21 시즌부터 빅6 경기에 1단위씩 걸었다면. 베트맨 과거 배당은 없어서, 해외 평균 배당의 확률에 베트맨 배당 수준(확률 합 ${S.betman_overround}, 환급률 약 ${Math.round(100/S.betman_overround)}%)을 적용해 계산했습니다. 별도 수수료는 없고, 배당 자체가 해외보다 낮게 정해져 있는 몫입니다. 회수율 100%가 본전입니다.</p>
+ <p><b>${ups.length?`이익이 난 방법: ${ups.map(r=>esc(r.name)).join(', ')}`:'베트맨 수준 배당으로 이익이 난 방법은 하나도 없습니다.'}</b> 손해가 가장 적은 방법은 '${esc(best.name)}'(회수율 ${Math.round(100+best.roi*100)}%)입니다. 조합은 경기를 늘릴수록 낮은 환급률이 곱해져 손해가 커집니다.</p>
  <div class="scroll"><table class="t"><thead><tr><th>방법</th><th>건수</th><th>적중</th><th>베트맨 수준</th><th>해외 배당</th><th>이익 시즌</th></tr></thead><tbody>
  ${S.rows.map(r=>`<tr><td>${esc(r.name)}</td><td class="num">${r.n}</td><td class="num">${(r.hit*100).toFixed(0)}%</td><td class="num ${r.roi>0?'good':'bad'}">${Math.round(100+r.roi*100)}%</td><td class="num">${Math.round(100+r.roi_market*100)}%</td><td class="num">${r.seasons_up}/${r.n_seasons}</td></tr>`).join('')}
  </tbody></table></div>

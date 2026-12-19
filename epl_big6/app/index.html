@@ -186,6 +186,7 @@ function card(m){
   <span class="chip">기대득점 <b class="num">${m.xg[0].toFixed(1)} : ${m.xg[1].toFixed(1)}</b></span>
  </div>
  <div class="mark" role="group" aria-label="내 마킹">${['H','D','A'].map(r=>`<button type="button" data-k="${esc(k)}" data-r="${r}" aria-pressed="${mine.includes(r)}">${KO[r]}</button>`).join('')}</div>
+ ${payBox(m)}
  <details><summary>근거 보기 · 가능성 높은 스코어 ${m.top.map(t=>`${t[0]}-${t[1]}`).join(', ')}</summary>
   <div class="rows">${parts}${moved?`<div class="row"><span>정보 반영 전</span>${bar(m.base,'mini')}</div>`:''}</div>
   <div class="legend"><span>상위 스코어 ${m.top.map(t=>`${t[0]}-${t[1]} ${pct(t[2])}%`).join(' · ')}</span></div>
@@ -194,9 +195,26 @@ function card(m){
 </article>`;
 }
 
+function payBox(m){
+ if(!m.payout&&!m.markets) return '';
+ const ev=m.payout?`<div class="scroll"><table class="t"><thead><tr><th>${m.no?'베트맨 '+esc(m.no):'베트맨'}</th><th>승</th><th>무</th><th>패</th></tr></thead><tbody>
+  <tr><td>베트맨 배당</td>${m.payout.map(o=>`<td class="num">${o.toFixed(2)}</td>`).join('')}</tr>
+  <tr><td>공정 배당</td>${m.p.map(q=>`<td class="num">${(1/q).toFixed(2)}</td>`).join('')}</tr>
+  <tr><td>기대 회수</td>${m.p.map((q,i)=>`<td class="num">${Math.round(q*m.payout[i]*100)}%</td>`).join('')}</tr></tbody></table></div>
+  <p class="hint">기대 회수 = 우리 확률 × 베트맨 배당. 100% 미만이면 길게 보면 손해입니다.</p>`:'';
+ const mk=m.markets;
+ const fo=q=>q>0.005?(1/q).toFixed(2):'–';
+ const ex=mk?`<details><summary>부가 유형 확률 (핸디캡 · 언더오버 · SUM)</summary><div class="scroll"><table class="t"><thead><tr><th>유형 (승/무/패 · 언더/오버 · 홀/짝)</th><th>확률</th><th>공정 배당</th></tr></thead><tbody>
+  ${Object.entries(mk.handicap).map(([h,v])=>`<tr><td>핸디캡 ${esc(h)}</td><td class="num">${v.map(pct).join(' / ')}%</td><td class="num">${v.map(fo).join(' / ')}</td></tr>`).join('')}
+  ${Object.entries(mk.total).map(([t,v])=>`<tr><td>언더/오버 ${esc(t)}</td><td class="num">${v.map(pct).join(' / ')}%</td><td class="num">${v.map(fo).join(' / ')}</td></tr>`).join('')}
+  <tr><td>SUM 홀/짝</td><td class="num">${mk.sum.map(pct).join(' / ')}%</td><td class="num">${mk.sum.map(fo).join(' / ')}</td></tr></tbody></table></div>
+  <p class="hint">핸디캡은 홈팀 득점에 더한 값(승/무/패), 언더오버는 언더/오버 순서입니다. 베트맨 배당이 공정 배당보다 높아야 이득입니다.</p></details>`:'';
+ return ev+ex;
+}
+
 function comboBox(r){
- const opts=r.options.map(o=>`<div class="opt"><span class="k">${o.k}경기</span><span class="legs">${o.legs.map(l=>`${esc(nk(l.home))}-${esc(nk(l.away))} <b>${KO[l.pick]}</b>`).join(' · ')}<br>적중 확률 ${pct(o.prob)}%${o.fair_odds?' · 일부는 배당 대신 공정 배당':''}</span><span class="num">×${o.odds.toFixed(2)}</span></div>`).join('');
- return `<div class="combo"><h3>${esc(dlabel(r.round))} 주 · 단일 픽 조합</h3><p>빅6 ${r.n_matches}경기 중 확신 등급 ${r.n_sure}경기${r.options.length?'':' — 2경기 미만이라 조합을 권하지 않습니다'}</p>${opts}<p>배당은 해외 평균 배당 기준입니다. 베트맨 배당은 다를 수 있습니다.</p></div>`;
+ const opts=r.options.map(o=>`<div class="opt"><span class="k">${o.k}경기</span><span class="legs">${o.legs.map(l=>`${esc(nk(l.home))}-${esc(nk(l.away))} <b>${KO[l.pick]}</b>`).join(' · ')}<br>적중 확률 ${pct(o.prob)}% · 기대 회수 ${Math.round(o.prob*o.odds*100)}%${o.fair_odds?' · 일부는 배당 대신 공정 배당':''}</span><span class="num">×${o.odds.toFixed(2)}</span></div>`).join('');
+ return `<div class="combo"><h3>${esc(dlabel(r.round))} 주 · 단일 픽 조합</h3><p>빅6 ${r.n_matches}경기 중 확신 등급 ${r.n_sure}경기${r.options.length?'':' — 2경기 미만이라 조합을 권하지 않습니다'}</p>${opts}<p>${(D.matches||[]).some(m=>m.round===r.round&&m.payout)?'배당은 입력한 베트맨 배당 기준입니다.':'배당은 해외 평균 배당 기준입니다. 베트맨 배당은 보통 더 낮습니다.'}</p></div>`;
 }
 function renderPredict(){
  if(!D.matches.length){$('list').innerHTML='<div class="empty"><b>예정된 빅6 경기가 없습니다</b>다음 라운드 일정이 나오면 다시 내보내 주세요.</div>';return}

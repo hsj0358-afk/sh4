@@ -68,6 +68,7 @@ class Prediction:
     parts: dict = field(default_factory=dict)  # 모델별 확률 (분석용)
     base: tuple[float, float, float] | None = None  # 경기 외 정보 반영 전 확률
     notes: list[str] = field(default_factory=list)  # 반영한 정보 요약
+    matrix: object = field(default=None, repr=False)  # 최종 확률에 맞춘 스코어 행렬 (부가 유형 계산용)
 
     @property
     def probs(self) -> tuple[float, float, float]:
@@ -148,7 +149,7 @@ class Predictor:
         xh, xa = dc.expected_goals(Mf)
         best = dc.top_scores(Mf, 1, result=pick)[0]
         return Prediction(d, home, away, ph, pd, pa, xh, xa, pick, double, conf,
-                          (best[0], best[1]), dc.top_scores(Mf, 3), parts, base, notes)
+                          (best[0], best[1]), dc.top_scores(Mf, 3), parts, base, notes, Mf)
 
 
 def big6_fixtures(matches: list[Match], start: date, end: date) -> list[Match]:

@@ -61,18 +61,38 @@ def cmd_update(args) -> None:
 
 # ---------------------------------------------------------------- predict
 def read_fixtures(path: Path) -> list[Match]:
+    """회차 CSV. 배당 열(odds_h/d/a)은 실제로 받는 배당(베트맨 등)으로만 쓴다: extra['payout'].
+    확률 계산용 시장 배당은 _with_market 이 해외 평균 배당에서 채운다."""
     out = []
     with path.open(encoding="utf-8-sig") as f:
         for r in csv.DictReader(line for line in f if not line.lstrip().startswith("#")):
             if not r.get("home"):
                 continue
-            odds = None
+            extra = {}
             try:
-                odds = (float(r["odds_h"]), float(r["odds_d"]), float(r["odds_a"]))
+                extra["payout"] = (float(r["odds_h"]), float(r["odds_d"]), float(r["odds_a"]))
             except (KeyError, TypeError, ValueError):
                 pass
+            if r.get("no"):
+                extra["no"] = r["no"].strip()
             out.append(Match(_d(r["date"].strip()), normalize(r["home"]), normalize(r["away"]),
-                             odds=odds, source="fixtures"))
+                             source="fixtures", extra=extra))
+    return out
+
+
+def _with_market(fx: list[Match], ms: list[Match], days: int = 2) -> list[Match]:
+    """회차 경기에 같은 대진(±days 일)의 시장 평균 배당과 영국 날짜를 붙인다.
+    베트맨 날짜는 한국 시각이라 하루 늦을 수 있다."""
+    out = []
+    for m in fx:
+        cand = [x for x in ms if x.home == m.home and x.away == m.away and not x.played
+                and abs((x.date - m.date).days) <= days]
+        if cand:
+            x = min(cand, key=lambda x: abs((x.date - m.date).days))
+            out.append(Match(x.date, m.home, m.away, odds=x.odds, source="fixtures",
+                             extra={**x.extra, **m.extra}))
+        else:
+            out.append(m)
     return out
 
 
@@ -100,8 +120,8 @@ def print_predictions(preds) -> None:
 
 
 def _odds_lookup(fx: list[Match]):
-    """예측 -> 픽 결과의 배당. 회차 CSV 에 넣은 배당(베트맨 등)이 있으면 그것, 없으면 시장 평균 배당."""
-    table = {(m.date, m.home, m.away): m.odds for m in fx if m.odds}
+    """픽 결과의 배당: 회차 CSV 의 실제 배당(베트맨)이 있으면 그것, 없으면 시장 평균 배당."""
+    table = {(m.date, m.home, m.away): (m.extra.get("payout") or m.odds) for m in fx}
 
     def odds_of(p):
         o = table.get((p.date, p.home, p.away))
@@ -117,7 +137,8 @@ def print_combos(rounds: list[dict]) -> None:
         for o in r["options"]:
             legs = " + ".join(f"{label(l['home'])}-{label(l['away'])} {LABEL[l['pick']]}" for l in o["legs"])
             fair = " (일부 공정 배당)" if o["fair_odds"] else ""
-            print(f"  {o['k']}경기: 적중 확률 {o['prob'] * 100:.0f}% · 조합 배당 {o['odds']:.2f}{fair}  {legs}")
+            print(f"  {o['k']}경기: 적중 확률 {o['prob'] * 100:.0f}% · 조합 배당 {o['odds']:.2f}{fair} "
+                  f"· 기대 회수 {o['prob'] * o['odds'] * 100:.0f}%  {legs}")
 
 
 JOURNAL_FIELDS = ["made_on", "date", "home", "away", "p_home", "p_draw", "p_away",
@@ -158,7 +179,8 @@ def cmd_predict(args) -> None:
     ms = _load(args)
     today = _today(args)
     if args.fixtures:
-        fx = [m for m in read_fixtures(Path(args.fixtures)) if args.all or is_big6(m.home) or is_big6(m.away)]
+        fx = _with_market([m for m in read_fixtures(Path(args.fixtures))
+                           if args.all or is_big6(m.home) or is_big6(m.away)], ms)
     else:
         start = _d(args.start) if args.start else today
         end = _d(args.end) if args.end else start + timedelta(days=args.days)
@@ -359,10 +381,11 @@ def cmd_export(args) -> None:
     from .teams import BIG6_KO
     ms = _load(args)
     today = _today(args)
-    if args.fixtures:
-        fx = [m for m in read_fixtures(Path(args.fixtures)) if is_big6(m.home) or is_big6(m.away)]
-    else:
-        fx = [m for m in big6_fixtures(ms, today, today + timedelta(days=args.days)) if not m.played]
+    fx = [m for m in big6_fixtures(ms, today, today + timedelta(days=args.days)) if not m.played]
+    if args.fixtures:  # 회차 파일의 베트맨 배당을 붙이고, 일정에 없던 경기는 더한다
+        given = _with_market([m for m in read_fixtures(Path(args.fixtures)) if is_big6(m.home) or is_big6(m.away)], ms)
+        keys = {(m.date, m.home, m.away) for m in given}
+        fx = given + [m for m in fx if (m.date, m.home, m.away) not in keys]
     pr = Predictor(ms, min([today] + [m.date for m in fx]))
     ctxs = ctx.load_context()
     matches = []
@@ -382,7 +405,11 @@ def cmd_export(args) -> None:
             "advice": strategy.ADVICE[p.confidence], "round": strategy.round_start(p.date).isoformat(),
             "score": list(p.score), "top": [[i, j, round(q, 4)] for i, j, q in p.top_scores],
             "parts": {k: [round(x, 4) for x in v] for k, v in p.parts.items()},
-            "odds": list(m.odds) if m.odds else None, "items": items,
+            "odds": list(m.odds) if m.odds else None,
+            "payout": list(m.extra["payout"]) if m.extra.get("payout") else None,
+            "no": m.extra.get("no", ""),
+            "markets": strategy.markets(p.matrix) if p.matrix is not None else None,
+            "items": items,
         })
     graded, t = grade_journal(ms)
     ratings = []
@@ -421,7 +448,7 @@ def cmd_context(args) -> None:
     ms = _load(args)
     today = _today(args)
     if args.fixtures:
-        fx = [m for m in read_fixtures(Path(args.fixtures)) if is_big6(m.home) or is_big6(m.away)]
+        fx = _with_market([m for m in read_fixtures(Path(args.fixtures)) if is_big6(m.home) or is_big6(m.away)], ms)
     else:
         fx = [m for m in big6_fixtures(ms, today, today + timedelta(days=args.days)) if not m.played]
     rows = [(m.date, m.home, m.away) for m in fx]

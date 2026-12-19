@@ -248,3 +248,32 @@ class Context(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_markets_sum_to_one_and_handicap_logic():
+    import numpy as np
+    from big6.strategy import markets
+    M = np.zeros((6, 6))
+    M[2, 0] = 0.5   # 2-0
+    M[1, 0] = 0.3   # 1-0
+    M[1, 1] = 0.2   # 1-1
+    mk = markets(M)
+    assert mk["handicap"]["-1.0"] == [0.5, 0.3, 0.2]
+    assert mk["handicap"]["-3.5"][0] == 0.0
+    assert mk["total"]["2.5"] == [1.0, 0.0]
+    assert abs(sum(mk["sum"]) - 1) < 1e-9 and mk["sum"][0] == 0.3
+
+
+def test_fixture_odds_are_payout_only(tmp_path):
+    import datetime as dt
+    from big6.cli import read_fixtures, _with_market
+    from big6.data import Match
+    f = tmp_path / "r.csv"
+    f.write_text("no,date,home,away,odds_h,odds_d,odds_a\n9704,2026-12-20,리버풀,토트넘,1.72,3.65,3.40\n",
+                 encoding="utf-8")
+    fx = read_fixtures(f)
+    assert fx[0].odds is None and fx[0].extra["payout"] == (1.72, 3.65, 3.40)
+    ms = [Match(dt.date(2026, 12, 19), "Liverpool", "Tottenham", None, None, odds=(1.84, 3.79, 3.9))]
+    m = _with_market(fx, ms)[0]
+    assert m.date == dt.date(2026, 12, 19) and m.odds == (1.84, 3.79, 3.9)
+    assert m.extra["payout"] == (1.72, 3.65, 3.40) and m.extra["no"] == "9704"

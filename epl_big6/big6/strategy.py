@@ -132,3 +132,26 @@ def combos(preds, odds_of=None) -> list[dict]:
                                       "pick": p.pick} for p in sel]})
         out.append({"round": start.isoformat(), "n_matches": len(ps), "n_sure": len(sure), "options": options})
     return out
+
+
+# ---------------------------------------------------------------- 부가 유형 (핸디캡·언더오버·SUM)
+def markets(M, handicaps=(-1.0, -2.0), half_handicaps=(-3.5,), totals=(2.5, 3.5)) -> dict:
+    """스코어 행렬로 베트맨 부가 유형의 확률을 낸다.
+
+    가정: 핸디캡은 홈팀 득점에 더한다. 정수 핸디캡은 (홈+h) 와 원정이 같으면 무.
+    SUM 은 두 팀 득점 합의 홀/짝.
+    """
+    n = len(M)
+    cells = [(i, j, float(M[i][j])) for i in range(n) for j in range(n)]
+    tot = sum(q for _, _, q in cells) or 1.0
+    out: dict = {"handicap": {}, "total": {}, "sum": {}}
+    for h in list(handicaps) + list(half_handicaps):
+        w = sum(q for i, j, q in cells if i + h > j) / tot
+        d = sum(q for i, j, q in cells if i + h == j) / tot
+        out["handicap"][f"{h:+.1f}"] = [round(w, 4), round(d, 4), round(1 - w - d, 4)]
+    for t in totals:
+        u = sum(q for i, j, q in cells if i + j < t) / tot
+        out["total"][f"{t}"] = [round(u, 4), round(1 - u, 4)]
+    odd = sum(q for i, j, q in cells if (i + j) % 2) / tot
+    out["sum"] = [round(odd, 4), round(1 - odd, 4)]
+    return out

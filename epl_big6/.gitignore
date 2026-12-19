@@ -1,0 +1,5 @@
+# 내려받은 데이터 캐시 (언제든 다시 받을 수 있음)
+data/cache/
+# 예측 기록은 개인 기록이므로 기본은 제외. 남기고 싶으면 이 줄을 지우세요.
+data/predictions/
+config.local.json

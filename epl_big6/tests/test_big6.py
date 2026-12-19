@@ -131,16 +131,40 @@ class Models(unittest.TestCase):
         self.assertGreater(pred.score[0], pred.score[1])  # 픽과 스코어가 일치
 
     def test_choose(self):
-        cfg = Config(draw_min=0.30, draw_gap=0.06, double_below=0.5)
-        self.assertEqual(choose(0.6, 0.25, 0.15, cfg)[0], "H")
+        cfg = Config(draw_min=0.30, draw_gap=0.06, double_below=0.6)
+        self.assertEqual(choose(0.62, 0.23, 0.15, cfg), ("H", None, "확신"))
         self.assertEqual(choose(0.34, 0.32, 0.34, cfg)[0], "D")   # 팽팽하고 무 확률 높음
-        pick, double, conf = choose(0.42, 0.30, 0.28, cfg)
-        self.assertEqual((pick, double, conf), ("H", "HD", "하"))
+        self.assertEqual(choose(0.55, 0.25, 0.20, cfg), ("H", "HD", "보통"))
+        self.assertEqual(choose(0.42, 0.30, 0.28, cfg), ("H", "HD", "접전"))
 
     def test_market(self):
         p = market_probs((2.0, 3.5, 4.0))
         self.assertAlmostEqual(sum(p), 1.0)
         self.assertIsNone(market_probs(None))
+
+
+class Strategy(unittest.TestCase):
+    def test_round_tue_to_mon(self):
+        from big6.strategy import round_start, tier
+        sat, sun, mon, tue = date(2026, 12, 19), date(2026, 12, 20), date(2026, 12, 21), date(2026, 12, 22)
+        self.assertEqual(round_start(sat), round_start(mon))   # 월요일 경기는 주말 라운드
+        self.assertEqual(round_start(sun), date(2026, 12, 15))
+        self.assertNotEqual(round_start(mon), round_start(tue))
+        self.assertEqual([tier(x) for x in (0.6, 0.59, 0.5, 0.49)], ["확신", "보통", "보통", "접전"])
+
+    def test_combos(self):
+        from big6.strategy import combos
+        from big6.predictor import Prediction
+        mk = lambda d, h, ph: Prediction(d, h, "X", ph, (1 - ph) / 2, (1 - ph) / 2, 1, 1, "H", None,
+                                         "확신", (1, 0))
+        ps = [mk(date(2026, 12, 19), "A", 0.7), mk(date(2026, 12, 20), "B", 0.65), mk(date(2026, 12, 21), "C", 0.5)]
+        r = combos(ps, lambda p: {"A": 1.4, "B": 1.5}.get(p.home))
+        self.assertEqual(len(r), 1)
+        self.assertEqual((r[0]["n_sure"], len(r[0]["options"])), (2, 1))
+        o = r[0]["options"][0]
+        self.assertAlmostEqual(o["prob"], 0.455, places=3)
+        self.assertAlmostEqual(o["odds"], 2.1)
+        self.assertFalse(o["fair_odds"])
 
 
 class Context(unittest.TestCase):

@@ -1,0 +1,134 @@
+"""등급(확신·보통·접전)과 단일 픽 조합.
+
+등급은 최종 확률 중 가장 높은 값으로 정한다 (배당 반영 비율이 1.0 이면 곧 시장 1순위 확률).
+  확신  ≥ 60%  → 단일 픽
+  보통  50~60% → 복수 픽(상위 두 결과)
+  접전  < 50%  → 복수 픽, 조합에는 넣지 않는다
+
+과거 성적은 football-data 의 경기 전 평균 배당으로 잰다(모델을 다시 돌리지 않으므로 빠르다).
+라운드는 화요일~다음 월요일로 묶는다 (주말 라운드의 월요일 경기를 같은 라운드로).
+"""
+from __future__ import annotations
+
+import statistics as st
+from datetime import date, timedelta
+
+from .data import Match
+from .teams import is_big6
+
+TIERS = (("확신", 0.60), ("보통", 0.50), ("접전", 0.0))
+ADVICE = {"확신": "단일", "보통": "복수", "접전": "복수"}
+COMBO_SIZES = (2, 3, 4)
+COMBO_MIN_P = 0.60
+
+
+def tier(p_top: float) -> str:
+    for name, lo in TIERS:
+        if p_top >= lo:
+            return name
+    return TIERS[-1][0]
+
+
+def round_start(d: date) -> date:
+    """그 날짜가 속한 라운드의 화요일."""
+    return d - timedelta(days=(d.weekday() - 1) % 7)
+
+
+def _fav(m: Match) -> tuple[str, float, float]:
+    inv = [1 / o for o in m.odds]
+    s = sum(inv)
+    p = [x / s for x in inv]
+    i = max(range(3), key=lambda k: p[k])
+    return "HDA"[i], p[i], m.odds[i]
+
+
+def _history(matches: list[Match], first_season: int) -> list[Match]:
+    return [m for m in matches if m.played and m.odds and m.season >= first_season
+            and (is_big6(m.home) or is_big6(m.away))]
+
+
+def tier_history(matches: list[Match], first_season: int = 2016) -> dict:
+    """등급별 (경기 수, 시장 1순위 적중률, 상위 두 결과 적중률)."""
+    out = {name: {"n": 0, "hit": 0, "hit2": 0} for name, _ in TIERS}
+    for m in _history(matches, first_season):
+        inv = [1 / o for o in m.odds]
+        s = sum(inv)
+        p = [x / s for x in inv]
+        order = sorted(range(3), key=lambda k: -p[k])
+        t = out[tier(p[order[0]])]
+        t["n"] += 1
+        t["hit"] += "HDA"[order[0]] == m.result
+        t["hit2"] += m.result in ("HDA"[order[0]], "HDA"[order[1]])
+    for t in out.values():
+        n = max(t["n"], 1)
+        t["rate"] = round(t["hit"] / n, 3)
+        t["rate2"] = round(t["hit2"] / n, 3)
+    return out
+
+
+def combo_history(matches: list[Match], first_season: int = 2020) -> list[dict]:
+    """매 라운드 빅6 경기 중 시장 1순위 확률이 높은 k경기를 단일 픽으로 묶었을 때."""
+    rounds: dict[date, list[Match]] = {}
+    for m in _history(matches, first_season):
+        rounds.setdefault(round_start(m.date), []).append(m)
+    rows = []
+    for k in COMBO_SIZES + ("60%↑",):
+        res = []
+        for v in rounds.values():
+            s = sorted(v, key=lambda m: -_fav(m)[1])
+            if k == "60%↑":
+                s = [m for m in s if _fav(m)[1] >= COMBO_MIN_P][:max(COMBO_SIZES)]
+                if len(s) < 2:
+                    continue
+            else:
+                if len(v) < k:
+                    continue
+                s = s[:k]
+            odds, hit = 1.0, True
+            for m in s:
+                r, _, o = _fav(m)
+                odds *= o
+                hit &= r == m.result
+            res.append((odds, hit))
+        if not res:
+            continue
+        n = len(res)
+        od = sorted(o for o, _ in res)
+        rows.append({"k": k, "rounds": n, "odds_median": round(st.median(od), 2),
+                     "odds_q1": round(od[n // 4], 2), "odds_q3": round(od[(3 * n) // 4], 2),
+                     "hit_rate": round(sum(h for _, h in res) / n, 3),
+                     "return": round(sum(o for o, h in res if h) / n, 3)})
+    return rows
+
+
+def combos(preds, odds_of=None) -> list[dict]:
+    """다가오는 라운드별로 단일 픽 조합을 만든다.
+
+    preds: Prediction 목록. odds_of(pred) -> 픽 결과의 배당(없으면 None).
+    배당이 없으면 공정 배당(1/확률)을 쓰고 표시한다.
+    """
+    rounds: dict[date, list] = {}
+    for p in preds:
+        rounds.setdefault(round_start(p.date), []).append(p)
+    out = []
+    for start in sorted(rounds):
+        ps = sorted(rounds[start], key=lambda p: -max(p.probs))
+        sure = [p for p in ps if max(p.probs) >= COMBO_MIN_P]
+        options = []
+        for k in COMBO_SIZES:
+            if len(sure) < k:
+                break
+            sel = sure[:k]
+            prob, odds, fair = 1.0, 1.0, False
+            for p in sel:
+                q = {"H": p.p_home, "D": p.p_draw, "A": p.p_away}[p.pick]
+                prob *= q
+                o = odds_of(p) if odds_of else None
+                if not o:
+                    o, fair = 1 / q, True
+                odds *= o
+            options.append({"k": k, "prob": round(prob, 4), "odds": round(odds, 2), "fair_odds": fair,
+                            "legs": [{"date": p.date.isoformat(), "home": p.home, "away": p.away,
+                                      "pick": p.pick} for p in sel]})
+        out.append({"round": start.isoformat(), "n_matches": len(ps), "n_sure": len(sure), "options": options})
+    return out

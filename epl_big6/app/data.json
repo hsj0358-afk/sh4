@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-19 06:30",
+ "generated": "2026-12-19 06:55",
  "as_of": "2026-12-19",
  "last_result": "2026-12-14",
  "season": "2026-27",
@@ -25,8 +25,10 @@
     1.05
    ],
    "pick": "H",
-   "double": "",
-   "confidence": "중",
+   "double": "HA",
+   "confidence": "보통",
+   "advice": "복수",
+   "round": "2026-12-15",
    "score": [
     2,
     0
@@ -149,7 +151,9 @@
    ],
    "pick": "H",
    "double": "",
-   "confidence": "상",
+   "confidence": "확신",
+   "advice": "단일",
+   "round": "2026-12-15",
    "score": [
     1,
     0
@@ -236,7 +240,9 @@
    ],
    "pick": "H",
    "double": "",
-   "confidence": "상",
+   "confidence": "확신",
+   "advice": "단일",
+   "round": "2026-12-15",
    "score": [
     2,
     0
@@ -359,7 +365,9 @@
    ],
    "pick": "H",
    "double": "HA",
-   "confidence": "중",
+   "confidence": "접전",
+   "advice": "복수",
+   "round": "2026-12-15",
    "score": [
     2,
     1
@@ -446,7 +454,9 @@
    ],
    "pick": "D",
    "double": "HD",
-   "confidence": "하",
+   "confidence": "접전",
+   "advice": "복수",
+   "round": "2026-12-22",
    "score": [
     1,
     1
@@ -505,7 +515,9 @@
    ],
    "pick": "A",
    "double": "HA",
-   "confidence": "하",
+   "confidence": "접전",
+   "advice": "복수",
+   "round": "2026-12-22",
    "score": [
     1,
     2
@@ -564,7 +576,9 @@
    ],
    "pick": "D",
    "double": "DA",
-   "confidence": "하",
+   "confidence": "접전",
+   "advice": "복수",
+   "round": "2026-12-22",
    "score": [
     1,
     1
@@ -622,8 +636,10 @@
     2.43
    ],
    "pick": "A",
-   "double": "",
-   "confidence": "중",
+   "double": "DA",
+   "confidence": "보통",
+   "advice": "복수",
+   "round": "2026-12-22",
    "score": [
     1,
     2
@@ -682,7 +698,9 @@
    ],
    "pick": "A",
    "double": "",
-   "confidence": "상",
+   "confidence": "확신",
+   "advice": "단일",
+   "round": "2026-12-22",
    "score": [
     0,
     2
@@ -751,7 +769,9 @@
    ],
    "pick": "H",
    "double": "HA",
-   "confidence": "하",
+   "confidence": "접전",
+   "advice": "복수",
+   "round": "2026-12-22",
    "score": [
     2,
     1
@@ -811,7 +831,8 @@
   "hit_ctx": 0,
   "hit_ctx_base": 0,
   "ll_ctx": 0.0,
-  "ll_ctx_base": 0.0
+  "ll_ctx_base": 0.0,
+  "tiers": {}
  },
  "ratings": [
   {
@@ -858,6 +879,102 @@
   }
  ],
  "home_adv": 0.194,
+ "combos": [
+  {
+   "round": "2026-12-15",
+   "n_matches": 4,
+   "n_sure": 2,
+   "options": [
+    {
+     "k": 2,
+     "prob": 0.5431,
+     "odds": 1.69,
+     "fair_odds": false,
+     "legs": [
+      {
+       "date": "2026-12-19",
+       "home": "Man City",
+       "away": "Hull",
+       "pick": "H"
+      },
+      {
+       "date": "2026-12-20",
+       "home": "Arsenal",
+       "away": "Man United",
+       "pick": "H"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "round": "2026-12-22",
+   "n_matches": 6,
+   "n_sure": 1,
+   "options": []
+  }
+ ],
+ "tier_history": {
+  "확신": {
+   "n": 1068,
+   "hit": 806,
+   "hit2": 968,
+   "rate": 0.755,
+   "rate2": 0.906
+  },
+  "보통": {
+   "n": 471,
+   "hit": 263,
+   "hit2": 373,
+   "rate": 0.558,
+   "rate2": 0.792
+  },
+  "접전": {
+   "n": 491,
+   "hit": 204,
+   "hit2": 359,
+   "rate": 0.415,
+   "rate2": 0.731
+  }
+ },
+ "combo_history": [
+  {
+   "k": 2,
+   "rounds": 222,
+   "odds_median": 1.78,
+   "odds_q1": 1.59,
+   "odds_q3": 2.03,
+   "hit_rate": 0.55,
+   "return": 0.971
+  },
+  {
+   "k": 3,
+   "rounds": 218,
+   "odds_median": 2.77,
+   "odds_q1": 2.33,
+   "odds_q3": 3.54,
+   "hit_rate": 0.339,
+   "return": 0.942
+  },
+  {
+   "k": 4,
+   "rounds": 209,
+   "odds_median": 4.93,
+   "odds_q1": 3.86,
+   "odds_q3": 6.78,
+   "hit_rate": 0.167,
+   "return": 0.735
+  },
+  {
+   "k": "60%↑",
+   "rounds": 180,
+   "odds_median": 2.25,
+   "odds_q1": 1.9,
+   "odds_q3": 2.86,
+   "hit_rate": 0.444,
+   "return": 1.012
+  }
+ ],
  "validation": {
   "label": "2024-25~2025-26 빅6 396경기",
   "acc": 0.556,

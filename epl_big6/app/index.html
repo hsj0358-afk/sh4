@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>빅6 승무패</title>
-<meta name="claude:search" content="프리미어리그 빅6 경기의 승무패 확률과 추천 스코어를 보여 주는 모바일 앱. 경기별 확률 막대, 추천 픽, 부상·전문가 정보를 보고 내 마킹을 저장하며, 지난 예측의 채점과 팀 전력을 확인한다. 축구장 녹색 바탕에 전광판 숫자를 쓴 축구토토 예측 앱.">
+<meta name="claude:search" content="프리미어리그 빅6 경기의 승무패 확률과 추천 스코어를 보여 주는 모바일 앱. 경기별 확률 막대, 확신·보통·접전 등급과 권장 마킹, 단일 픽 조합 배당, 부상·전문가 정보를 보고 내 마킹을 저장하며, 지난 예측의 채점과 팀 전력을 확인한다. 축구장 녹색 바탕에 전광판 숫자를 쓴 축구토토 예측 앱.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
@@ -50,6 +50,19 @@ section[hidden]{display:none}
 .bar .h{background:var(--win)}.bar .d{background:var(--draw)}.bar .a{background:var(--lose)}
 .legend{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
 .verdict{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.tier{border-radius:999px;padding:4px 12px;font-weight:900;font-size:14px}
+.t-확신{background:var(--acc);color:var(--accink)}.t-보통{border:2px solid var(--win);color:var(--win)}.t-접전{border:2px solid var(--line);color:var(--mute)}
+.combo{background:var(--pitch);color:var(--chalk);border-radius:18px;padding:16px;margin-bottom:12px}
+.combo h3{margin:0 0 4px;font:900 18px/1.3 "Noto Sans KR",sans-serif}
+.combo .opt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid rgba(255,255,255,.18)}
+.combo .opt .num{font-size:30px;line-height:1}
+.combo .legs{font-size:14px;color:#d6e8dc}
+.combo .k{background:var(--acc);color:var(--accink);border-radius:10px;padding:4px 8px;font-weight:900}
+.combo p{margin:6px 0 0;font-size:13px;color:#d6e8dc}
+table.t{width:100%;border-collapse:collapse;font-size:15px;background:var(--card);border-radius:14px;overflow:hidden}
+table.t th,table.t td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--line)}
+table.t th:first-child,table.t td:first-child{text-align:left}
+table.t th{font-size:13px;color:var(--mute);font-weight:700}
 .pick{background:var(--acc);color:var(--accink);border-radius:999px;padding:4px 14px;font-weight:900}
 .chip{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:14px;color:var(--mute)}
 .chip b{color:var(--ink)}
@@ -135,6 +148,8 @@ const WD=['일','월','화','수','목','금','토'];
 const dlabel=s=>{const [y,m,d]=s.split('-').map(Number);const t=new Date(y,m-1,d);return `${m}월 ${d}일 (${WD[t.getDay()]})`};
 const nm=(en,ko)=>ko?`${esc(ko)}<small>${esc(en)}</small>`:esc(en);
 const key=m=>`${m.date}|${m.home}|${m.away}`;
+const KOT={Liverpool:'리버풀','Man United':'맨유','Man City':'맨시티',Arsenal:'아스날',Chelsea:'첼시',Tottenham:'토트넘'};
+const nk=t=>KOT[t]||t;
 let D=null,picks={};
 try{picks=JSON.parse(localStorage.getItem('big6.picks')||'{}')}catch(e){picks={}}
 const savePicks=()=>{try{localStorage.setItem('big6.picks',JSON.stringify(picks))}catch(e){}};
@@ -166,9 +181,8 @@ function card(m){
  ${bar(m.p)}
  <div class="legend"><span>홈 승</span><span>무</span><span>원정 승</span></div>
  <div class="verdict">
-  <span class="pick">추천 ${KO[m.pick]}</span>
-  ${m.double?`<span class="chip">복수 <b>${m.double.split('').map(x=>KO[x]).join('+')}</b></span>`:''}
-  <span class="chip">신뢰도 <b>${esc(m.confidence)}</b></span>
+  <span class="tier t-${esc(m.confidence)}">${esc(m.confidence)} · ${esc(m.advice||'')}</span>
+  <span class="chip">${m.double?`복수 <b>${m.double.split('').map(x=>KO[x]).join('+')}</b> · 1순위 ${KO[m.pick]}`:`단일 <b>${KO[m.pick]}</b>`}</span>
   <span class="chip">기대득점 <b class="num">${m.xg[0].toFixed(1)} : ${m.xg[1].toFixed(1)}</b></span>
  </div>
  <div class="mark" role="group" aria-label="내 마킹">${['H','D','A'].map(r=>`<button type="button" data-k="${esc(k)}" data-r="${r}" aria-pressed="${mine.includes(r)}">${KO[r]}</button>`).join('')}</div>
@@ -180,9 +194,13 @@ function card(m){
 </article>`;
 }
 
+function comboBox(r){
+ const opts=r.options.map(o=>`<div class="opt"><span class="k">${o.k}경기</span><span class="legs">${o.legs.map(l=>`${esc(nk(l.home))}-${esc(nk(l.away))} <b>${KO[l.pick]}</b>`).join(' · ')}<br>적중 확률 ${pct(o.prob)}%${o.fair_odds?' · 일부는 배당 대신 공정 배당':''}</span><span class="num">×${o.odds.toFixed(2)}</span></div>`).join('');
+ return `<div class="combo"><h3>${esc(dlabel(r.round))} 주 · 단일 픽 조합</h3><p>빅6 ${r.n_matches}경기 중 확신 등급 ${r.n_sure}경기${r.options.length?'':' — 2경기 미만이라 조합을 권하지 않습니다'}</p>${opts}<p>배당은 해외 평균 배당 기준입니다. 베트맨 배당은 다를 수 있습니다.</p></div>`;
+}
 function renderPredict(){
  if(!D.matches.length){$('list').innerHTML='<div class="empty"><b>예정된 빅6 경기가 없습니다</b>다음 라운드 일정이 나오면 다시 내보내 주세요.</div>';return}
- let html='',last='';
+ let html=(D.combos||[]).map(comboBox).join(''),last='';
  for(const m of D.matches){if(m.date!==last){html+=`<div class="day">${dlabel(m.date)}</div>`;last=m.date}html+=card(m)}
  $('list').innerHTML=html;
 }
@@ -197,16 +215,24 @@ function renderGraded(){
  if(!n){$('gr').innerHTML=`<div class="empty"><b>아직 채점할 경기가 없습니다</b>예측한 경기가 끝나고 결과가 들어오면 여기에 적중 여부가 쌓입니다.</div>${valid()}`;return}
  const rows=D.graded.map(g=>`<div class="g"><span class="${g.pick===g.result?'ok':'no'}">${g.pick===g.result?'적중':'실패'}</span><span>${esc(g.home)} <b class="num">${g.hg}-${g.ag}</b> ${esc(g.away)}<br><small style="color:var(--mute)">${esc(g.date)} · 픽 ${KO[g.pick]} · 예상 ${esc(g.score)}</small></span><span class="num">${pct(g.p['HDA'.indexOf(g.result)])}%</span></div>`).join('');
  const ctxl=t.n_ctx?`<p class="hint">부상·전문가 정보를 반영한 ${t.n_ctx}경기: 반영 전 적중 ${t.hit_ctx_base} → 반영 후 ${t.hit_ctx}${t.n_ctx<30?' (30경기 미만이라 아직 판단 이릅니다)':''}</p>`:'';
+ const TN=['확신','보통','접전'];
+ const tiers=`<h2>등급별 적중</h2><table class="t"><thead><tr><th>등급</th><th>경기</th><th>추천 픽</th><th>권장 마킹</th></tr></thead><tbody>${TN.filter(x=>t.tiers?.[x]).map(x=>{const v=t.tiers[x];return `<tr><td>${x}</td><td>${v.n}</td><td>${pct(v.hit/v.n)}%</td><td>${pct(v.hit_adv/v.n)}%</td></tr>`}).join('')}</tbody></table>`;
  $('gr').innerHTML=`<div class="big">
   <div class="stat"><div class="num">${pct(t.hit/n)}%</div><div>단일 적중 ${t.hit}/${n}</div></div>
   <div class="stat"><div class="num">${pct(t.hit2/n)}%</div><div>복수 포함</div></div>
-  <div class="stat"><div class="num">${t.exact}</div><div>정확 스코어</div></div></div>${ctxl}${rows}${valid()}`;
+  <div class="stat"><div class="num">${t.exact}</div><div>정확 스코어</div></div></div>${tiers}${ctxl}<h2>경기별</h2>${rows}${valid()}`;
 }
 
+function history(){
+ const H=D.tier_history,C=D.combo_history||[];
+ const th=H?`<h2>등급별 과거 적중 (2016~ 빅6, 배당 1순위 기준)</h2><table class="t"><thead><tr><th>등급</th><th>경기</th><th>단일</th><th>상위 두 결과</th></tr></thead><tbody>${['확신','보통','접전'].filter(x=>H[x]&&H[x].n).map(x=>`<tr><td>${x}</td><td>${H[x].n}</td><td>${(H[x].rate*100).toFixed(1)}%</td><td>${(H[x].rate2*100).toFixed(1)}%</td></tr>`).join('')}</tbody></table>`:'';
+ const ch=C.length?`<h2>단일 픽 조합 과거 성적 (2020-21~ 라운드별)</h2><div class="scroll"><table class="t"><thead><tr><th>조합</th><th>배당 중앙값</th><th>적중</th><th>회수율</th></tr></thead><tbody>${C.map(c=>`<tr><td>${typeof c.k==='number'?`상위 ${c.k}경기`:'확신 경기만(2~4)'}</td><td>×${c.odds_median.toFixed(2)}</td><td>${(c.hit_rate*100).toFixed(1)}%</td><td>${Math.round(c.return*100)}%</td></tr>`).join('')}</tbody></table></div><p class="hint">회수율 100%는 본전입니다. 해외 평균 배당 기준이라 베트맨 배당으로는 더 낮을 수 있습니다.</p>`:'';
+ return th+ch;
+}
 function valid(){
  const v=D.validation;
  const L=[['이 프로그램',v.acc,1],['배당 1순위',v.market],['모델만',v.model_only],['항상 홈승',v.home]];
- return `<h2>과거 성적 (${esc(v.label)})</h2>${L.map(([n,x,me])=>`<div class="hbar${me?' me':''}"><span>${n}</span><div class="t"><div style="width:${(x*100).toFixed(1)}%"></div></div><span class="num">${(x*100).toFixed(1)}%</span></div>`).join('')}<p class="hint">승무패 단일 적중률. 지금은 배당 1순위와 같은 수준이고, 그 이상을 목표로 고도화 중입니다.</p>`;
+ return `<h2>과거 성적 (${esc(v.label)})</h2>${L.map(([n,x,me])=>`<div class="hbar${me?' me':''}"><span>${n}</span><div class="t"><div style="width:${(x*100).toFixed(1)}%"></div></div><span class="num">${(x*100).toFixed(1)}%</span></div>`).join('')}<p class="hint">승무패 단일 적중률. 지금은 배당 1순위와 같은 수준이고, 그 이상을 목표로 고도화 중입니다.</p>${history()}`;
 }
 
 function renderTeams(){

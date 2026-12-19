@@ -16,6 +16,7 @@ from pathlib import Path
 from . import elo as elo_mod
 from . import context as ctx
 from . import model as dc
+from . import strategy
 from .data import Match
 from .teams import is_big6
 
@@ -32,7 +33,7 @@ class Config:
     market_share: float = 0.0   # 배당이 있을 때 최종 확률에서 시장 배당이 차지하는 비율(0~1)
     draw_min: float = 0.30      # '무' 픽을 고려할 최소 무승부 확률
     draw_gap: float = 0.06      # 승·패 확률 차이가 이보다 작으면 '무' 픽
-    double_below: float = 0.50  # 최고 확률이 이보다 낮으면 복수 픽 추천
+    double_below: float = 0.60  # 최고 확률이 이보다 낮으면 복수 픽 추천 (= '확신' 등급 경계)
     # 경기 외 정보(context/*.json) 반영 — 백테스트 불가, review 로 효과 확인 후 조정
     goal_per_point: float = 0.06  # 결장 impact 1점당 기대득점 로그 변화
     w_expert: float = 0.10        # 전문가 픽 분포 반영 비율
@@ -61,7 +62,7 @@ class Prediction:
     xg_away: float
     pick: str                    # H/D/A
     double: str | None           # 예: "HD" (복수 픽 권장 시)
-    confidence: str              # 상/중/하
+    confidence: str              # 등급: 확신/보통/접전 (strategy.tier)
     score: tuple[int, int]       # 픽과 일치하는 최빈 스코어
     top_scores: list[tuple[int, int, float]] = field(default_factory=list)
     parts: dict = field(default_factory=dict)  # 모델별 확률 (분석용)
@@ -103,7 +104,7 @@ def choose(ph: float, pd: float, pa: float, cfg: Config) -> tuple[str, str | Non
     if top < cfg.double_below:
         pair = {pick, ordered[0] if ordered[0] != pick else ordered[1]}
         double = "".join(k for k in "HDA" if k in pair)
-    conf = "상" if top >= 0.60 else ("중" if top >= 0.48 else "하")
+    conf = strategy.tier(top)
     return pick, double, conf
 
 

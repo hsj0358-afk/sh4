@@ -20,6 +20,7 @@ from pathlib import Path
 
 from . import backtest as bt
 from . import context as ctx
+from . import strategy
 from .data import DATA_DIR, Match, current_season, load_all, season_label
 from .predictor import LABEL, Config, Predictor, big6_fixtures, blend, choose
 from .teams import BIG6, is_big6, label, normalize
@@ -87,7 +88,8 @@ def print_predictions(preds) -> None:
         print(f"\n{p.date}  {label(p.home)}  vs  {label(p.away)}")
         print(f"  확률  승 {_pct(p.p_home)} | 무 {_pct(p.p_draw)} | 패 {_pct(p.p_away)}   "
               f"기대득점 {p.xg_home:.2f} : {p.xg_away:.2f}")
-        print(f"  추천  {LABEL[p.pick]} (신뢰도 {p.confidence}){dbl}   추천 스코어 {p.score[0]}-{p.score[1]}")
+        print(f"  [{p.confidence}] 권장 {strategy.ADVICE[p.confidence]} 마킹 · 추천 {LABEL[p.pick]}{dbl}   "
+              f"추천 스코어 {p.score[0]}-{p.score[1]}")
         if changed:
             print(f"  정보 반영 전  승 {_pct(p.base[0])} | 무 {_pct(p.base[1])} | 패 {_pct(p.base[2])}")
         print(f"  상위 스코어  {tops}")
@@ -95,6 +97,27 @@ def print_predictions(preds) -> None:
         print(f"  모델별(승/무/패 %)  {parts}")
         for n in p.notes:
             print(f"  · {n}")
+
+
+def _odds_lookup(fx: list[Match]):
+    """예측 -> 픽 결과의 배당. 회차 CSV 에 넣은 배당(베트맨 등)이 있으면 그것, 없으면 시장 평균 배당."""
+    table = {(m.date, m.home, m.away): m.odds for m in fx if m.odds}
+
+    def odds_of(p):
+        o = table.get((p.date, p.home, p.away))
+        return o["HDA".index(p.pick)] if o else None
+    return odds_of
+
+
+def print_combos(rounds: list[dict]) -> None:
+    for r in rounds:
+        print(f"\n■ {r['round']} 라운드 단일 픽 조합 (빅6 {r['n_matches']}경기 중 확신 {r['n_sure']}경기)")
+        if not r["options"]:
+            print("  확신 등급 경기가 2개 미만이라 조합을 만들지 않습니다.")
+        for o in r["options"]:
+            legs = " + ".join(f"{label(l['home'])}-{label(l['away'])} {LABEL[l['pick']]}" for l in o["legs"])
+            fair = " (일부 공정 배당)" if o["fair_odds"] else ""
+            print(f"  {o['k']}경기: 적중 확률 {o['prob'] * 100:.0f}% · 조합 배당 {o['odds']:.2f}{fair}  {legs}")
 
 
 JOURNAL_FIELDS = ["made_on", "date", "home", "away", "p_home", "p_draw", "p_away",
@@ -158,6 +181,7 @@ def cmd_predict(args) -> None:
     preds = [pr.predict(m.date, m.home, m.away, m.odds, ctx.find(ctxs, m.date, m.home, m.away))
              for m in fx]
     print_predictions(preds)
+    print_combos(strategy.combos(preds, _odds_lookup(fx)))
     if not args.no_save:
         path = JOURNAL_DIR / f"{today.isoformat()}.csv"
         save_journal(preds, path)
@@ -254,7 +278,7 @@ def grade_journal(ms: list[Match]) -> tuple[list[dict], dict]:
     by_pair = {(m.season, m.home, m.away): m for m in ms if m.played}
     rows: list[dict] = []
     t = dict(n=0, hit=0, hit2=0, exact=0, ll=0.0, ll_base=0.0,
-             n_ctx=0, hit_ctx=0, hit_ctx_base=0, ll_ctx=0.0, ll_ctx_base=0.0)
+             n_ctx=0, hit_ctx=0, hit_ctx_base=0, ll_ctx=0.0, ll_ctx_base=0.0, tiers={})
     seen = set()
     for f in sorted(JOURNAL_DIR.glob("*.csv")):
         with f.open(encoding="utf-8") as fh:
@@ -282,9 +306,16 @@ def grade_journal(ms: list[Match]) -> tuple[list[dict], dict]:
                     t["hit_ctx_base"] += max(qb, key=qb.get) == m.result
                     t["ll_ctx"] += -math.log(max(q[m.result], 1e-12))
                     t["ll_ctx_base"] += -math.log(max(qb[m.result], 1e-12))
+                tr = strategy.tier(max(q.values()))  # 예전 기록(상/중/하)도 확률로 다시 매긴다
+                tt = t["tiers"].setdefault(tr, {"n": 0, "hit": 0, "hit_adv": 0})
+                tt["n"] += 1
+                tt["hit"] += r["pick"] == m.result
+                # 권장 마킹 기준 적중: 확신은 단일, 나머지는 상위 두 결과
+                cover = r["pick"] if tr == "확신" else "".join(sorted(q, key=q.get, reverse=True)[:2])
+                tt["hit_adv"] += m.result in cover
                 rows.append({"date": d.isoformat(), "home": r["home"], "away": r["away"],
                              "hg": m.hg, "ag": m.ag, "result": m.result, "pick": r["pick"],
-                             "double": r["double"], "score": r["score"],
+                             "double": r["double"], "score": r["score"], "tier": tr,
                              "p": [q["H"], q["D"], q["A"]]})
     return rows, t
 
@@ -305,6 +336,11 @@ def cmd_review(args) -> None:
         return
     print(f"\n채점 {n}경기: 단일 적중 {t['hit']}/{n} ({t['hit'] / n:.0%}), 복수 포함 {t['hit2']}/{n}, "
           f"정확 스코어 {t['exact']}/{n}, 로그 손실 {t['ll'] / n:.3f}")
+    for name, _ in strategy.TIERS:
+        tt = t["tiers"].get(name)
+        if tt:
+            print(f"  [{name}] {tt['n']}경기: 추천 픽 적중 {tt['hit']}/{tt['n']} ({tt['hit'] / tt['n']:.0%}), "
+                  f"권장 마킹({strategy.ADVICE[name]}) 적중 {tt['hit_adv']}/{tt['n']}")
     k = t["n_ctx"]
     if k:
         print(f"경기 외 정보를 반영한 {k}경기: 반영 전 적중 {t['hit_ctx_base']}/{k}·로그 손실 "
@@ -330,9 +366,11 @@ def cmd_export(args) -> None:
     pr = Predictor(ms, min([today] + [m.date for m in fx]))
     ctxs = ctx.load_context()
     matches = []
+    preds = []
     for m in sorted(fx, key=lambda m: m.date):
         mc = ctx.find(ctxs, m.date, m.home, m.away)
         p = pr.predict(m.date, m.home, m.away, m.odds, mc)
+        preds.append(p)
         items = [{"type": it.type, "side": it.side, "impact": it.impact, "pick": it.pick,
                   "area": it.area, "note": it.note, "source": it.source} for it in (mc.items if mc else [])]
         matches.append({
@@ -341,6 +379,7 @@ def cmd_export(args) -> None:
             "p": [round(x, 4) for x in p.probs], "base": [round(x, 4) for x in (p.base or p.probs)],
             "xg": [round(p.xg_home, 2), round(p.xg_away, 2)],
             "pick": p.pick, "double": p.double or "", "confidence": p.confidence,
+            "advice": strategy.ADVICE[p.confidence], "round": strategy.round_start(p.date).isoformat(),
             "score": list(p.score), "top": [[i, j, round(q, 4)] for i, j, q in p.top_scores],
             "parts": {k: [round(x, 4) for x in v] for k, v in p.parts.items()},
             "odds": list(m.odds) if m.odds else None, "items": items,
@@ -364,6 +403,9 @@ def cmd_export(args) -> None:
         "totals": t,
         "ratings": ratings,
         "home_adv": round(float(pr.dc.home), 3),
+        "combos": strategy.combos(preds, _odds_lookup(fx)),
+        "tier_history": strategy.tier_history(ms),
+        "combo_history": strategy.combo_history(ms),
         # README 의 검증 성적 (tune 의 검증 구간). 바뀌면 여기와 README 를 함께 고친다.
         "validation": {"label": "2024-25~2025-26 빅6 396경기", "acc": 0.556, "acc2": 0.662,
                        "exact": 0.106, "market": 0.556, "home": 0.439, "model_only": 0.525},

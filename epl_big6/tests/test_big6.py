@@ -350,3 +350,10 @@ def test_latest_fixtures_picks_current_round(tmp_path):
     (tmp_path / "260150_markets.csv").write_text("no,home,away,market,line,odds_1,odds_2,odds_3\n", encoding="utf-8")
     assert latest_fixtures(dt.date(2026, 12, 19), tmp_path).endswith("260150.csv")
     assert latest_fixtures(dt.date(2027, 1, 5), tmp_path) is None
+
+
+def test_round_info_from_file_name():
+    from big6.cli import _round_info
+    assert _round_info("fixtures/260150.csv") == {"id": "260150", "label": "150회차"}
+    assert _round_info("fixtures/example.csv") is None
+    assert _round_info(None) is None

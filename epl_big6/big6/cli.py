@@ -113,6 +113,14 @@ def latest_fixtures(today, folder: Path | None = None) -> str | None:
     return best[1] if best else None
 
 
+def _round_info(path) -> dict | None:
+    """회차 파일 이름(260150.csv = 26년 150회차)으로 앱 상단에 보일 회차를 만든다."""
+    stem = Path(path).stem if path else ""
+    if len(stem) == 6 and stem.isdigit():
+        return {"id": stem, "label": f"{int(stem[2:])}회차"}
+    return None
+
+
 def _float(v):
     try:
         return float(v)
@@ -479,6 +487,7 @@ def cmd_export(args) -> None:
         "as_of": today.isoformat(),
         "last_result": last.isoformat() if last else None,
         "season": season_label(current_season(today)),
+        "round": _round_info(args.fixtures),
         "matches": matches,
         "graded": graded[::-1],
         "totals": t,

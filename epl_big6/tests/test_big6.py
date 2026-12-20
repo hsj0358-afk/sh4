@@ -199,6 +199,25 @@ class Context(unittest.TestCase):
         self.assertGreater(p[0], 0.5)
         self.assertEqual(self.ctx.apply_opinions((0.5, 0.25, 0.25), None, self.w), (0.5, 0.25, 0.25))
 
+    def test_context_skipped_when_market_odds(self):
+        # 배당이 있으면 결장·전문가 정보를 더하지 않는다 (배당에 이미 반영). 배당이 없으면 더한다.
+        from big6.data import Match
+        from big6.predictor import Config, Predictor
+        I = self.ctx.Item
+        ms = [Match(date(2026, 8, 1) + timedelta(days=7 * i), h, a, hg, ag, "t")
+              for i, (h, a, hg, ag) in enumerate([("Liverpool", "Tottenham", 2, 1), ("Tottenham", "Liverpool", 1, 1),
+                                                   ("Liverpool", "Arsenal", 1, 0), ("Arsenal", "Tottenham", 2, 2)] * 3)]
+        pr = Predictor(ms, date(2026, 12, 1), Config(market_share=1.0))
+        mc = self.mc(*[I("expert_pick", pick="H", source="x") for _ in range(4)],
+                     I("injury", "away", -2, source="x"))
+        odds = (2.0, 3.5, 3.8)
+        with_odds = pr.predict(date(2026, 12, 19), "Liverpool", "Tottenham", odds, mc)
+        plain = pr.predict(date(2026, 12, 19), "Liverpool", "Tottenham", odds, None)
+        self.assertEqual(with_odds.probs, plain.probs)
+        self.assertTrue(with_odds.notes)  # 근거 표시는 남긴다
+        no_odds = pr.predict(date(2026, 12, 19), "Liverpool", "Tottenham", None, mc)
+        self.assertGreater(no_odds.p_home, pr.predict(date(2026, 12, 19), "Liverpool", "Tottenham", None, None).p_home)
+
     def test_back_date(self):
         t = date(2026, 12, 19)
         self.assertEqual(self.ctx.back_date("Thigh injury - Expected back 27 Dec", t), date(2026, 12, 27))

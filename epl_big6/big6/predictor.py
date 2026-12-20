@@ -39,6 +39,10 @@ class Config:
     goal_per_point: float = 0.06  # 결장 impact 1점당 기대득점 로그 변화
     w_expert: float = 0.10        # 전문가 픽 분포 반영 비율
     w_fan: float = 0.0            # 팬 여론 반영 비율 (기본은 기록만)
+    # 시장 배당이 있는 경기에도 결장·전문가 정보를 더할지. 배당은 공개된 결장 소식을 이미 담고,
+    # 전문가 픽은 거의 늘 정배 쪽이라 더하면 정배 확률을 이중으로 올린다. 시장 확률을 날카롭게
+    # 하는 보정은 시즌별 외표본 검증(빅6 1662경기)에서 나아지지 않았다 → 기본은 끔.
+    context_with_market: bool = False
 
     @classmethod
     def load(cls, path: Path = CONFIG_PATH) -> "Config":
@@ -167,7 +171,10 @@ class Predictor:
         base = blend(p_dc, p_elo, p_mk, cfg.w_dc, cfg.w_elo, cfg.market_share)
         ph, pd, pa = base
         notes: list[str] = []
+        use_ctx = mc is not None and mc.items and (p_mk is None or cfg.context_with_market)
         if mc is not None and mc.items:
+            notes = ctx.summary(mc)
+        if use_ctx:
             w = ctx.ContextWeights(cfg.goal_per_point, cfg.w_expert, cfg.w_fan)
             lam2, nu2 = ctx.adjust_rates(lam, nu, mc, w)
             M = dc.score_matrix(lam2, nu2, self.dc.rho)
@@ -176,10 +183,9 @@ class Predictor:
             q = [base[i] * p_adj[i] / max(p_dc[i], 1e-9) for i in range(3)]
             s = sum(q)
             ph, pd, pa = ctx.apply_opinions((q[0] / s, q[1] / s, q[2] / s), mc, w)
-            notes = ctx.summary(mc)
         pick, double, conf = choose(ph, pd, pa, cfg)
         # 스코어는 최종 확률에 맞춘 행렬에서 고른다 (배당을 섞었을 때도 확률과 스코어가 어긋나지 않게)
-        rates = (lam2, nu2) if mc is not None and mc.items else (lam, nu)
+        rates = (lam2, nu2) if use_ctx else (lam, nu)
         Mf = dc.rescale(M, (ph, pd, pa))
         u_mk = market_under(ou25)
         if u_mk is not None and cfg.match_totals:

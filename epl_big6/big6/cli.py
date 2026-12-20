@@ -466,7 +466,7 @@ def cmd_export(args) -> None:
             "markets": strategy.markets(p.matrix) if p.matrix is not None else None,
             "options": strategy.bet_options(p, m.extra.get("payout"), side.get((m.home, m.away), ())),
             # 앱이 붙여넣은 베트맨 배당으로 직접 계산하도록: 스코어 행렬(0~7골)과 회차 파일 배당
-            "mx": [[round(float(x), 5) for x in row[:8]] for row in p.matrix[:8]] if p.matrix is not None else None,
+            "mx": [[round(float(x), 6) for x in row] for row in p.matrix] if p.matrix is not None else None,  # 0~10골 전체 (잘라 다시 나누면 큰 점수 차 확률이 틀어진다)
             "betman": ([{"no": m.extra.get("no", ""), "market": "1X2", "line": None,
                          "odds": list(m.extra["payout"])}] if m.extra.get("payout") else [])
                       + [{"no": no, "market": mk, "line": ln, "odds": list(od)}

@@ -376,3 +376,27 @@ def test_round_info_from_file_name():
     assert _round_info("fixtures/260150.csv") == {"id": "260150", "label": "150회차"}
     assert _round_info("fixtures/example.csv") is None
     assert _round_info(None) is None
+
+
+def test_tilt_margin_keeps_1x2_and_shrinks_big_wins():
+    M = dc.rescale(dc.score_matrix(2.6, 0.7, -0.05), (0.76, 0.15, 0.09))
+    T = dc.tilt_margin(M, 0.07)
+    for a, b in zip(dc.outcome_probs(M), dc.outcome_probs(T)):
+        assert abs(a - b) < 1e-9
+    g = np.arange(M.shape[0]); d = g[:, None] - g[None, :]
+    assert T[d >= 4].sum() < M[d >= 4].sum()
+    assert T[d == 1].sum() > M[d == 1].sum()
+    assert dc.tilt_margin(M, 0) is M
+
+
+def test_implied_matrix_matches_market():
+    from big6.predictor import implied_with_under, _under25
+    probs = (0.7567, 0.145, 0.0983)
+    M = implied_with_under(probs, -0.05, 0.326, 0.07)
+    assert M is not None
+    for a, b in zip(dc.outcome_probs(M), probs):
+        assert abs(a - b) < 1e-6
+    assert abs(_under25(M) - 0.326) < 1e-3
+    from big6.predictor import implied_matrix
+    assert implied_matrix((0.95, 0.04, 0.01), -0.05, 0.8) is None  # 총 득점 0.8로는 95% 승을 못 만든다
+    assert implied_with_under((0.95, 0.04, 0.01), -0.05, 0.2, 0.07) is not None

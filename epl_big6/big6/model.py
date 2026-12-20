@@ -169,6 +169,23 @@ def rescale(M: np.ndarray, target: tuple[float, float, float]) -> np.ndarray:
     return out / out.sum()
 
 
+def tilt_margin(M: np.ndarray, k: float) -> np.ndarray:
+    """이긴 쪽의 점수 차 분포를 조인다: 2골 차부터 한 골 늘 때마다 exp(-k) 배를 곱하고,
+    홈승·원정승 영역 합은 그대로 둔다 (승무패 확률 불변). 포아송 행렬은 큰 점수 차 승을 과대,
+    1골 차 승을 과소 추정한다 (빅6 1832경기: 4골 차 이상 예측 9.4% / 실제 8.3%, 1골 차 22.7% / 24.7%)."""
+    if not k:
+        return M
+    g = np.arange(M.shape[0])
+    d = g[:, None] - g[None, :]
+    W = M * np.exp(-k * np.clip(np.abs(d) - 1, 0, None))
+    out = M.copy()
+    for mask in (d > 0, d < 0):
+        t = W[mask].sum()
+        if t > 0:
+            out[mask] = W[mask] * (M[mask].sum() / t)
+    return out / out.sum()
+
+
 def expected_goals(M: np.ndarray) -> tuple[float, float]:
     g = np.arange(M.shape[0])
     return float(M.sum(axis=1) @ g), float(M.sum(axis=0) @ g)

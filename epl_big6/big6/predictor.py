@@ -13,6 +13,8 @@ from datetime import date
 import json
 from pathlib import Path
 
+import numpy as np
+
 from . import elo as elo_mod
 from . import context as ctx
 from . import model as dc
@@ -35,6 +37,10 @@ class Config:
     draw_gap: float = 0.06      # 승·패 확률 차이가 이보다 작으면 '무' 픽
     double_below: float = 0.60  # 최고 확률이 이보다 낮으면 복수 픽 추천 (= '확신' 등급 경계)
     match_totals: bool = True   # 시장 2.5골 배당이 있으면 스코어 행렬 골 수준을 맞춘다 (부가 유형용)
+    margin_tilt: float = 0.07   # 큰 점수 차 승 확률을 줄이는 정도 (model.tilt_margin). 0 이면 끔
+    # 스코어 행렬의 두 팀 득점률을 최종 확률·시장 2.5골에 직접 맞춘다 (끄면 팀 능력치 모델의 득점률 모양을 씀).
+    # 빅6 1832경기(2017-18~): 점수 차 로그 손실 1.6727 → 1.6679, 회차 부트스트랩 95% 구간 [0.0007, 0.0091]
+    market_rates: bool = True
     # 경기 외 정보(context/*.json) 반영 — 백테스트 불가, review 로 효과 확인 후 조정
     goal_per_point: float = 0.06  # 결장 impact 1점당 기대득점 로그 변화
     w_expert: float = 0.10        # 전문가 픽 분포 반영 비율
@@ -127,12 +133,12 @@ def _under25(M) -> float:
     return float(sum(M[i][j] for i in range(n) for j in range(n) if i + j <= 2) / M.sum())
 
 
-def match_under(rates, rho, probs, target: float, lo: float = 0.4, hi: float = 2.5):
+def match_under(rates, rho, probs, target: float, lo: float = 0.4, hi: float = 2.5, tilt: float = 0.0):
     """두 팀 득점률에 같은 배수를 곱해, 승무패 확률에 맞춘 뒤의 2.5골 이하 확률이 시장과 같아지게 한다."""
     lam, nu = rates
 
     def mat(s):
-        return dc.rescale(dc.score_matrix(lam * s, nu * s, rho), probs)
+        return dc.tilt_margin(dc.rescale(dc.score_matrix(lam * s, nu * s, rho), probs), tilt)
     if not (_under25(mat(hi)) <= target <= _under25(mat(lo))):
         return None
     for _ in range(40):
@@ -142,6 +148,44 @@ def match_under(rates, rho, probs, target: float, lo: float = 0.4, hi: float = 2
         else:
             hi = mid
     return mat((lo + hi) / 2)
+
+
+def implied_matrix(probs, rho: float, total: float, tilt: float = 0.0):
+    """총 득점률 total 에서 두 팀 득점률 차이를 '홈승 - 원정승' 확률 차에 맞춘 행렬.
+    점수 분포 모양을 팀 능력치 모델이 아니라 최종(시장) 확률에서 직접 만든다."""
+    target = probs[0] - probs[2]
+
+    def sup(M):
+        return float(np.tril(M, -1).sum() - np.triu(M, 1).sum())
+    lo, hi = -total + 1e-3, total - 1e-3
+    if not (sup(dc.score_matrix((total + lo) / 2, (total - lo) / 2, rho)) <= target
+            <= sup(dc.score_matrix((total + hi) / 2, (total - hi) / 2, rho))):
+        return None  # 이 총 득점으로는 승-패 차를 맞출 수 없다 (총 득점이 너무 낮음)
+    for _ in range(36):
+        s = (lo + hi) / 2
+        if sup(dc.score_matrix((total + s) / 2, (total - s) / 2, rho)) < target:
+            lo = s
+        else:
+            hi = s
+    s = (lo + hi) / 2
+    return dc.tilt_margin(dc.rescale(dc.score_matrix((total + s) / 2, (total - s) / 2, rho), probs), tilt)
+
+
+def implied_with_under(probs, rho: float, target: float, tilt: float = 0.0, lo: float = 1.0, hi: float = 5.0):
+    """implied_matrix 의 총 득점률을 2.5골 이하 확률이 시장(target)과 같아지게 고른다. 못 맞추면 None."""
+    while lo < hi and implied_matrix(probs, rho, lo, tilt) is None:  # 승-패 차를 맞출 수 있는 가장 낮은 총 득점부터
+        lo += 0.25
+    if implied_matrix(probs, rho, hi, tilt) is None or lo >= hi:
+        return None
+    if not (_under25(implied_matrix(probs, rho, hi, tilt)) <= target <= _under25(implied_matrix(probs, rho, lo, tilt))):
+        return None
+    for _ in range(30):
+        mid = (lo + hi) / 2
+        if _under25(implied_matrix(probs, rho, mid, tilt)) > target:
+            lo = mid
+        else:
+            hi = mid
+    return implied_matrix(probs, rho, (lo + hi) / 2, tilt)
 
 
 class Predictor:
@@ -186,12 +230,23 @@ class Predictor:
         pick, double, conf = choose(ph, pd, pa, cfg)
         # 스코어는 최종 확률에 맞춘 행렬에서 고른다 (배당을 섞었을 때도 확률과 스코어가 어긋나지 않게)
         rates = (lam2, nu2) if use_ctx else (lam, nu)
-        Mf = dc.rescale(M, (ph, pd, pa))
+        P = (ph, pd, pa)
         u_mk = market_under(ou25)
-        if u_mk is not None and cfg.match_totals:
-            Mt = match_under(rates, self.dc.rho, (ph, pd, pa), u_mk)
-            if Mt is not None:
-                Mf = Mt
+        if cfg.market_rates:
+            # 득점률을 최종 확률(승-패 차)과 시장 2.5골 배당에 직접 맞춘다. 2.5골 배당이 없으면 총 득점은 팀 모델 값.
+            Mf = implied_matrix(P, self.dc.rho, rates[0] + rates[1], cfg.margin_tilt)
+            if Mf is None:  # 맞출 수 없으면 예전 방식 (팀 모델 모양)
+                Mf = dc.tilt_margin(dc.rescale(M, P), cfg.margin_tilt)
+            if u_mk is not None and cfg.match_totals:
+                Mt = implied_with_under(P, self.dc.rho, u_mk, cfg.margin_tilt)
+                if Mt is not None:
+                    Mf = Mt
+        else:
+            Mf = dc.tilt_margin(dc.rescale(M, P), cfg.margin_tilt)
+            if u_mk is not None and cfg.match_totals:
+                Mt = match_under(rates, self.dc.rho, P, u_mk, tilt=cfg.margin_tilt)
+                if Mt is not None:
+                    Mf = Mt
         xh, xa = dc.expected_goals(Mf)
         best = dc.top_scores(Mf, 1, result=pick)[0]
         return Prediction(d, home, away, ph, pd, pa, xh, xa, pick, double, conf,

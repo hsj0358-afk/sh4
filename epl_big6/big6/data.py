@@ -184,8 +184,8 @@ def parse_football_data(raw: bytes) -> list[Match]:
         except (KeyError, TypeError, ValueError):
             hg = ag = None
         odds = None
-        # 평균 배당 -> 피나클 -> bet365 순으로 있는 것을 쓴다 (경기 전 배당)
-        for h, d_, a in (("AvgH", "AvgD", "AvgA"), ("PSH", "PSD", "PSA"), ("B365H", "B365D", "B365A")):
+        # 피나클 -> 평균 배당 -> bet365 순으로 있는 것을 쓴다 (경기 전 배당). 피나클은 마진이 작고 가장 정확한 편
+        for h, d_, a in (("PSH", "PSD", "PSA"), ("AvgH", "AvgD", "AvgA"), ("B365H", "B365D", "B365A")):
             trio = (_f(r.get(h)), _f(r.get(d_)), _f(r.get(a)))
             if all(trio):
                 odds = trio  # type: ignore[assignment]
@@ -199,12 +199,12 @@ def parse_football_data(raw: bytes) -> list[Match]:
                 pass
         if st:
             extra["st"] = st  # 경기 기록 (xG·슈팅·유효슈팅·코너·카드·전반 득점)
-        for o, u in (("Avg>2.5", "Avg<2.5"), ("P>2.5", "P<2.5"), ("B365>2.5", "B365<2.5")):
+        for o, u in (("P>2.5", "P<2.5"), ("Avg>2.5", "Avg<2.5"), ("B365>2.5", "B365<2.5")):
             pair = (_f(r.get(o)), _f(r.get(u)))
             if all(pair):
                 extra["ou25"] = pair  # (오버, 언더) 2.5골 배당
                 break
-        for hh, oh, oa in (("AHh", "AvgAHH", "AvgAHA"), ("AHh", "PAHH", "PAHA"), ("AHh", "B365AHH", "B365AHA")):
+        for hh, oh, oa in (("AHh", "PAHH", "PAHA"), ("AHh", "AvgAHH", "AvgAHA"), ("AHh", "B365AHH", "B365AHA")):
             trio = (_line(r.get(hh)), _f(r.get(oh)), _f(r.get(oa)))
             if trio[1] and trio[2] and trio[0] is not None:
                 extra["ah"] = trio  # (홈 핸디캡, 홈 배당, 원정 배당) — 검증용. 행렬을 여기에 맞추면 과거 핸디캡 예측이 나빠져 쓰지 않는다

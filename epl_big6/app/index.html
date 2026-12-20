@@ -152,6 +152,7 @@ table.t.c th,table.t.c td{padding:7px 4px}
    <p class="hint" id="pastemsg" aria-live="polite"></p>
   </details>
   <h2>조합 추천</h2>
+  <p class="hint" id="pastnote"></p>
   <div id="rec"></div>
   <h2>이번 회차 조합 만들기</h2>
   <p class="hint">추천에 없는 조합을 직접 만들 때 씁니다. 경기마다 하나만 고르세요(베트맨 규칙). 초록 테두리는 우리 모델 확률로 기대 회수 100% 이상인 선택지입니다. 100~105%는 본전 수준으로 보세요.</p>
@@ -369,7 +370,9 @@ function optionsOf(m){
  return out;
 }
 let OPTS={};
-const simMatches=()=>(D.matches||[]).filter(m=>(OPTS[key(m)]||[]).length);
+// 시뮬·추천은 아직 살 수 있는 경기만: 날짜가 오늘(이 기기 날짜) 이전인 경기는 뺀다. 시각은 없어 오늘 경기는 남긴다.
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const simMatches=()=>(D.matches||[]).filter(m=>(OPTS[key(m)]||[]).length&&m.date>=today());
 const optKey=o=>`${o.type}|${o.sel}`;
 function chosen(){const out=[];for(const m of simMatches()){const k=sel[key(m)];const o=k&&OPTS[key(m)].find(o=>optKey(o)===k);if(o)out.push({m,o})}return out}
 function renderSim(){
@@ -380,7 +383,7 @@ function renderSim(){
  $('legs').innerHTML=ms.length?ms.map(m=>{const cur=sel[key(m)];
   return `<div class="leg"><h3>${esc(dlabel(m.date))} · ${esc(m.home_ko||m.home)} vs ${esc(m.away_ko||m.away)}</h3><div class="opts">${OPTS[key(m)].map(o=>{const k=optKey(o);
    return `<button type="button" class="${o.ev>=1?'plus':''}" data-k="${esc(key(m))}" data-o="${esc(k)}" aria-pressed="${cur===k}">${esc(o.type)} ${esc(o.sel)} ×${o.odds.toFixed(2)}<small>확률 ${pct(o.prob)}% · 기대 회수 ${Math.round(o.ev*100)}%</small></button>`}).join('')}</div></div>`}).join('')
-  :'<div class="empty"><b>베트맨 배당이 들어간 경기가 없습니다</b>위 "베트맨 배당 붙여넣기"에 배당 표를 붙여넣어 주세요.</div>';
+  :(D.matches||[]).some(m=>(OPTS[key(m)]||[]).length)?'<div class="empty"><b>이번 회차 경기가 모두 시작됐습니다</b>다음 회차 배당이 나오면 붙여넣어 주세요.</div>':'<div class="empty"><b>베트맨 배당이 들어간 경기가 없습니다</b>위 "베트맨 배당 붙여넣기"에 배당 표를 붙여넣어 주세요.</div>';
  renderRec();renderResult();renderHist();renderPredict();
 }
 // ---- 조합 추천: 배당 크기별로 적중 확률이 가장 높은 조합
@@ -388,7 +391,8 @@ const BANDS=[[1.7,2.4,'약 2배'],[2.4,3.3,'약 3배'],[3.3,4.8,'약 4배'],[4.8
 let RECS=[],recTab='prob';try{recTab=localStorage.getItem('big6.rectab')==='ev'?'ev':'prob'}catch(e){}
 const P=o=>o.prob;
 function renderRec(){
- const ms=simMatches();
+ const ms=simMatches(),gone=(D.matches||[]).filter(m=>(OPTS[key(m)]||[]).length&&m.date<today());
+ $('pastnote').textContent=gone.length?`날짜가 지난 ${gone.map(m=>`${m.home_ko||m.home}-${m.away_ko||m.away}`).join(', ')} 경기는 뺐습니다. 오늘 경기는 시작 전인지 확인하고 사세요.`:'';
  const pool=ms.map(m=>({m,os:[...OPTS[key(m)]].filter(o=>P(o)*o.odds>=.8).sort((a,b)=>P(b)*b.odds-P(a)*a.odds).slice(0,12)})).filter(x=>x.os.length);
  const combos=[];
  const walk=(i,legs,pc,od)=>{

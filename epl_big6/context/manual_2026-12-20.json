@@ -1,0 +1,94 @@
+{
+  "made_on": "2026-12-20",
+  "source": "manual",
+  "guide": "type: injury|suspension|rotation|expert_pick|fan_sentiment|other. 결장 impact 는 -3~0 (핵심 1명 확실 결장 ≈ -1~-1.5), 팬 여론 impact 는 -1~+1 (홈 유리 +). expert_pick 은 pick 에 H/D/A. 모든 항목에 source(URL) 필수.",
+  "matches": [
+    {
+      "date": "2026-12-20",
+      "home": "Arsenal",
+      "away": "Man United",
+      "items": [
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Goal: 아스날 승 (두 골 차)",
+          "source": "https://www.goal.com/en-ca/betting/tips/arsenal-vs-manchester-united-predictions-20-12-2026/A%3Abltbdc24d9ca541b97e"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Sportskeeda: 아스날 3-1",
+          "source": "https://www.sportskeeda.com/football/arsenal-vs-manchester-united-prediction-betting-tips-december-20th-2026"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "The Football Faithful: 아스날 2-1",
+          "source": "https://thefootballfaithful.com/arsenal-vs-manchester-united-prediction-odds-20-12-2026/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "SoccerNews: 아스날 2-1",
+          "source": "https://www.soccernews.com/prediction-arsenal-vs-manchester-united/410304/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Squawka: 아스날 2-0 (검색 요약, 원문 미확인)",
+          "source": "https://www.squawka.com/ca/news/premier-league/match-preview-arsenal-vs-manchester-united-20-12-26-premier-league/"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-21",
+      "home": "Chelsea",
+      "away": "Aston Villa",
+      "items": [
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Squawka: 첼시 2-1 (검색 요약, 원문 미확인)",
+          "source": "https://www.squawka.com/ca/news/premier-league/match-preview-chelsea-vs-aston-villa-21-12-26-premier-league/"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "home": "Hull",
+      "away": "Liverpool",
+      "items": []
+    },
+    {
+      "date": "2026-12-26",
+      "home": "Newcastle",
+      "away": "Man City",
+      "items": []
+    },
+    {
+      "date": "2026-12-26",
+      "home": "Tottenham",
+      "away": "Bournemouth",
+      "items": []
+    },
+    {
+      "date": "2026-12-27",
+      "home": "Coventry",
+      "away": "Chelsea",
+      "items": []
+    },
+    {
+      "date": "2026-12-27",
+      "home": "Crystal Palace",
+      "away": "Arsenal",
+      "items": []
+    },
+    {
+      "date": "2026-12-27",
+      "home": "Man United",
+      "away": "Nott'm Forest",
+      "items": []
+    }
+  ],
+  "collected_by": "Claude 웹 검색 (검색 결과 요약 기준, 기사 원문 미확인). 아스날-맨유 4표는 12-19 수집분을 옮겨 적음"
+}

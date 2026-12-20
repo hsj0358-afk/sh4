@@ -400,3 +400,24 @@ def test_implied_matrix_matches_market():
     from big6.predictor import implied_matrix
     assert implied_matrix((0.95, 0.04, 0.01), -0.05, 0.8) is None  # 총 득점 0.8로는 95% 승을 못 만든다
     assert implied_with_under((0.95, 0.04, 0.01), -0.05, 0.2, 0.07) is not None
+
+
+def test_oddsapi_parse_and_apply(tmp_path):
+    from datetime import datetime, timezone
+    from big6 import oddsapi
+    ev = [{"home_team": "Manchester City", "away_team": "Hull City", "commence_time": "2026-12-19T15:00:00Z",
+           "bookmakers": [{"key": "pinnacle", "last_update": "2026-12-19T10:00:00Z", "markets": [
+               {"key": "h2h", "outcomes": [{"name": "Manchester City", "price": 1.25}, {"name": "Hull City", "price": 11.5},
+                                           {"name": "Draw", "price": 6.8}]},
+               {"key": "totals", "outcomes": [{"name": "Over", "point": 2.5, "price": 1.45}, {"name": "Under", "point": 2.5, "price": 2.85}]},
+               {"key": "spreads", "outcomes": [{"name": "Manchester City", "point": -1.75, "price": 1.95},
+                                               {"name": "Hull City", "point": 1.75, "price": 1.93}]}]}]}]
+    got = oddsapi.parse(ev)
+    k = "2026-12-19|Man City|Hull"
+    assert got[k]["odds"] == [1.25, 6.8, 11.5] and got[k]["ou25"] == [1.45, 2.85] and got[k]["ah"][0] == -1.75
+    p = tmp_path / "a.json"
+    assert oddsapi.update_archive(got, datetime(2026, 12, 19, 9, tzinfo=timezone.utc), p) == 1
+    assert oddsapi.update_archive(got, datetime(2026, 12, 19, 16, tzinfo=timezone.utc), p) == 0  # 시작 뒤엔 안 바꿈
+    m = Match(date(2026, 12, 19), "Man City", "Hull", None, None, "t", odds=(1.2, 7.0, 12.0))
+    assert oddsapi.apply([m], oddsapi.load_archive(p)) == 1
+    assert m.odds == (1.25, 6.8, 11.5) and m.extra["odds_src"] == "pinnacle"

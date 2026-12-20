@@ -274,4 +274,7 @@ def load_all(first_season: int = FIRST_SEASON, refresh: bool = False, offline: b
                       refresh=True, offline=offline)
         # 결과가 없는 행만 '배당이 붙은 예정 경기'로 쓴다
         upcoming = [m for m in parse_football_data(raw) if not m.played] if raw else []
-    return merge(of, fd, upcoming, load_manual())
+    ms = merge(of, fd, upcoming, load_manual())
+    from . import oddsapi  # 받아 둔 피나클 배당(data/pinnacle_odds.json)이 있으면 그것을 쓴다
+    oddsapi.apply(ms)
+    return ms

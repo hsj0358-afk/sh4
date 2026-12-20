@@ -235,13 +235,26 @@ function payBox(m){
  return ev+ex;
 }
 
-// 예측 탭에는 지금 프로토 승부식이 열린 회차(베트맨 배당이 있는 경기)만 보여 준다. 조합 추천은 시뮬 탭 한 곳에서만.
+// 예측 탭: 지금 열린 프로토 승부식 회차가 들어 있는 PL 라운드의 빅6 경기 전부.
+// 회차 경기(베트맨 배당이 있는 경기) 날짜 앞뒤 3일 안에서, 빅6 팀마다 가장 가까운 경기 하나씩 더한다.
+const B6=Object.keys(KOT);
 const inRound=m=>betmanOf(m).length>0;
+function plRound(){
+ const all=D.matches||[],cur=all.filter(inRound);if(!cur.length)return {cur,list:[]};
+ const dn=s=>new Date(s+'T00:00:00').getTime()/864e5,ds=cur.map(m=>dn(m.date)),lo=Math.min(...ds)-3,hi=Math.max(...ds)+3,mid=(Math.min(...ds)+Math.max(...ds))/2;
+ const list=[...cur],has=t=>list.some(m=>m.home===t||m.away===t);
+ for(const t of B6){if(has(t))continue;
+  const c=all.filter(m=>(m.home===t||m.away===t)&&!list.includes(m)&&dn(m.date)>=lo&&dn(m.date)<=hi).sort((a,b)=>Math.abs(dn(a.date)-mid)-Math.abs(dn(b.date)-mid))[0];
+  if(c)list.push(c)}
+ list.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+ return {cur,list};
+}
 function renderPredict(){
- const cur=(D.matches||[]).filter(inRound),rl=D.round?.label||'이번 회차';
- if(!cur.length){$('list').innerHTML=`<div class="combo"><h3>진행 중인 회차의 베트맨 배당이 없습니다</h3><p>프로토 승부식 회차가 열리면 시뮬 탭의 "베트맨 배당 붙여넣기"에 배당표를 붙여넣으세요. 붙여넣은 빅6 경기만 여기에 나옵니다.</p><a class="btn" href="#sim" style="display:inline-block;margin-top:10px;text-decoration:none">배당 붙여넣기 →</a></div>`;return}
- let html=`<div class="combo"><h3>${esc(rl)} · 빅6 ${cur.length}경기</h3><p>경기별 확률과 베트맨 배당의 기대 회수를 보고, 조합은 시뮬 탭의 추천에서 고르세요.</p><a class="btn" href="#sim" style="display:inline-block;margin-top:10px;text-decoration:none">조합 추천 보기 →</a></div>`,last='';
- for(const m of cur){if(m.date!==last){html+=`<div class="day">${dlabel(m.date)}</div>`;last=m.date}html+=card(m)}
+ const {cur,list}=plRound(),rl=D.round?.label||'이번 회차';
+ if(!cur.length){$('list').innerHTML=`<div class="combo"><h3>진행 중인 회차의 베트맨 배당이 없습니다</h3><p>프로토 승부식 회차가 열리면 시뮬 탭의 "베트맨 배당 붙여넣기"에 배당표를 붙여넣으세요. 그 회차가 든 PL 라운드의 빅6 경기가 여기에 나옵니다.</p><a class="btn" href="#sim" style="display:inline-block;margin-top:10px;text-decoration:none">배당 붙여넣기 →</a></div>`;return}
+ const out=list.length-cur.length;
+ let html=`<div class="combo"><h3>${esc(rl)} PL 라운드 · 빅6 ${list.length}경기</h3><p>프로토 승부식 대상 ${cur.length}경기${out?`, 대상 밖 ${out}경기(베트맨 배당 없음, 시뮬에는 안 나옴)`:''}. 조합은 시뮬 탭의 추천에서 고르세요.</p><a class="btn" href="#sim" style="display:inline-block;margin-top:10px;text-decoration:none">조합 추천 보기 →</a></div>`,last='';
+ for(const m of list){if(m.date!==last){html+=`<div class="day">${dlabel(m.date)}</div>`;last=m.date}html+=(inRound(m)?'':'<p class="hint" style="margin:0 0 6px">프로토 승부식 대상 아님</p>')+card(m)}
  $('list').innerHTML=html;
 }
 

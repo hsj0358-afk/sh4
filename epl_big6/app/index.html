@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>빅6 승무패</title>
+<title>빅6 승부예측</title>
 <meta name="claude:search" content="프리미어리그 빅6 경기의 승무패 확률과 추천 스코어를 보여 주는 모바일 앱. 경기별 확률 막대, 확신·보통·접전 등급, 베트맨 배당 기대 회수, 부상·전문가 정보를 보고, 시뮬에서 조합을 골라 내 베팅에 저장하며, 채점과 리그 테이블·팀 전력을 확인한다. 축구장 녹색 바탕에 전광판 숫자를 쓴 축구토토 예측 앱.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -128,7 +128,7 @@ table.t.c th,table.t.c td{padding:7px 4px}
   <g fill="none" stroke="#fff" stroke-width="2"><rect x="8" y="8" width="384" height="300"/><line x1="200" y1="8" x2="200" y2="300"/><circle cx="200" cy="150" r="46"/><rect x="8" y="70" width="64" height="160"/><rect x="328" y="70" width="64" height="160"/></g>
  </svg>
  <div class="wrap">
-  <h1>빅6 승무패</h1>
+  <h1>빅6 승부예측</h1>
   <p class="sub" id="meta">불러오는 중…</p>
   <p class="warn" id="warn" hidden></p>
   <nav id="tabs">
@@ -235,15 +235,13 @@ function payBox(m){
  return ev+ex;
 }
 
-// 이번 회차(베트맨 배당이 있는 경기)와 그 뒤 경기를 나눠 보여 준다. 조합 추천은 시뮬 탭 한 곳에서만.
+// 예측 탭에는 지금 프로토 승부식이 열린 회차(베트맨 배당이 있는 경기)만 보여 준다. 조합 추천은 시뮬 탭 한 곳에서만.
 const inRound=m=>betmanOf(m).length>0;
 function renderPredict(){
- if(!D.matches.length){$('list').innerHTML='<div class="empty"><b>예정된 빅6 경기가 없습니다</b>다음 라운드 일정이 나오면 다시 내보내 주세요.</div>';return}
- const cur=D.matches.filter(inRound),next=D.matches.filter(m=>!inRound(m)),rl=D.round?.label||'이번 회차';
- const days=ms=>{let h='',last='';for(const m of ms){if(m.date!==last){h+=`<div class="day">${dlabel(m.date)}</div>`;last=m.date}h+=card(m)}return h};
- let html=cur.length?`<div class="combo"><h3>${esc(rl)} · 빅6 ${cur.length}경기</h3><p>경기별 확률과 베트맨 배당의 기대 회수를 보고, 조합은 시뮬 탭의 추천에서 고르세요.</p><a class="btn" href="#sim" style="display:inline-block;margin-top:10px;text-decoration:none">조합 추천 보기 →</a></div>${days(cur)}`
-  :`<div class="combo"><h3>베트맨 배당이 아직 없습니다</h3><p>회차가 열리면 시뮬 탭의 "베트맨 배당 붙여넣기"에 배당표를 붙여넣으세요.</p><a class="btn" href="#sim" style="display:inline-block;margin-top:10px;text-decoration:none">배당 붙여넣기 →</a></div>`;
- if(next.length)html+=`<h2 style="margin-top:26px">${cur.length?'다음 경기 (베트맨 배당 전)':'예정 경기'}</h2>${days(next)}`;
+ const cur=(D.matches||[]).filter(inRound),rl=D.round?.label||'이번 회차';
+ if(!cur.length){$('list').innerHTML=`<div class="combo"><h3>진행 중인 회차의 베트맨 배당이 없습니다</h3><p>프로토 승부식 회차가 열리면 시뮬 탭의 "베트맨 배당 붙여넣기"에 배당표를 붙여넣으세요. 붙여넣은 빅6 경기만 여기에 나옵니다.</p><a class="btn" href="#sim" style="display:inline-block;margin-top:10px;text-decoration:none">배당 붙여넣기 →</a></div>`;return}
+ let html=`<div class="combo"><h3>${esc(rl)} · 빅6 ${cur.length}경기</h3><p>경기별 확률과 베트맨 배당의 기대 회수를 보고, 조합은 시뮬 탭의 추천에서 고르세요.</p><a class="btn" href="#sim" style="display:inline-block;margin-top:10px;text-decoration:none">조합 추천 보기 →</a></div>`,last='';
+ for(const m of cur){if(m.date!==last){html+=`<div class="day">${dlabel(m.date)}</div>`;last=m.date}html+=card(m)}
  $('list').innerHTML=html;
 }
 
@@ -370,7 +368,7 @@ function renderSim(){
   return `<div class="leg"><h3>${esc(dlabel(m.date))} · ${esc(m.home_ko||m.home)} vs ${esc(m.away_ko||m.away)}</h3><div class="opts">${OPTS[key(m)].map(o=>{const k=optKey(o);
    return `<button type="button" class="${o.ev>=1?'plus':''}" data-k="${esc(key(m))}" data-o="${esc(k)}" aria-pressed="${cur===k}">${esc(o.type)} ${esc(o.sel)} ×${o.odds.toFixed(2)}<small>확률 ${pct(o.prob)}% · 기대 회수 ${Math.round(o.ev*100)}%</small></button>`}).join('')}</div></div>`}).join('')
   :'<div class="empty"><b>베트맨 배당이 들어간 경기가 없습니다</b>위 "베트맨 배당 붙여넣기"에 배당 표를 붙여넣어 주세요.</div>';
- renderRec();renderResult();renderHist();
+ renderRec();renderResult();renderHist();renderPredict();
 }
 // ---- 조합 추천: 배당 크기별로 적중 확률이 가장 높은 조합
 const BANDS=[[1.7,2.4,'약 2배'],[2.4,3.3,'약 3배'],[3.3,4.8,'약 4배'],[4.8,7.5,'약 6배'],[7.5,13,'약 10배']];
@@ -620,7 +618,7 @@ fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
  $('meta').textContent=`${d.round?d.round.label+' · ':''}데이터 ${d.generated||d.as_of} · 다음 자동 갱신 ${nextRefresh()} · 최근 결과 ${d.last_result||'없음'}`;
  if(d.last_result){const [y,m,dd]=d.last_result.split('-').map(Number),gap=Math.round((new Date()-new Date(y,m-1,dd))/864e5);
   if(gap>10){$('warn').hidden=false;$('warn').textContent=`최근 결과가 ${gap}일 전입니다. 데이터를 새로 내보내야 정확합니다.`}}
- renderPredict();renderGraded();renderTeams();renderSim();renderBets();renderBetGrades();route();
+ renderGraded();renderTeams();renderSim();renderBets();renderBetGrades();route();
 }).catch(err=>{$('meta').textContent='데이터를 불러오지 못했습니다 ('+err.message+')';});
 }
 </script>

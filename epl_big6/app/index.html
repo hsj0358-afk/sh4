@@ -79,6 +79,7 @@ ul.info a{color:var(--mute);font-size:13px;word-break:break-all}
 .hint{color:var(--mute);font-size:14px;margin:4px 0 14px}
 .btn{min-height:44px;border-radius:12px;border:0;background:var(--pitch);color:var(--chalk);font:700 16px "Noto Sans KR",sans-serif;padding:0 18px;cursor:pointer;margin:14px 8px 0 0}
 .btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;vertical-align:middle}
 .big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
 .stat{background:var(--card);border-radius:16px;padding:12px}
 .stat .num{font-size:34px;line-height:1}
@@ -255,9 +256,9 @@ function plRound(){
 }
 function renderPredict(){
  const {cur,list}=plRound(),rl=D.round?.label||'이번 회차';
- if(!cur.length){$('list').innerHTML=`<div class="combo"><h3>진행 중인 회차의 베트맨 배당이 없습니다</h3><p>프로토 승부식 회차가 열리면 시뮬 탭의 "베트맨 배당 붙여넣기"에 배당표를 붙여넣으세요. 그 회차가 든 PL 라운드의 빅6 경기가 여기에 나옵니다.</p><a class="btn" href="#sim" style="display:inline-block;margin-top:10px;text-decoration:none">배당 붙여넣기 →</a></div>`;return}
+ if(!cur.length){$('list').innerHTML=`<div class="combo"><h3>진행 중인 회차의 베트맨 배당이 없습니다</h3><p>프로토 승부식 회차가 열리면 시뮬 탭의 "베트맨 배당 붙여넣기"에 배당표를 붙여넣으세요. 그 회차가 든 PL 라운드의 빅6 경기가 여기에 나옵니다.</p><a class="btn" href="#sim" style="margin-top:10px">배당 붙여넣기 →</a></div>`;return}
  const out=list.length-cur.length;
- let html=`<div class="combo"><h3>${esc(rl)} PL 라운드 · 빅6 ${list.length}경기</h3><p>프로토 승부식 대상 ${cur.length}경기${out?`, 대상 밖 ${out}경기(베트맨 배당 없음, 시뮬에는 안 나옴)`:''}. 조합은 시뮬 탭의 추천에서 고르세요.</p><a class="btn" href="#sim" style="display:inline-block;margin-top:10px;text-decoration:none">조합 추천 보기 →</a></div>`,last='';
+ let html=`<div class="combo"><h3>${esc(rl)} PL 라운드 · 빅6 ${list.length}경기</h3><p>프로토 승부식 대상 ${cur.length}경기${out?`, 대상 밖 ${out}경기(베트맨 배당 없음, 시뮬에는 안 나옴)`:''}. 조합은 시뮬 탭의 추천에서 고르세요.</p><a class="btn" href="#sim" style="margin-top:10px">조합 추천 보기 →</a></div>`,last='';
  for(const m of list){if(m.date!==last){html+=`<div class="day">${dlabel(m.date)}</div>`;last=m.date}html+=(inRound(m)?'':'<p class="hint" style="margin:0 0 6px">프로토 승부식 대상 아님</p>')+card(m)}
  $('list').innerHTML=html;
 }
@@ -501,7 +502,7 @@ function betCard(b,withGrade){
 }
 function renderBets(){
  const box=$('bets');if(!box||!D)return;
- if(!bets.length){box.innerHTML='<h2>내 베팅</h2><div class="empty"><b>저장한 베팅이 없습니다</b>시뮬 탭의 조합 추천에서 "걸기"를 누르면 여기에 저장됩니다.<br><a class="btn" href="#sim" style="display:inline-block;margin-top:12px;text-decoration:none">조합 추천 보기 →</a></div>'+syncLine();return}
+ if(!bets.length){box.innerHTML='<h2>내 베팅</h2><div class="empty"><b>저장한 베팅이 없습니다</b>시뮬 탭의 조합 추천에서 "걸기"를 누르면 여기에 저장됩니다.<br><a class="btn" href="#sim" style="margin-top:12px">조합 추천 보기 →</a></div>'+syncLine();return}
  const G=bets.map(b=>({b,st:gradeBet(b).st})),wait=G.filter(x=>x.st==='wait'),done=G.filter(x=>x.st!=='wait');
  const wsum=wait.reduce((s,x)=>s+x.b.stake,0),bsum=wait.filter(x=>x.b.bought).reduce((s,x)=>s+x.b.stake,0),nb=wait.filter(x=>!x.b.bought).length;
  box.innerHTML=`<h2>대기 중 (${wait.length}건 · ${won(wsum)}원)</h2>

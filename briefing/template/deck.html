@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HR·HRD 주간 브리핑 — 2026.12.21 (샘플)</title>
+<!--
+  고정 템플릿 v1 — 매주 이 파일의 구조·클래스·CSS는 그대로 두고 텍스트만 바꾼다.
+  슬라이드 유형: cover / agenda / tldr / debate(①) / insight(②) / actions / refs
+  규칙: 헤드라인 25자, 불릿 30자(명사형 조각), 숫자는 불릿당 1개, 굵게는 장당 3개,
+        말풍선 한 문장(경영진 40자·HR 60자), 장당 본문 350자(공백 제외, 제목·출처·노트 제외).
+  외부 폰트·스크립트·이미지 금지. 키: ←/→ 넘김, N 발표자 노트, T 테마.
+  발행 전: python3 briefing/tools/check_deck.py <파일> 로 "문제 장 수: 0" 확인.
+  아래 내용은 2026.12.21 샘플 예시다. 매주 전부 이번 주 내용으로 바꾼다.
+-->
+<style>
+:root{
+  --bg:#f6f5f1;--surface:#ffffff;--ink:#1a2233;--ink-2:#39404f;--muted:#5c6374;--line:#e4e2da;
+  --accent:#2f6f6a;--num:#215049;--exec:#b0413e;--exec-bg:#f8ecea;--hr:#2f6f6a;--hr-bg:#e4efec;
+  --warn:#a9631f;--warn-bg:#f6ecdf;--banner:#1f3b38;--banner-ink:#ffffff;
+  --t1:#3c6fb6;--t2:#7a5bb5;--t3:#2f8a7d;--t4:#b5623c;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#12161f;--surface:#1c222e;--ink:#e9ebf0;--ink-2:#c3c8d4;--muted:#a3aabb;--line:#2c3342;
+  --accent:#5fbcae;--num:#8fd3c8;--exec:#ec8d89;--exec-bg:#2a1a1a;--hr:#5fbcae;--hr-bg:#17302c;
+  --warn:#d59a5c;--warn-bg:#2b2117;--banner:#244a45;--banner-ink:#ffffff;
+  --t1:#7fa7e6;--t2:#b39ae6;--t3:#6cc5b7;--t4:#e39a76;}}
+:root[data-theme=dark]{
+  --bg:#12161f;--surface:#1c222e;--ink:#e9ebf0;--ink-2:#c3c8d4;--muted:#a3aabb;--line:#2c3342;
+  --accent:#5fbcae;--num:#8fd3c8;--exec:#ec8d89;--exec-bg:#2a1a1a;--hr:#5fbcae;--hr-bg:#17302c;
+  --warn:#d59a5c;--warn-bg:#2b2117;--banner:#244a45;--banner-ink:#ffffff;
+  --t1:#7fa7e6;--t2:#b39ae6;--t3:#6cc5b7;--t4:#e39a76;}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-snap-type:y mandatory;overflow-y:scroll;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  font-size:22px;line-height:1.5;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);overflow-wrap:anywhere}
+.slide{scroll-snap-align:start;height:100vh;min-height:620px;overflow:hidden;position:relative;
+  padding:56px 64px 64px;display:flex;flex-direction:column;gap:24px;border-bottom:1px solid var(--line)}
+.eyebrow{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:700;color:var(--muted)}
+.topic{display:inline-flex;align-items:center;gap:8px;color:var(--tc,var(--accent))}
+.topic::before{content:"";width:12px;height:12px;border-radius:3px;background:var(--tc,var(--accent))}
+.t1{--tc:var(--t1)}.t2{--tc:var(--t2)}.t3{--tc:var(--t3)}.t4{--tc:var(--t4)}
+h1{font-size:64px;line-height:1.2;font-weight:700;letter-spacing:-0.01em}
+h2{font-size:36px;line-height:1.3;font-weight:700;letter-spacing:-0.01em}
+.sub{font-size:22px;color:var(--ink-2)}
+.chip{display:inline-block;font-size:16px;font-weight:700;padding:2px 10px;border-radius:999px;border:1.5px solid currentColor;line-height:1.5;white-space:nowrap}
+.chip.warn{color:var(--warn);background:var(--warn-bg);border-color:transparent}
+.chip.q{color:var(--accent);background:var(--hr-bg);border-color:transparent}
+.chip.tc{color:var(--tc)}
+.grid{display:grid;grid-template-columns:5fr 7fr;gap:32px;flex:1;min-height:0}
+.stat{display:flex;flex-direction:column;gap:4px;padding-bottom:16px;border-bottom:2px solid var(--line);margin-bottom:16px}
+.stat .n{font-size:80px;line-height:1.05;font-weight:700;color:var(--num);font-variant-numeric:tabular-nums}
+.stat .cap{font-size:20px;color:var(--ink-2)}
+ul.pts{list-style:none;display:flex;flex-direction:column;gap:12px}
+ul.pts li{padding-left:22px;position:relative;color:var(--ink)}
+ul.pts li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--tc,var(--accent))}
+.debate{display:flex;flex-direction:column;gap:14px;justify-content:center}
+.bub{max-width:88%;padding:14px 20px;border-radius:18px;font-size:20px;line-height:1.5}
+.bub .who{display:block;font-size:16px;font-weight:700;margin-bottom:2px}
+.bub.exec{align-self:flex-start;background:var(--exec-bg);border-top-left-radius:4px}
+.bub.exec .who{color:var(--exec)}
+.bub.hr{align-self:flex-end;background:var(--hr-bg);border-top-right-radius:4px}
+.bub.hr .who{color:var(--hr)}
+.banner{background:var(--banner);color:var(--banner-ink);border-radius:16px;padding:28px 32px;font-size:26px;line-height:1.45;font-weight:700}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.col{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px 22px;display:flex;flex-direction:column;gap:8px}
+.col h3{font-size:16px;font-weight:700;color:var(--muted);display:flex;gap:8px;align-items:center}
+.col p{font-size:20px}
+.ask{font-size:20px;color:var(--ink-2);display:flex;gap:12px;align-items:baseline}
+.ask b{color:var(--tc,var(--accent));font-size:16px;white-space:nowrap}
+.src{position:absolute;left:64px;right:64px;bottom:22px;font-size:14px;color:var(--muted);line-height:1.5}
+.cover{justify-content:center;gap:28px}
+.cover .chips{display:flex;gap:10px;flex-wrap:wrap}
+.cover .check{background:var(--warn-bg);color:var(--ink);border-radius:14px;padding:16px 22px;font-size:18px;max-width:900px}
+.cover .check b{color:var(--warn)}
+.agenda{display:grid;grid-template-columns:1fr 1fr;gap:20px;flex:1}
+.agenda .cell{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--tc);border-radius:14px;padding:24px 28px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.agenda .no{font-size:40px;font-weight:700;color:var(--tc);line-height:1}
+.agenda .nm{font-size:26px;font-weight:700}
+.agenda .ln{font-size:20px;color:var(--ink-2)}
+.tldr{display:flex;flex-direction:column;gap:14px;flex:1;justify-content:center}
+.tldr .row{display:grid;grid-template-columns:240px 1fr;gap:24px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.tldr .n{font-size:48px;font-weight:700;color:var(--tc);line-height:1.1;font-variant-numeric:tabular-nums}
+.tldr .hl{font-size:24px;font-weight:700}
+.tldr .aux{font-size:18px;color:var(--muted)}
+table.act{width:100%;border-collapse:collapse;font-size:20px}
+table.act th{font-size:16px;color:var(--muted);text-align:left;padding:10px 12px;border-bottom:2px solid var(--line)}
+table.act td{padding:14px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+table.act td:first-child{font-weight:700;width:30%}
+table.act td:last-child{color:var(--accent);width:36%}
+.refs{columns:2;column-gap:40px;font-size:16px;line-height:1.6}
+.refs li{break-inside:avoid;margin:0 0 10px 18px}
+.notes{display:none;position:absolute;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:var(--surface);
+  border-top:3px solid var(--accent);padding:18px 64px 22px;font-size:18px;line-height:1.55;z-index:5}
+.notes b{color:var(--accent)}
+body.show-notes .notes{display:block}
+.hud{position:fixed;right:20px;bottom:14px;font-size:14px;color:var(--muted);z-index:10;font-variant-numeric:tabular-nums}
+.bar{position:fixed;left:0;top:0;height:4px;background:var(--accent);z-index:10;width:0;transition:width .2s}
+.hint{position:fixed;left:20px;bottom:14px;font-size:14px;color:var(--muted);z-index:10}
+@media (max-width:760px){
+  .slide{height:auto;min-height:100vh;overflow:visible;padding:40px 22px 64px}
+  .grid,.cols,.agenda{grid-template-columns:1fr}
+  .tldr .row{grid-template-columns:1fr}
+  h1{font-size:40px}h2{font-size:28px}.stat .n{font-size:56px}
+  .src{position:static}.hint{display:none}
+  .refs{columns:1}
+}
+@media print{
+  html{scroll-snap-type:none}
+  .slide{height:auto;min-height:0;page-break-after:always;overflow:visible}
+  .notes{display:block;position:static;max-height:none}
+  .hud,.bar,.hint{display:none}
+}
+</style>
+</head>
+<body>
+<div class="bar" id="bar"></div>
+
+<!-- 1. 표지 -->
+<section class="slide cover">
+  <div class="eyebrow"><span>HR·HRD 주간 브리핑</span><span>샘플 · 디자인 개선안 적용</span></div>
+  <h1>HR·HRD 주간 브리핑</h1>
+  <p class="sub">2026.12.21 (월) · 소식 기간 12.14–12.20 · 발표 HR전문가 / 대상 HR 조직</p>
+  <div class="chips">
+    <span class="chip t1 tc">HR 피플</span><span class="chip t2 tc">HRD · L&amp;D</span>
+    <span class="chip t3 tc">HR 테크 &amp; AI</span><span class="chip t4 tc">기업 사례 &amp; 정책</span>
+  </div>
+  <div class="check"><b>발표 전 확인 2건</b> · Perceptyx 조사는 12.08 발표(지난 소식) · Robert Half 조사는 표본 크기 미공개</div>
+  <aside class="notes"><b>요지</b> 이번 주 다섯 가지 소식을 경영진 반론을 거친 논리로 정리했습니다. 20분 발표 기준입니다.<br><b>시간</b> 30초</aside>
+</section>
+
+<!-- 2. 아젠다 -->
+<section class="slide">
+  <div class="eyebrow"><span>오늘 다룰 네 가지</span><span class="pg"></span></div>
+  <h2>네 주제, 다섯 소식, 각각 두 번의 반론</h2>
+  <div class="agenda">
+    <div class="cell t1"><span class="no">01</span><span class="nm">HR 피플</span><span class="ln">남아 있지만 성장이 멈춘 사람들</span></div>
+    <div class="cell t2"><span class="no">02</span><span class="nm">HRD · L&amp;D</span><span class="ln">AI 교육, 이해에서 업무 적용으로</span></div>
+    <div class="cell t3"><span class="no">03</span><span class="nm">HR 테크 &amp; AI</span><span class="ln">CHRO, HR의 가치를 다시 증명하라</span></div>
+    <div class="cell t4"><span class="no">04</span><span class="nm">기업 사례 &amp; 정책</span><span class="ln">EU AI 해고 제한 · 국내 정년 65세</span></div>
+  </div>
+  <aside class="notes"><b>요지</b> 각 소식은 두 장입니다. 첫 장은 반론과 응수, 둘째 장은 남은 결론입니다.<br><b>시간</b> 30초</aside>
+</section>
+
+<!-- 3. 한눈에 -->
+<section class="slide">
+  <div class="eyebrow"><span>이번 주 한눈에</span><span class="pg"></span></div>
+  <h2>숫자 다섯 개로 보는 이번 주</h2>
+  <div class="tldr">
+    <div class="row t1"><span class="n">38%</span><div><div class="hl">미국 전문직, 2027년 이직 탐색</div><div class="aux">이유 1위는 경력 성장 부족</div></div></div>
+    <div class="row t2"><span class="n">26.4배</span><div><div class="hl">직무 적용형 AI 과정 수강 증가</div><div class="aux">휴넷 학습 데이터, 2024→2026</div></div></div>
+    <div class="row t3"><span class="n">3단계</span><div><div class="hl">가트너가 CHRO에게 준 처방</div><div class="aux">강점 정의 → 운영 간소화 → 가치 입증</div></div></div>
+    <div class="row t4"><span class="n">4,800만</span><div><div class="hl">EU의 알고리즘 관리 노동자</div><div class="aux">해고 결정은 사람이 하도록 법안 제안</div></div></div>
+    <div class="row t4"><span class="n">11만 명</span><div><div class="hl">국내 정년연장 직접 대상</div><div class="aux">노동장관 추산, 임금체계 개편 병행</div></div></div>
+  </div>
+  <aside class="notes"><b>요지</b> 다섯 숫자만 기억하면 오늘 내용이 정리됩니다. 첫 줄은 미국 조사, 마지막 두 줄은 정책입니다.<br><b>시간</b> 1분</aside>
+</section>
+
+<!-- 4. HR 피플 ① -->
+<section class="slide t1">
+  <div class="eyebrow"><span class="topic">01 · HR 피플</span><span class="pg"></span></div>
+  <h2>떠날 생각은 많고, 이유는 '성장'</h2>
+  <div class="grid">
+    <div>
+      <div class="stat"><span class="n">38%</span><span class="cap">미국 전문직, 2027년 이직 탐색 계획</span></div>
+      <ul class="pts">
+        <li>이직 사유 1위 경력 성장 부족 <b>57%</b></li>
+        <li>저임금 39%, 번아웃 33%</li>
+        <li>근속 중앙값은 오히려 4.1년으로 늘어</li>
+      </ul>
+    </div>
+    <div class="debate">
+      <div class="bub exec"><span class="who">경영진 · 적합성</span>우리 퇴사율은 낮은데 미국 얘기 아닌가?</div>
+      <div class="bub hr"><span class="who">HR전문가</span>낮은 퇴사율이 가리는 문제라서, 남아서 멈춘 인원부터 세겠습니다.</div>
+      <div class="bub exec"><span class="who">경영진 · 실행</span>자리는 한정돼 있는데 성장 기회를 어떻게 다 줘?</div>
+      <div class="bub hr"><span class="who">HR전문가</span>승진이 아니어도 직무 이동과 프로젝트 배치로 성장 기회를 열 수 있습니다.</div>
+    </div>
+  </div>
+  <p class="src">HR Dive · Robert Half 조사 · 2026.12.18 (표본 크기 미공개) · 근속 4.1년은 같은 기사가 인용한 별도 연구</p>
+  <aside class="notes"><b>요지</b> 이직 '의향'과 실제 이직은 다릅니다. 근속은 늘었는데 이직 의향은 높다는 것은, 떠나지 못하고 남아 있는 사람이 많다는 뜻입니다.<br>사유 1위가 돈이 아니라 성장이라는 점을 강조합니다.<br><b>시간</b> 2분</aside>
+</section>
+
+<!-- 5. HR 피플 ② -->
+<section class="slide t1">
+  <div class="eyebrow"><span class="topic">01 · HR 피플</span><span class="pg"></span></div>
+  <h2>퇴사율보다 '정체율'을 봐야 한다</h2>
+  <div class="banner">리텐션 지표의 중심을 퇴사율에서 '성장이 멈춘 핵심 인재 수'로 옮겨야 한다</div>
+  <div class="cols">
+    <div class="col"><h3>기대효과 <span class="chip warn">추정</span></h3><p>핵심 인재를 떠나기 전에 찾고, 면담 우선순위를 정할 수 있음</p></div>
+    <div class="col"><h3>국내 적용</h3><p>직급 체류 기간과 직무 이동 이력으로 정체 인원을 뽑아 봄</p></div>
+    <div class="col"><h3>남은 과제</h3><p>미국 조사라 국내 수치가 없음. 사내 데이터로 확인 필요</p></div>
+  </div>
+  <p class="ask"><b>토론 질문</b>우리 조직에서 3년 넘게 같은 일을 하는 핵심 인재는 몇 명일까요?</p>
+  <p class="src">HR Dive · 2026.12.18</p>
+  <aside class="notes"><b>요지</b> 퇴사율은 이미 떠난 사람만 셉니다. 정체 인원은 떠나기 전에 셀 수 있습니다.<br>직무 이동은 비용이 거의 들지 않는 성장 수단이라는 점을 덧붙입니다.<br><b>시간</b> 2분</aside>
+</section>
+
+<!-- 6. HRD ① -->
+<section class="slide t2">
+  <div class="eyebrow"><span class="topic">02 · HRD · L&amp;D</span><span class="pg"></span></div>
+  <h2>AI 교육, '아는 것'에서 '쓰는 것'으로</h2>
+  <div class="grid">
+    <div>
+      <div class="stat"><span class="n">26.4배</span><span class="cap">직무 적용형 AI 과정 수강, 2024→2026</span></div>
+      <ul class="pts">
+        <li>리더 교육 주제 1위도 AI(15.5배)</li>
+        <li>인사·HRD 분야 수강의 <b>절반</b>이 AI</li>
+        <li>'실습 더' 요청, 일반 과정의 약 18배</li>
+      </ul>
+    </div>
+    <div class="debate">
+      <div class="bub exec"><span class="who">경영진 · 비용</span>작년에도 한 AI 교육에 또 예산을 쓰자고?</div>
+      <div class="bub hr"><span class="who">HR전문가</span>작년 개념 교육을 업무에 붙는 실습형으로 바꾸자는 겁니다.</div>
+      <div class="bub exec"><span class="who">경영진 · 성과</span>교육으로 성과가 오른다는 근거는 있어?</div>
+      <div class="bub hr"><span class="who">HR전문가</span>OECD는 리더십·팀워크 훈련이 임금 프리미엄과 가장 크게 연관된다고 봤습니다.</div>
+    </div>
+  </div>
+  <p class="src">한국경제 · 휴넷 '2027 L&amp;D 트렌드' · 2026.12.15 (3년간 학습 데이터, 담당자 633명 설문) · OECD Returns to Skills and Training · 2026.12.15</p>
+  <aside class="notes"><b>요지</b> 수강 데이터가 '개념 → 도구 → 업무 자동화' 순으로 옮겨 갔습니다.<br>OECD 결과는 상관관계입니다. "교육이 임금을 올렸다"고 말하지 않도록 주의합니다.<br><b>시간</b> 2분</aside>
+</section>
+
+<!-- 7. HRD ② -->
+<section class="slide t2">
+  <div class="eyebrow"><span class="topic">02 · HRD · L&amp;D</span><span class="pg"></span></div>
+  <h2>교육 예산은 '실습'과 '리더'에 모은다</h2>
+  <div class="banner">AI 교육의 승부처는 강의 시간이 아니라 직무별 실습 시간이다</div>
+  <div class="cols">
+    <div class="col"><h3>기대효과 <span class="chip q">정성</span></h3><p>교육 내용이 실제 업무에 쓰이는 비율이 오름</p></div>
+    <div class="col"><h3>국내 적용</h3><p>2027 AI 과정을 직무별 실습 과제형으로 바꾸고, 리더 과정에 AI 모듈 추가</p></div>
+    <div class="col"><h3>남은 과제</h3><p>휴넷 수치는 자사 플랫폼 기준이고, OECD는 상관관계</p></div>
+  </div>
+  <p class="ask"><b>토론 질문</b>우리 AI 과정 수료자 중 실제 업무에 쓰는 사람은 몇 %일까요?</p>
+  <p class="src">한국경제 · 2026.12.15 · OECD · 2026.12.15</p>
+  <aside class="notes"><b>요지</b> 수강생이 가장 많이 요청한 것이 '실습'입니다. 예산을 늘리기보다 구성을 바꾸자는 논리로 갑니다.<br><b>시간</b> 2분</aside>
+</section>
+
+<!-- 8. HR 테크 ① -->
+<section class="slide t3">
+  <div class="eyebrow"><span class="topic">03 · HR 테크 &amp; AI</span><span class="pg"></span></div>
+  <h2>가트너: HR의 가치를 다시 증명하라</h2>
+  <div class="grid">
+    <div>
+      <div class="stat"><span class="n">3단계</span><span class="cap">강점 정의 → 운영 간소화 → 가치 입증</span></div>
+      <ul class="pts">
+        <li>HR이 '위기 대응 부서'로만 보이는 문제</li>
+        <li>요구마다 방향을 바꾸면 역할이 흐려짐</li>
+        <li>AI 능숙자 <b>68%</b> "공로가 AI로 갈까" 걱정 <span class="chip warn">지난 소식</span></li>
+      </ul>
+    </div>
+    <div class="debate">
+      <div class="bub exec"><span class="who">경영진 · 비용</span>AI로 HR 일이 준다면 HR 인력부터 줄여야지?</div>
+      <div class="bub hr"><span class="who">HR전문가</span>줄일 일과 키울 일을 나눠서, 차별화 역량에 사람을 모으겠습니다.</div>
+      <div class="bub exec"><span class="who">경영진 · 공정성</span>AI 쓴 성과를 따로 인정하는 건 특혜 아닌가?</div>
+      <div class="bub hr"><span class="who">HR전문가</span>결과물 대신 문제 정의와 검증 기여를 평가하면 공정합니다.</div>
+    </div>
+  </div>
+  <p class="src">Gartner 보도자료 · 2026.12.14 · HR Dive · Perceptyx 조사 · 2026.12.08 발표(지난 소식)</p>
+  <aside class="notes"><b>요지</b> 가트너 자료에는 수치가 없습니다. 처방 3단계만 전합니다.<br>Perceptyx: AI 경험이 가장 긍정적인 직원의 68%가 걱정, 다른 AI 사용자는 42%.<br><b>시간</b> 2분</aside>
+</section>
+
+<!-- 9. HR 테크 ② -->
+<section class="slide t3">
+  <div class="eyebrow"><span class="topic">03 · HR 테크 &amp; AI</span><span class="pg"></span></div>
+  <h2>HR의 증명은 '퍼지는 작은 성과'로</h2>
+  <div class="banner">HR의 가치는 선언이 아니라 전사로 확산된 작은 성과로 증명된다</div>
+  <div class="cols">
+    <div class="col"><h3>기대효과 <span class="chip q">정성</span></h3><p>경영진 신뢰, 전사 의사결정에 HR 참여 확대</p></div>
+    <div class="col"><h3>국내 적용</h3><p>2027 HR 과제 중 전사 확산이 가능한 1개를 골라 분기마다 성과 공유</p></div>
+    <div class="col"><h3>남은 과제</h3><p>AI 활용 기여를 평가에 넣으려면 노사 협의가 필요</p></div>
+  </div>
+  <p class="ask"><b>토론 질문</b>경영진이 'HR 덕분'이라고 기억하는 최근 성과는 무엇인가요?</p>
+  <p class="src">Gartner · 2026.12.14</p>
+  <aside class="notes"><b>요지</b> 가트너가 권한 방법은 작게 시작해서 전사로 넓히고, 초기부터 현업을 참여시키는 것입니다.<br><b>시간</b> 2분</aside>
+</section>
+
+<!-- 10. 정책 EU ① -->
+<section class="slide t4">
+  <div class="eyebrow"><span class="topic">04 · 기업 사례 &amp; 정책</span><span class="pg"></span></div>
+  <h2>EU: 해고 결정은 AI가 아니라 사람이</h2>
+  <div class="grid">
+    <div>
+      <div class="stat"><span class="n">4,800만</span><span class="cap">EU 알고리즘 관리 노동자(집행위 추산)</span></div>
+      <ul class="pts">
+        <li>AI 관여 결정에 설명·사람 검토 요구권</li>
+        <li>뇌파 데이터 처리, 행동 예측 금지</li>
+        <li>아직 의회·회원국 <b>승인 전</b> 제안 단계</li>
+      </ul>
+    </div>
+    <div class="debate">
+      <div class="bub exec"><span class="who">경영진 · 법무</span>통과도 안 된 EU 법이 우리랑 무슨 상관이야?</div>
+      <div class="bub hr"><span class="who">HR전문가</span>해외 HR 솔루션이 이 기준을 따라 바뀔 가능성이 커서 미리 볼 만합니다.</div>
+      <div class="bub exec"><span class="who">경영진 · 실행</span>AI 인사 도구마다 사람을 붙이면 비용이 커지잖아?</div>
+      <div class="bub hr"><span class="who">HR전문가</span>모든 결정이 아니라 불이익 결정만 사람이 확인하면 됩니다.</div>
+    </div>
+  </div>
+  <p class="src">Al Jazeera · EU seeks ban on AI use to discipline, fire employees · 2026.12.15</p>
+  <aside class="notes"><b>요지</b> 'Quality Jobs Act' 초안입니다. 연결되지 않을 권리도 함께 들어 있습니다.<br>최종안은 바뀔 수 있으니 방향만 전합니다.<br><b>시간</b> 2분</aside>
+</section>
+
+<!-- 11. 정책 EU ② -->
+<section class="slide t4">
+  <div class="eyebrow"><span class="topic">04 · 기업 사례 &amp; 정책</span><span class="pg"></span></div>
+  <h2>불이익 결정부터 '사람 확인'을 둔다</h2>
+  <div class="banner">AI 인사 도입의 조건은 성능이 아니라 설명·검토·이의제기 경로다</div>
+  <div class="cols">
+    <div class="col"><h3>기대효과 <span class="chip q">정성</span></h3><p>규제가 확정돼도 다시 만들 일이 줄고, 직원이 받아들이기 쉬움</p></div>
+    <div class="col"><h3>국내 적용</h3><p>해고·징계·하위 평가 결정에 사람 검토 단계가 있는지 점검</p></div>
+    <div class="col"><h3>남은 과제</h3><p>법안 최종안이 바뀔 수 있어 세부 대응은 확정 후에</p></div>
+  </div>
+  <p class="ask"><b>토론 질문</b>우리 회사에서 AI가 관여하는 인사 결정은 어디까지인가요?</p>
+  <p class="src">Al Jazeera · 2026.12.15</p>
+  <aside class="notes"><b>요지</b> 지난 브리핑의 AI 결정 목록 제안과 겹치지 않게, 이번에는 불이익 결정의 검토 단계만 봅니다.<br><b>시간</b> 1분 30초</aside>
+</section>
+
+<!-- 12. 정책 국내 ① -->
+<section class="slide t4">
+  <div class="eyebrow"><span class="topic">04 · 기업 사례 &amp; 정책 <span class="chip warn">지난주 이어서</span></span><span class="pg"></span></div>
+  <h2>정년 65세: 이번 주 달라진 점</h2>
+  <div class="grid">
+    <div>
+      <div class="stat"><span class="n">11만 명</span><span class="cap">정년연장 직접 대상(노동장관 추산)</span></div>
+      <ul class="pts">
+        <li>장관: 공공부문 청년 입직 1:1 감소 막겠다</li>
+        <li>장관: 임금체계·근로시간·직무 재설계 병행</li>
+        <li>경총 회장: 법제화 전 <b>청년 동시 고용</b> 여건부터</li>
+      </ul>
+    </div>
+    <div class="debate">
+      <div class="bub exec"><span class="who">경영진 · 노사</span>임금체계를 바꾸자고 하면 노조가 받겠어?</div>
+      <div class="bub hr"><span class="who">HR전문가</span>장관도 임금체계 개편 병행을 말한 만큼 노사 협의 안건으로 먼저 올리겠습니다.</div>
+      <div class="bub exec"><span class="who">경영진 · 비용</span>정년을 늘리면서 청년도 뽑으면 감당이 되겠어?</div>
+      <div class="bub hr"><span class="who">HR전문가</span>대상 인원 × 연 인건비 × 연장 연수로 총액부터 계산하겠습니다.</div>
+    </div>
+  </div>
+  <p class="src">세계일보 · 노동장관 "정년연장 대상자 11만명" · 2026.12.16 · 연합뉴스 · 손경식 경총 회장 심포지엄 축사 · 2026.12.17</p>
+  <aside class="notes"><b>요지</b> 지난주까지는 법안 일정이 쟁점이었습니다. 이번 주에는 청년 고용과의 균형이 새 쟁점으로 올라왔습니다.<br>장관은 숙련이 청년과 피지컬 AI 데이터로 이어지도록 직무를 재설계해야 한다고 했습니다.<br><b>시간</b> 2분</aside>
+</section>
+
+<!-- 13. 정책 국내 ② -->
+<section class="slide t4">
+  <div class="eyebrow"><span class="topic">04 · 기업 사례 &amp; 정책</span><span class="pg"></span></div>
+  <h2>청년 채용과 함께 설계해야 통과된다</h2>
+  <div class="banner">정년연장은 '고령자 비용'이 아니라 '세대 간 숙련 이전' 설계로 풀어야 한다</div>
+  <div class="cols">
+    <div class="col"><h3>기대효과 <span class="chip warn">추정</span></h3><p>노사 협상 준비 기간 확보, 숙련 공백 완화</p></div>
+    <div class="col"><h3>국내 적용</h3><p>숙련 이전이 급한 직무 3개를 골라 선배-신입 짝 배치안 작성</p></div>
+    <div class="col"><h3>남은 과제</h3><p>인건비 영향은 사내 인력구조로 직접 계산해야 함</p></div>
+  </div>
+  <p class="ask"><b>토론 질문</b>5년 안에 숙련자가 한꺼번에 빠지는 직무는 어디인가요?</p>
+  <p class="src">세계일보 · 2026.12.16 · 연합뉴스 · 2026.12.17</p>
+  <aside class="notes"><b>요지</b> 지난 브리핑의 인건비 시뮬레이션 제안은 반복하지 않고, 이번 주 새 쟁점인 청년 고용 쪽 제안으로 바꿨습니다.<br><b>시간</b> 2분</aside>
+</section>
+
+<!-- 14. 실행 제안 -->
+<section class="slide">
+  <div class="eyebrow"><span>이번 주 실행 제안</span><span class="pg"></span></div>
+  <h2>이번 주, HR이 움직일 네 가지</h2>
+  <table class="act">
+    <thead><tr><th>액션</th><th>이번 주 산출물</th><th>경영진에게 할 한마디</th></tr></thead>
+    <tbody>
+      <tr><td>정체 인원 뽑아 보기</td><td>직급 체류·직무 이동 이력 1장 표</td><td>"남아서 멈춘 사람이 더 비쌉니다"</td></tr>
+      <tr><td>AI 과정 실습형 전환</td><td>직무별 실습 과제 목록 초안</td><td>"개념은 끝났고, 이제 업무에 붙입니다"</td></tr>
+      <tr><td>불이익 결정 검토 단계 점검</td><td>해고·징계·하위 평가 결정 흐름도</td><td>"AI는 추천, 결정은 사람"</td></tr>
+      <tr><td>숙련 이전 직무 선정</td><td>급한 직무 3개와 선배-신입 짝 후보</td><td>"정년 논의를 채용 기회로 바꾸겠습니다"</td></tr>
+    </tbody>
+  </table>
+  <aside class="notes"><b>요지</b> 모두 이번 주 안에 1장짜리 산출물이 나오는 일입니다. 지난 브리핑과 같은 제안은 넣지 않았습니다.<br><b>시간</b> 2분</aside>
+</section>
+
+<!-- 15. 참고자료 -->
+<section class="slide">
+  <div class="eyebrow"><span>참고자료</span><span class="pg"></span></div>
+  <h2>참고자료</h2>
+  <ul class="refs">
+    <li><a href="https://www.hrdive.com/news/4-in-10-us-workers-eye-the-door-going-into-2027/886300/">HR Dive — 4 in 10 US workers eye the door going into 2027</a> · 2026.12.18</li>
+    <li><a href="https://www.hankyung.com/article/202612151665i">한국경제 — 휴넷 '2027 L&amp;D 트렌드'</a> · 2026.12.15</li>
+    <li><a href="https://www.oecd.org/en/publications/returns-to-skills-and-training_e3adbf54-en.html">OECD — Returns to Skills and Training</a> · 2026.12.15</li>
+    <li><a href="https://www.gartner.com/en/newsroom/press-releases/2026-12-14-gartner-says-chros-need-to-rebuild-hrs-value-in-the-ai-era">Gartner — CHROs Need to Rebuild HR's Value in the AI Era</a> · 2026.12.14</li>
+    <li><a href="https://www.hrdive.com/news/employees-worry-leaders-will-give-ai-the-credit-for-their-work-survey-find/886215/">HR Dive — Employees worry leaders will give AI the credit (Perceptyx)</a> · 지난 소식</li>
+    <li><a href="https://www.aljazeera.com/news/2026/12/15/eu-seeks-ban-on-ai-use-to-discipline-fire-employees">Al Jazeera — EU seeks ban on AI use to discipline, fire employees</a> · 2026.12.15</li>
+    <li><a href="https://www.segye.com/newsView/20261216504777">세계일보 — 노동장관 "정년연장 대상자 11만명"</a> · 2026.12.16</li>
+    <li><a href="https://www.koreancenter.or.kr/news/articleView.html?idxno=1455427">연합뉴스 — 경총 손경식 "정년연장 앞서 고령·청년 동시고용 여건 마련을"</a> · 2026.12.17</li>
+  </ul>
+  <aside class="notes"><b>요지</b> 모든 수치는 원문을 열어 확인했습니다.<br><b>시간</b> 0분</aside>
+</section>
+
+<div class="hud" id="hud"></div>
+<div class="hint">← → 넘김 · N 노트 · T 테마</div>
+<script>
+(function(){
+  var s=[].slice.call(document.querySelectorAll('.slide')),hud=document.getElementById('hud'),bar=document.getElementById('bar'),cur=0;
+  s.forEach(function(el,i){var p=el.querySelector('.pg');if(p)p.textContent=(i+1)+' / '+s.length;});
+  function upd(){hud.textContent=(cur+1)+' / '+s.length;bar.style.width=((cur+1)/s.length*100)+'%';}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&e.intersectionRatio>.5){cur=s.indexOf(e.target);upd();}});},{threshold:[.5]});
+  s.forEach(function(el){io.observe(el);});
+  function go(i){cur=Math.max(0,Math.min(s.length-1,i));s[cur].scrollIntoView({behavior:'smooth'});upd();}
+  document.addEventListener('keydown',function(e){
+    if(e.target.closest&&e.target.closest('input,textarea'))return;
+    var k=e.key;
+    if(k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();go(cur+1);}
+    else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();go(cur-1);}
+    else if(k==='Home'){go(0);}else if(k==='End'){go(s.length-1);}
+    else if(k==='n'||k==='N'){document.body.classList.toggle('show-notes');}
+    else if(k==='t'||k==='T'){var r=document.documentElement,d=r.getAttribute('data-theme');
+      var dark=d?d==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.setAttribute('data-theme',dark?'light':'dark');}
+  });
+  upd();
+})();
+</script>
+</body>
+</html>

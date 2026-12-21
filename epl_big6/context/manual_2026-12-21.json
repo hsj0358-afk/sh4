@@ -1,0 +1,81 @@
+{
+  "made_on": "2026-12-21",
+  "source": "manual",
+  "guide": "type: injury|suspension|rotation|expert_pick|fan_sentiment|other. 결장 impact 는 -3~0 (핵심 1명 확실 결장 ≈ -1~-1.5), 팬 여론 impact 는 -1~+1 (홈 유리 +). expert_pick 은 pick 에 H/D/A. 모든 항목에 source(URL) 필수.",
+  "matches": [
+    {
+      "date": "2026-12-21",
+      "home": "Chelsea",
+      "away": "Aston Villa",
+      "items": [
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Sportskeeda: 첼시 2-1 (검색 요약, 원문 미확인)",
+          "source": "https://www.sportskeeda.com/football/chelsea-vs-aston-villa-prediction-betting-tips-december-21st-2026"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "D",
+          "note": "Football Whispers: 2-2 (검색 요약, 원문 미확인)",
+          "source": "https://footballwhispers.com/blog/chelsea-vs-aston-villa-prediction-21-12-2026/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "D",
+          "note": "7M: 2-2 (검색 요약, 원문 미확인)",
+          "source": "https://news.7msport.com/news/newsdata/20261220/278200.shtml"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "D",
+          "note": "Khel Now: 2-2 (검색 요약, 원문 미확인)",
+          "source": "https://khelnow.com/football/chelsea-vs-aston-villa-preview-premier-league-202612"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Opta 슈퍼컴퓨터(The Analyst): 첼시 승 46.9% 최다 (검색 요약, 원문 미확인)",
+          "source": "https://theanalyst.com/articles/chelsea-vs-aston-villa-prediction-premier-league-preview-12-2026"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "home": "Hull",
+      "away": "Liverpool",
+      "items": []
+    },
+    {
+      "date": "2026-12-26",
+      "home": "Newcastle",
+      "away": "Man City",
+      "items": []
+    },
+    {
+      "date": "2026-12-26",
+      "home": "Tottenham",
+      "away": "Bournemouth",
+      "items": []
+    },
+    {
+      "date": "2026-12-27",
+      "home": "Coventry",
+      "away": "Chelsea",
+      "items": []
+    },
+    {
+      "date": "2026-12-27",
+      "home": "Crystal Palace",
+      "away": "Arsenal",
+      "items": []
+    },
+    {
+      "date": "2026-12-27",
+      "home": "Man United",
+      "away": "Nott'm Forest",
+      "items": []
+    }
+  ],
+  "collected_by": "Claude 웹 검색 (검색 결과 요약 기준, 기사 원문 미확인 — 해당 사이트 접속 불가). 날짜 확인 안 된 Rotowire·The Playoffs 는 제외, Covers 는 승무패 픽이 아니라 제외. 4일 밖(12-26~27) 경기는 수집 안 함. Squawka 는 12-20 파일에 이미 있어 중복 제외"
+}

@@ -101,15 +101,20 @@ def read_markets(path: Path) -> dict:
     return out
 
 
-def latest_fixtures(today, folder: Path | None = None) -> str | None:
+def latest_fixtures(today, folder: Path | None = None, ms: list[Match] | None = None) -> str | None:
+    """아직 끝나지 않은 경기가 든 가장 최근 회차 파일. ms(결과 포함 경기 목록)를 주면
+    모든 경기의 결과가 들어온 회차는 고르지 않는다 (날짜만 보면 한국 시각 때문에 하루 더 남는다)."""
     folder = folder or DATA_DIR.parent / "fixtures"
     best = None
     for f in sorted(folder.glob("*.csv")):
         if f.stem.endswith("_markets") or f.stem.startswith("example"):
             continue
         try:
-            ds = [m.date for m in read_fixtures(f)]
+            fx = read_fixtures(f)
         except Exception:
+            continue
+        ds = [m.date for m in fx]
+        if ms is not None and fx and all(_played_twin(m, ms) for m in fx):
             continue
         if ds and max(ds) >= today - timedelta(days=1) and (best is None or max(ds) > best[0]):
             best = (max(ds), str(f))
@@ -131,17 +136,26 @@ def _float(v):
         return None
 
 
+def _played_twin(m: Match, ms: list[Match], days: int = 2):
+    """같은 대진(±days 일)의 끝난 경기."""
+    return next((x for x in ms if x.home == m.home and x.away == m.away and x.played
+                 and abs((x.date - m.date).days) <= days), None)
+
+
 def _with_market(fx: list[Match], ms: list[Match], days: int = 2) -> list[Match]:
-    """회차 경기에 같은 대진(±days 일)의 시장 평균 배당과 영국 날짜를 붙인다.
-    베트맨 날짜는 한국 시각이라 하루 늦을 수 있다."""
+    """회차 경기에 같은 대진(±days 일)의 시장 배당과 영국 날짜를 붙인다.
+    베트맨 날짜는 한국 시각이라 하루 늦을 수 있다. 이미 끝난 경기도 붙이고(킥오프 전 배당 그대로)
+    결과를 extra["result"] 에 남긴다 — 예전에는 끝난 경기를 못 찾아 시장 배당 없이 모델 확률만 썼다."""
     out = []
     for m in fx:
-        cand = [x for x in ms if x.home == m.home and x.away == m.away and not x.played
+        cand = [x for x in ms if x.home == m.home and x.away == m.away
                 and abs((x.date - m.date).days) <= days]
         if cand:
-            x = min(cand, key=lambda x: abs((x.date - m.date).days))
-            out.append(Match(x.date, m.home, m.away, odds=x.odds, source="fixtures",
-                             extra={**x.extra, **m.extra}))
+            x = min(cand, key=lambda x: (x.played, abs((x.date - m.date).days)))
+            extra = {**x.extra, **m.extra}
+            if x.played:
+                extra["result"] = (x.hg, x.ag)
+            out.append(Match(x.date, m.home, m.away, odds=x.odds, source="fixtures", extra=extra))
         else:
             out.append(m)
     return out
@@ -435,7 +449,7 @@ def cmd_export(args) -> None:
     today = _today(args)
     fx = [m for m in big6_fixtures(ms, today, today + timedelta(days=args.days)) if not m.played]
     if not args.fixtures:  # 자동 갱신용: 아직 끝나지 않은 경기가 든 가장 최근 회차 파일을 쓴다
-        args.fixtures = latest_fixtures(today)
+        args.fixtures = latest_fixtures(today, ms=ms)
         if args.fixtures:
             print(f"회차 파일 자동 사용: {args.fixtures}")
     if args.fixtures:  # 회차 파일의 베트맨 배당을 붙이고, 일정에 없던 경기는 더한다
@@ -464,6 +478,7 @@ def cmd_export(args) -> None:
             "score": list(p.score), "top": [[i, j, round(q, 4)] for i, j, q in p.top_scores],
             "parts": {k: [round(x, 4) for x in v] for k, v in p.parts.items()},
             "odds": list(m.odds) if m.odds else None,
+            "result": list(m.extra["result"]) if m.extra.get("result") else None,
             "payout": list(m.extra["payout"]) if m.extra.get("payout") else None,
             "no": m.extra.get("no", ""),
             "markets": strategy.markets(p.matrix) if p.matrix is not None else None,

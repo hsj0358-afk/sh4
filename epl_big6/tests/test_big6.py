@@ -437,3 +437,17 @@ def test_oddsapi_scores_parse_and_merge():
     upcoming = [Match(date(2026, 12, 20), "Arsenal", "Man United", odds=(1.4, 5.0, 8.0))]
     ms = merge(upcoming, oddsapi.score_matches(got))
     assert (ms[0].hg, ms[0].ag, ms[0].odds) == (3, 1, (1.4, 5.0, 8.0))
+
+
+def test_played_fixture_keeps_market_odds_and_result(tmp_path):
+    from big6.cli import _with_market, latest_fixtures
+    from big6.data import Match
+    from datetime import date
+    ms = [Match(date(2026, 12, 19), "Man City", "Hull", 2, 1, "t", odds=(1.2, 7.0, 12.0))]
+    fx = [Match(date(2026, 12, 20), "Man City", "Hull", source="fixtures", extra={"no": "1"})]
+    out = _with_market(fx, ms)
+    assert out[0].date == date(2026, 12, 19) and out[0].odds == (1.2, 7.0, 12.0)
+    assert out[0].extra["result"] == (2, 1) and out[0].extra["no"] == "1"
+    (tmp_path / "260150.csv").write_text("no,date,home,away\n1,2026-12-20,Man City,Hull\n", encoding="utf-8")
+    assert latest_fixtures(date(2026, 12, 21), tmp_path) is not None
+    assert latest_fixtures(date(2026, 12, 21), tmp_path, ms=ms) is None

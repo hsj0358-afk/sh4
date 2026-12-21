@@ -420,18 +420,49 @@ function renderRec(){
 // ---- 내 베팅: 시뮬에서 고른 조합을 저장하고 내 베팅·채점 탭에 보여 준다
 let bets=[];try{bets=JSON.parse(localStorage.getItem('big6.bets')||'[]')}catch(e){}
 const saveBets=()=>{try{localStorage.setItem('big6.bets',JSON.stringify(bets))}catch(e){}};
+// 앱 저장소(db)의 bets 컬렉션에 한 건씩 보관한다. 앱을 새로 올려도, 다른 기기에서도 그대로 남는다.
+// 이 기기 localStorage 는 빠르게 보여 주기 위한 사본일 뿐이다.
+let BDB=null,syncState='wait';const qBet={},dirty=new Set(),gone=new Set();
+const sendBet=(id,fn)=>{qBet[id]=(qBet[id]||Promise.resolve()).then(fn).catch(e=>{syncState='err:'+(e&&e.code||'?');renderBets()})};
+const putBet=b=>{saveBets();if(BDB)sendBet(b.id,()=>BDB.doc(b.id).set(JSON.parse(JSON.stringify(b))));else dirty.add(b.id)};
+const dropBet=id=>{saveBets();if(BDB)sendBet(id,()=>BDB.doc(id).delete());else{dirty.delete(id);gone.add(id)}};
+const betTs=b=>b.ts||parseInt(b.id,36)||0;
+async function syncBets(){
+ let db=null;try{db=window.claude?await window.claude.use('db'):null}catch(_){}
+ if(!db){syncState='local';renderBets();return}
+ const col=db.collection('bets');let first=true;
+ const t=setTimeout(()=>{if(first){syncState='slow';renderBets()}},10000);
+ col.onSnapshot(s=>{
+  if(first&&s.metadata.fromCache)return;
+  let remote=s.docs.map(d=>({...d.data(),id:d.id}));
+  if(first){
+   first=false;clearTimeout(t);BDB=col;syncState='ok';
+   let done=false;try{done=localStorage.getItem('big6.bets.synced')==='1'}catch(_){}
+   const ids=new Set(remote.map(b=>b.id));
+   for(const b of bets)if(!ids.has(b.id)&&(!done||dirty.has(b.id))){remote.push(b);putBet(b)}
+   for(const id of gone){remote=remote.filter(b=>b.id!==id);dropBet(id)}
+   for(const id of dirty){const b=bets.find(b=>b.id===id);if(b&&ids.has(id)){remote=remote.map(r=>r.id===id?b:r);putBet(b)}}
+   dirty.clear();gone.clear();try{localStorage.setItem('big6.bets.synced','1')}catch(_){}
+  }
+  bets=remote.sort((a,b)=>betTs(b)-betTs(a));saveBets();
+  if(D){renderBets();renderBetGrades();renderRec()}
+ },e=>{clearTimeout(t);syncState='err:'+(e&&e.code||'?');renderBets()});
+}
+const syncLine=()=>`<p class="hint" style="margin-top:14px">${syncState==='ok'?'앱 저장소에 보관 중입니다. 앱이 업데이트돼도, 다른 기기에서 열어도 그대로 남습니다.':syncState==='wait'?'앱 저장소에서 불러오는 중…':syncState==='slow'?'앱 저장소에 아직 연결되지 않았습니다. 지금 보이는 것은 이 기기에 남은 사본입니다.':syncState==='local'?'앱 저장소를 쓸 수 없는 화면입니다(로그인 필요). 이 기기에만 저장되어 앱 업데이트 때 사라질 수 있습니다.':'앱 저장소 저장에 실패했습니다('+esc(syncState.slice(4))+'). 이 기기에만 남아 있습니다.'}</p>`;
 // 같은 조합(경기·유형·결과)인지 보는 표지
 const legSig=ls=>ls.map(l=>`${l.key}|${l.market}|${l.line??''}|${l.si}`).sort().join(';');
 const recSig=legs=>legSig(legs.map(({m,o})=>({key:key(m),market:o.market,line:o.line,si:o.si})));
 const savedAt=legs=>{const sg=recSig(legs),b=bets.find(b=>legSig(b.legs)===sg);return b?b.made:''};
-function addBet(legs,src){
+function addBet(legs,src,btn){
  const dup=savedAt(legs);
- if(dup&&!confirm(`같은 조합을 ${dup}에 이미 저장했습니다. 한 번 더 저장할까요? (두 장 샀을 때만)`))return null;
+ // 앱 화면에서는 확인 창(confirm)이 막혀 있어, 버튼을 한 번 더 누르게 한다.
+ if(dup&&btn&&btn.dataset.again!=='1'){btn.dataset.again='1';btn.textContent=`${dup}에 이미 저장함 · 두 장 샀으면 한 번 더 누르기`;return null}
  const stake=Math.max(1000,+$('stake').value||1000);let od=1,p=1;
  const L=legs.map(({m,o})=>{od*=o.odds;p*=o.prob;return {key:key(m),date:m.date,home:m.home,away:m.away,home_ko:m.home_ko||D.ko?.[m.home]||m.home,away_ko:m.away_ko||D.ko?.[m.away]||m.away,no:o.no,market:o.market,line:o.line,si:o.si,type:o.type,sel:o.sel,odds:o.odds,prob:o.prob}});
  const d=new Date();
- bets.unshift({id:Date.now().toString(36),bought:false,made:`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`,src,stake,odds:+od.toFixed(2),prob:p,legs:L});
- saveBets();renderBets();renderBetGrades();
+ const now=Date.now();
+ bets.unshift({id:now.toString(36),ts:now,bought:false,made:`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`,src,stake,odds:+od.toFixed(2),prob:p,legs:L});
+ putBet(bets[0]);renderBets();renderBetGrades();
  return bets[0];
 }
 // 결과로 한 다리 채점: 0=적중 1=실패 null=대기
@@ -460,13 +491,13 @@ function betCard(b,withGrade){
  <div>${buy}<button class="btn ghost" type="button" data-delbet="${esc(b.id)}" style="min-height:36px;margin-top:8px">삭제</button></div></div>`;
 }
 function renderBets(){
- const box=$('bets');if(!box)return;
- if(!bets.length){box.innerHTML='<h2>내 베팅</h2><div class="empty"><b>저장한 베팅이 없습니다</b>시뮬 탭의 조합 추천에서 "걸기"를 누르면 여기에 저장됩니다.<br><a class="btn" href="#sim" style="display:inline-block;margin-top:12px;text-decoration:none">조합 추천 보기 →</a></div>';return}
+ const box=$('bets');if(!box||!D)return;
+ if(!bets.length){box.innerHTML='<h2>내 베팅</h2><div class="empty"><b>저장한 베팅이 없습니다</b>시뮬 탭의 조합 추천에서 "걸기"를 누르면 여기에 저장됩니다.<br><a class="btn" href="#sim" style="display:inline-block;margin-top:12px;text-decoration:none">조합 추천 보기 →</a></div>'+syncLine();return}
  const G=bets.map(b=>({b,st:gradeBet(b).st})),wait=G.filter(x=>x.st==='wait'),done=G.filter(x=>x.st!=='wait');
  const wsum=wait.reduce((s,x)=>s+x.b.stake,0),bsum=wait.filter(x=>x.b.bought).reduce((s,x)=>s+x.b.stake,0),nb=wait.filter(x=>!x.b.bought).length;
  box.innerHTML=`<h2>대기 중 (${wait.length}건 · ${won(wsum)}원)</h2>
   ${wait.length?`<p class="hint">베트맨에서 실제로 산 뒤 "샀으면 누르기"를 눌러 두세요. 산 것만 채점 손익에 들어갑니다.${nb?` 아직 구매 표시 안 한 베팅 ${nb}건.`:` 모두 구매 표시됨 (${won(bsum)}원).`}</p>${wait.map(x=>betCard(x.b,false)).join('')}<button class="btn" id="copybets" type="button">대기 중인 베팅 복사 (베트맨 구매용)</button>`:'<p class="hint">결과를 기다리는 베팅이 없습니다. 새 회차가 열리면 시뮬 탭에서 고르세요.</p>'}
-  ${done.length?`<details class="leg" style="margin-top:18px"><summary><b>끝난 베팅 ${done.length}건</b> · 채점 탭에서 손익 보기</summary>${done.map(x=>betCard(x.b,true)).join('')}</details>`:''}`;
+  ${done.length?`<details class="leg" style="margin-top:18px"><summary><b>끝난 베팅 ${done.length}건</b> · 채점 탭에서 손익 보기</summary>${done.map(x=>betCard(x.b,true)).join('')}</details>`:''}${syncLine()}`;
 }
 function renderBetGrades(){
  const box=$('betgr');if(!box)return;
@@ -536,12 +567,12 @@ document.addEventListener('click',async e=>{
  const rt=e.target.closest('[data-rectab]');
  if(rt){recTab=rt.dataset.rectab;try{localStorage.setItem('big6.rectab',recTab)}catch(_){}renderRec();return}
  const bt=e.target.closest('[data-bet]');
- if(bt){const c=RECS[+bt.dataset.bet];if(addBet(c.legs,recTab)){bt.textContent='저장했습니다 ✓ (내 베팅)';bt.disabled=true}return}
- if(e.target.id==='betmine'){const c=chosen();if(c.length&&addBet(c,'manual')){e.target.textContent='저장했습니다 ✓ (내 베팅)';e.target.disabled=true;renderRec()}return}
+ if(bt){const c=RECS[+bt.dataset.bet];if(addBet(c.legs,recTab,bt)){bt.textContent='저장했습니다 ✓ (내 베팅)';bt.disabled=true}return}
+ if(e.target.id==='betmine'){const c=chosen();if(c.length&&addBet(c,'manual',e.target)){e.target.textContent='저장했습니다 ✓ (내 베팅)';e.target.disabled=true;renderRec()}return}
  const by=e.target.closest('[data-buy]');
- if(by){const b=bets.find(b=>b.id===by.dataset.buy);if(b){b.bought=!b.bought;saveBets();renderBets();renderBetGrades()}return}
+ if(by){const b=bets.find(b=>b.id===by.dataset.buy);if(b){b.bought=!b.bought;putBet(b);renderBets();renderBetGrades()}return}
  const db=e.target.closest('[data-delbet]');
- if(db){if(confirm('이 베팅 기록을 지울까요?')){bets=bets.filter(b=>b.id!==db.dataset.delbet);saveBets();renderBets();renderBetGrades();renderRec()}return}
+ if(db){if(db.dataset.again!=='1'){db.dataset.again='1';db.textContent='한 번 더 누르면 삭제';return}const id=db.dataset.delbet;bets=bets.filter(b=>b.id!==id);dropBet(id);renderBets();renderBetGrades();renderRec();return}
  if(e.target.id==='copybets'){const txt=bets.filter(b=>gradeBet(b).st==='wait').map(b=>`[${won(b.stake)}원 ×${b.odds.toFixed(2)}] `+b.legs.map(l=>`${l.no||''} ${l.home_ko}-${l.away_ko} ${l.type} ${l.sel}`).join(' + ')).join('\n');
   try{await navigator.clipboard.writeText(txt);e.target.textContent='복사했습니다'}catch(_){alert(txt)}return}
  const r=e.target.closest('[data-rec]');
@@ -629,6 +660,7 @@ function route(){
 }
 
 addEventListener('hashchange',route);
+syncBets();
 addEventListener('claude:export',e=>e.detail.setRows('#list',(D?.matches||[]).map(m=>({날짜:m.date,홈:m.home_ko||m.home,원정:m.away_ko||m.away,'승%':pct(m.p[0]),'무%':pct(m.p[1]),'패%':pct(m.p[2]),추천:KO[m.pick],복수:m.double.split('').map(x=>KO[x]).join('+'),스코어:m.score.join('-')}))));
 
 fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{

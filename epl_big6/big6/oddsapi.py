@@ -19,7 +19,10 @@ from zoneinfo import ZoneInfo
 from .teams import normalize
 
 URL = "https://api.the-odds-api.com/v4/sports/soccer_epl/odds"
+SCORES_URL = "https://api.the-odds-api.com/v4/sports/soccer_epl/scores"
 ARCHIVE = Path(__file__).resolve().parent.parent / "data" / "pinnacle_odds.json"
+# 끝난 경기 결과 (football-data.co.uk 가 늦게 갱신될 때 바로 채점하려고). 크레딧 2 (최근 3일).
+SCORES = Path(__file__).resolve().parent.parent / "data" / "api_results.json"
 UK = ZoneInfo("Europe/London")
 
 
@@ -122,3 +125,83 @@ def apply(matches, archive: dict[str, dict] | None = None) -> int:
         m.extra["odds_src"] = "pinnacle"
         n += 1
     return n
+
+
+# ---------------------------------------------------------------- 끝난 경기 결과
+
+def fetch_scores(key: str, days: int = 3, timeout: int = 30) -> tuple[list, dict]:
+    q = urllib.parse.urlencode({"apiKey": key, "daysFrom": days, "dateFormat": "iso"})
+    req = urllib.request.Request(f"{SCORES_URL}?{q}", headers={"User-Agent": "big6-predictor"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        info = {k: r.headers.get(k) for k in ("x-requests-remaining", "x-requests-used", "x-requests-last")}
+        return json.loads(r.read().decode("utf-8")), info
+
+
+def parse_scores(events: list) -> dict[str, list[int]]:
+    """끝난 경기만: 'YYYY-MM-DD|홈|원정'(영국 날짜) -> [홈 골, 원정 골]."""
+    out = {}
+    for ev in events:
+        if not ev.get("completed"):
+            continue
+        home, away = normalize(ev.get("home_team", "")), normalize(ev.get("away_team", ""))
+        try:
+            ko = datetime.fromisoformat(ev["commence_time"].replace("Z", "+00:00"))
+            sc = {normalize(x.get("name", "")): int(x["score"]) for x in ev.get("scores") or []}
+        except (KeyError, ValueError, TypeError):
+            continue
+        if home in sc and away in sc:
+            out[f"{ko.astimezone(UK).date().isoformat()}|{home}|{away}"] = [sc[home], sc[away]]
+    return out
+
+
+def load_scores(path: Path = SCORES) -> dict[str, list[int]]:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def pending_results(now: datetime | None = None) -> list[str]:
+    """배당 보관함에 있는 경기 중 킥오프 2시간 이후~3일 안이고 결과가 아직 없는 경기 키."""
+    now = now or datetime.now(timezone.utc)
+    done = load_scores()
+    out = []
+    for k, v in load_archive().items():
+        try:
+            age = (now - datetime.fromisoformat(v["kickoff"])).total_seconds() / 3600
+        except (KeyError, ValueError):
+            continue
+        if 2 <= age <= 72 and k not in done:
+            out.append(k)
+    return out
+
+
+def refresh_scores(timeout: int = 30) -> str:
+    key = os.environ.get("ODDS_API_KEY", "").strip()
+    if not key:
+        return "경기 결과(API): ODDS_API_KEY 가 없어 건너뜀"
+    if not pending_results():
+        return "경기 결과(API): 최근 3일 안에 끝나고 결과가 빈 경기가 없어 건너뜀 (크레딧 아낌)"
+    try:
+        events, info = fetch_scores(key, timeout=timeout)
+    except Exception as e:
+        return f"경기 결과(API): 받지 못함 ({str(e).replace(key, '***')})"
+    got = parse_scores(events)
+    arc = load_scores()
+    n = sum(1 for k, v in got.items() if arc.get(k) != v)
+    arc.update(got)
+    SCORES.parent.mkdir(parents=True, exist_ok=True)
+    SCORES.write_text(json.dumps(dict(sorted(arc.items())), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return f"경기 결과(API): 끝난 경기 {len(got)}개, 새로 {n}개 (남은 크레딧 {info.get('x-requests-remaining')})"
+
+
+def score_matches(arc: dict[str, list[int]] | None = None):
+    """보관한 API 결과를 Match 목록으로 (data.merge 의 한 출처)."""
+    from .data import Match
+    from datetime import date as _d
+    arc = load_scores() if arc is None else arc
+    out = []
+    for k, (hg, ag) in arc.items():
+        d, h, a = k.split("|")
+        out.append(Match(_d.fromisoformat(d), h, a, hg, ag, "oddsapi"))
+    return out

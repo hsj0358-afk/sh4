@@ -421,3 +421,19 @@ def test_oddsapi_parse_and_apply(tmp_path):
     m = Match(date(2026, 12, 19), "Man City", "Hull", None, None, "t", odds=(1.2, 7.0, 12.0))
     assert oddsapi.apply([m], oddsapi.load_archive(p)) == 1
     assert m.odds == (1.25, 6.8, 11.5) and m.extra["odds_src"] == "pinnacle"
+
+
+def test_oddsapi_scores_parse_and_merge():
+    from big6 import oddsapi
+    from big6.data import Match, merge
+    from datetime import date
+    ev = [{"completed": True, "commence_time": "2026-12-20T16:30:00Z", "home_team": "Arsenal",
+           "away_team": "Manchester United", "scores": [{"name": "Manchester United", "score": "1"},
+                                                        {"name": "Arsenal", "score": "3"}]},
+          {"completed": False, "commence_time": "2026-12-21T16:30:00Z", "home_team": "Chelsea",
+           "away_team": "Aston Villa", "scores": None}]
+    got = oddsapi.parse_scores(ev)
+    assert got == {"2026-12-20|Arsenal|Man United": [3, 1]}
+    upcoming = [Match(date(2026, 12, 20), "Arsenal", "Man United", odds=(1.4, 5.0, 8.0))]
+    ms = merge(upcoming, oddsapi.score_matches(got))
+    assert (ms[0].hg, ms[0].ag, ms[0].odds) == (3, 1, (1.4, 5.0, 8.0))

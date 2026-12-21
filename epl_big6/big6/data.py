@@ -3,7 +3,8 @@
 출처(우선순위 낮은 것 -> 높은 것, 같은 경기면 뒤의 것이 이긴다):
   1. openfootball (깃허브 공개 JSON) — 2015-16 시즌부터 결과·일정. 갱신이 늦을 수 있다.
   2. football-data.co.uk CSV — 결과 + 배당률. 보통 경기 다음 날 갱신.
-  3. data/manual_results.csv — 사용자가 직접 넣는 결과(가장 우선).
+  3. data/api_results.json — The Odds API 에서 받은 끝난 경기 결과 (경기 몇 시간 뒤).
+  4. data/manual_results.csv — 사용자가 직접 넣는 결과(가장 우선).
 
 같은 경기 판정: 프리미어리그는 한 시즌에 같은 홈·원정 조합이 한 번뿐이므로
 (시즌, 홈, 원정) 을 키로 쓴다. 출처마다 날짜가 하루 어긋나도 중복되지 않는다.
@@ -274,7 +275,8 @@ def load_all(first_season: int = FIRST_SEASON, refresh: bool = False, offline: b
                       refresh=True, offline=offline)
         # 결과가 없는 행만 '배당이 붙은 예정 경기'로 쓴다
         upcoming = [m for m in parse_football_data(raw) if not m.played] if raw else []
-    ms = merge(of, fd, upcoming, load_manual())
     from . import oddsapi  # 받아 둔 피나클 배당(data/pinnacle_odds.json)이 있으면 그것을 쓴다
+    # API 결과(data/api_results.json)는 football-data 보다 빠르다. 직접 넣은 결과가 가장 우선.
+    ms = merge(of, fd, upcoming, oddsapi.score_matches(), load_manual())
     oddsapi.apply(ms)
     return ms

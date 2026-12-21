@@ -119,6 +119,9 @@ table.t.c th,table.t.c td{padding:7px 4px}
 .inp label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
 .inp input{min-height:44px;width:9em;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 16px "Noto Sans KR",sans-serif;padding:0 10px}
 .good{color:#1f9d55;font-weight:800}.bad{color:#c0392b;font-weight:800}
+.mr{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 2px;font-size:14px}
+.mr input{width:52px;min-height:40px;font-size:16px;text-align:center;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.mr .btn{min-height:40px;margin:0}
 @media (prefers-reduced-motion:no-preference){.bar div,.hbar .t div{transition:width .4s}}
 </style>
 </head>
@@ -431,6 +434,8 @@ async function syncBets(){
  let db=null;try{db=window.claude?await window.claude.use('db'):null}catch(_){}
  if(!db){syncState='local';renderBets();return}
  const col=db.collection('bets');let first=true;
+ const rc=db.collection('results');
+ rc.onSnapshot(s=>{if(s.metadata.fromCache&&!RDB)return;RDB=rc;MR={};for(const d of s.docs){const v=d.data();if(Number.isInteger(v.hg)&&Number.isInteger(v.ag))MR[d.id]={...v}}if(D){renderBets();renderBetGrades()}},()=>{});
  const t=setTimeout(()=>{if(first){syncState='slow';renderBets()}},10000);
  col.onSnapshot(s=>{
   if(first&&s.metadata.fromCache)return;
@@ -465,16 +470,20 @@ function addBet(legs,src,btn){
  putBet(bets[0]);renderBets();renderBetGrades();
  return bets[0];
 }
+// 직접 넣은 결과: 앱 저장소 results 컬렉션 (공식 결과가 들어오면 공식 결과가 우선)
+let MR={},RDB=null;
+const rid=k=>k.replace(/[^A-Za-z0-9_.~:@+-]/g,'_');
 // 결과로 한 다리 채점: 0=적중 1=실패 null=대기
 function gradeLeg(l){
- const r=(D.results||[]).find(r=>r.home===l.home&&r.away===l.away&&Math.abs((new Date(r.date)-new Date(l.date))/864e5)<=3);
+ let r=(D.results||[]).find(r=>r.home===l.home&&r.away===l.away&&Math.abs((new Date(r.date)-new Date(l.date))/864e5)<=3),man=false;
+ if(!r&&MR[rid(l.key)]){r=MR[rid(l.key)];man=true}
  if(!r)return {st:null};
  const g=r.hg-r.ag,t=r.hg+r.ag;let out;
  if(l.market==='1X2')out=g>0?0:g===0?1:2;
  else if(l.market==='H'){const x=g+l.line;out=x>0?0:x===0?1:2}
  else if(l.market==='U')out=t<l.line?0:1;
  else out=t%2?0:1;
- return {st:out===l.si?'hit':'miss',score:`${r.hg}-${r.ag}`};
+ return {st:out===l.si?'hit':'miss',score:`${r.hg}-${r.ag}`,man};
 }
 function gradeBet(b){
  const gs=b.legs.map(gradeLeg);
@@ -486,7 +495,7 @@ function betCard(b,withGrade){
  const g=gradeBet(b);
  const buy=`<button class="btn${b.bought?'':' ghost'}" type="button" data-buy="${esc(b.id)}" aria-pressed="${!!b.bought}" style="min-height:36px;margin-top:8px">${b.bought?'베트맨에서 샀음 ✓':'베트맨에서 샀으면 누르기'}</button>`;
  return `<div class="leg"><h3>${withGrade?`<span class="${g.st==='hit'?'ok':g.st==='miss'?'no':''}">${STL[g.st]}</span> · `:''}×${b.odds.toFixed(2)} · ${won(b.stake)}원 <small style="color:var(--mute);font-weight:500">${esc(b.made)} · ${b.src==='ev'?'기대 회수 탭':b.src==='prob'?'적중 확률 탭':'직접 조합'}</small></h3>
- ${b.legs.map((l,i)=>`<div style="font-size:14px;padding:3px 0">${l.no?`<b>${esc(l.no)}</b> `:''}${esc(l.home_ko)} vs ${esc(l.away_ko)} · <b>${esc(l.type)} ${esc(l.sel)}</b> ×${l.odds.toFixed(2)}${withGrade&&g.gs[i].score?` → ${esc(g.gs[i].score)} ${g.gs[i].st==='hit'?'⭕':'❌'}`:''}</div>`).join('')}
+ ${b.legs.map((l,i)=>`<div style="font-size:14px;padding:3px 0">${l.no?`<b>${esc(l.no)}</b> `:''}${esc(l.home_ko)} vs ${esc(l.away_ko)} · <b>${esc(l.type)} ${esc(l.sel)}</b> ×${l.odds.toFixed(2)}${g.gs[i].score?` → ${esc(g.gs[i].score)} ${g.gs[i].st==='hit'?'⭕':'❌'}${g.gs[i].man?` <small style="color:var(--mute)">직접 입력</small> <button class="btn ghost" type="button" data-mrdel="${esc(rid(l.key))}" style="min-height:32px;margin:0;padding:2px 10px">지우기</button>`:''}`:''}</div>${!g.gs[i].score&&l.date<=today()&&RDB?`<div class="mr"><span>결과 직접 넣기</span><input id="mr${withGrade?'g':'b'}-${esc(b.id)}-${i}-h" inputmode="numeric" maxlength="2" aria-label="${esc(l.home_ko)} 골"><span>:</span><input id="mr${withGrade?'g':'b'}-${esc(b.id)}-${i}-a" inputmode="numeric" maxlength="2" aria-label="${esc(l.away_ko)} 골"><button class="btn ghost" type="button" data-mr="${withGrade?'g':'b'}|${esc(b.id)}|${i}">저장</button></div>`:''}`).join('')}
  <p class="hint" style="margin:6px 0 0">적중 확률 ${pct(b.prob)}% · 맞히면 ${won(b.stake*b.odds)}원${withGrade&&g.st==='hit'?` · 이익 +${won(b.stake*(b.odds-1))}원`:withGrade&&g.st==='miss'?` · 손실 -${won(b.stake)}원`:''}</p>
  <div>${buy}<button class="btn ghost" type="button" data-delbet="${esc(b.id)}" style="min-height:36px;margin-top:8px">삭제</button></div></div>`;
 }
@@ -505,16 +514,22 @@ function renderBetGrades(){
  const all=bets.map(b=>({b,g:gradeBet(b)})),G=all.filter(x=>x.b.bought),done=G.filter(x=>x.g.st!=='wait');
  const skip=all.filter(x=>!x.b.bought);
  const stake=done.reduce((s,x)=>s+x.b.stake,0),ret=done.filter(x=>x.g.st==='hit').reduce((s,x)=>s+x.b.stake*x.b.odds,0);
+ const exp=done.reduce((s,x)=>s+x.b.stake*x.b.prob*x.b.odds,0),roi=stake?(ret-stake)/stake:0,sg=v=>(v>=0?'+':'')+Math.round(v*100)+'%';
+ // 누적: 끝난 날(가장 늦은 경기 날짜)별로 묶어 쌓는다
+ const days={};for(const x of done){const d=x.b.legs.reduce((m,l)=>l.date>m?l.date:m,'');(days[d]=days[d]||[]).push(x)}
+ let cs=0,cr=0;const rows=Object.keys(days).sort().map(d=>{const xs=days[d],st=xs.reduce((s,x)=>s+x.b.stake,0),rt=xs.filter(x=>x.g.st==='hit').reduce((s,x)=>s+x.b.stake*x.b.odds,0);cs+=st;cr+=rt;return {d,n:xs.length,h:xs.filter(x=>x.g.st==='hit').length,pl:rt-st,cpl:cr-cs,croi:(cr-cs)/cs}});
+ const cum=rows.length?`<h3 style="margin-top:18px">누적 수익률</h3><div class="scroll"><table class="t cum"><thead><tr><th>끝난 날</th><th>적중</th><th>그날 손익</th><th>누적 손익</th><th>누적 수익률</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.d.slice(5).replace('-','/'))}</td><td>${r.h}/${r.n}</td><td class="${r.pl>=0?'good':'bad'}">${r.pl>=0?'+':''}${won(r.pl)}</td><td class="${r.cpl>=0?'good':'bad'}">${r.cpl>=0?'+':''}${won(r.cpl)}</td><td class="${r.croi>=0?'good':'bad'}">${sg(r.croi)}</td></tr>`).join('')}</tbody></table></div>
+  <p class="hint">모델대로라면 이 베팅들의 기대 수익률은 ${sg(stake?(exp-stake)/stake:0)}(기대 회수 ${won(exp)}원)입니다. 실제 ${sg(roi)}와의 차이는 ${done.length}건으로는 대부분 운입니다. 수십 건이 쌓여야 차이를 믿을 수 있습니다.</p>`:'';
  const by=k=>{const d=done.filter(x=>x.b.src===k);if(!d.length)return '';const st=d.reduce((s,x)=>s+x.b.stake,0),rt=d.filter(x=>x.g.st==='hit').reduce((s,x)=>s+x.b.stake*x.b.odds,0);return `<tr><td>${k==='ev'?'기대 회수 탭':k==='prob'?'적중 확률 탭':'직접 조합'}</td><td class="num">${d.filter(x=>x.g.st==='hit').length}/${d.length}</td><td class="num">${won(st)}</td><td class="num">${won(rt)}</td><td class="num ${rt>=st?'good':'bad'}">${st?Math.round(rt/st*100):0}%</td></tr>`};
  box.innerHTML=`<h2>내 베팅 채점</h2><div class="big">
   <div class="stat"><div class="num">${done.filter(x=>x.g.st==='hit').length}/${done.length}</div><div>적중 (대기 ${G.length-done.length})</div></div>
   <div class="stat"><div class="num">${ret-stake>=0?'+':''}${won(ret-stake)}</div><div>손익(원)</div></div>
-  <div class="stat"><div class="num">${stake?Math.round(ret/stake*100):0}%</div><div>회수율</div></div></div>
+  <div class="stat"><div class="num ${roi>=0?'good':'bad'}">${sg(roi)}</div><div>누적 수익률 (회수율 ${stake?Math.round(ret/stake*100):0}%)</div></div></div>
   <p class="hint">베트맨에서 샀다고 표시한 베팅만 셉니다.${skip.length?` 구매 표시 안 한 기록 ${skip.length}건은 아래 '구매 안 한 기록'에 따로 둡니다.`:''}</p>
-  ${done.length?`<div class="scroll"><table class="t"><thead><tr><th>출처</th><th>적중</th><th>건 돈</th><th>받은 돈</th><th>회수율</th></tr></thead><tbody>${['prob','ev','manual'].map(by).join('')}</tbody></table></div>`:''}
+  ${done.length?`<div class="scroll"><table class="t"><thead><tr><th>출처</th><th>적중</th><th>건 돈</th><th>받은 돈</th><th>회수율</th></tr></thead><tbody>${['prob','ev','manual'].map(by).join('')}</tbody></table></div>`:''}${cum}
   ${G.map(x=>betCard(x.b,true)).join('')}
   ${skip.length?`<details class="leg"><summary><b>구매 안 한 기록 ${skip.length}건</b> · 손익에서 뺌 (맞혔다면 얼마였는지 보기)</summary>${skip.map(x=>betCard(x.b,true)).join('')}</details>`:''}
-  <p class="hint">결과는 앱 데이터가 갱신될 때(화·토 19:43 자동) 들어옵니다. 최근 결과: ${esc(D.last_result||'없음')}. 배당은 걸 때 저장한 값입니다.</p>`;
+  <p class="hint">공식 결과는 앱 데이터가 갱신될 때 들어옵니다(최근 결과: ${esc(D.last_result||'없음')}). 그 전에 채점하려면 경기가 끝난 뒤 베팅 카드의 "결과 직접 넣기"에 스코어를 넣으세요. 공식 결과가 들어오면 그것이 우선합니다. 배당은 걸 때 저장한 값입니다.</p>`;
 }
 // ---- 배당 붙여넣기 (피클 등에서 받은 표, 베트맨 화면 복사)
 // 팀 찾기: 줄 안의 낱말(1~3개 붙여 보기)을 별칭표와 맞춘다. 띄어 쓴 이름(맨체스터 시티), 표 칸(| 맨체스C | 헐시티 |)도 된다.
@@ -569,6 +584,14 @@ document.addEventListener('click',async e=>{
  const bt=e.target.closest('[data-bet]');
  if(bt){const c=RECS[+bt.dataset.bet];if(addBet(c.legs,recTab,bt)){bt.textContent='저장했습니다 ✓ (내 베팅)';bt.disabled=true}return}
  if(e.target.id==='betmine'){const c=chosen();if(c.length&&addBet(c,'manual',e.target)){e.target.textContent='저장했습니다 ✓ (내 베팅)';e.target.disabled=true;renderRec()}return}
+ const mrb=e.target.closest('[data-mr]');
+ if(mrb){const [t,bid,i]=mrb.dataset.mr.split('|'),b=bets.find(b=>b.id===bid),l=b&&b.legs[+i];if(!l||!RDB)return;
+  const hv=$(`mr${t}-${bid}-${i}-h`).value.trim(),av=$(`mr${t}-${bid}-${i}-a`).value.trim();
+  if(!/^\d{1,2}$/.test(hv)||!/^\d{1,2}$/.test(av)){mrb.textContent='숫자 두 개를 넣으세요';return}
+  const v={key:l.key,date:l.date,home:l.home,away:l.away,hg:+hv,ag:+av,ts:Date.now()};MR[rid(l.key)]=v;mrb.disabled=true;
+  RDB.doc(rid(l.key)).set(v).catch(()=>{});renderBets();renderBetGrades();return}
+ const mrd=e.target.closest('[data-mrdel]');
+ if(mrd){if(mrd.dataset.again!=='1'){mrd.dataset.again='1';mrd.textContent='한 번 더 누르면 지움';return}const id=mrd.dataset.mrdel;delete MR[id];if(RDB)RDB.doc(id).delete().catch(()=>{});renderBets();renderBetGrades();return}
  const by=e.target.closest('[data-buy]');
  if(by){const b=bets.find(b=>b.id===by.dataset.buy);if(b){b.bought=!b.bought;putBet(b);renderBets();renderBetGrades()}return}
  const db=e.target.closest('[data-delbet]');

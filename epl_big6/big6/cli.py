@@ -45,6 +45,7 @@ def _load(args) -> list[Match]:
 def cmd_update(args) -> None:
     from . import oddsapi
     print(oddsapi.refresh())
+    print(oddsapi.refresh_scores())
     ms = load_all(refresh=True, today=_today(args))
     cur = current_season(_today(args))
     played = [m for m in ms if m.season == cur and m.played]

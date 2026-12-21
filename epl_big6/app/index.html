@@ -529,7 +529,7 @@ function renderBetGrades(){
   ${done.length?`<div class="scroll"><table class="t"><thead><tr><th>출처</th><th>적중</th><th>건 돈</th><th>받은 돈</th><th>회수율</th></tr></thead><tbody>${['prob','ev','manual'].map(by).join('')}</tbody></table></div>`:''}${cum}
   ${G.map(x=>betCard(x.b,true)).join('')}
   ${skip.length?`<details class="leg"><summary><b>구매 안 한 기록 ${skip.length}건</b> · 손익에서 뺌 (맞혔다면 얼마였는지 보기)</summary>${skip.map(x=>betCard(x.b,true)).join('')}</details>`:''}
-  <p class="hint">공식 결과는 앱 데이터가 갱신될 때 들어옵니다(최근 결과: ${esc(D.last_result||'없음')}). 그 전에 채점하려면 경기가 끝난 뒤 베팅 카드의 "결과 직접 넣기"에 스코어를 넣으세요. 공식 결과가 들어오면 그것이 우선합니다. 배당은 걸 때 저장한 값입니다.</p>`;
+  <p class="hint">공식 결과는 앱 데이터가 갱신될 때(월·목 오전, 화·토 저녁) 들어옵니다(최근 결과: ${esc(D.last_result||'없음')}). 그 전에 채점하려면 경기가 끝난 뒤 베팅 카드의 "결과 직접 넣기"에 스코어를 넣으세요. 공식 결과가 들어오면 그것이 우선합니다. 배당은 걸 때 저장한 값입니다.</p>`;
 }
 // ---- 배당 붙여넣기 (피클 등에서 받은 표, 베트맨 화면 복사)
 // 팀 찾기: 줄 안의 낱말(1~3개 붙여 보기)을 별칭표와 맞춘다. 띄어 쓴 이름(맨체스터 시티), 표 칸(| 맨체스C | 헐시티 |)도 된다.
@@ -667,11 +667,11 @@ $('fillnone').addEventListener('click',()=>{for(const m of simMatches())delete s
 $('stake').addEventListener('input',()=>{renderResult();renderRec()});
 $('reps').addEventListener('input',()=>renderResult());
 
-// 자동 갱신: 화·토 19:43 (한국 시각)
+// 자동 갱신 (한국 시각): 월·목 09:17 (결과 채점), 화·토 19:43
 function nextRefresh(){
- const k=new Date(Date.now()+9*36e5);
- for(let i=0;i<8;i++){const t=new Date(Date.UTC(k.getUTCFullYear(),k.getUTCMonth(),k.getUTCDate()+i,19,43));
-  if((t.getUTCDay()===2||t.getUTCDay()===6)&&t>k)return `${t.getUTCMonth()+1}/${t.getUTCDate()} (${WD[t.getUTCDay()]}) 19:43`}
+ const k=new Date(Date.now()+9*36e5),S=[[1,9,17],[4,9,17],[2,19,43],[6,19,43]];
+ for(let i=0;i<8;i++)for(const [wd,h,mi] of S){const t=new Date(Date.UTC(k.getUTCFullYear(),k.getUTCMonth(),k.getUTCDate()+i,h,mi));
+  if(t.getUTCDay()===wd&&t>k)return `${t.getUTCMonth()+1}/${t.getUTCDate()} (${WD[t.getUTCDay()]}) ${String(h).padStart(2,'0')}:${mi}`}
  return '';
 }
 function route(){

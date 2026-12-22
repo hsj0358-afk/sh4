@@ -1,0 +1,131 @@
+{
+  "made_on": "2026-12-22",
+  "source": "manual",
+  "guide": "type: injury|suspension|rotation|expert_pick|fan_sentiment|other. 결장 impact 는 -3~0 (핵심 1명 확실 결장 ≈ -1~-1.5), 팬 여론 impact 는 -1~+1 (홈 유리 +). expert_pick 은 pick 에 H/D/A. 모든 항목에 source(URL) 필수.",
+  "matches": [
+    {
+      "date": "2026-12-26",
+      "home": "Hull",
+      "away": "Liverpool",
+      "items": [
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Squawka: 헐 1-0 (검색 요약, 원문 미확인)",
+          "source": "https://www.squawka.com/us/news/premier-league/match-preview-hull-city-vs-liverpool-26-12-26-premier-league/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Onside 모델: 0-1, 리버풀 승 44% (검색 요약, 원문 미확인)",
+          "source": "https://onsidearena.com/predictions/hull-vs-liverpool"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Dimers 모델: 리버풀 승 64.0%, 0-2 (검색 요약, 원문 미확인)",
+          "source": "https://www.dimers.com/epl/predictions/2026_17_hul_lfc"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "HelloPredict: 0-2 (일찍 나온 기사) (검색 요약, 원문 미확인)",
+          "source": "https://www.hellopredict.com/article/premier-league-boxing-day-2026-predictions-for-the-biggest-holiday-fixtures/"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "home": "Newcastle",
+      "away": "Man City",
+      "items": [
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Squawka: 1-2 (검색 요약, 원문 미확인)",
+          "source": "https://www.squawka.com/us/news/premier-league/match-preview-newcastle-vs-manchester-city-26-12-26-premier-league/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Onside 모델: 1-2, 맨시티 승 46% (검색 요약, 원문 미확인)",
+          "source": "https://onsidearena.com/predictions/newcastle-vs-man-city"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Dimers 모델: 맨시티 승 59.6%, 1-2 (검색 요약, 원문 미확인)",
+          "source": "https://www.dimers.com/epl/predictions/2026_17_new_mnc"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Statz 모델: 맨시티 승 51~58%로 최다 (검색 요약, 원문 미확인)",
+          "source": "https://statz.ai/h2h/newcastle-vs-man-city/19722035"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "home": "Tottenham",
+      "away": "Bournemouth",
+      "items": [
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Squawka: 토트넘 1-0 (검색 요약, 원문 미확인)",
+          "source": "https://www.squawka.com/us/news/premier-league/match-preview-tottenham-vs-bournemouth-26-12-26-premier-league/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Dimers 모델: 토트넘 승 47.4%로 최다 (최다 스코어는 1-1) (검색 요약, 원문 미확인)",
+          "source": "https://www.dimers.com/epl/predictions/2026_17_tot_afc"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Footyntel 모델: 토트넘 승 39%로 최다 (최다 스코어는 1-1) (검색 요약, 원문 미확인)",
+          "source": "https://footyntel.com/premier-league/tottenham-vs-bournemouth/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Spurs Web: 토트넘 2-1 (검색 요약, 원문 미확인)",
+          "source": "https://www.spurs-web.com/spurs-news/how-to-watch-tottenham-vs-bournemouth-on-boxing-day-kick-off-time-tv-channel-team-news-predictions/"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-27",
+      "home": "Coventry",
+      "away": "Chelsea",
+      "items": []
+    },
+    {
+      "date": "2026-12-27",
+      "home": "Crystal Palace",
+      "away": "Arsenal",
+      "items": []
+    },
+    {
+      "date": "2026-12-27",
+      "home": "Man United",
+      "away": "Nott'm Forest",
+      "items": []
+    },
+    {
+      "date": "2026-12-29",
+      "home": "Everton",
+      "away": "Man City",
+      "items": []
+    },
+    {
+      "date": "2026-12-29",
+      "home": "Tottenham",
+      "away": "Brighton",
+      "items": []
+    }
+  ],
+  "collected_by": "Claude 웹 검색 (검색 결과 요약 기준, 기사 원문 미확인 — onsidearena.com 접속 불가, 나머지는 원문 열기를 시도하지 않음). 모델 매체는 승무패 확률이 가장 높은 쪽을 픽으로 적음. 제외: Onside 토트넘전(스코어 1-0과 확률 본머스 우세가 엇갈림), FootyAccumulators·Footballscorechat(날짜 미확인), Racing Post·The Stats Zone(승무패 픽 아님). 4일 밖(12-27 이후) 경기는 수집 안 함"
+}

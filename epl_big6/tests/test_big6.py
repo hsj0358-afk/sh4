@@ -464,3 +464,23 @@ def test_proto_round_file_checked(tmp_path):
     assert load_proto_round(f) is None
     f.write_text(json.dumps({"no": 153, "open": "2026-12-24", "close": "2026-12-25"}))  # 목요일 시작은 규칙 밖
     assert load_proto_round(f) is None
+
+
+def test_teamstats_xg_sample_ties_and_kickoff():
+    import datetime as dt
+    from big6 import teamstats
+    from big6.data import Match, parse_football_data
+    st = {"HxG": 1.0, "AxG": 1.0}
+    ms = [Match(dt.date(2026, 9, 1), "Arsenal", "Chelsea", 1, 1, extra={"st": st, "t": "20:00"}),
+          Match(dt.date(2026, 12, 8), "Arsenal", "Chelsea", 5, 0, extra={"t": "20:00"})]  # 점수만 먼저 들어온 경기
+    out = teamstats.build(ms, 2026, dt.date(2026, 12, 9))["detail"]["Arsenal"]
+    assert out["per"]["gf"] == 3.0 and out["per"]["gf_x"] == 1.0 and out["per"]["n_x"] == 1
+    d = teamstats.build(ms[:1], 2026, dt.date(2026, 9, 2))["detail"]
+    assert d["Arsenal"]["rk"]["gf"] == d["Chelsea"]["rk"]["gf"] == 1  # 공동 순위
+    ko = teamstats.recent_kickoffs(ms, dt.date(2026, 12, 9))
+    assert ko["2026-09-01|Arsenal|Chelsea"].startswith("2026-09-01T19:00")  # 서머타임
+    assert ko["2026-12-08|Arsenal|Chelsea"].startswith("2026-12-08T20:00")
+    m = parse_football_data(b"Div,Date,Time,HomeTeam,AwayTeam,FTHG,FTAG\nE0,20/12/2026,16:30,Arsenal,Man United,3,2\n")[0]
+    assert teamstats.kickoff_utc(m) == "2026-12-20T16:30:00+00:00"
+    for bad in ("TBD", "24:00", "", "20:00:00"):  # 이상한 시각은 모르는 것으로 (내보내기가 멈추지 않게)
+        assert teamstats.kickoff_utc(Match(dt.date(2026, 9, 1), "Arsenal", "Chelsea", 1, 1, extra={"t": bad})) is None

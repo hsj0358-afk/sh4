@@ -198,6 +198,8 @@ def parse_football_data(raw: bytes) -> list[Match]:
                 st[k] = float(r[k])
             except (KeyError, TypeError, ValueError):
                 pass
+        if (r.get("Time") or "").strip():
+            extra["t"] = r["Time"].strip()  # 경기 시작 (영국 시각)
         if st:
             extra["st"] = st  # 경기 기록 (xG·슈팅·유효슈팅·코너·카드·전반 득점)
         for o, u in (("P>2.5", "P<2.5"), ("Avg>2.5", "Avg<2.5"), ("B365>2.5", "B365<2.5")):

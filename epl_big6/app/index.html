@@ -95,11 +95,13 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .hbar span:last-child{text-align:right}
 h2{font:900 22px/1.2 "Noto Sans KR",sans-serif;margin:26px 0 8px}
 h2:first-child{margin-top:4px}
+.cmp td{text-align:center!important}.cmp td:nth-child(2){color:var(--mute);font-size:13px;white-space:nowrap}
+.cmp td.win{color:var(--win);font-weight:900}.cmp small{color:var(--mute);font-weight:500}
 .ad{display:grid;grid-template-columns:minmax(0,1fr) 4em 4em;gap:6px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
 .ad .num{font-size:20px;text-align:right}
 .foot{color:var(--mute);font-size:13px;margin-top:22px}
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
-table.t.c th,table.t.c td{padding:7px 4px}
+table.t.c th,table.t.c td{padding:10px 4px}
 /* 시뮬 */
 .combo .btn{background:var(--acc);color:var(--accink)}
 .combo .btn.ghost{background:transparent;color:var(--chalk);border-color:rgba(255,255,255,.55)}
@@ -197,13 +199,26 @@ function bar(p,cls='bar'){
  return `<div class="${cls}">${['h','d','a'].map((c,i)=>`<div class="${c}" style="width:${(p[i]*100).toFixed(1)}%">${cls==='bar'&&p[i]>=.1?`<span class="num">${pct(p[i])}%</span>`:''}</div>`).join('')}</div>`;
 }
 
+// FPL 결장 문구를 우리말로. 모르는 문구는 원문 그대로 둔다.
+const INJ={knee:'무릎',hamstring:'햄스트링',ankle:'발목',thigh:'허벅지',calf:'종아리',achilles:'아킬레스건',hip:'고관절',groin:'사타구니',muscular:'근육',foot:'발',back:'허리',shoulder:'어깨',shin:'정강이',head:'머리',toe:'발가락',wrist:'손목',arm:'팔',hand:'손',neck:'목',rib:'갈비뼈',facial:'얼굴',quad:'대퇴근',unspecified:'부위 미공개'};
+const MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+function injKo(note){
+ const x=String(note||'').match(/^(.+?) \((?:(GK|DEF|MID|FWD) )?(.+)\)$/);if(!x)return note||'';
+ const pos={GK:'골키퍼',DEF:'수비수',MID:'미드필더',FWD:'공격수'}[x[2]],day=t=>{const d=t.match(/(\d{1,2}) ([A-Za-z]{3})/);return d&&MON[d[2].toLowerCase()]?`${MON[d[2].toLowerCase()]}/${+d[1]}`:null};
+ let t;const su=x[3].match(/^Suspended until (.+)$/i);
+ if(su){if(!day(su[1]))return note;t=`출전 정지 · ${day(su[1])}까지`}
+ else{const [a,b='']=x[3].split(' - '),w=a.toLowerCase(),part=w.match(/^(\w+) injury$/),what=part?(INJ[part[1]]?INJ[part[1]]+' 부상':null):{illness:'질병',concussion:'뇌진탕',knock:'타박상','lack of match fitness':'경기 감각 부족'}[w];
+  const c=b.match(/^(\d+)% chance/i),st=c?`출전 가능성 ${c[1]}%`:/^unknown return/i.test(b)?'복귀 시기 모름':/^expected back/i.test(b)&&day(b)?`${day(b)} 복귀 예상`:b?null:'';
+  if(!what||st===null)return note;t=what+(st?' · '+st:'')}
+ return `${x[1]}${pos?` (${pos})`:''} ${t}`;
+}
 function itemLi(it,m){
  const side=it.side==='home'?(m.home_ko||m.home):it.side==='away'?(m.away_ko||m.away):'';
  const kind={injury:'결장',suspension:'징계',rotation:'로테이션',expert_pick:'전문가',fan_sentiment:'팬 여론',other:'메모'}[it.type]||it.type;
  const cls=it.type==='expert_pick'?'exp':(['injury','suspension','rotation'].includes(it.type)?'inj':'');
  const head=it.type==='expert_pick'?`${kind} 픽 ${KO[it.pick]||''}`:`${kind}${side?' · '+esc(side):''}`;
  const src=/^https?:\/\//.test(it.source)?`<br><a href="${esc(it.source)}" target="_blank" rel="noopener">${esc(it.source.replace(/^https?:\/\/(www\.)?/,'').split('/')[0])}</a>`:'';
- return `<li class="${cls}"><b>${esc(head)}</b> ${esc(it.note)}${src}</li>`;
+ return `<li class="${cls}"><b>${esc(head)}</b> ${esc(it.type==='injury'?injKo(it.note):it.note)}${src}</li>`;
 }
 
 function card(m){
@@ -381,28 +396,58 @@ let teamSel='';try{teamSel=localStorage.getItem('big6.team')||''}catch(e){}
 const KOn=t=>(D.ko&&D.ko[t])||t;
 const FORMC={'승':'var(--win)','무':'var(--draw)','패':'var(--lose)'};
 const chip=r=>`<span style="display:inline-block;width:17px;height:17px;line-height:17px;border-radius:5px;background:${FORMC[r]};color:#fff;font-size:11px;text-align:center;margin-right:2px">${r}</span>`;
+let cmpKey='';
+// 결장: 앱은 앞으로 7일 안에 빅6 경기에 나오는 팀만 확인한다. 확인했는데 없는 것과 확인하지 않은 것을 구분한다.
+function absent(t){
+ const ms=(D.matches||[]).filter(m=>!m.result&&(m.home===t||m.away===t)),near=ms.some(m=>(Date.parse(m.date)-Date.parse(D.as_of))/DAY<=7);
+ const got=(D.matches||[]).some(m=>m.items.some(it=>it.type==='injury')); // 한 건도 없으면 못 받은 것으로 본다
+ const l=[...new Set(ms.flatMap(m=>m.items.filter(it=>it.type==='injury'&&((it.side==='home')===(m.home===t))).map(it=>injKo(it.note))))];
+ return l.length?`<ul class="info">${l.map(n=>`<li class="inj">${esc(n)}</li>`).join('')}</ul>`:`<p class="hint" style="margin:4px 0">${near&&!got?'이번 갱신에서는 결장 정보를 받지 못했습니다.':near?'확인했지만 주요 선수 결장 정보가 없습니다.':'앞으로 7일 안에 빅6 경기가 없는 팀이라 확인하지 않았습니다.'}</p>`;
+}
+const kstDay=(date,home,away)=>{const k=D.kickoffs?.[`${date}|${home}|${away}`]||(D.matches||[]).find(m=>m.date===date&&m.home===home&&m.away===away)?.kickoff;return k?{d:iday(Date.parse(k)+KST),k:Date.parse(k)+KST}:null};
+const md=d=>d.slice(5).replace('-','/');
+function compareBox(L){
+ const ms=(D.matches||[]).filter(m=>!m.result&&L.detail[m.home]&&L.detail[m.away]&&ksort(m)+2*HR>Date.now()+KST).sort((a,b)=>ksort(a)-ksort(b));
+ if(!ms.length)return '';
+ const m=ms.find(m=>key(m)===cmpKey)||ms[0],h=L.detail[m.home],a=L.detail[m.away],T=t=>L.table.find(r=>r.team===t);
+ const row=(lab,x,y,dir,fx=v=>v.toFixed(2),rk)=>{if(x==null||y==null)return '';const w=dir&&x!==y?((x>y)===(dir>0)?0:1):-1,c=(d,v)=>`${fx(v)}${rk&&d.rk?.[rk]?` <small>${d.rk[rk]}위</small>`:''}`;return `<tr><td class="num${w===0?' win':''}">${c(h,x)}</td><td>${lab}</td><td class="num${w===1?' win':''}">${c(a,y)}</td></tr>`};
+ const raw=(lab,x,y)=>`<tr><td>${x}</td><td>${lab}</td><td>${y}</td></tr>`,sg=v=>(v>0?'+':'')+v.toFixed(2);
+ const ppg=x=>x[0]?(3*x[1]+x[2])/x[0]:null,rec=x=>`${x[1]}승 ${x[2]}무 ${x[3]}패`,hr=T(m.home),ar=T(m.away),pp=(x,y)=>`<span class="num">${x}</span><br><small>경기당 승점 ${y==null?'–':y.toFixed(2)}</small>`;
+ const rest=h.sched.next===m.date&&a.sched.next===m.date&&h.sched.rest!=null&&a.sched.rest!=null;
+ return `<h2>경기별 전력 비교</h2><select id="cmpsel" aria-label="비교할 경기" style="width:100%;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 16px 'Noto Sans KR',sans-serif;padding:0 8px">${ms.map(x=>`<option value="${esc(key(x))}"${x===m?' selected':''}>${esc(x.kickoff?ktime(kick(x)):dlabel(x.date))} ${esc(vsko(x))}</option>`).join('')}</select>
+ <div class="card" style="margin-top:10px">${bar(m.p)}<div class="legend"><span>홈 승</span><span>무</span><span>원정 승</span></div>
+ <p class="hint" style="margin:6px 0 8px">${m.parts?.market?'<b>승부 확률에는 아래 지표보다 해외 배당이 먼저 반영됩니다.</b> 지표가 확률과 달라 보여도 그것만으로 반대로 걸 이유는 되지 않습니다.':'이 경기는 아직 해외 배당이 없어 아래와 같은 우리 모델 지표로만 확률을 냈습니다.'}</p>
+ <table class="t cmp" style="font-size:15px"><thead><tr><th style="text-align:center">${esc(hko(m))}</th><th style="text-align:center">초록 = 우세</th><th style="text-align:center">${esc(ako(m))}</th></tr></thead><tbody>
+ ${row('리그 순위',hr.rank,ar.rank,-1,v=>v+'위')}${row('승점',hr.pts,ar.pts,1,v=>v)}
+ ${raw('최근 5경기',hr.form.map(chip).join(''),ar.form.map(chip).join(''))}
+ ${raw('홈 / 원정 성적',pp(rec(h.home),ppg(h.home)),pp(rec(a.away),ppg(a.away)))}
+ ${row('Elo',h.elo,a.elo,1,v=>v)}${row('모델 공격',h.att,a.att,1,sg)}${row('모델 수비',h.def,a.def,1,sg)}
+ ${row('득점',h.per.gf,a.per.gf,1,undefined,'gf')}${row('실점',h.per.ga,a.per.ga,-1,undefined,'ga')}${row('xG',h.per.xg,a.per.xg,1,undefined,'xg')}${row('허용 xG',h.per.xg_a,a.per.xg_a,-1,undefined,'xg_a')}${row('유효 슈팅',h.per.sot,a.per.sot,1,v=>v.toFixed(1),'sot')}
+ ${rest?row('휴식(리그만)',h.sched.rest,a.sched.rest,0,v=>v+'일'):''}
+ </tbody></table>
+ <p class="hint">득점부터 유효 슈팅까지는 경기당 평균과 리그 순위입니다. 모델 공격·수비는 0이 리그 평균이고 높을수록 좋습니다.${rest?' 휴식은 리그 경기만 셉니다(컵·유럽 대회 빠짐).':''}</p>
+ <h3 style="margin:12px 0 4px;font-size:15px">결장·부상 · ${esc(hko(m))}</h3>${absent(m.home)}<h3 style="margin:12px 0 4px;font-size:15px">결장·부상 · ${esc(ako(m))}</h3>${absent(m.away)}</div>`;
+}
 function renderTeams(){
  const L=D.league;
- const R=D.ratings,mx=Math.max(...R.map(r=>r.elo)),mn=Math.min(...R.map(r=>r.elo))-60;
+ const R=D.ratings,mx=Math.max(...R.map(r=>r.elo));
  const f=x=>x==null?'–':(x>0?'+':'')+x.toFixed(2);
  const big6=new Set(R.map(r=>r.team));
  let html='';
  if(L&&L.table.length){
   if(!teamSel||!L.detail[teamSel])teamSel=R[0].team;
-  html+=`<h2>리그 테이블</h2><div class="scroll"><table class="t c" style="font-size:13px"><thead><tr><th>#</th><th style="text-align:left">팀</th><th>경기</th><th>승</th><th>무</th><th>패</th><th>득실</th><th>승점</th><th>최근 5</th></tr></thead><tbody>
+  html+=compareBox(L)+`<h2 id="ltable" style="margin-top:26px">리그 테이블</h2><div class="scroll"><table class="t c" style="font-size:13px"><thead><tr><th>#</th><th style="text-align:left">팀</th><th>경기</th><th>승</th><th>무</th><th>패</th><th>득실</th><th>승점</th><th>최근 5</th></tr></thead><tbody>
   ${L.table.map(r=>`<tr style="${big6.has(r.team)?'font-weight:800;':''}${r.team===teamSel?'background:var(--bg)':''};cursor:pointer" data-team="${esc(r.team)}"><td class="num">${r.rank}</td><td style="text-align:left;white-space:nowrap">${esc(KOn(r.team))}</td><td class="num">${r.p}</td><td class="num">${r.w}</td><td class="num">${r.d}</td><td class="num">${r.l}</td><td class="num">${r.gd>0?'+':''}${r.gd}</td><td class="num"><b>${r.pts}</b></td><td style="white-space:nowrap">${r.form.map(chip).join('')}</td></tr>`).join('')}
-  </tbody></table></div><p class="hint">굵은 글씨가 빅6. 최근 5는 오른쪽이 가장 최근 경기. 팀을 누르면 아래에 자세한 지표가 나옵니다.</p>`;
+  </tbody></table></div><p class="hint">굵은 글씨가 빅6. 최근 5는 오른쪽이 가장 최근 경기. 팀을 누르면 팀 상세로 이동합니다.</p>`;
   const others=L.table.map(r=>r.team).filter(t=>!big6.has(t));
-  html+=`<h2>팀 상세</h2><div class="opts">${R.map(r=>`<button type="button" data-team="${esc(r.team)}" aria-pressed="${teamSel===r.team}">${esc(r.ko)}</button>`).join('')}
+  html+=`<h2 id="tdetail">팀 상세</h2><div class="opts">${R.map(r=>`<button type="button" data-team="${esc(r.team)}" aria-pressed="${teamSel===r.team}">${esc(r.ko)}</button>`).join('')}
    <select id="teamother" style="min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 14px 'Noto Sans KR',sans-serif;padding:0 8px"><option value="">다른 팀…</option>${others.map(t=>`<option value="${esc(t)}"${t===teamSel?' selected':''}>${esc(KOn(t))}</option>`).join('')}</select></div>`;
   html+=teamDetail(teamSel,L);
  }
- html+=`<h2>빅6 Elo 순위</h2>${R.map(r=>`<div class="hbar"><span>${esc(r.ko)}</span><div class="t"><div style="width:${((r.elo-mn)/(mx-mn)*100).toFixed(1)}%"></div></div><span class="num">${r.elo}</span></div>`).join('')}
- <h2>공격·수비 지표 (모델)</h2><p class="hint">0이 리그 평균. 공격이 높을수록 많이 넣고, 수비가 높을수록 적게 실점합니다(최근 경기 가중).</p>
- <div class="ad"><b>팀</b><b style="text-align:right">공격</b><b style="text-align:right">수비</b></div>
- ${R.map(r=>`<div class="ad"><span>${esc(r.ko)}</span><span class="num">${f(r.att)}</span><span class="num">${f(r.def)}</span></div>`).join('')}
- <p class="foot">홈 이점: 기대득점 ×${Math.exp(D.home_adv).toFixed(2)}</p>`;
+ html+=`<h2>빅6 모델 지표</h2><div class="scroll"><table class="t"><thead><tr><th>팀</th><th>Elo</th><th>1위와 차이</th><th>공격</th><th>수비</th></tr></thead><tbody>${R.map(r=>`<tr><td>${esc(r.ko)}</td><td class="num">${r.elo}</td><td class="num">${r.elo===mx?'–':r.elo-mx}</td><td class="num">${f(r.att)}</td><td class="num">${f(r.def)}</td></tr>`).join('')}</tbody></table></div>
+ <p class="hint">Elo는 결과로 매긴 종합 점수입니다. 공격·수비는 0이 리그 평균이고, 공격이 높을수록 많이 넣고 수비가 높을수록 적게 실점합니다(최근 경기 가중). 홈 이점은 기대득점 ×${Math.exp(D.home_adv).toFixed(2)}입니다.</p>`;
  $('tm').innerHTML=html;
+ const cs=$('cmpsel');if(cs)cs.addEventListener('change',()=>{cmpKey=cs.value;renderTeams()});
  const so=$('teamother');if(so)so.addEventListener('change',()=>{if(so.value){teamSel=so.value;try{localStorage.setItem('big6.team',teamSel)}catch(_){}renderTeams()}});
 }
 function teamDetail(t,L){
@@ -410,30 +455,30 @@ function teamDetail(t,L){
  const row=(lab,k,ka,fmt=x=>x.toFixed(2))=>P[k]==null?'':`<tr><td>${lab}</td><td class="num">${fmt(P[k])}${rk[k]?` <small style="color:var(--mute)">${rk[k]}위</small>`:''}</td><td class="num">${P[ka]!=null?fmt(P[ka]):'–'}${rk[ka]?` <small style="color:var(--mute)">${rk[ka]}위</small>`:''}</td></tr>`;
  const sp=(x,lab)=>{const g=x[0]||1;return `<tr><td>${lab}</td><td class="num">${x[0]}</td><td class="num">${x[1]}-${x[2]}-${x[3]}</td><td class="num">${(x[4]/g).toFixed(2)}</td><td class="num">${(x[5]/g).toFixed(2)}</td><td class="num">${((3*x[1]+x[2])/g).toFixed(2)}</td></tr>`};
  const S=d.sched;
- const inj=(D.matches||[]).filter(m=>m.home===t||m.away===t).flatMap(m=>m.items.filter(it=>it.type==='injury'&&((it.side==='home')===(m.home===t))).map(it=>({it,m})));
- const pctl=x=>x?Math.round((1-(x-1)/(n-1))*100):null;
+ const N=d.home[0]+d.away[0],gx=P.gf_x??P.gf,ax=P.ga_x??P.ga,nk=S.next?kstDay(S.next,S.next_venue==='H'?t:S.next_opp,S.next_venue==='H'?S.next_opp:t):null;
  return `<div class="card" style="margin-top:12px">
-  <h3 style="margin:0 0 8px;font:900 20px 'Noto Sans KR',sans-serif">${esc(KOn(t))} <small style="color:var(--mute);font-weight:600">${d.rank}위${d.elo?` · Elo ${d.elo}`:''}</small></h3>
+  <h3 style="margin:0 0 8px;font:900 20px 'Noto Sans KR',sans-serif">${esc(KOn(t))} <small style="color:var(--mute);font-weight:600">${d.rank}위${d.elo?` · Elo ${d.elo}`:''}</small> <button class="btn ghost" type="button" data-totable style="min-height:36px;margin:0;padding:0 10px;font-size:13px;float:right">↑ 표로</button></h3>
   <div class="verdict" style="margin-top:0">
    <span class="chip">경기당 득점 <b class="num">${P.gf.toFixed(2)}</b></span><span class="chip">실점 <b class="num">${P.ga.toFixed(2)}</b></span>
    ${P.xg!=null?`<span class="chip">xG <b class="num">${P.xg.toFixed(2)}</b> : <b class="num">${P.xg_a.toFixed(2)}</b></span>`:''}
    <span class="chip">무실점 <b>${pct(d.cs)}%</b></span><span class="chip">양팀 득점 <b>${pct(d.btts)}%</b></span><span class="chip">2.5골 초과 <b>${pct(d.o25)}%</b></span>
   </div>
-  <h3 style="margin:14px 0 4px;font-size:15px">시즌 지표 (경기당, 리그 ${n}팀 중 순위)</h3>
+  <h3 style="margin:14px 0 4px;font-size:15px">시즌 지표 (경기당, 리그 ${n}팀 중 순위 · 같은 값은 공동 순위)</h3>
   <div class="scroll"><table class="t" style="font-size:14px"><thead><tr><th>지표</th><th>우리</th><th>상대에게 허용</th></tr></thead><tbody>
    ${row('득점','gf','ga')}${row('xG (기대 득점)','xg','xg_a')}${row('슈팅','sh','sh_a',x=>x.toFixed(1))}${row('유효 슈팅','sot','sot_a',x=>x.toFixed(1))}${row('코너킥','cor','cor_a',x=>x.toFixed(1))}${row('경고','yel','yel_a')}${row('퇴장','red','red_a')}
   </tbody></table></div>
-  ${P.xg!=null?`<p class="hint">득점 − xG = ${(P.gf-P.xg>=0?'+':'')+(P.gf-P.xg).toFixed(2)} (양수면 기회 대비 많이 넣는 중 — 오래 지속되기 어려움), 실점 − 허용 xG = ${(P.ga-P.xg_a>=0?'+':'')+(P.ga-P.xg_a).toFixed(2)}</p>`:''}
+  ${P.xg!=null?`<p class="hint">득점 − xG = ${(gx-P.xg>=0?'+':'')+(gx-P.xg).toFixed(2)} (양수면 기회 대비 많이 넣는 중 — 오래 지속되기 어려움), 실점 − 허용 xG = ${(ax-P.xg_a>=0?'+':'')+(ax-P.xg_a).toFixed(2)}${P.n_x&&P.n_x<N?`. xG가 들어온 ${P.n_x}경기만 비교한 값입니다(전체 ${N}경기)`:''}</p>`:''}
   <h3 style="margin:14px 0 4px;font-size:15px">홈 ↔ 원정</h3>
   <div class="scroll"><table class="t" style="font-size:14px"><thead><tr><th></th><th>경기</th><th>승-무-패</th><th>득점</th><th>실점</th><th>승점</th></tr></thead><tbody>${sp(d.home,'홈')}${sp(d.away,'원정')}</tbody></table></div>
   <h3 style="margin:14px 0 4px;font-size:15px">최근 10경기 <small style="color:var(--mute);font-weight:500">최근 5경기 상대 평균 순위 ${d.opp5_rank??'–'}위</small></h3>
-  ${d.last.map(g=>`<div style="display:grid;grid-template-columns:3.6em 1.6em minmax(0,1fr) auto;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px"><span style="color:var(--mute)">${esc(g.date.slice(5).replace('-','/'))}</span>${chip(g.res)}<span>${g.venue==='H'?'홈':'원정'} vs ${esc(KOn(g.opp))}${g.opp_rank?` <small style="color:var(--mute)">${g.opp_rank}위</small>`:''}</span><span class="num"><b>${g.gf}-${g.ga}</b>${g.xg!=null?` <small style="color:var(--mute)">xG ${g.xg.toFixed(1)}-${g.xga.toFixed(1)}</small>`:''}</span></div>`).join('')}
+  ${d.last.map(g=>{const kd=kstDay(g.date,g.venue==='H'?t:g.opp,g.venue==='H'?g.opp:t);return `<div style="display:grid;grid-template-columns:3.6em 1.6em minmax(0,1fr) auto;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px"><span style="color:var(--mute)">${esc(md(kd?kd.d:g.date))}</span>${chip(g.res)}<span>${g.venue==='H'?'홈':'원정'} vs ${esc(KOn(g.opp))}${g.opp_rank?` <small style="color:var(--mute)">${g.opp_rank}위</small>`:''}</span><span class="num"><b>${g.gf}-${g.ga}</b>${g.xg!=null?` <small style="color:var(--mute)">xG ${g.xg.toFixed(1)}-${g.xga.toFixed(1)}</small>`:''}</span></div>`}).join('')}
   <h3 style="margin:14px 0 4px;font-size:15px">일정</h3>
-  <p style="margin:0;font-size:14px">${S.next?`다음 경기 ${esc(S.next.slice(5).replace('-','/'))} ${S.next_venue==='H'?'홈':'원정'} vs ${esc(KOn(S.next_opp))} · 휴식 ${S.rest}일`:'예정 경기 없음'} · 최근 14일 ${S.n14}경기</p>
-  ${inj.length?`<h3 style="margin:14px 0 4px;font-size:15px">결장·부상 (FPL)</h3><ul class="info">${inj.map(({it})=>`<li class="inj"><b>${esc(it.note)}</b></li>`).join('')}</ul>`:''}
+  <p style="margin:0;font-size:14px">${S.next?`다음 리그 경기 ${esc(nk?ktime(nk.k):md(S.next)+' (시각 미정)')} ${S.next_venue==='H'?'홈':'원정'} vs ${esc(KOn(S.next_opp))} · 휴식 ${S.rest}일`:'예정 경기 없음'} · 최근 14일 ${S.n14}경기</p><p class="hint" style="margin:4px 0 0"><b>리그 경기만</b> 셉니다. 컵·유럽 대회가 있었다면 실제로는 덜 쉬었을 수 있습니다.</p>
+  <h3 style="margin:14px 0 4px;font-size:15px">결장·부상 (FPL)</h3>${absent(t)}
  </div>`;
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-team]');if(!b)return;teamSel=b.dataset.team;try{localStorage.setItem('big6.team',teamSel)}catch(_){}renderTeams();});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-team]');if(!b)return;teamSel=b.dataset.team;try{localStorage.setItem('big6.team',teamSel)}catch(_){}renderTeams();if(b.tagName==='TR')$('tdetail').scrollIntoView({behavior:'smooth',block:'start'})});
+document.addEventListener('click',e=>{if(e.target.closest('[data-totable]'))$('ltable').scrollIntoView({behavior:'smooth',block:'start'})});
 
 // ---------------------------------------------------------------- 시뮬
 let sel={};try{sel=JSON.parse(localStorage.getItem('big6.sim')||'{}')}catch(e){}

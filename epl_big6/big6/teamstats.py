@@ -4,7 +4,8 @@ football-data 경기 기록(xG·슈팅·유효슈팅·코너·카드)으로 이�
 """
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime, timezone
+from zoneinfo import ZoneInfo
 
 from .data import Match
 
@@ -24,6 +25,25 @@ def _rows(m: Match, team: str):
             rec[k] = st[ka]
             rec[k + "_a"] = st[kb]
     return gf, ga, home, (m.away if home else m.home), rec
+
+
+def kickoff_utc(m: Match) -> str | None:
+    """football-data 의 영국 시각(extra["t"])으로 만든 경기 시작 시각(UTC ISO). 모르면 None."""
+    try:
+        h, mi = map(int, m.extra["t"].split(":"))
+        ko = datetime(m.date.year, m.date.month, m.date.day, h, mi, tzinfo=ZoneInfo("Europe/London"))
+    except (KeyError, ValueError, OSError):  # ZoneInfoNotFoundError 는 KeyError
+        return None
+    return ko.astimezone(timezone.utc).isoformat()
+
+
+def recent_kickoffs(matches: list[Match], today: date, days: int = 120) -> dict[str, str]:
+    """앱이 끝난 경기를 한국 날짜로 보여 주는 데 쓰는 시작 시각 {날짜|홈|원정: UTC}."""
+    out = {}
+    for m in matches:
+        if m.played and 0 <= (today - m.date).days <= days and (ko := kickoff_utc(m)):
+            out[f"{m.date.isoformat()}|{m.home}|{m.away}"] = ko
+    return out
 
 
 def _res(gf, ga):
@@ -65,12 +85,15 @@ def build(matches: list[Match], season: int, today: date, elo=None) -> dict:
         agg: dict[str, float] = {}
         cnt: dict[str, int] = {}
         cs = btts = o25 = 0
+        xgf = xga = nx = 0  # xG 가 있는 경기만의 득점·실점 (xG 와 같은 경기끼리 비교)
         split = {"home": [0, 0, 0, 0, 0, 0], "away": [0, 0, 0, 0, 0, 0]}  # 경기 승 무 패 득 실
         for m in ms:
             f, a, home, _, rec = _rows(m, t)
             for k, v in rec.items():
                 agg[k] = agg.get(k, 0) + v
                 cnt[k] = cnt.get(k, 0) + 1
+            if "xg" in rec:
+                nx, xgf, xga = nx + 1, xgf + f, xga + a
             cs += a == 0
             btts += f > 0 and a > 0
             o25 += f + a > 2.5
@@ -83,6 +106,8 @@ def build(matches: list[Match], season: int, today: date, elo=None) -> dict:
         per = {k: round(agg[k] / cnt[k], 2) for k in agg}
         per["gf"] = round(sum(_rows(m, t)[0] for m in ms) / n, 2)
         per["ga"] = round(sum(_rows(m, t)[1] for m in ms) / n, 2)
+        if nx:
+            per["gf_x"], per["ga_x"], per["n_x"] = round(xgf / nx, 2), round(xga / nx, 2), nx
         last = []
         for m in ms[-10:][::-1]:
             f, a, home, opp, rec = _rows(m, t)
@@ -112,8 +137,9 @@ def build(matches: list[Match], season: int, today: date, elo=None) -> dict:
     for k, high in keys.items():
         vals = sorted(((d["per"].get(k), t) for t, d in detail.items() if d["per"].get(k) is not None),
                       key=lambda x: -x[0] if high else x[0])
-        for i, (_, t) in enumerate(vals, 1):
-            detail[t].setdefault("rk", {})[k] = i
+        for i, (v, t) in enumerate(vals, 1):  # 같은 값은 공동 순위 (1, 1, 3 …)
+            pos = i if i == 1 or v != vals[i - 2][0] else pos
+            detail[t].setdefault("rk", {})[k] = pos
     return {"table": table, "detail": detail, "n_teams": len(teams)}
 
 

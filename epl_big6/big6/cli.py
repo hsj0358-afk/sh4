@@ -518,6 +518,11 @@ def cmd_export(args) -> None:
                         "att": round(float(pr.dc.att[i]), 3) if i is not None else None,
                         "def": round(float(pr.dc.dfn[i]), 3) if i is not None else None})
     ratings.sort(key=lambda r: -r["elo"])
+    league = teamstats.build(ms, current_season(today), today, pr.elo)
+    for team, d in league["detail"].items():  # 두 팀 비교용: 빅6 밖의 팀도 같은 모델 지표를 넣는다
+        i = pr.dc.index(team)
+        d["att"] = round(float(pr.dc.att[i]), 3) if i is not None else None
+        d["def"] = round(float(pr.dc.dfn[i]), 3) if i is not None else None
     last = max((m.date for m in ms if m.played), default=None)
     data = {
         "generated": datetime.now().strftime("%Y-%m-%d %H:%M"),
@@ -535,9 +540,10 @@ def cmd_export(args) -> None:
         "tier_history": strategy.tier_history(ms),
         "combo_history": strategy.combo_history(ms),
         "aliases": team_aliases(),
-        "league": teamstats.build(ms, current_season(today), today, pr.elo),
+        "league": league,
         "results": teamstats.recent_results(ms, today),
-        "kickoffs": {k: v for k, v in kickoffs.items() if v},  # 끝난 베팅의 한국 날짜 표시용
+        # 끝난 경기의 한국 날짜 표시용 (피나클 보관함에 있으면 그것이 우선)
+        "kickoffs": {**teamstats.recent_kickoffs(ms, today), **{k: v for k, v in kickoffs.items() if v}},
         "ko": TEAM_KO,
         "simulation": {"betman_overround": simulate.BETMAN_1X2, "rows": simulate.run(ms, with_model=not args.quick)},
         # README 의 검증 성적 (tune 의 검증 구간). 바뀌면 여기와 README 를 함께 고친다.

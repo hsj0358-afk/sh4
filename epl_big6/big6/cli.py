@@ -129,6 +129,22 @@ def _round_info(path) -> dict | None:
     return None
 
 
+def load_proto_round(path: Path | None = None) -> dict | None:
+    """기사로 확인한 프로토 승부식 회차 {no, open, close, source}. 앱이 다음 회차를 셀 때 기준으로 쓴다.
+    주 3회차 규칙(월~화·수~목·금~일)에 맞지 않거나 잘못 적힌 값은 쓰지 않는다."""
+    import json as _json
+    path = path or DATA_DIR / "proto_round.json"
+    try:
+        r = _json.loads(path.read_text(encoding="utf-8"))
+        no, o, c = int(r["no"]), date.fromisoformat(r["open"]), date.fromisoformat(r["close"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    if no < 1 or {0: 1, 2: 1, 4: 2}.get(o.weekday()) != (c - o).days:
+        print(f"프로토 회차 파일이 주 3회차 규칙과 달라 쓰지 않음: {r}")
+        return None
+    return {"no": no, "open": o.isoformat(), "source": r.get("source", "")}
+
+
 def _float(v):
     try:
         return float(v)
@@ -509,6 +525,7 @@ def cmd_export(args) -> None:
         "last_result": last.isoformat() if last else None,
         "season": season_label(current_season(today)),
         "round": _round_info(args.fixtures),
+        "proto": load_proto_round(),
         "matches": matches,
         "graded": graded[::-1],
         "totals": t,

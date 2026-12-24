@@ -451,3 +451,16 @@ def test_played_fixture_keeps_market_odds_and_result(tmp_path):
     (tmp_path / "260150.csv").write_text("no,date,home,away\n1,2026-12-20,Man City,Hull\n", encoding="utf-8")
     assert latest_fixtures(date(2026, 12, 21), tmp_path) is not None
     assert latest_fixtures(date(2026, 12, 21), tmp_path, ms=ms) is None
+
+
+def test_proto_round_file_checked(tmp_path):
+    import json
+    from big6.cli import load_proto_round
+    f = tmp_path / "p.json"
+    assert load_proto_round(f) is None
+    f.write_text(json.dumps({"no": 152, "open": "2026-12-23", "close": "2026-12-24"}))
+    assert load_proto_round(f)["no"] == 152
+    f.write_text(json.dumps({"no": 153, "open": "2026-12-25", "close": "2026-12-26"}))  # 금요일 회차는 일요일까지
+    assert load_proto_round(f) is None
+    f.write_text(json.dumps({"no": 153, "open": "2026-12-24", "close": "2026-12-25"}))  # 목요일 시작은 규칙 밖
+    assert load_proto_round(f) is None

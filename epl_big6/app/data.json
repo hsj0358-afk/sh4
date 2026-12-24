@@ -10114,5 +10114,10 @@
   "market": 0.556,
   "home": 0.439,
   "model_only": 0.525
+ },
+ "proto": {
+  "no": 152,
+  "open": "2026-12-23",
+  "source": "https://sports.news.nate.com/view/20261223n19593"
  }
 }

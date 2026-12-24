@@ -108,7 +108,7 @@ table.t.c th,table.t.c td{padding:7px 4px}
 .fold{border-top:0;padding-top:0;margin-top:22px}
 .fold>summary{font:900 20px/1.4 "Noto Sans KR",sans-serif;color:var(--ink);min-height:44px;display:list-item;padding:8px 0;list-style-position:inside}
 .fold>summary small{font:500 13px "Noto Sans KR",sans-serif;color:var(--mute)}
-.opts.f3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:8px}
+.opts.f4{display:grid;grid-template-columns:1.4fr repeat(3,minmax(0,1fr));margin-bottom:8px}
 .leg{background:var(--card);border-radius:16px;padding:12px 14px;margin:10px 0}
 .leg h3{font:800 16px "Noto Sans KR",sans-serif;margin:0 0 8px}
 .opts{display:flex;flex-wrap:wrap;gap:6px}
@@ -480,17 +480,18 @@ const BANDS=[[1.7,2.4,'약 2배'],[2.4,3.3,'약 3배'],[3.3,4.8,'약 4배'],[4.8
 // 시간이 지나 살 수 있는 경기가 바뀌면 다시 그린다 (1분마다, 앱으로 돌아올 때)
 let shown='';const simSig=()=>simMatches().map(key).join(';');
 const tick=()=>{if(D&&simSig()!==shown)renderSim()};setInterval(tick,6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
-let recN=2;try{recN=[1,2,3].includes(+localStorage.getItem('big6.recn'))?+localStorage.getItem('big6.recn'):2}catch(e){}
+// 추천 경기 수: 'mix' = 2경기와 3경기를 함께 비교 (기본)
+const LEGS={mix:[2,3],2:[2,2],3:[3,3],1:[1,1]};let recN='mix';try{const v=localStorage.getItem('big6.legs');if(LEGS[v])recN=v}catch(e){}
 let RECS=[],recTab='prob';try{recTab=localStorage.getItem('big6.rectab')==='ev'?'ev':'prob'}catch(e){}
 const P=o=>o.prob;
 function renderRec(){
  const ms=simMatches(),gone=(D.matches||[]).filter(m=>(OPTS[key(m)]||[]).length&&!buyable(m));
  $('pastnote').textContent=gone.length?`시작했거나 회차가 마감돼 뺀 경기: ${gone.map(vsko).join(', ')}`:'';
  const pool=ms.map(m=>({m,os:[...OPTS[key(m)]].filter(o=>P(o)*o.odds>=.8).sort((a,b)=>P(b)*b.odds-P(a)*a.odds).slice(0,12)})).filter(x=>x.os.length);
- const combos=[];
+ const combos=[],[nlo,nhi]=LEGS[recN];
  const walk=(i,legs,pc,od)=>{
-  if(legs.length===recN&&od<=13)combos.push({legs:[...legs],pc,od,ev:pc*od});
-  if(legs.length===recN||od>13)return;
+  if(legs.length>=nlo&&od<=13)combos.push({legs:[...legs],pc,od,ev:pc*od});
+  if(legs.length===nhi||od>13)return;
   for(let k=i;k<pool.length;k++)for(const o of pool[k].os){legs.push({m:pool[k].m,o});walk(k+1,legs,pc*P(o),od*o.odds);legs.pop()}
  };
  walk(0,[],1,1);
@@ -500,11 +501,16 @@ function renderRec(){
   if(recTab==='prob'){const top=Math.max(...inb.map(c=>c.pc));c=inb.filter(c=>c.pc>=top-.02).sort((a,b)=>b.ev-a.ev)[0]}
   else c=inb.filter(c=>c.pc>=.08).sort((a,b)=>b.ev-a.ev||b.pc-a.pc)[0];
   return c?{...c,lab}:null}).filter(Boolean);
+ // 3경기는 환급률이 한 번 더 곱해져 뽑히지 않는 일이 많다. 그럴 때도 가장 나은 3경기 조합 하나는 보여 준다.
+ if(recN==='mix'&&!RECS.some(r=>r.legs.length===3)){
+  const t=combos.filter(c=>c.legs.length===3&&(recTab==='prob'||c.pc>=.08)).sort(recTab==='prob'?(a,b)=>b.pc-a.pc:(a,b)=>b.ev-a.ev||b.pc-a.pc)[0];
+  if(t)RECS.push({...t,lab:'3경기 중 최고'});
+ }
  const tabs=`<div class="opts" role="tablist" style="display:grid;grid-template-columns:1fr 1fr;margin-bottom:8px">${[['prob','적중 확률 최고로','배당대마다 가장 잘 맞는 조합'],['ev','기대 회수 최고로','배당대마다 기대 회수가 가장 높은 조합']].map(([k,t,d])=>`<button type="button" role="tab" data-rectab="${k}" aria-pressed="${recTab===k}">${t}<small>${d}</small></button>`).join('')}</div>`;
- const nf=`<div class="opts f3">${[[2,'2경기','기본'],[3,'3경기','배당 높음'],[1,'1경기','한경기구매']].map(([n,t,d])=>`<button type="button" data-recn="${n}" aria-pressed="${recN===n}">${t}<small>${d}</small></button>`).join('')}</div>${recN===1?'<p class="hint">1경기만 사는 것은 베트맨의 "한경기구매"입니다. 그 경기와 유형이 한경기구매 대상인지 베트맨에서 확인하세요.</p>':''}`;
- if(!RECS.length){$('rec').innerHTML=tabs+nf+`<p class="hint">${ms.length<recN?`지금 살 수 있는 경기가 ${ms.length}개라 ${recN}경기 조합을 만들 수 없습니다.`:'추천할 조합이 없습니다.'}</p>`;return}
+ const nf=`<div class="opts f4">${[['mix','2·3경기'],['2','2경기만'],['3','3경기만'],['1','1경기만']].map(([n,t])=>`<button type="button" data-recn="${n}" aria-pressed="${recN===n}" style="text-align:center;padding:4px">${t}</button>`).join('')}</div>${recN==='1'?'<p class="hint">1경기만 사는 것은 베트맨의 "한경기구매"입니다. 그 경기와 유형이 한경기구매 대상인지 베트맨에서 확인하세요.</p>':''}`;
+ if(!RECS.length){$('rec').innerHTML=tabs+nf+`<p class="hint">${ms.length<nlo?`지금 살 수 있는 경기가 ${ms.length}개라 ${nlo}경기 조합을 만들 수 없습니다.`:'추천할 조합이 없습니다.'}</p>`;return}
  const stake=Math.max(1000,+$('stake').value||1000);
- $('rec').innerHTML=tabs+nf+RECS.map((r,i)=>{const du=firstDue(r.legs.map(l=>l.m));return `<div class="combo"><h3>${esc(r.lab)} · ×${r.od.toFixed(2)}</h3>
+ $('rec').innerHTML=tabs+nf+RECS.map((r,i)=>{const du=firstDue(r.legs.map(l=>l.m));return `<div class="combo"><h3>${esc(r.lab)} · ×${r.od.toFixed(2)} <small style="font-weight:500;opacity:.85">${r.legs.length}경기</small></h3>
   <div class="opt"><span class="k">${pct(r.pc)}%<small>적중</small></span><span class="legs">${r.legs.map(({m,o})=>`${esc(hko(m))}-${esc(ako(m))} <b>${esc(o.type)} ${esc(o.sel)}</b>${o.no?` (${esc(o.no)})`:''} ×${o.odds.toFixed(2)}`).join('<br>')}</span><span class="num">${Math.round(r.ev*100)}%<small>기대 회수</small></span></div>
   <p>${r.ev<1?`<b>예상 손실</b> 1,000원마다 약 ${won(Math.round((1-r.ev)*1000))}원<br>`:''}${du?`구매 마감 <b>${ktime(du.t)}</b> (${esc(du.why)})`:'구매 마감은 베트맨에서 확인'}</p>
   ${savedAt(r.legs)?`<button class="btn" type="button" disabled>저장됨 ✓ (${esc(savedAt(r.legs))})</button>`:`<button class="btn" type="button" data-bet="${i}">${won(stake)}원 걸기</button>`}<button class="btn ghost" type="button" data-rec="${i}">직접 바꿔 보기</button></div>`}).join('')+
@@ -679,7 +685,7 @@ document.addEventListener('click',async e=>{
  const rt=e.target.closest('[data-rectab]');
  if(rt){recTab=rt.dataset.rectab;try{localStorage.setItem('big6.rectab',recTab)}catch(_){}renderRec();return}
  const rn=e.target.closest('[data-recn]');
- if(rn){recN=+rn.dataset.recn;try{localStorage.setItem('big6.recn',recN)}catch(_){}renderRec();return}
+ if(rn){recN=rn.dataset.recn;try{localStorage.setItem('big6.legs',recN)}catch(_){}renderRec();return}
  const bt=e.target.closest('[data-bet]');
  if(bt){const c=RECS[+bt.dataset.bet];if(addBet(c.legs,recTab,bt)){bt.textContent='저장했습니다 ✓ (내 베팅)';bt.disabled=true}return}
  if(e.target.id==='betmine'){const c=chosen();if(c.length&&addBet(c,'manual',e.target)){e.target.textContent='저장했습니다 ✓ (내 베팅)';e.target.disabled=true;renderRec()}return}

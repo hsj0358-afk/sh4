@@ -460,6 +460,8 @@ def cmd_export(args) -> None:
         if args.fixtures else {}
     pr = Predictor(ms, min([today] + [m.date for m in fx]))
     ctxs = ctx.load_context()
+    from . import oddsapi
+    kickoffs = {k: v.get("kickoff") for k, v in oddsapi.load_archive().items()}
     matches = []
     preds = []
     for m in sorted(fx, key=lambda m: m.date):
@@ -479,6 +481,7 @@ def cmd_export(args) -> None:
             "parts": {k: [round(x, 4) for x in v] for k, v in p.parts.items()},
             "odds": list(m.odds) if m.odds else None,
             "result": list(m.extra["result"]) if m.extra.get("result") else None,
+            "kickoff": kickoffs.get(f"{p.date.isoformat()}|{p.home}|{p.away}"),  # UTC, 모르면 None
             "payout": list(m.extra["payout"]) if m.extra.get("payout") else None,
             "no": m.extra.get("no", ""),
             "markets": strategy.markets(p.matrix) if p.matrix is not None else None,

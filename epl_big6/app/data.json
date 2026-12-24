@@ -347,7 +347,8 @@
      "note": "Just Arsenal(Dan): 1-1 (검색 요약, 원문 미확인)",
      "source": "https://www.justarsenal.com/dans-boxing-day-epl-predictions-will-arsenal-enjoy-some-festive-cheer-at-selhurst-park/428306"
     }
-   ]
+   ],
+   "kickoff": "2026-12-26T17:30:00+00:00"
   },
   {
    "date": "2026-12-26",
@@ -682,7 +683,8 @@
      "note": "Footballdream: 1-1 (검색 요약, 원문 미확인)",
      "source": "https://www.footballdream.in/blog/newcastle-united-vs-manchester-city-gw17-premier-league-2026-27"
     }
-   ]
+   ],
+   "kickoff": "2026-12-26T20:00:00+00:00"
   },
   {
    "date": "2026-12-26",
@@ -990,7 +992,8 @@
      "note": "Just Arsenal(Dan): 1-1 (검색 요약, 원문 미확인)",
      "source": "https://www.justarsenal.com/dans-boxing-day-epl-predictions-will-arsenal-enjoy-some-festive-cheer-at-selhurst-park/428306"
     }
-   ]
+   ],
+   "kickoff": "2026-12-26T15:00:00+00:00"
   },
   {
    "date": "2026-12-27",
@@ -1316,7 +1319,8 @@
      "note": "Footyntel 모델: 첼시 승 52% (검색 요약, 원문 미확인)",
      "source": "https://footyntel.com/premier-league/coventry-city-vs-chelsea/"
     }
-   ]
+   ],
+   "kickoff": "2026-12-27T14:00:00+00:00"
   },
   {
    "date": "2026-12-27",
@@ -1660,7 +1664,8 @@
      "note": "Just Arsenal(Dan): 1-2 (검색 요약, 원문 미확인)",
      "source": "https://www.justarsenal.com/dans-boxing-day-epl-predictions-will-arsenal-enjoy-some-festive-cheer-at-selhurst-park/428306"
     }
-   ]
+   ],
+   "kickoff": "2026-12-27T19:00:00+00:00"
   },
   {
    "date": "2026-12-27",
@@ -1968,7 +1973,8 @@
      "note": "Oddalerts 모델: 맨유 승 47% (검색 요약, 원문 미확인)",
      "source": "https://www.oddalerts.com/simulations/manchester-united-vs-nottingham-forest-prediction/420665702"
     }
-   ]
+   ],
+   "kickoff": "2026-12-27T16:30:00+00:00"
   },
   {
    "date": "2026-12-29",
@@ -2221,7 +2227,8 @@
     ]
    ],
    "betman": [],
-   "items": []
+   "items": [],
+   "kickoff": "2026-12-29T20:15:00+00:00"
   },
   {
    "date": "2026-12-29",
@@ -2474,7 +2481,8 @@
     ]
    ],
    "betman": [],
-   "items": []
+   "items": [],
+   "kickoff": "2026-12-29T19:30:00+00:00"
   },
   {
    "date": "2026-12-30",
@@ -2746,7 +2754,8 @@
      "note": "Gomes (MID Suspended until 2 Jan)",
      "source": "https://fantasy.premierleague.com/api/bootstrap-static/"
     }
-   ]
+   ],
+   "kickoff": "2026-12-30T20:15:00+00:00"
   },
   {
    "date": "2026-12-30",
@@ -3018,7 +3027,8 @@
      "note": "King (MID Ankle injury - Expected back 16 Jan)",
      "source": "https://fantasy.premierleague.com/api/bootstrap-static/"
     }
-   ]
+   ],
+   "kickoff": "2026-12-30T19:30:00+00:00"
   },
   {
    "date": "2026-12-30",
@@ -3271,7 +3281,8 @@
     ]
    ],
    "betman": [],
-   "items": []
+   "items": [],
+   "kickoff": "2026-12-30T20:15:00+00:00"
   },
   {
    "date": "2026-12-30",
@@ -3524,7 +3535,8 @@
     ]
    ],
    "betman": [],
-   "items": []
+   "items": [],
+   "kickoff": "2026-12-30T19:30:00+00:00"
   },
   {
    "date": "2027-01-02",
@@ -3768,7 +3780,8 @@
     ]
    ],
    "betman": [],
-   "items": []
+   "items": [],
+   "kickoff": null
   },
   {
    "date": "2027-01-02",
@@ -4012,7 +4025,8 @@
     ]
    ],
    "betman": [],
-   "items": []
+   "items": [],
+   "kickoff": null
   },
   {
    "date": "2027-01-02",
@@ -4256,7 +4270,8 @@
     ]
    ],
    "betman": [],
-   "items": []
+   "items": [],
+   "kickoff": null
   }
  ],
  "graded": [

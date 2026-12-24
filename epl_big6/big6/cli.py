@@ -537,6 +537,7 @@ def cmd_export(args) -> None:
         "aliases": team_aliases(),
         "league": teamstats.build(ms, current_season(today), today, pr.elo),
         "results": teamstats.recent_results(ms, today),
+        "kickoffs": {k: v for k, v in kickoffs.items() if v},  # 끝난 베팅의 한국 날짜 표시용
         "ko": TEAM_KO,
         "simulation": {"betman_overround": simulate.BETMAN_1X2, "rows": simulate.run(ms, with_model=not args.quick)},
         # README 의 검증 성적 (tune 의 검증 구간). 바뀌면 여기와 README 를 함께 고친다.

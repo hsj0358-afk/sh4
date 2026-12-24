@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-24 00:19",
+ "generated": "2026-12-24 09:19",
  "as_of": "2026-12-24",
  "last_result": "2026-12-21",
  "season": "2026-27",
@@ -348,7 +348,8 @@
      "source": "https://www.justarsenal.com/dans-boxing-day-epl-predictions-will-arsenal-enjoy-some-festive-cheer-at-selhurst-park/428306"
     }
    ],
-   "kickoff": "2026-12-26T17:30:00+00:00"
+   "kickoff": "2026-12-26T17:30:00+00:00",
+   "md": 17
   },
   {
    "date": "2026-12-26",
@@ -684,7 +685,8 @@
      "source": "https://www.footballdream.in/blog/newcastle-united-vs-manchester-city-gw17-premier-league-2026-27"
     }
    ],
-   "kickoff": "2026-12-26T20:00:00+00:00"
+   "kickoff": "2026-12-26T20:00:00+00:00",
+   "md": 17
   },
   {
    "date": "2026-12-26",
@@ -993,7 +995,8 @@
      "source": "https://www.justarsenal.com/dans-boxing-day-epl-predictions-will-arsenal-enjoy-some-festive-cheer-at-selhurst-park/428306"
     }
    ],
-   "kickoff": "2026-12-26T15:00:00+00:00"
+   "kickoff": "2026-12-26T15:00:00+00:00",
+   "md": 17
   },
   {
    "date": "2026-12-27",
@@ -1320,7 +1323,8 @@
      "source": "https://footyntel.com/premier-league/coventry-city-vs-chelsea/"
     }
    ],
-   "kickoff": "2026-12-27T14:00:00+00:00"
+   "kickoff": "2026-12-27T14:00:00+00:00",
+   "md": 17
   },
   {
    "date": "2026-12-27",
@@ -1665,7 +1669,8 @@
      "source": "https://www.justarsenal.com/dans-boxing-day-epl-predictions-will-arsenal-enjoy-some-festive-cheer-at-selhurst-park/428306"
     }
    ],
-   "kickoff": "2026-12-27T19:00:00+00:00"
+   "kickoff": "2026-12-27T19:00:00+00:00",
+   "md": 17
   },
   {
    "date": "2026-12-27",
@@ -1974,7 +1979,8 @@
      "source": "https://www.oddalerts.com/simulations/manchester-united-vs-nottingham-forest-prediction/420665702"
     }
    ],
-   "kickoff": "2026-12-27T16:30:00+00:00"
+   "kickoff": "2026-12-27T16:30:00+00:00",
+   "md": 17
   },
   {
    "date": "2026-12-29",
@@ -2228,7 +2234,8 @@
    ],
    "betman": [],
    "items": [],
-   "kickoff": "2026-12-29T20:15:00+00:00"
+   "kickoff": "2026-12-29T20:15:00+00:00",
+   "md": 18
   },
   {
    "date": "2026-12-29",
@@ -2482,7 +2489,8 @@
    ],
    "betman": [],
    "items": [],
-   "kickoff": "2026-12-29T19:30:00+00:00"
+   "kickoff": "2026-12-29T19:30:00+00:00",
+   "md": 18
   },
   {
    "date": "2026-12-30",
@@ -2755,7 +2763,8 @@
      "source": "https://fantasy.premierleague.com/api/bootstrap-static/"
     }
    ],
-   "kickoff": "2026-12-30T20:15:00+00:00"
+   "kickoff": "2026-12-30T20:15:00+00:00",
+   "md": 18
   },
   {
    "date": "2026-12-30",
@@ -3028,7 +3037,8 @@
      "source": "https://fantasy.premierleague.com/api/bootstrap-static/"
     }
    ],
-   "kickoff": "2026-12-30T19:30:00+00:00"
+   "kickoff": "2026-12-30T19:30:00+00:00",
+   "md": 18
   },
   {
    "date": "2026-12-30",
@@ -3282,7 +3292,8 @@
    ],
    "betman": [],
    "items": [],
-   "kickoff": "2026-12-30T20:15:00+00:00"
+   "kickoff": "2026-12-30T20:15:00+00:00",
+   "md": 18
   },
   {
    "date": "2026-12-30",
@@ -3536,7 +3547,8 @@
    ],
    "betman": [],
    "items": [],
-   "kickoff": "2026-12-30T19:30:00+00:00"
+   "kickoff": "2026-12-30T19:30:00+00:00",
+   "md": 18
   },
   {
    "date": "2027-01-02",
@@ -3781,7 +3793,8 @@
    ],
    "betman": [],
    "items": [],
-   "kickoff": null
+   "kickoff": null,
+   "md": 19
   },
   {
    "date": "2027-01-02",
@@ -4026,7 +4039,8 @@
    ],
    "betman": [],
    "items": [],
-   "kickoff": null
+   "kickoff": null,
+   "md": 19
   },
   {
    "date": "2027-01-02",
@@ -4271,7 +4285,8 @@
    ],
    "betman": [],
    "items": [],
-   "kickoff": null
+   "kickoff": null,
+   "md": 19
   }
  ],
  "graded": [

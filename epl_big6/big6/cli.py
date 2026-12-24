@@ -17,6 +17,7 @@ import itertools
 import math
 from datetime import date, datetime, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from . import backtest as bt
 from . import context as ctx
@@ -457,6 +458,16 @@ def cmd_review(args) -> None:
 APP_DIR = DATA_DIR.parent / "app"
 
 
+def matchdays(ms: list[Match], season: int) -> dict[tuple[str, str], int]:
+    """(홈, 원정) -> 그 시즌 PL 라운드 번호. openfootball 의 'Matchday 17' 에서 읽는다."""
+    out = {}
+    for m in ms:
+        no = str(m.extra.get("round", "")).removeprefix("Matchday ").strip()
+        if m.season == season and no.isdigit():
+            out[(m.home, m.away)] = int(no)
+    return out
+
+
 def cmd_export(args) -> None:
     """모바일 앱(app/index.html)이 읽는 app/data.json 을 만든다."""
     import json as _json
@@ -478,6 +489,7 @@ def cmd_export(args) -> None:
     ctxs = ctx.load_context()
     from . import oddsapi
     kickoffs = {k: v.get("kickoff") for k, v in oddsapi.load_archive().items()}
+    rounds = matchdays(ms, current_season(today))
     matches = []
     preds = []
     for m in sorted(fx, key=lambda m: m.date):
@@ -497,6 +509,7 @@ def cmd_export(args) -> None:
             "parts": {k: [round(x, 4) for x in v] for k, v in p.parts.items()},
             "odds": list(m.odds) if m.odds else None,
             "result": list(m.extra["result"]) if m.extra.get("result") else None,
+            "md": rounds.get((p.home, p.away)),  # PL 라운드 번호 (예측 탭이 라운드 전체를 묶는 기준)
             "kickoff": kickoffs.get(f"{p.date.isoformat()}|{p.home}|{p.away}"),  # UTC, 모르면 None
             "payout": list(m.extra["payout"]) if m.extra.get("payout") else None,
             "no": m.extra.get("no", ""),
@@ -525,7 +538,7 @@ def cmd_export(args) -> None:
         d["def"] = round(float(pr.dc.dfn[i]), 3) if i is not None else None
     last = max((m.date for m in ms if m.played), default=None)
     data = {
-        "generated": datetime.now().strftime("%Y-%m-%d %H:%M"),
+        "generated": datetime.now(ZoneInfo("Asia/Seoul")).strftime("%Y-%m-%d %H:%M"),
         "as_of": today.isoformat(),
         "last_result": last.isoformat() if last else None,
         "season": season_label(current_season(today)),

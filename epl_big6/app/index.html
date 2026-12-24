@@ -95,6 +95,8 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .hbar span:last-child{text-align:right}
 h2{font:900 22px/1.2 "Noto Sans KR",sans-serif;margin:26px 0 8px}
 h2:first-child{margin-top:4px}
+.combo .btn{vertical-align:top}
+.cmpbtns{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:13px}.cmpbtns .btn{margin:0;min-height:44px;padding:4px 10px;font-size:13px}
 .cmp td{text-align:center!important}.cmp td:nth-child(2){color:var(--mute);font-size:13px;white-space:nowrap}
 .cmp td.win{color:var(--win);font-weight:900}.cmp small{color:var(--mute);font-weight:500}
 .ad{display:grid;grid-template-columns:minmax(0,1fr) 4em 4em;gap:6px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
@@ -161,14 +163,14 @@ table.t.c th,table.t.c td{padding:10px 4px}
  <section id="v-graded" hidden><div id="betgr"></div><details class="leg" style="margin-top:18px"><summary><b>프로그램 예측 성적</b> · 승무패 적중·과거 검증</summary><div id="gr"></div></details></section>
  <section id="v-sim" hidden>
   <details class="leg" id="oddsbox"><summary>베트맨 배당 붙여넣기 · <span id="oddsrc"></span></summary>
-   <p class="hint">피클 등에서 받은 배당 표나 베트맨 화면 글자를 그대로 붙여넣으세요. "홈팀 vs 원정팀" 줄 아래의 "승 1.16 · 무 5.70 · 패 8.90", "핸디캡 H -1.0 (9687) | 승 1.62 · 무 3.80 · 패 3.70", "언더오버 U/O 3.5 | 언더 1.68 · 오버 1.85", "SUM | 홀 1.80 · 짝 1.80" 같은 줄을 읽습니다. 이 기기에만 저장됩니다.</p>
+   <p class="hint">피클 등에서 받은 배당 표나 베트맨 화면 글자를 그대로 붙여넣으세요. "홈팀 vs 원정팀" 줄 아래의 "승 1.16 · 무 5.70 · 패 8.90", "핸디캡 H -1.0 (9687) | 승 1.62 · 무 3.80 · 패 3.70", "언더오버 U/O 3.5 | 언더 1.68 · 오버 1.85", "SUM | 홀 1.80 · 짝 1.80" 같은 줄을 읽습니다. 경기 하나만 다시 붙여넣으면 그 경기만 바뀌고 나머지는 그대로입니다. 이 기기에만 저장됩니다.</p>
    <textarea id="oddstext" rows="7" style="width:100%;box-sizing:border-box;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:16px/1.4 monospace;padding:8px" placeholder="### 1. 맨체스C vs 헐시티&#10;| 승무패 (9686) | 승 1.16 · 무 5.70 · 패 8.90 |&#10;| 핸디캡 H -1.0 (9687) | 승 1.62 · 무 3.80 · 패 3.70 |"></textarea>
    <div><button class="btn" id="applyodds" type="button">적용</button><button class="btn ghost" id="copyask" type="button">요청 문구 복사</button><button class="btn ghost" id="clearodds" type="button">붙여넣은 배당 지우기</button></div>
   </details>
   <div class="hint" id="pastemsg" aria-live="polite"></div>
   <h2>조합 추천</h2>
   <p class="hint" id="pastnote"></p>
-  <div class="inp"><label>한 번에 거는 금액(원)<input id="stake" type="number" inputmode="numeric" min="1000" step="1000" value="1000"></label></div>
+  <div class="inp"><label>한 번에 거는 금액(1,000원부터)<input id="stake" type="number" inputmode="numeric" min="1000" step="1000" value="1000"></label></div>
   <div id="rec"></div>
   <details class="fold" id="makebox"><summary>직접 조합 만들기 <small id="makesum"></small></summary>
   <p class="hint">추천에 없는 조합을 직접 만들 때 씁니다. 경기마다 하나만 고르세요(베트맨 규칙). 초록 테두리는 우리 모델 확률로 기대 회수 100% 이상인 선택지입니다. 100~105%는 본전 수준으로 보세요.</p>
@@ -266,19 +268,19 @@ function payBox(m){
  return ev+ex;
 }
 
-// 예측 탭: 지금 열린 프로토 승부식 회차가 들어 있는 PL 라운드의 빅6 경기 전부.
-// 회차 경기(베트맨 배당이 있는 경기) 날짜 앞뒤 3일 안에서, 빅6 팀마다 가장 가까운 경기 하나씩 더한다.
+// 예측 탭: 가장 가까운 프로토 승부식 회차가 든 PL 라운드의 빅6 경기 전부. 베트맨 배당이 없어도 보여 준다(배당은 시뮬에만 필요).
 const B6=Object.keys(KOT);
 const inRound=m=>betmanOf(m).length>0;
 function plRound(){
- const all=D.matches||[],cur=all.filter(inRound);if(!cur.length)return {cur,list:[]};
- const dn=s=>new Date(s+'T00:00:00').getTime()/864e5,ds=cur.map(m=>dn(m.date)),lo=Math.min(...ds)-3,hi=Math.max(...ds)+3,mid=(Math.min(...ds)+Math.max(...ds))/2;
- const list=[...cur],has=t=>list.some(m=>m.home===t||m.away===t);
+ const r=nextProto();if(!r)return {r:null,list:[]};
+ const kn=Date.now()+KST,all=(D.matches||[]).filter(m=>!m.result),cur=r.g.map(x=>x.m),mds=new Set(cur.map(m=>m.md).filter(Boolean)),list=all.filter(m=>cur.includes(m)||(m.md&&mds.has(m.md)));
+ // 라운드 번호가 없거나 연기된 경기라 빠진 팀은 앞뒤 3일 안의 가장 가까운 예정 경기로 채운다
+ const ks=cur.map(ksort),lo=Math.min(...ks)-3*DAY,hi=Math.max(...ks)+3*DAY,mid=(Math.min(...ks)+Math.max(...ks))/2,has=t=>list.some(m=>m.home===t||m.away===t);
  for(const t of B6){if(has(t))continue;
-  const c=all.filter(m=>(m.home===t||m.away===t)&&!list.includes(m)&&dn(m.date)>=lo&&dn(m.date)<=hi).sort((a,b)=>Math.abs(dn(a.date)-mid)-Math.abs(dn(b.date)-mid))[0];
+  const c=all.filter(m=>(m.home===t||m.away===t)&&!list.includes(m)&&ksort(m)>kn&&ksort(m)>=lo&&ksort(m)<=hi).sort((a,b)=>Math.abs(ksort(a)-mid)-Math.abs(ksort(b)-mid))[0];
   if(c)list.push(c)}
  list.sort((a,b)=>ksort(a)-ksort(b));
- return {cur,list};
+ return {r,list,mds:[...mds].sort((a,b)=>a-b)};
 }
 // 프로토 승부식 회차 (2026-04-21 개편): 주 3회차. 월~화(수요일 경기까지)·수~목(금요일 경기까지)·금~일(다음 월요일 경기까지),
 // 첫날 08:00 ~ 마지막 날 23:00. 번호는 붙여넣은 일정(PS), 없으면 확인된 회차(D.proto, 152회차 = 2026-12-23)에서 센다. 해가 바뀌면 번호가 새로 시작하므로, 그 해 회차가 확인될 때까지 비운다.
@@ -339,29 +341,35 @@ const hko=m=>m.home_ko||D.ko?.[m.home]||m.home,ako=m=>m.away_ko||D.ko?.[m.away]|
 const kick=m=>m.kickoff?Date.parse(m.kickoff)+KST:null,ksort=m=>kick(m)??Date.parse(m.date+'T15:00:00Z')+KST;
 const when=m=>m.kickoff?ktime(kick(m)):`${dlabel(m.date)} 시각 미정`,whenDay=m=>m.kickoff?dlabel(iday(kick(m))):dlabel(m.date);
 // 살 수 있는 마지막 시각: 경기 시작과 회차 마감 중 빠른 쪽. 회차는 받은 일정이 있으면 그것, 없으면 주 3회차 규칙.
-function deadline(m,kn=Date.now()+KST){
- const k=kick(m);if(k===null)return null;
- const PR=(PS?.rounds||[]).filter(r=>!r.none),rs=PR.filter(r=>r.games.includes(key(m)));
+function prOf(m,kn=Date.now()+KST){ // 그 경기를 살 수 있는 회차 (여러 개면 아직 안 끝난 첫 회차). 받은 일정에 없으면 undefined
+ const k=ksort(m),PR=(PS?.rounds||[]).filter(r=>!r.none),rs=PR.filter(r=>r.games.includes(key(m)));
  if(!rs.length){rs.push(...PR.filter(r=>!r.games.length&&k>r.open&&k<Math.floor(r.close/DAY)*DAY+2*DAY));
   const w=Math.floor((k-W0)/(7*DAY))*3;for(let i=w-3;i<w+3;i++){const r=protoRound(i);if(k>r.open&&k<r.last&&!(PS?.rounds||[]).some(q=>iday(q.open)===iday(r.open)))rs.push({...r,est:true})}}
- rs.sort((a,b)=>a.close-b.close);const c=rs.find(r=>r.close>kn)||rs[rs.length-1];
+ rs.sort((a,b)=>a.close-b.close);return rs.find(r=>r.close>kn)||rs[rs.length-1];
+}
+const roundName=r=>r.no?`${r.no}회차`:`${kday(r.open)} 시작 회차`;
+function deadline(m,kn=Date.now()+KST){
+ const k=kick(m);if(k===null)return null;
+ const c=prOf(m,kn);
  return c&&c.close<k?{t:c.close,why:`회차 마감${c.est?', 예상':''}`}:{t:k,why:`${hko(m)}-${ako(m)} 시작`};
 }
 const buyable=m=>{if(m.result)return false;const d=deadline(m);return d?d.t>Date.now()+KST:m.date>=iday(Date.now()+KST)};
 const firstDue=ms=>ms.map(m=>deadline(m)).filter(Boolean).sort((a,b)=>a.t-b.t)[0]||null;
 const kday=k=>{const d=new Date(k);return `${d.getUTCMonth()+1}/${d.getUTCDate()}(${WD[d.getUTCDay()]})`},ktime=k=>kday(k)+' '+new Date(k).toISOString().slice(11,16);
-function protoHtml(){
- const r=nextProto();if(!r)return '<p>앞으로 예정된 빅6 경기가 데이터에 없습니다. 다음 자동 갱신 뒤 다시 확인하세요.</p>';
- return `<p style="margin-top:10px"><b>가장 가까운 빅6 회차: ${r.no?r.no+'회차'+(r.seen?' (받은 일정)':' (예상)'):'번호는 베트맨에서 확인'}</b> · ${r.on?'지금 판매 기간':'판매 전'}<br>판매 ${ktime(r.open)} ~ ${ktime(r.close)}</p>
- <p style="margin-top:8px">${r.g.map(x=>`${x.tbd?kday(x.k)+' 시각 미정':ktime(x.k)} · <b>${esc(x.m.home_ko||D.ko?.[x.m.home]||x.m.home)} vs ${esc(x.m.away_ko||D.ko?.[x.m.away]||x.m.away)}</b>${x.k>r.close?' <small>(회차 마감 전에 구매)</small>':''}`).join('<br>')}</p>
- <p style="margin-top:8px"><small>한국 시각. ${r.seen?"회차 번호와 판매 시간은 붙여넣은 게임일정에서 읽었습니다. ":"회차 번호와 판매 시간은 주 3회차 규칙으로 계산한 예상입니다. "}${r.listed?"경기도 그 일정에 적힌 대상입니다. 사기 전에 베트맨에서 한 번 더 확인하세요.":"이 경기들이 실제 대상인지는 판매가 시작된 뒤 베트맨에서 확인하세요."} 구매는 경기 시작과 회차 마감 중 빠른 쪽까지입니다.${r.g.some(x=>x.tbd)?' 시각 미정 경기는 시각이 정해지면 다른 회차로 바뀔 수 있습니다.':''}</small></p>`;
-}
 function renderPredict(){
- const {cur,list}=plRound(),rl=D.round?.label||'이번 회차';
- if(!cur.length){$('list').innerHTML=`<div class="combo"><h3>진행 중인 회차의 베트맨 배당이 없습니다</h3>${protoHtml()}<p style="margin-top:8px">회차가 열리면 시뮬 탭의 "베트맨 배당 붙여넣기"에 배당표를 붙여넣으세요. 그 회차가 든 PL 라운드의 빅6 경기가 여기에 나옵니다.</p><a class="btn" href="#sim" style="margin-top:10px">배당 붙여넣기 →</a></div>${schedBox()}`;return}
- const out=list.length-cur.length;
- let html=`<div class="combo"><h3>${esc(rl)} PL 라운드 · 빅6 ${list.length}경기</h3><p>한국 시각. 프로토 승부식 대상 ${cur.length}경기 중 지금 살 수 있는 경기 ${cur.filter(buyable).length}개${out?`, 대상 밖 ${out}경기(베트맨 배당 없음, 시뮬에는 안 나옴)`:''}. 조합은 시뮬 탭의 추천에서 고르세요.</p><a class="btn" href="#sim" style="margin-top:10px">조합 추천 보기 →</a></div>`,last='';
- for(const m of list){const wd=whenDay(m);if(wd!==last){html+=`<div class="day">${wd}</div>`;last=wd}html+=(inRound(m)?'':'<p class="hint" style="margin:0 0 6px">프로토 승부식 대상 아님</p>')+card(m)}
+ const {r,list,mds}=plRound(),kn=Date.now()+KST;
+ if(!r){$('list').innerHTML=`<div class="combo"><h3>앞으로 예정된 빅6 경기가 없습니다</h3><p>데이터에 예정 경기가 없습니다. 다음 자동 갱신 뒤 다시 확인하세요.</p></div>${schedBox()}`;return}
+ const est=r.seen?'':' (예상)',isCur=m=>r.g.some(x=>x.m===m)||prOf(m,kn)?.open===r.open,cur=list.filter(isCur),buy=cur.filter(buyable),odds=buy.filter(inRound);
+ const tag=m=>{const p=prOf(m,kn);
+  if(isCur(m)){if(!buyable(m))return `${roundName(r)} 대상 · 구매 마감됨`;const d=deadline(m);return `<b>${roundName(r)} 대상</b>${d?` · ${ktime(d.t)}까지 구매`:''}${inRound(m)?'':' · 배당 없음'}`}
+  if(!p)return '붙여넣은 게임일정에 없는 경기';
+  return p.close>kn?`다음 ${roundName(p)} 대상${p.est?' (예상)':''} · ${ktime(p.open)}부터 판매`:`${roundName(p)} 대상이었음 · 구매 마감됨`};
+ let html=`<div class="combo"><h3>PL ${mds.length?mds.join('·')+'라운드':'이번 라운드'} · 빅6 ${list.length}경기 예측</h3>
+ <p><b>가장 가까운 빅6 회차: ${roundName(r)}${est}</b> · ${r.on?'지금 판매 기간':'판매 전'}<br>판매 ${ktime(r.open)} ~ ${ktime(r.close)}</p>
+ <p style="margin-top:8px">이 회차 대상 ${cur.length}경기 중 지금 살 수 있는 경기 ${buy.length}개, 배당을 넣은 경기 ${odds.length}개. 시뮬과 베팅에는 배당을 넣은 대상 경기만 나옵니다.</p>
+ <a class="btn" href="#sim" style="margin-top:10px">${odds.length?'조합 추천 보기 →':'배당 붙여넣기 →'}</a>
+ <p style="margin-top:8px"><small>한국 시각. ${r.seen?'회차 번호와 판매 시간은 붙여넣은 게임일정에서 읽었습니다.':'회차 번호와 판매 시간은 주 3회차 규칙으로 계산한 예상입니다.'} ${r.listed?'대상 경기도 그 일정에 적힌 것입니다.':'실제 대상 경기인지는 판매가 시작된 뒤 베트맨에서 확인하세요.'}${list.some(m=>!m.kickoff)?' 시각 미정 경기는 시각이 정해지면 다른 회차로 바뀔 수 있습니다.':''}</small></p></div>${schedBox()}`,last='';
+ for(const m of list){const wd=whenDay(m);if(wd!==last){html+=`<div class="day">${wd}</div>`;last=wd}html+=`<p class="hint" style="margin:0 0 6px" data-tag>${tag(m)}</p>`+card(m)}
  $('list').innerHTML=html;
 }
 
@@ -396,7 +404,7 @@ let teamSel='';try{teamSel=localStorage.getItem('big6.team')||''}catch(e){}
 const KOn=t=>(D.ko&&D.ko[t])||t;
 const FORMC={'승':'var(--win)','무':'var(--draw)','패':'var(--lose)'};
 const chip=r=>`<span style="display:inline-block;width:17px;height:17px;line-height:17px;border-radius:5px;background:${FORMC[r]};color:#fff;font-size:11px;text-align:center;margin-right:2px">${r}</span>`;
-let cmpKey='';
+let cmpKey='',cmpFrom=false,backY=0,wantY=0; // cmpFrom: 시뮬의 추천에서 넘어왔는지
 // 결장: 앱은 앞으로 7일 안에 빅6 경기에 나오는 팀만 확인한다. 확인했는데 없는 것과 확인하지 않은 것을 구분한다.
 function absent(t){
  const ms=(D.matches||[]).filter(m=>!m.result&&(m.home===t||m.away===t)),near=ms.some(m=>(Date.parse(m.date)-Date.parse(D.as_of))/DAY<=7);
@@ -414,7 +422,7 @@ function compareBox(L){
  const raw=(lab,x,y)=>`<tr><td>${x}</td><td>${lab}</td><td>${y}</td></tr>`,sg=v=>(v>0?'+':'')+v.toFixed(2);
  const ppg=x=>x[0]?(3*x[1]+x[2])/x[0]:null,rec=x=>`${x[1]}승 ${x[2]}무 ${x[3]}패`,hr=T(m.home),ar=T(m.away),pp=(x,y)=>`<span class="num">${x}</span><br><small>경기당 승점 ${y==null?'–':y.toFixed(2)}</small>`;
  const rest=h.sched.next===m.date&&a.sched.next===m.date&&h.sched.rest!=null&&a.sched.rest!=null;
- return `<h2>경기별 전력 비교</h2><select id="cmpsel" aria-label="비교할 경기" style="width:100%;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 16px 'Noto Sans KR',sans-serif;padding:0 8px">${ms.map(x=>`<option value="${esc(key(x))}"${x===m?' selected':''}>${esc(x.kickoff?ktime(kick(x)):dlabel(x.date))} ${esc(vsko(x))}</option>`).join('')}</select>
+ return `${cmpFrom?'<a class="btn ghost" href="#sim" data-back>← 조합 추천으로 돌아가기</a>':''}<h2>경기별 전력 비교</h2><select id="cmpsel" aria-label="비교할 경기" style="width:100%;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 16px 'Noto Sans KR',sans-serif;padding:0 8px">${ms.map(x=>`<option value="${esc(key(x))}"${x===m?' selected':''}>${esc(x.kickoff?ktime(kick(x)):dlabel(x.date))} ${esc(vsko(x))}</option>`).join('')}</select>
  <div class="card" style="margin-top:10px">${bar(m.p)}<div class="legend"><span>홈 승</span><span>무</span><span>원정 승</span></div>
  <p class="hint" style="margin:6px 0 8px">${m.parts?.market?'<b>승부 확률에는 아래 지표보다 해외 배당이 먼저 반영됩니다.</b> 지표가 확률과 달라 보여도 그것만으로 반대로 걸 이유는 되지 않습니다.':'이 경기는 아직 해외 배당이 없어 아래와 같은 우리 모델 지표로만 확률을 냈습니다.'}</p>
  <table class="t cmp" style="font-size:15px"><thead><tr><th style="text-align:center">${esc(hko(m))}</th><th style="text-align:center">초록 = 우세</th><th style="text-align:center">${esc(ako(m))}</th></tr></thead><tbody>
@@ -503,22 +511,29 @@ function optionsOf(m){
  for(const e of betmanOf(m)){
   const ps=e.market==='1X2'?m.p:(m.mx?lineProbs(m.mx,e.market,e.line):null);if(!ps)continue;
   e.odds.forEach((o,i)=>{if(!(o>1))return;const prob=e.market==='S'?.5:ps[i];
-   out.push({no:e.no||'',market:e.market,line:e.line,si:i,type:typeName(e.market,e.line),sel:SELS[e.market][i],prob,odds:o,ev:prob*o})});
+   out.push({sus:oddsBad(e),no:e.no||'',market:e.market,line:e.line,si:i,type:typeName(e.market,e.line),sel:SELS[e.market][i],prob,odds:o,ev:prob*o})});
  }
  return out;
 }
 let OPTS={};
 // 시뮬·추천은 아직 살 수 있는 경기만: 시작했거나 회차가 마감된 경기는 뺀다 (deadline).
-const simMatches=()=>(D.matches||[]).filter(m=>(OPTS[key(m)]||[]).length&&buyable(m)).sort((a,b)=>ksort(a)-ksort(b));
+// 배당이 있고 살 수 있는 경기. 회차가 다르면 한 장으로 살 수 없으므로 가장 먼저 끝나는 회차의 경기만 쓴다.
+const oddsMatches=()=>(D.matches||[]).filter(m=>(OPTS[key(m)]||[]).length&&buyable(m)).sort((a,b)=>ksort(a)-ksort(b));
+function simMatches(){const l=oddsMatches(),rs=l.map(m=>prOf(m)),f=rs.filter(Boolean).sort((a,b)=>a.close-b.close)[0];return f?l.filter((m,i)=>!rs[i]||rs[i].open===f.open):l}
+// 베트맨 배당은 역수(1÷배당)를 더하면 늘 비슷하다. 150회차 실제 배당 14개 유형: 3개짜리 1.148~1.151, 2개짜리 1.136, SUM 1.111. 벗어나면 잘못 옮긴 숫자로 본다.
+function oddsBad(e){
+ const need=e.market==='1X2'||(e.market==='H'&&Math.abs(e.line%1)!==.5)?3:2,v=e.odds.filter(o=>o>1);if(v.length<need)return `배당 ${need}개 중 ${v.length}개만 읽었습니다`;
+ const t=v.reduce((a,o)=>a+1/o,0),x=e.market==='S'?1.111:need===3?1.15:1.136;return Math.abs(t-x)>.02?`숫자끼리 맞지 않습니다(역수 합 ${t.toFixed(2)}, 보통 ${x.toFixed(2)})`:'';
+}
 const optKey=o=>`${o.type}|${o.sel}`;
 function chosen(){const out=[];for(const m of simMatches()){const k=sel[key(m)];const o=k&&OPTS[key(m)].find(o=>optKey(o)===k);if(o)out.push({m,o})}return out}
 function renderSim(){
  OPTS={};for(const m of D.matches||[])OPTS[key(m)]=optionsOf(m);
  const ms=simMatches();
- $('oddsrc').textContent=pasted?`붙여넣은 배당 사용 중 (${pasted.saved_at}, ${Object.keys(pasted.entries).length}경기)`:'회차 파일 배당 사용 중';
+ $('oddsrc').textContent=ms.length?(pasted?`붙여넣은 배당 사용 중 (${pasted.saved_at}, ${ms.length}경기)`:'회차 파일 배당 사용 중'):'지금 살 수 있는 경기의 배당이 없습니다';
  $('legs').innerHTML=ms.length?ms.map(m=>{const cur=sel[key(m)];
   return `<div class="leg"><h3>${esc(vsko(m))} <small style="color:var(--mute);font-weight:500">${esc(when(m))}</small></h3><div class="opts">${OPTS[key(m)].map(o=>{const k=optKey(o);
-   return `<button type="button" class="${o.ev>=1?'plus':''}" data-k="${esc(key(m))}" data-o="${esc(k)}" aria-pressed="${cur===k}">${esc(o.type)} ${esc(o.sel)} ×${o.odds.toFixed(2)}<small>확률 ${pct(o.prob)}% · 기대 회수 ${Math.round(o.ev*100)}%</small></button>`}).join('')}</div></div>`}).join('')
+   return `<button type="button" class="${o.ev>=1?'plus':''}" data-k="${esc(key(m))}" data-o="${esc(k)}" aria-pressed="${cur===k}">${esc(o.type)} ${esc(o.sel)} ×${o.odds.toFixed(2)}<small>확률 ${pct(o.prob)}% · 기대 회수 ${Math.round(o.ev*100)}%${o.sus?' · 배당 확인 필요':''}</small></button>`}).join('')}</div></div>`}).join('')
   :(D.matches||[]).some(m=>(OPTS[key(m)]||[]).length)?'<div class="empty"><b>지금 살 수 있는 경기가 없습니다</b>모두 시작했거나 회차가 마감됐습니다. 다음 회차 배당이 나오면 붙여넣어 주세요.</div>':'<div class="empty"><b>베트맨 배당이 들어간 경기가 없습니다</b>위 "베트맨 배당 붙여넣기"에 배당 표를 붙여넣어 주세요.</div>';
  const nc=chosen().length;$('makesum').textContent=nc?`· ${nc}경기 고름`:'· 추천에 없는 조합';shown=simSig();
  renderRec();renderResult();renderHist();renderPredict();
@@ -526,16 +541,20 @@ function renderSim(){
 // ---- 조합 추천: 배당 크기별로 적중 확률이 가장 높은 조합
 const BANDS=[[1.7,2.4,'약 2배'],[2.4,3.3,'약 3배'],[3.3,4.8,'약 4배'],[4.8,7.5,'약 6배'],[7.5,13,'약 10배']];
 // 시간이 지나 살 수 있는 경기가 바뀌면 다시 그린다 (1분마다, 앱으로 돌아올 때)
-let shown='';const simSig=()=>simMatches().map(key).join(';');
-const tick=()=>{if(!D)return;if(simSig()!==shown)renderSim();if(betSig()!==betShown&&!document.activeElement?.closest?.('#bets,#betgr')&&!editing){renderBets();renderBetGrades()}};setInterval(tick,6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+let shown='';const simSig=()=>simMatches().map(key).join(';')+'|'+(nextProto()?.g.map(x=>key(x.m)).join(';')||'')+'|'+(D.matches||[]).map(m=>+buyable(m)).join('');
+const tick=()=>{if(!D)return;if(simSig()!==shown&&document.activeElement?.id!=='schedtext')renderSim();if(betSig()!==betShown&&!document.activeElement?.closest?.('#bets,#betgr')&&!editing){renderBets();renderBetGrades()}};setInterval(tick,6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 // 추천 경기 수: 'mix' = 2경기와 3경기를 함께 비교 (기본)
 const LEGS={mix:[2,3],2:[2,2],3:[3,3],1:[1,1]};let recN='mix';try{const v=localStorage.getItem('big6.legs');if(LEGS[v])recN=v}catch(e){}
+const nextInfo=()=>{const r=nextProto();return r?`<b>${roundName(r)}${r.seen?'':' (예상)'}</b> · 판매 ${ktime(r.open)} ~ ${ktime(r.close)} · 빅6 ${r.g.length}경기(${esc(r.g.map(x=>vsko(x.m)).join(', '))}).<br>${r.on?'지금 판매 기간입니다. 위에 이 회차의 배당을 붙여넣으면 추천이 나옵니다.':'판매가 시작되면 위에 배당을 붙여넣으세요.'}`:'앞으로 예정된 빅6 경기가 데이터에 없습니다.'};
 let RECS=[],recTab='prob';try{recTab=localStorage.getItem('big6.rectab')==='ev'?'ev':'prob'}catch(e){}
 const P=o=>o.prob;
 function renderRec(){
  const ms=simMatches(),gone=(D.matches||[]).filter(m=>(OPTS[key(m)]||[]).length&&!buyable(m));
- $('pastnote').textContent=gone.length?`시작했거나 회차가 마감돼 뺀 경기: ${gone.map(vsko).join(', ')}`:'';
- const pool=ms.map(m=>({m,os:[...OPTS[key(m)]].filter(o=>P(o)*o.odds>=.8).sort((a,b)=>P(b)*b.odds-P(a)*a.odds).slice(0,12)})).filter(x=>x.os.length);
+ const cr=ms.map(m=>prOf(m)).filter(Boolean)[0],later=oddsMatches().filter(m=>!ms.includes(m)),old=ms.filter(m=>pasted?.at?.[key(m)]&&pasted.at[key(m)]!==pasted.saved_at);
+ $('pastnote').innerHTML=[cr?`<b>${roundName(cr)}${cr.est?' (예상)':''}</b> 경기만 묶습니다.${cr.open>Date.now()+KST?` ${ktime(cr.open)}부터 판매합니다.`:''}`:'',later.length?`다른 회차라 뺀 경기: ${esc(later.map(vsko).join(', '))}. 회차가 다르면 한 장으로 살 수 없습니다.`:'',old.length?`전에 넣은 배당을 쓰는 경기: ${old.map(m=>`${esc(vsko(m))} (${esc(pasted.at[key(m)])})`).join(', ')}`:'',gone.length?`시작했거나 회차가 마감돼 뺀 경기: ${esc(gone.map(vsko).join(', '))}`:''].filter(Boolean).join('<br>');
+ // 잘못 옮긴 듯한 배당은 추천에서 뺀다. 절반 넘게 걸리면 베트맨 배당 수준이 달라진 것일 수 있어 빼지 않고 표시만 한다.
+ const ents=ms.flatMap(m=>betmanOf(m)),drop=ents.filter(oddsBad).length*2<=ents.length;
+ const pool=ms.map(m=>({m,os:[...OPTS[key(m)]].filter(o=>P(o)*o.odds>=.8&&!(drop&&o.sus)).sort((a,b)=>P(b)*b.odds-P(a)*a.odds).slice(0,12)})).filter(x=>x.os.length);
  const combos=[],[nlo,nhi]=LEGS[recN];
  const walk=(i,legs,pc,od)=>{
   if(legs.length>=nlo&&od<=13)combos.push({legs:[...legs],pc,od,ev:pc*od});
@@ -554,16 +573,23 @@ function renderRec(){
   const t=combos.filter(c=>c.legs.length===3&&(recTab==='prob'||c.pc>=.08)).sort(recTab==='prob'?(a,b)=>b.pc-a.pc:(a,b)=>b.ev-a.ev||b.pc-a.pc)[0];
   if(t)RECS.push({...t,lab:'3경기 중 최고'});
  }
+ // 저장한 베팅과 모두 겹치면, 겹치지 않는 조합을 하나 더 보여 준다 (두 장이 같은 경기 때문에 함께 실패하지 않게)
+ const held=new Set(openBets().flatMap(b=>b.legs.map(l=>l.key)));
+ if(held.size&&RECS.length&&RECS.every(r=>r.legs.some(l=>held.has(key(l.m))))){
+  const t=combos.filter(c=>c.od>=1.7&&!c.legs.some(l=>held.has(key(l.m)))&&(recTab==='prob'||c.pc>=.08)).sort(recTab==='prob'?(a,b)=>b.pc-a.pc:(a,b)=>b.ev-a.ev||b.pc-a.pc)[0];
+  if(t)RECS.push({...t,lab:'저장한 베팅과 안 겹치는 조합'});
+ }
  const tabs=`<div class="opts" role="tablist" style="display:grid;grid-template-columns:1fr 1fr;margin-bottom:8px">${[['prob','적중 확률 최고로','배당대마다 가장 잘 맞는 조합'],['ev','기대 회수 최고로','배당대마다 기대 회수가 가장 높은 조합']].map(([k,t,d])=>`<button type="button" role="tab" data-rectab="${k}" aria-pressed="${recTab===k}">${t}<small>${d}</small></button>`).join('')}</div>`;
  const nf=`<div class="opts f4">${[['mix','2·3경기'],['2','2경기만'],['3','3경기만'],['1','1경기만']].map(([n,t])=>`<button type="button" data-recn="${n}" aria-pressed="${recN===n}" style="text-align:center;padding:4px">${t}</button>`).join('')}</div>${recN==='1'?'<p class="hint">1경기만 사는 것은 베트맨의 "한경기구매"입니다. 그 경기와 유형이 한경기구매 대상인지 베트맨에서 확인하세요.</p>':''}`;
- if(!RECS.length){$('rec').innerHTML=tabs+nf+`<p class="hint">${ms.length<nlo?`지금 살 수 있는 경기가 ${ms.length}개라 ${nlo}경기 조합을 만들 수 없습니다.`:'추천할 조합이 없습니다.'}</p>`;return}
+ if(!RECS.length){$('rec').innerHTML=tabs+nf+`<p class="hint">${ms.length<nlo?ms.length?`지금 살 수 있는 경기가 ${ms.length}개라 ${nlo}경기 조합을 만들 수 없습니다.`:nextInfo():'추천할 조합이 없습니다.'}</p>`;return}
  const stake=Math.max(1000,+$('stake').value||1000);
  $('rec').innerHTML=tabs+nf+RECS.map((r,i)=>{const du=firstDue(r.legs.map(l=>l.m));return `<div class="combo"><h3>${esc(r.lab)} · ×${r.od.toFixed(2)} <small style="font-weight:500;opacity:.85">${r.legs.length}경기</small></h3>
   <div class="opt"><span class="k">${pct(r.pc)}%<small>적중</small></span><span class="legs">${r.legs.map(({m,o})=>`${esc(hko(m))}-${esc(ako(m))} <b>${esc(o.type)} ${esc(o.sel)}</b>${o.no?` (${esc(o.no)})`:''} ×${o.odds.toFixed(2)}`).join('<br>')}</span><span class="num">${Math.round(r.ev*100)}%<small>기대 회수</small></span></div>
   <p>${r.ev<1?`<b>예상 손실</b> 1,000원마다 약 ${won(Math.round((1-r.ev)*1000))}원<br>`:''}${du?`구매 마감 <b>${ktime(du.t)}</b> (${esc(du.why)})`:'구매 마감은 베트맨에서 확인'}</p>
-  ${savedAt(r.legs)?`<button class="btn" type="button" disabled>저장됨 ✓ (${esc(savedAt(r.legs))})</button>`:`<button class="btn" type="button" data-bet="${i}">${won(stake)}원 걸기</button>`}<button class="btn ghost" type="button" data-rec="${i}">직접 바꿔 보기</button></div>`}).join('')+
+  ${r.legs.some(l=>l.o.sus)?`<p><b>배당 확인 필요:</b> ${r.legs.filter(l=>l.o.sus).map(l=>`${esc(vsko(l.m))} ${esc(l.o.type)}`).join(', ')}의 숫자가 이상합니다. 베트맨 화면과 비교하세요.</p>`:''}${lapText(r.legs.map(({m,o})=>({key:key(m),market:o.market,line:o.line,si:o.si,name:`${hko(m)}-${ako(m)} ${o.type} ${o.sel}`})),savedBet(r.legs))}
+  ${(b=>b?(b.bought?`<p><b>베트맨에서 샀음 ✓</b> (${esc(b.made)} 저장)</p>`:`<p><b>저장됨 (${esc(b.made)}). 아직 산 것이 아닙니다.</b> 베트맨에서 산 뒤 내 베팅에서 "샀으면 누르기"를 누르세요.</p>`)+'<a class="btn" href="#bets">내 베팅으로 →</a>':`<button class="btn" type="button" data-bet="${i}">${won(stake)}원으로 내 베팅에 저장</button>`)(savedBet(r.legs))}<button class="btn ghost" type="button" data-rec="${i}">직접 바꿔 보기</button><div class="cmpbtns"><span>전력 비교</span>${r.legs.map(({m})=>`<button class="btn ghost" type="button" data-cmp="${esc(key(m))}">${esc(hko(m))}-${esc(ako(m))}</button>`).join('')}</div></div>`}).join('')+
   (RECS.every(r=>r.ev<1)?'<p class="res">이번 회차는 기대 회수 100%를 넘는 조합이 없습니다. 모두 길게 보면 손해인 가격이니, 사지 않거나 재미로 소액만 거는 것이 맞습니다.</p>':'')+
-  `<p class="hint">${recTab==='prob'?'같은 배당대에서 적중 확률이 가장 높은 조합입니다(2%p 이내로 비슷하면 기대 회수가 높은 쪽).':'같은 배당대에서 기대 회수가 가장 높은 조합입니다(적중 확률 8% 이상만). 여러 선택지 중 최고를 고르면 확률을 약간 높게 본 것이 뽑히기 쉬우니 100~105%는 본전 수준으로 보세요.'} 확률은 우리 모델 확률이고, SUM(홀짝)은 예측력이 없어 50%로 봅니다. "걸기"를 누르면 내 베팅에 저장되고, 경기가 끝나면 채점 탭에서 결과가 매겨집니다.</p>`;
+  `<p class="hint">${recTab==='prob'?'같은 배당대에서 적중 확률이 가장 높은 조합입니다(2%p 이내로 비슷하면 기대 회수가 높은 쪽).':'같은 배당대에서 기대 회수가 가장 높은 조합입니다(적중 확률 8% 이상만). 여러 선택지 중 최고를 고르면 확률을 약간 높게 본 것이 뽑히기 쉬우니 100~105%는 본전 수준으로 보세요.'} 확률은 우리 모델 확률이고, SUM(홀짝)은 예측력이 없어 50%로 봅니다. 저장은 앱에 적어 두는 것이고, 실제 구매는 베트맨에서 따로 해야 합니다. 산 뒤 내 베팅에서 구매 표시를 하면 경기가 끝난 뒤 채점 탭에서 손익이 매겨집니다.</p>`;
 }
 // ---- 내 베팅: 시뮬에서 고른 조합을 저장하고 내 베팅·채점 탭에 보여 준다
 let bets=[];try{bets=JSON.parse(localStorage.getItem('big6.bets')||'[]')}catch(e){}
@@ -602,10 +628,17 @@ const syncLine=()=>`<p class="hint" style="margin-top:14px">${syncState==='ok'?'
 // 같은 조합(경기·유형·결과)인지 보는 표지
 const legSig=ls=>ls.map(l=>`${l.key}|${l.market}|${l.line??''}|${l.si}`).sort().join(';');
 const recSig=legs=>legSig(legs.map(({m,o})=>({key:key(m),market:o.market,line:o.line,si:o.si})));
-const savedAt=legs=>{const sg=recSig(legs),b=bets.find(b=>legSig(b.legs)===sg);return b?b.made:''};
+const savedBet=legs=>{const sg=recSig(legs);return bets.find(b=>legSig(b.legs)===sg)||null};
+// 아직 결과를 기다리는 베팅(샀거나 아직 살 수 있는 것)과 겹치는 경기
+const openBets=()=>bets.filter(b=>gradeBet(b).st==='wait'&&(b.bought||!closed(b)));
+function lapText(legs,self){
+ const o=openBets().filter(b=>b!==self).flatMap(b=>b.legs),pk=l=>`${l.market}|${l.line??''}|${l.si}`,same=[],diff=[];
+ for(const l of legs){const x=o.filter(y=>y.key===l.key);if(x.some(y=>pk(y)===pk(l)))same.push(l.name);else if(x.length)diff.push(l.name)}
+ return (same.length?`<p><b>다른 베팅과 겹침:</b> ${esc(same.join(', '))}. 이 선택이 빗나가면 두 장이 함께 실패합니다.</p>`:'')+(diff.length?`<p><b>같은 경기에 다르게 건 베팅이 있음:</b> ${esc(diff.join(', '))}</p>`:'');
+}
 function addBet(legs,src,btn){
  if(!legs.every(({m})=>buyable(m))){renderSim();return null}
- const dup=savedAt(legs);
+ const dup=savedBet(legs)?.made;
  // 앱 화면에서는 확인 창(confirm)이 막혀 있어, 버튼을 한 번 더 누르게 한다.
  if(dup&&btn&&btn.dataset.again!=='1'){btn.dataset.again='1';btn.textContent=`${dup}에 이미 저장함 · 두 장 샀으면 한 번 더 누르기`;return null}
  const stake=Math.max(1000,+$('stake').value||1000);let od=1,p=1;
@@ -657,6 +690,13 @@ function editBox(b,g){
 }
 let editing='';
 document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset?.edit&&d.isConnected){if(d.open)editing=d.dataset.edit;else if(editing===d.dataset.edit)editing=''}},true);
+// 아직 안 산 베팅의 배당이 지금 배당표와 다르면 알려 준다 (직접 고친 베팅은 그대로 둔다)
+const nowOpt=l=>(OPTS[l.key]||[]).find(o=>o.market===l.market&&(o.line??null)===(l.line??null)&&o.si===l.si);
+function oddsMoved(b){
+ if(b.bought||b.edited||closed(b))return '';
+ const x=b.legs.map(l=>{const o=nowOpt(l),n=`${esc(l.home_ko)}-${esc(l.away_ko)} ${esc(l.type)} ${esc(l.sel)}`;return o?(o.odds!==l.odds?`${n} ×${l.odds.toFixed(2)} → <b>×${o.odds.toFixed(2)}</b>`:''):(OPTS[l.key]||[]).length?`${n}: 지금 배당표에 없음`:''}).filter(Boolean);
+ return x.length?`<p style="margin:6px 0;font-size:14px"><b>저장한 뒤 배당이 바뀌었습니다.</b><br>${x.join('<br>')}</p>${b.legs.some(l=>{const o=nowOpt(l);return o&&o.odds!==l.odds})?`<button class="btn ghost" type="button" data-reodds="${esc(b.id)}" style="min-height:44px">지금 배당으로 바꾸기</button>`:''}`:'';
+}
 function betCard(b,withGrade){
  const g=gradeBet(b),shut=closed(b),due=g.st==='wait'&&!shut?firstDue(b.legs.map(legM)):null;
  const late=g.st==='wait'&&b.bought&&b.legs.some((l,i)=>!g.gs[i].score&&legEnd(l)+4*DAY<Date.now()+KST);
@@ -665,6 +705,7 @@ function betCard(b,withGrade){
  return `<div class="leg"><h3>${withGrade?`<span class="${g.st==='hit'?'ok':g.st==='miss'?'no':''}">${STL[g.st]}</span> · `:''}×${b.odds.toFixed(2)} · ${won(b.stake)}원 <small style="color:var(--mute);font-weight:500">${esc(b.made)} · ${b.src==='ev'?'기대 회수 탭':b.src==='prob'?'적중 확률 탭':'직접 조합'}</small></h3>
  ${due&&!b.bought?`<p style="margin:0 0 6px;font-size:14px">구매 마감 <b>${ktime(due.t)}</b> (${esc(due.why)})</p>`:''}
  ${b.legs.map((l,i)=>{const r=g.gs[i],m=legM(l);return `<div style="font-size:14px;padding:3px 0">${l.no?`<b>${esc(l.no)}</b> `:''}${esc(l.home_ko)} vs ${esc(l.away_ko)} · <b>${esc(l.type)} ${esc(l.sel)}</b> ×${l.odds.toFixed(2)}${r.score?` → ${esc(r.score)} ${r.st==='hit'?'⭕':'❌'}${r.man?` <small style="color:var(--mute)">직접 입력</small> <button class="btn ghost" type="button" data-mrdel="${esc(rid(l.key))}" style="min-height:36px;margin:0;padding:2px 10px">지우기</button>`:''}`:` <small style="color:var(--mute);white-space:nowrap">${m.kickoff?ktime(kick(m)):esc(dlabel(l.date))+' 시각 미정'}</small>`}</div>${!r.score&&over(l)&&RDB?`<div class="mr"><span>결과 직접 넣기</span><input inputmode="numeric" maxlength="2" aria-label="${esc(l.home_ko)} 골"><span>:</span><input inputmode="numeric" maxlength="2" aria-label="${esc(l.away_ko)} 골"><button class="btn ghost" type="button" data-mr="${esc(b.id)}|${i}">저장</button></div>`:''}`}).join('')}
+ ${g.st==='wait'&&!withGrade?oddsMoved(b)+(b.bought||!shut?lapText(b.legs.map(l=>({...l,name:`${l.home_ko}-${l.away_ko} ${l.type} ${l.sel}`})),b).replace(/<p>/g,'<p style="margin:6px 0;font-size:14px">'):''):''}
  ${late?'<p class="hint" style="margin:6px 0 0"><b>경기 결과가 며칠째 들어오지 않았습니다.</b> 취소·연기됐다면 아래에서 실제로 받은 금액을 넣어 끝내세요.</p>':''}
  <p class="hint" style="margin:6px 0 0">적중 확률 ${pct(b.prob)}% · 맞히면 ${won(b.stake*b.odds)}원${g.own?` · 받은 금액 ${won(b.paid)}원(직접 입력)`:''}${withGrade&&g.st!=='wait'&&(b.bought||g.st==='hit')?` · ${pl>=0?'이익 +':'손실 '}${won(pl)}원`:''}</p>
  <div>${buy}<button class="btn ghost" type="button" data-delbet="${esc(b.id)}" style="min-height:44px;margin-top:8px">삭제</button></div>${editBox(b,g)}</div>`;
@@ -673,7 +714,7 @@ function betCard(b,withGrade){
 let betShown='';const betSig=()=>bets.map(b=>b.id+closed(b)+b.legs.map(over)).join();
 function renderBets(){
  const box=$('bets');if(!box||!D)return;
- if(!bets.length){box.innerHTML='<h2>내 베팅</h2><div class="empty"><b>저장한 베팅이 없습니다</b>시뮬 탭의 조합 추천에서 "걸기"를 누르면 여기에 저장됩니다.<br><a class="btn" href="#sim" style="margin-top:12px">조합 추천 보기 →</a></div>'+syncLine();return}
+ if(!bets.length){box.innerHTML='<h2>내 베팅</h2><div class="empty"><b>저장한 베팅이 없습니다</b>시뮬 탭의 조합 추천에서 "내 베팅에 저장"을 누르면 여기에 저장됩니다.<br><a class="btn" href="#sim" style="margin-top:12px">조합 추천 보기 →</a></div>'+syncLine();return}
  const G=bets.map(b=>({b,st:gradeBet(b).st})),open=G.filter(x=>x.st==='wait'),miss=open.filter(x=>!x.b.bought&&closed(x.b)),wait=open.filter(x=>!miss.includes(x)),done=G.filter(x=>x.st!=='wait');betShown=betSig();
  const wsum=wait.reduce((s,x)=>s+x.b.stake,0),bsum=wait.filter(x=>x.b.bought).reduce((s,x)=>s+x.b.stake,0),nb=wait.filter(x=>!x.b.bought).length;
  box.innerHTML=`<h2>대기 중 (${wait.length}건 · ${won(wsum)}원)</h2>
@@ -683,7 +724,7 @@ function renderBets(){
 }
 function renderBetGrades(){
  const box=$('betgr');if(!box)return;
- if(!bets.length){box.innerHTML='<h2>내 베팅 채점</h2><div class="empty"><b>채점할 베팅이 없습니다</b>시뮬 탭에서 "걸기"로 저장하고 베트맨에서 산 뒤 구매 표시를 하면, 경기가 끝난 뒤 여기서 손익이 매겨집니다.</div>';return}
+ if(!bets.length){box.innerHTML='<h2>내 베팅 채점</h2><div class="empty"><b>채점할 베팅이 없습니다</b>시뮬 탭에서 조합을 저장하고 베트맨에서 산 뒤 구매 표시를 하면, 경기가 끝난 뒤 여기서 손익이 매겨집니다.</div>';return}
  const all=bets.map(b=>({b,g:gradeBet(b)})),G=all.filter(x=>x.b.bought),done=G.filter(x=>x.g.st!=='wait');
  const skip=all.filter(x=>!x.b.bought);
  const stake=done.reduce((s,x)=>s+x.b.stake,0),ret=done.reduce((s,x)=>s+x.g.ret,0),cnt=done.filter(x=>x.g.st!=='set'),nset=done.length-cnt.length;
@@ -702,7 +743,7 @@ function renderBetGrades(){
   ${done.length?`<div class="scroll"><table class="t"><thead><tr><th>출처</th><th>적중</th><th>건 돈</th><th>받은 돈</th><th>회수율</th></tr></thead><tbody>${['prob','ev','manual'].map(by).join('')}</tbody></table></div>`:''}${cum}
   ${G.map(x=>betCard(x.b,true)).join('')}
   ${skip.length?`<details class="leg"><summary><b>구매 안 한 기록 ${skip.length}건</b> · 손익에서 뺌 (맞혔다면 얼마였는지 보기)</summary>${skip.map(x=>betCard(x.b,true)).join('')}</details>`:''}
-  <p class="hint">공식 결과는 앱 데이터가 갱신될 때(월·목 오전, 화·토 저녁) 들어옵니다(최근 결과: ${esc(D.last_result||'없음')}). 그 전에 채점하려면 경기가 끝난 뒤 베팅 카드의 "결과 직접 넣기"에 스코어를 넣으세요. 공식 결과가 들어오면 그것이 우선합니다. 날짜는 한국 시각입니다.</p>`;
+  <p class="hint">공식 결과는 앱 데이터가 갱신될 때(월·목 오전, 화·토 저녁) 들어옵니다(최근 결과: ${esc(lastDay())}). 그 전에 채점하려면 경기가 끝난 뒤 베팅 카드의 "결과 직접 넣기"에 스코어를 넣으세요. 공식 결과가 들어오면 그것이 우선합니다. 날짜는 한국 시각입니다.</p>`;
 }
 // ---- 배당 붙여넣기 (피클 등에서 받은 표, 베트맨 화면 복사)
 // 팀 찾기: 줄 안의 낱말(1~3개 붙여 보기)을 별칭표와 맞춘다. 띄어 쓴 이름(맨체스터 시티), 표 칸(| 맨체스C | 헐시티 |)도 된다.
@@ -762,8 +803,8 @@ document.addEventListener('click',async e=>{
  const rn=e.target.closest('[data-recn]');
  if(rn){recN=rn.dataset.recn;try{localStorage.setItem('big6.legs',recN)}catch(_){}renderRec();return}
  const bt=e.target.closest('[data-bet]');
- if(bt){const c=RECS[+bt.dataset.bet];if(addBet(c.legs,recTab,bt)){bt.textContent='저장했습니다 ✓ (내 베팅)';bt.disabled=true}return}
- if(e.target.id==='betmine'){const c=chosen();if(c.length&&addBet(c,'manual',e.target)){e.target.textContent='저장했습니다 ✓ (내 베팅)';e.target.disabled=true;renderRec()}return}
+ if(bt){const c=RECS[+bt.dataset.bet];if(addBet(c.legs,recTab,bt)){renderRec()}return}
+ if(e.target.id==='betmine'){const c=chosen();if(c.length&&addBet(c,'manual',e.target)){e.target.textContent='저장했습니다 ✓ 아직 베트맨에서 사야 합니다';e.target.disabled=true;renderRec()}return}
  const mrb=e.target.closest('[data-mr]');
  if(mrb){const [bid,i]=mrb.dataset.mr.split('|'),b=bets.find(b=>b.id===bid),l=b&&b.legs[+i];if(!l||!RDB)return;
   const [hv,av]=[...mrb.closest('.mr').querySelectorAll('input')].map(x=>x.value.trim());
@@ -773,7 +814,12 @@ document.addEventListener('click',async e=>{
  const mrd=e.target.closest('[data-mrdel]');
  if(mrd){if(!arm(mrd,'한 번 더 누르면 지움'))return;const id=mrd.dataset.mrdel;delete MR[id];if(RDB)RDB.doc(id).delete().catch(()=>{});renderBets();renderBetGrades();return}
  const by=e.target.closest('[data-buy]');
- if(by){const b=bets.find(b=>b.id===by.dataset.buy);if(b){if(b.bought&&!arm(by,'한 번 더 누르면 구매 취소'))return;b.bought=!b.bought;putBet(b);renderBets();renderBetGrades()}return}
+ if(by){const b=bets.find(b=>b.id===by.dataset.buy);if(b){if(b.bought&&!arm(by,'한 번 더 누르면 구매 취소'))return;b.bought=!b.bought;putBet(b);renderBets();renderBetGrades();renderRec()}return}
+ const ro=e.target.closest('[data-reodds]');
+ if(ro){const b=bets.find(b=>b.id===ro.dataset.reodds);if(b&&!b.bought){b.legs=b.legs.map(l=>{const o=nowOpt(l);return o?{...l,odds:o.odds,prob:o.prob,no:o.no||l.no}:l});b.odds=+b.legs.reduce((a,l)=>a*l.odds,1).toFixed(2);b.prob=b.legs.reduce((a,l)=>a*l.prob,1);putBet(b);renderBets();renderBetGrades();renderRec()}return}
+ const cb=e.target.closest('[data-cmp]');
+ if(cb){cmpKey=cb.dataset.cmp;cmpFrom=true;backY=scrollY;renderTeams();location.hash='teams';return}
+ if(e.target.closest('[data-back]'))wantY=backY;
  const db=e.target.closest('[data-delbet]');
  if(db){if(!arm(db,'한 번 더 누르면 삭제'))return;const id=db.dataset.delbet;bets=bets.filter(b=>b.id!==id);dropBet(id);renderBets();renderBetGrades();renderRec();return}
  const sv=e.target.closest('[data-save]');
@@ -806,16 +852,24 @@ document.addEventListener('click',async e=>{
   const box=$('pastemsg');box.className='res';
   const warn=(swapped.length?`<p><b>홈·원정 순서가 일정과 달라 적용하지 않음:</b> ${esc(swapped.map(m=>`${vsko(m)}(${hko(m)} 홈)`).join(', '))}. 베트맨 표기 순서와 승·패 배당을 확인해 다시 붙여넣으세요.</p>`:'')+(bad.length?`<p><b>읽지 못한 줄 ${bad.length}개:</b><br>${bad.slice(0,6).map(b=>esc(b.slice(0,70))).join('<br>')}</p>`:'');
   if(!n){box.innerHTML=`<b>배당을 하나도 읽지 못했습니다.</b>${warn}<p>${swapped.length?'저장된 배당은 바꾸지 않았습니다.':unknown.length?`일정에 없는 경기만 있었습니다: ${esc(unknown.join(', '))}. 앱 데이터의 경기 일정과 다른 회차일 수 있습니다.`:'팀 이름(예: 맨체스C, 리버풀)과 배당 숫자가 들어 있는지 확인해 주세요. 계속 안 되면 붙여넣은 글을 채팅으로 보내 주세요.'}</p>`;box.scrollIntoView({behavior:'smooth',block:'center'});return}
-  const d=new Date();pasted={saved_at:`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`,entries};
+  const d=new Date(),at=`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`,old=pasted?.entries||{},keep={},kat={};
+  // 새로 넣은 경기만 바꾸고, 아직 살 수 있는 나머지 경기의 배당은 남긴다
+  for(const m of D.matches||[]){const k=key(m);if(old[k]&&!entries[k]&&buyable(m)){keep[k]=old[k];kat[k]=pasted.at?.[k]||pasted.saved_at}}
+  const fewer=(D.matches||[]).filter(m=>{const k=key(m);return entries[k]&&old[k]&&entries[k].length<old[k].length}).map(m=>`${vsko(m)} ${old[key(m)].length}개 → ${entries[key(m)].length}개`);
+  pasted={saved_at:at,entries:{...keep,...entries},at:{...kat,...Object.fromEntries(Object.keys(entries).map(k=>[k,at]))}};
   try{localStorage.setItem('big6.odds',JSON.stringify(pasted))}catch(_){}
   const after=sig();
   const rows=(D.matches||[]).filter(m=>entries[key(m)]).map(m=>`<li>${esc(vsko(m))}: ${entries[key(m)].map(e=>`${esc(typeName(e.market,e.line))} ${e.odds.filter(o=>o>1).map(o=>o.toFixed(2)).join('/')}`).join(' · ')}</li>`).join('');
   box.innerHTML=`<b>${n}경기 ${Object.values(entries).reduce((x,l)=>x+l.length,0)}개 유형을 읽어 적용했습니다.</b> ${before===after?'(앱에 이미 들어 있던 배당과 같아서 추천은 바뀌지 않습니다.)':'추천과 기대 회수를 새 배당으로 다시 계산했습니다.'}<ul style="margin:8px 0 0;padding-left:18px;font-size:13px">${rows}</ul>${unknown.length?`<p>일정에 없어 건너뛴 경기: ${esc(unknown.join(', '))}</p>`:''}`;
-  $('oddsbox').open=false;renderSim();
+  $('oddsbox').open=false;renderSim();renderBets();
+  const sm=simMatches(),cr=sm.map(m=>prOf(m)).filter(Boolean)[0],kept=Object.keys(keep).length;
+  const none=cr?(D.matches||[]).filter(m=>!m.result&&buyable(m)&&!betmanOf(m).length&&prOf(m)?.open===cr.open).map(vsko):[];
+  const sus=(D.matches||[]).filter(m=>entries[key(m)]).flatMap(m=>entries[key(m)].map(e=>[m,e,oddsBad(e)])).filter(x=>x[2]).map(([m,e,w])=>`${vsko(m)} ${typeName(e.market,e.line)} ${e.odds.filter(o=>o>1).map(o=>o.toFixed(2)).join('/')}: ${w}`);
+  box.innerHTML+=(kept?`<p>전에 넣은 ${kept}경기의 배당은 그대로 두었습니다.</p>`:'')+(none.length?`<p><b>${esc(roundName(cr))} 대상${cr.est?'(예상)':''}인데 배당이 없는 빅6 경기:</b> ${esc(none.join(', '))}. 베트맨에 있으면 그 경기만 더 붙여넣으세요.</p>`:'')+(fewer.length?`<p><b>유형이 줄어든 경기:</b> ${esc(fewer.join(', '))}. 빠진 유형은 추천에 안 나옵니다.</p>`:'')+(sus.length?`<p><b>잘못 옮긴 듯한 배당 ${sus.length}개:</b><br>${sus.map(esc).join('<br>')}<br>베트맨 화면과 비교한 뒤 그 경기만 다시 붙여넣으세요. 그 전까지는 추천에서 빼거나 "배당 확인 필요"로 표시합니다.</p>`:'');
   const hi=simMatches().flatMap(m=>OPTS[key(m)].filter(o=>o.ev>=1.2).map(o=>`${vsko(m)} ${o.type} ${o.sel} ×${o.odds.toFixed(2)}`));
   box.innerHTML+=warn+(hi.length?`<p><b>배당을 다시 확인하세요:</b> 해외 배당보다 유난히 높습니다. 숫자나 승·패가 바뀌었을 수 있습니다.<br>${hi.map(esc).join('<br>')}</p>`:'');box.scrollIntoView({behavior:'smooth',block:'center'});
  }
- if(e.target.id==='clearodds'){pasted=null;try{localStorage.removeItem('big6.odds')}catch(_){}$('pastemsg').className='hint';$('pastemsg').textContent='붙여넣은 배당을 지웠습니다.';renderSim();$('oddsbox').open=true}
+ if(e.target.id==='clearodds'){pasted=null;try{localStorage.removeItem('big6.odds')}catch(_){}$('pastemsg').className='hint';$('pastemsg').textContent='붙여넣은 배당을 지웠습니다.';renderSim();renderBets();$('oddsbox').open=true}
  if(e.target.id==='copyask'){try{await navigator.clipboard.writeText(ASK);$('pastemsg').textContent='요청 문구를 복사했습니다. 피클 등에 붙여넣으세요.'}catch(_){$('pastemsg').textContent=ASK}}
 });
 // 제세금 (스포츠토토 안내): 환급금 10만 원 이하, 또는 배당 100배 이하이면서 200만 원 이하는 비과세.
@@ -841,7 +895,7 @@ function renderResult(){
  <p>이익으로 끝날 확률 <b>${pct(up)}%</b> · 중간값 <b>${res[T>>1]>=0?'+':''}${won(q(.5))}원</b> · 운 나쁜 10% ${won(q(.1))}원 이하 · 운 좋은 10% +${won(Math.max(0,q(.9)))}원 이상${p<.5?` · 한 번도 못 맞힐 확률 ${pct(bust/T)}%`:''}</p>
  <p>평균으로는 ${ev>=1?'+':''}${won(stake*n*(ev-1))}원. ${ev<1?'기대 회수가 100% 미만이라 오래 할수록 손해가 쌓입니다. 켈리 기준으로는 걸지 않는 것이 최선입니다.':`켈리 기준 권장 비중은 자금의 ${(kelly*100).toFixed(1)}%이지만, 모델 오차가 있으니 그 1/4 이하를 권합니다.`}</p>
  ${side?'<p>핸디캡·언더오버 확률은 해외 승무패·2.5골 배당에 맞춘 스코어 분포에서 계산한 추정치입니다. 과거 빅6 경기에서 점수 차 분포가 실제와 잘 맞았지만, 베트맨 부가 유형의 과거 배당이 없어 이 차이로 돈을 벌 수 있는지는 검증되지 않았습니다. SUM(홀짝)은 50%로 봅니다.</p>':''}
- <p>경기 결과는 서로 독립이라고 가정했습니다.${c.length===1?' 1경기만 사려면 베트맨의 한경기구매 대상이어야 합니다.':''}</p><button class="btn" id="betmine" type="button" style="background:var(--acc);color:var(--accink)">이 조합 ${won(stake)}원 걸기</button></div>`;
+ <p>경기 결과는 서로 독립이라고 가정했습니다.${c.length===1?' 1경기만 사려면 베트맨의 한경기구매 대상이어야 합니다.':''}</p><button class="btn" id="betmine" type="button" style="background:var(--acc);color:var(--accink)">이 조합 ${won(stake)}원으로 내 베팅에 저장</button></div>`;
 }
 function renderHist(){
  const S=D.simulation;if(!S||!S.rows.length){$('hist').innerHTML='';return}
@@ -868,6 +922,8 @@ $('fillsafe').addEventListener('click',()=>fill(o=>o.prob));
 $('fillnone').addEventListener('click',()=>{for(const m of simMatches())delete sel[key(m)];saveSel();renderSim()});
 $('stake').addEventListener('input',()=>{renderResult();renderRec()});
 $('reps').addEventListener('input',()=>renderResult());
+// 계산은 1,000원부터라, 다 적고 나면 칸의 숫자도 맞춘다
+$('stake').addEventListener('change',e=>{if(!(+e.target.value>=1000)){e.target.value=1000;renderResult();renderRec()}});
 
 // 자동 갱신 (한국 시각): 월·목 09:17 (결과 채점), 화·토 19:43
 function nextRefresh(){
@@ -876,12 +932,18 @@ function nextRefresh(){
   if(t.getUTCDay()===wd&&t>k)return `${t.getUTCMonth()+1}/${t.getUTCDate()} (${WD[t.getUTCDay()]}) ${String(h).padStart(2,'0')}:${mi}`}
  return '';
 }
+// 마지막 결과의 한국 날짜 (데이터의 last_result 는 영국 날짜)
+function lastDay(){
+ if(!D.last_result)return '없음';const ks=Object.entries(D.kickoffs||{}).filter(([k])=>k.startsWith(D.last_result)&&(D.results||[]).some(r=>`${r.date}|${r.home}|${r.away}`===k)).map(([,v])=>Date.parse(v)+KST);
+ return ks.length?kday(Math.max(...ks)):`${D.last_result} (영국 날짜)`;
+}
 function route(){
  let v=(location.hash||'#predict').slice(1);if(v==='picks')v='bets';
  const ok=['predict','bets','graded','sim','teams'].includes(v)?v:'predict';
  for(const a of document.querySelectorAll('#tabs a')){if(a.dataset.v===ok)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
  for(const s of document.querySelectorAll('main section'))s.hidden=s.id!=='v-'+ok;
- scrollTo(0,0);
+ scrollTo(0,wantY);wantY=0;
+ if(ok!=='teams'&&cmpFrom){cmpFrom=false;if(D)renderTeams()}
 }
 
 addEventListener('hashchange',route);
@@ -890,10 +952,10 @@ addEventListener('claude:export',e=>e.detail.setRows('#list',(D?.matches||[]).ma
 
 fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
  D=d;
- $('meta').textContent=`${d.round?d.round.label+' · ':''}데이터 ${d.generated||d.as_of} · 다음 자동 갱신 ${nextRefresh()} · 최근 결과 ${d.last_result||'없음'}`;
+ $('meta').textContent=`한국 시각 · 데이터 ${d.generated||d.as_of} · 다음 자동 갱신 ${nextRefresh()} · 최근 결과 ${lastDay()}`;
  if(d.last_result){const [y,m,dd]=d.last_result.split('-').map(Number),gap=Math.round((new Date()-new Date(y,m-1,dd))/864e5);
   if(gap>10){$('warn').hidden=false;$('warn').textContent=`최근 결과가 ${gap}일 전입니다. 데이터를 새로 내보내야 정확합니다.`}}
- renderGraded();renderTeams();renderSim();$('oddsbox').open=!(D.matches||[]).some(m=>betmanOf(m).length);renderBets();renderBetGrades();route();
+ renderGraded();renderTeams();renderSim();$('oddsbox').open=!simMatches().length;renderBets();renderBetGrades();route();
 }).catch(err=>{$('meta').textContent='데이터를 불러오지 못했습니다 ('+err.message+')';});
 }
 </script>

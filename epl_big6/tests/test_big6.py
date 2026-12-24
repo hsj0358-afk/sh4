@@ -484,3 +484,13 @@ def test_teamstats_xg_sample_ties_and_kickoff():
     assert teamstats.kickoff_utc(m) == "2026-12-20T16:30:00+00:00"
     for bad in ("TBD", "24:00", "", "20:00:00"):  # 이상한 시각은 모르는 것으로 (내보내기가 멈추지 않게)
         assert teamstats.kickoff_utc(Match(dt.date(2026, 9, 1), "Arsenal", "Chelsea", 1, 1, extra={"t": bad})) is None
+
+
+def test_matchdays_from_openfootball_round():
+    import datetime as dt
+    from big6.cli import matchdays
+    from big6.data import Match
+    ms = [Match(dt.date(2026, 12, 29), "Tottenham", "Brighton", extra={"round": "Matchday 18"}),
+          Match(dt.date(2025, 12, 29), "Tottenham", "Chelsea", extra={"round": "Matchday 18"}),  # 지난 시즌
+          Match(dt.date(2027, 1, 2), "Arsenal", "Ipswich")]  # 라운드 정보 없음
+    assert matchdays(ms, 2026) == {("Tottenham", "Brighton"): 18}

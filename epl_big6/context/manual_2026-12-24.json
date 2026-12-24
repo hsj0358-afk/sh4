@@ -1,0 +1,217 @@
+{
+  "made_on": "2026-12-24",
+  "source": "manual",
+  "guide": "type: injury|suspension|rotation|expert_pick|fan_sentiment|other. 결장 impact 는 -3~0 (핵심 1명 확실 결장 ≈ -1~-1.5), 팬 여론 impact 는 -1~+1 (홈 유리 +). expert_pick 은 pick 에 H/D/A. 모든 항목에 source(URL) 필수.",
+  "matches": [
+    {
+      "date": "2026-12-26",
+      "home": "Hull",
+      "away": "Liverpool",
+      "items": [
+        {
+          "type": "expert_pick",
+          "pick": "D",
+          "note": "Just Arsenal(Dan): 1-1 (검색 요약, 원문 미확인)",
+          "source": "https://www.justarsenal.com/dans-boxing-day-epl-predictions-will-arsenal-enjoy-some-festive-cheer-at-selhurst-park/428306"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "home": "Newcastle",
+      "away": "Man City",
+      "items": [
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Betfair 시어러: 뉴캐슬 승 (검색 요약, 원문 미확인)",
+          "source": "https://betting.betfair.com/football/alan-shearer-previews/shearer-md17-221226-1323.html"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Opta: 맨시티 승 40.9%로 근소 우세 (검색 요약, 원문 미확인)",
+          "source": "https://theanalyst.com/articles/newcastle-vs-man-city-prediction-premier-league-preview-12-2026"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "D",
+          "note": "Footballdream: 1-1 (검색 요약, 원문 미확인)",
+          "source": "https://www.footballdream.in/blog/newcastle-united-vs-manchester-city-gw17-premier-league-2026-27"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "home": "Tottenham",
+      "away": "Bournemouth",
+      "items": [
+        {
+          "type": "expert_pick",
+          "pick": "D",
+          "note": "Betfair 시어러: 무승부 (검색 요약, 원문 미확인)",
+          "source": "https://betting.betfair.com/football/alan-shearer-previews/shearer-md17-221226-1323.html"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "D",
+          "note": "Just Arsenal(Dan): 1-1 (검색 요약, 원문 미확인)",
+          "source": "https://www.justarsenal.com/dans-boxing-day-epl-predictions-will-arsenal-enjoy-some-festive-cheer-at-selhurst-park/428306"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-27",
+      "home": "Coventry",
+      "away": "Chelsea",
+      "items": [
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Squawka: 1-2 (검색 요약, 원문 미확인)",
+          "source": "https://www.squawka.com/en/news/previews/coventry-vs-chelsea-predictions-betting-tips-27-12-26/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Onside 모델: 1-2, 첼시 승 48~49% (검색 요약, 원문 미확인)",
+          "source": "https://onsidearena.com/predictions/coventry-vs-chelsea"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Wincomparator 모델: 코번트리 승 38.07%로 최다 (검색 요약, 원문 미확인)",
+          "source": "https://www.wincomparator.com/predictions/coventry-city-chelsea-8558974/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Foresportia 모델: 첼시 승 47.4% (검색 요약, 원문 미확인)",
+          "source": "https://www.foresportia.com/en/prediction/premier-league/coventry-city-chelsea-fc-2026-12-27/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Oddalerts 모델: 첼시 승 52.8% (검색 요약, 원문 미확인)",
+          "source": "https://www.oddalerts.com/simulations/coventry-city-vs-chelsea-prediction/420665703"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Footyntel 모델: 첼시 승 52% (검색 요약, 원문 미확인)",
+          "source": "https://footyntel.com/premier-league/coventry-city-vs-chelsea/"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-27",
+      "home": "Crystal Palace",
+      "away": "Arsenal",
+      "items": [
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Squawka: 1-2 (검색 요약, 원문 미확인)",
+          "source": "https://www.squawka.com/us/news/premier-league/match-preview-crystal-palace-vs-arsenal-27-12-26-premier-league/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Onside 모델: 0-1, 아스널 승 55% (검색 요약, 원문 미확인)",
+          "source": "https://onsidearena.com/predictions/crystal-palace-vs-arsenal"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Opta: 아스널 승이 이번 라운드 최고 확신 (검색 요약, 원문 미확인)",
+          "source": "https://theanalyst.com/articles/premier-league-match-predictions"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Betfair 시어러: 아스널 승 (검색 요약, 원문 미확인)",
+          "source": "https://betting.betfair.com/football/alan-shearer-previews/shearer-md17-221226-1323.html"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Just Arsenal(Dan): 1-2 (검색 요약, 원문 미확인)",
+          "source": "https://www.justarsenal.com/dans-boxing-day-epl-predictions-will-arsenal-enjoy-some-festive-cheer-at-selhurst-park/428306"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-27",
+      "home": "Man United",
+      "away": "Nott'm Forest",
+      "items": [
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Squawka: 2-1 (검색 요약, 원문 미확인)",
+          "source": "https://www.squawka.com/en/news/previews/manchester-united-vs-nottingham-forest-predictions-betting-tips-27-12-26/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Onside 모델: 1-0, 맨유 승 45% (검색 요약, 원문 미확인)",
+          "source": "https://onsidearena.com/predictions/man-united-vs-nottingham-forest"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Opta: 맨유 승 42.7% (검색 요약, 원문 미확인)",
+          "source": "https://theanalyst.com/articles/man-utd-vs-nottingham-forest-prediction-premier-league-preview-12-2026"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Betfair 시어러: 맨유 근소한 승 (검색 요약, 원문 미확인)",
+          "source": "https://betting.betfair.com/football/alan-shearer-previews/shearer-md17-221226-1323.html"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Oddalerts 모델: 맨유 승 47% (검색 요약, 원문 미확인)",
+          "source": "https://www.oddalerts.com/simulations/manchester-united-vs-nottingham-forest-prediction/420665702"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-29",
+      "home": "Everton",
+      "away": "Man City",
+      "items": []
+    },
+    {
+      "date": "2026-12-29",
+      "home": "Tottenham",
+      "away": "Brighton",
+      "items": []
+    },
+    {
+      "date": "2026-12-30",
+      "home": "Aston Villa",
+      "away": "Liverpool",
+      "items": []
+    },
+    {
+      "date": "2026-12-30",
+      "home": "Fulham",
+      "away": "Arsenal",
+      "items": []
+    },
+    {
+      "date": "2026-12-30",
+      "home": "Ipswich",
+      "away": "Chelsea",
+      "items": []
+    },
+    {
+      "date": "2026-12-30",
+      "home": "Man United",
+      "away": "Sunderland",
+      "items": []
+    }
+  ]
+}

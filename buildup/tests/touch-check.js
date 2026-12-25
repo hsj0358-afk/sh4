@@ -69,6 +69,24 @@ async function defend() {
   t('리뷰에 뺏긴 뒤 수비가 따로 나온다', r.rev[0] === 'review' && r.rev[1] && r.rev[3] > 0 && r.rev[4] === 7 && r.note.length > 5, r.rev[2]);
   t('다음 장면에서는 버튼이 원래대로 돌아온다', r.back === '왼발,오른발' && r.vis === 'visible'); t('수비 점검 중 오류 없음', !errs.length, errs[0]); await close();
 }
+async function minimap() {
+  const L = await Promise.all([[750, 756], [908, 359], [411, 846], [984, 760]].map(async size => {
+    const { page: p, errs, close } = await open({ size, cfg: { press: 2, speed: 1, tipDef: 9, len: 8 } });
+    const r = await p.evaluate(() => {
+      const A = BU.app, o = { lo: 1, hi: 0, labs: new Set(), def: 0 }, cv = document.getElementById('map'), R = s => { const q = document.querySelector(s).getBoundingClientRect(); return [q.left, q.top, q.right, q.bottom]; };
+      document.getElementById('go').click();
+      for (let n = 0; n < 8; n++) { for (let i = 0; i < 1500 && A.state === 'play'; i++) { __tick(1); if (A.state !== 'play') break; o.labs.add(A.mapPts.map(q => q.lab + q.n).sort().join()); if (A.W.def) o.def++; for (const q of A.mapPts) { o.lo = Math.min(o.lo, q.x, q.y); o.hi = Math.max(o.hi, q.x, q.y); } } if (A.state === 'review' && n < 7) document.getElementById('next').click(); }
+      if (A.state !== 'play') document.getElementById('again').click(); __tick(30); const W = A.W, M = R('#map');
+      o.hit = ['#seq', '#btnPause', '#toast', '#body', '#state', '#stick', '#acts', '#callL', '#callR'].filter(s => { const q = R(s); return M[0] < q[2] && M[2] > q[0] && M[1] < q[3] && M[3] > q[1]; });
+      const shot = () => { A.drawMap(0); return cv.toDataURL(); }, a = shot(); for (const q of W.oppList) { q.x += 9; q.z = -q.z; } o.opp = shot() === a;
+      for (const q of W.usList) if (q.g !== 'CB' && q.g !== 'FB') { q.x += 5; } o.others = shot() === a; W.usList.find(q => q.lab === 'RB').x -= 4; o.line = shot() !== a;
+      A.cfg.map = false; __tick(1); o.off = getComputedStyle(cv).display === 'none'; o.labs = [...o.labs]; return o;
+    }); await close(); return Object.assign(r, { size, errs });
+  }));
+  t('미니맵에 포백 네 명이 등번호로 언제나 다 들어온다', L.every(r => r.labs.length === 1 && r.labs[0] === 'LB3,LCB4,RB2,RCB5' && r.lo > 0.03 && r.hi < 0.97) && L.some(r => r.def > 20), L.map(r => `${r.size.join('x')} ${r.lo.toFixed(2)}~${r.hi.toFixed(2)}`).join(' · '));
+  t('미니맵은 상대 자리에 따라 달라지지 않는다 (포메이션 비공개)', L.every(r => r.opp && r.others && r.line)); t('미니맵이 버튼·알림·몸 그림과 겹치지 않는다', L.every(r => !r.hit.length), JSON.stringify(L.map(r => r.hit)));
+  t('미니맵을 끌 수 있고 오류가 없다', L.every(r => r.off && !r.errs.length), (L.find(r => r.errs.length) || { errs: [] }).errs[0]);
+}
 async function tilt(name, init, want, motion) {
   const { page: p, cdp, errs, close } = await open({ cfg: { tilt: null, press: 1 }, init, motion });
   const set = (b, g) => cdp.send('DeviceOrientation.setDeviceOrientationOverride', { alpha: 0, beta: b, gamma: g }); if (want === 'ok') await set(48, 0);
@@ -97,6 +115,6 @@ async function fold() {
   t('상대 유니폼은 빨강·흰색·검정이 고루 나오고 포메이션과 무관하다', Object.keys(kits).length === 3 && Object.values(kits).every(v => Object.keys(v).length === 3), JSON.stringify(kits)); await close();
 }
 (async () => {
-  await Promise.all([gestures(), defend(), tilt('', null, 'ok'), tilt('센서 없음', null, '기울기 값이 들어오지 않습니다'), tilt('허용 안 함', null, '허용되지 않았습니다', false), tilt('클로드 앱', () => { window.claude = { use: async n => n === 'permissions' ? { state: async () => 'unavailable', request: async () => {} } : null }; }, '클로드 앱 안에서는'), fold()]);
+  await Promise.all([gestures(), defend(), minimap(), tilt('', null, 'ok'), tilt('센서 없음', null, '기울기 값이 들어오지 않습니다'), tilt('허용 안 함', null, '허용되지 않았습니다', false), tilt('클로드 앱', () => { window.claude = { use: async n => n === 'permissions' ? { state: async () => 'unavailable', request: async () => {} } : null }; }, '클로드 앱 안에서는'), fold()]);
   console.log(`\n${pass} 통과 · ${fail} 실패`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); }); void D;

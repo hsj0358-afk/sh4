@@ -108,3 +108,9 @@ body.touch .sticky{flex-wrap:nowrap}body.touch .sticky button{padding-inline:12p
 body.defend #acts [data-kind=long],body.defend #acts [data-kind=out]{visibility:hidden}body.defend #cross svg{opacity:0}body.defend #state{color:#ffe27a}
 #rDefLine{font-weight:700;margin-bottom:6px}#rDef .find:empty{display:none}
 #acts button{white-space:pre-line;line-height:1.25}body.touch .sticky button{white-space:nowrap;font-size:15px;padding-inline:8px}body.touch .call{top:max(15%,66px)}
+/* 미니맵: 위 가운데. 알림은 그 아래로 내린다. --mw 는 폭(세로는 74:41) */
+#map{--mw:200px;position:absolute;left:50%;top:max(8px,env(safe-area-inset-top,0px));width:var(--mw);height:calc(var(--mw)*41/74);transform:translateX(-50%);border-radius:8px;display:none}
+body.map #map{display:block}body.map #toast{top:max(17%,calc(env(safe-area-inset-top,0px) + 128px))}
+body.touch #map{--mw:184px}body.touch.map #toast{top:max(17%,calc(env(safe-area-inset-top,0px) + 118px))}
+@media(max-height:559px){body.touch #map{--mw:158px}body.touch.map #toast{top:calc(env(safe-area-inset-top,0px) + 104px)}}
+@media(max-width:599px) and (min-height:560px){body.touch #map{--mw:min(164px,40vw)}body.touch.map #body{top:106px}body.touch.map #state{top:228px}body.touch.map #toast{top:108px;left:14px;transform:none;width:auto;max-width:calc(100vw - 156px);text-align:left;font-size:15px}body.touch.map .call{top:236px}}

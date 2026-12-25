@@ -16,12 +16,12 @@ module.exports=function bot(st){const style=Object.assign({},st);
       for(const o of BU.optionsNow(W,b,true).slice(0,9)){
         if(o.kind==='long'&&(o.p<0.72||style.nolong)) continue;
         const phi=wrap(yawTo(b,W.P[o.rec])-p.yaw);
-        for(const f of (o.kind==='long'||style.foot==='R')?['R']:['R','L']){
-          const pl=BU.kickPlan(f,o.kind,phi,{ballFoot:W.ctrl.foot,pressDist:near});
+        for(const [f,kd] of o.kind==='long'?[['R','long']]:style.foot==='R'?[['R','short']]:o.D<20?[['R','short'],['L','short'],['R','out']]:[['R','short'],['L','short']]){
+          const pl=BU.kickPlan(f,kd,phi,{ballFoot:W.ctrl.foot,pressDist:near});
           let s=o.score;
           if(!style.naive&&o.kind==='short'){const q=BU.T.passOption(W,b,W.P[o.rec],'short',pl.vmax,{pace:pl.pace,react:0.24-Math.max(0,pl.wind-0.24)});s=BU.T.optionScore(q,b.x)-(1-q.p)*0.5-(pl.sigma-1)*0.03-pl.wind*(near<5?0.35:0.1);}
           else if(style.naive) s-= f==='L'?0.001:0;
-          if(s>bs){bs=s;best={foot:f,kind:o.kind,target:o.rec,point:{x:0,z:0},firm:false};}
+          if(s>bs){bs=s;best={foot:f,kind:kd,target:o.rec,point:{x:0,z:0},firm:style.foot!=='R'&&kd!=='long'&&o.p<0.8?1:0};}
         }
       }
       if(best&&(bs>0.33||near<4.5||held>1.6)) inp.kick=best;

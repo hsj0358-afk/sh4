@@ -1,0 +1,77 @@
+/* 휴대폰 조작 점검: node buildup/tests/touch-check.js
+ * 손짓 하나마다 엔진에 무엇이 들어가는지 본다. 기울기는 크롬의 센서 흉내로 넣는다. */
+'use strict';
+const open = require('./screen.js'); let pass = 0, fail = 0;
+const t = (n, ok, info) => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + n + (info != null ? '  — ' + info : '')); };
+const D = 180 / Math.PI;
+
+async function gestures() {
+  const { page: p, errs, close } = await open({ cfg: { press: 1, speed: 0.8 } });
+  const r = await p.evaluate(() => {
+    const A = BU.app, D = 180 / Math.PI, o = {}, mid = s => { const q = document.querySelector(s).getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; };
+    const btn = (f, k) => mid(`#acts [data-foot=${f}][data-kind=${k}]`), Z = document.getElementById('zone');
+    const start = () => { if (A.state === 'review') document.getElementById('again').click(); else document.getElementById('go').click(); __tick(20); if (A.W.script) A.W.script = { at: 1e9, dead: 1e9 }; };
+    const give = foot => { const W = A.W, u = W.user; W.script = null; W.pass = null; W.kick = null; W.ball.owner = u.i; W.ball.x = u.x + 0.5; W.ball.z = u.z; W.ball.vx = W.ball.vz = W.ball.y = W.ball.vy = 0; W.ctrl = { p: u.i, foot: foot || 'R', t0: W.t, settle: 0, state: 'feet', heavy: false }; for (const q of W.oppList) { q.x = 30; q.tk = 0; } };
+    start(); const z = Z.getBoundingClientRect(), sx = z.left + 90, sy = z.bottom - 120, u = () => A.W.user, vx = 560, vy = 300;
+    /* 왼손 */
+    A.eye.look = 0; u().yaw = 0; let x0 = u().x; __pt('pointerdown', 1, sx, sy); __pt('pointermove', 1, sx + 26, sy); __tick(40); o.inner = [u().yaw * D, Math.hypot(u().x - x0, 0)]; __pt('pointerup', 1, sx + 26, sy);
+    x0 = u().x; u().yaw = 50 / D; __pt('pointerdown', 1, sx, sy); __pt('pointermove', 1, sx, sy + 20); __tick(1); __pt('pointermove', 1, sx, sy + 70); __tick(50); o.back = [u().yaw * D, u().x - x0]; __pt('pointerup', 1, sx, sy + 70); __tick(20);
+    A.eye.look = -1; u().yaw = 0; __pt('pointerdown', 1, sx, sy); __tick(3); __pt('pointerup', 1, sx, sy); __tick(40); o.align = u().yaw * D;
+    /* 오른손: 끌기·쓸기·톡 */
+    A.eye.look = 0; const p0 = A.eye.pitch; __pt('pointerdown', 2, vx, vy); for (let i = 1; i <= 20; i++) { __pt('pointermove', 2, vx - i * 8, vy + i * 2.4); __tick(1); } __pt('pointerup', 2, vx - 160, vy + 48); o.drag = [A.eye.look * D, (A.eye.pitch - p0) * D];
+    A.eye.look = 0; const drag = n => { A.eye.look = 0; __pt('pointerdown', 2, vx, vy); __tick(1); for (let i = 1; i <= 8 * n; i++) { __pt('pointermove', 2, vx - i * 24 / n, vy); if (i % n === 0) __tick(1); } const v = A.eye.look; __tick(20); __pt('pointerup', 2, vx - 192, vy); return v * D; }; o.same = [drag(1)]; __tick(5);
+    A.eye.look = 0; u().yaw = 0; __pt('pointerdown', 2, vx, vy); __tick(2); __pt('pointermove', 2, vx + 45, vy + 6); __tick(2); __pt('pointermove', 2, vx + 80, vy + 9); __pt('pointerup', 2, vx + 80, vy + 9); let mx = 0; for (let i = 0; i < 80; i++) { __tick(1); mx = Math.max(mx, BU.wrap(A.eye.yaw) * D); } o.flick = [mx, BU.wrap(A.eye.yaw) * D];
+    A.eye.look = 2; __pt('pointerdown', 2, vx, 150); __tick(2); __pt('pointerup', 2, vx, 150); __tick(30); o.tap = Math.abs(BU.wrap(A.eye.look - BU.yawTo(u(), A.W.ball))) * D;
+    /* 받기 전: 톡 = 받을 발, 버튼 위 쓸기 = 확인(발은 그대로), 누르고 있기 = 논스톱 */
+    let [bx, by] = btn('L', 'short'); __pt('pointerdown', 2, bx, by); __tick(4); __pt('pointerup', 2, bx, by); o.trap = A.trap;
+    [bx, by] = btn('R', 'short'); __pt('pointerdown', 2, bx, by); __tick(2); __pt('pointermove', 2, bx - 80, by); __pt('pointerup', 2, bx - 80, by); __tick(8); o.over = [A.trap, BU.wrap(A.eye.yaw - A.eye.look) * D]; __tick(60);
+    [bx, by] = btn('R', 'out'); __pt('pointerdown', 2, bx, by); __tick(20); o.hold = A.oneKick && [A.oneKick.foot, A.oneKick.kind]; __pt('pointerup', 2, bx, by); o.holdUp = A.oneKick;
+    /* 받은 뒤: 강도 · 취소 · 발과 면 */
+    const kick = (f, k, dy, back) => { if (A.state !== 'play' || A.W.phase !== 'live') start(); give(f); __tick(1); A.eye.look = 0.2; const [x, y] = btn(f, k); __pt('pointerdown', 2, x, y); __tick(2); if (dy) __pt('pointermove', 2, x, y - dy); if (back) __pt('pointermove', 2, x, y - back); __tick(2); const lab = document.getElementById('aim').textContent; __pt('pointerup', 2, x, y - (back || dy || 0)); const t0 = A.W.t; __tick(50); const v = A.W.inv[A.W.inv.length - 1]; return v && v.kick && v.kick.t >= t0 ? [v.kick.foot, v.kick.kind, v.kick.firm, lab] : [null, null, null, lab]; };
+    o.k = { 보통: kick('R', 'short', 0), 강: kick('R', 'short', 50), 약: kick('L', 'short', -45), 취소: kick('R', 'short', -100), 취소떨림: kick('R', 'short', -100, -70), 바깥발: kick('R', 'out', 0), 롱: kick('R', 'long', 0) };
+    o.gone = document.querySelectorAll('[data-foot=L][data-kind=long],[data-foot=L][data-kind=out]').length; return o;
+  });
+  t('왼손 살짝: 제자리에서 골반만 90도로 돈다', Math.abs(r.inner[0] - 90) < 4 && r.inner[1] < 0.15, r.inner.map(v => v.toFixed(2)).join('도, 이동 ') + 'm');
+  t('왼손 끝까지 뒤로: 반쯤 연 자세 그대로 물러난다', Math.abs(r.back[0] - 50) < 5 && r.back[1] < -1, `골반 ${r.back[0].toFixed(0)}도 · ${r.back[1].toFixed(1)}m`);
+  t('왼쪽 톡: 골반이 보는 쪽으로 돈다', Math.abs(r.align + 57.3) < 4, r.align.toFixed(0) + '도');
+  t('화면을 비스듬히 끌어도 옆으로만 돈다', Math.abs(r.drag[0]) > 40 && Math.abs(r.drag[1]) < 0.1, r.drag.map(v => v.toFixed(1)).join(' / '));
+  t('쓸기: 어깨 너머를 보고 돌아온다', r.flick[0] > 95 && Math.abs(r.flick[1]) < 3, r.flick.map(v => v.toFixed(0)).join(' → '));
+  t('빈 곳 톡: 공을 본다', r.tap < 4, r.tap.toFixed(1) + '도 차이');
+  t('받기 전 톡: 받을 발', r.trap === 'L'); t('받기 전 버튼 위 쓸기: 확인만 하고 받을 발은 그대로', r.over[0] === 'L' && r.over[1] < -30, r.over.join());
+  t('받기 전 누르고 있기: 그 발 그 면으로 논스톱, 떼면 풀림', String(r.hold) === 'R,out' && !r.holdUp);
+  const k = r.k; t('강도 세 단계', k.보통[2] === 0 && k.강[2] === 1 && k.약[2] === -1, [k.약, k.보통, k.강].map(v => v.join(' ')).join(' | '));
+  t('아래로 많이 내리면 취소, 경계에서 떨려도 취소 유지', k.취소[0] === null && k.취소떨림[0] === null, k.취소떨림[3]);
+  t('바깥발·롱킥은 오른발로만', k.바깥발[1] === 'out' && k.롱[1] === 'long' && r.gone === 0);
+  t('손짓 점검 중 오류 없음', !errs.length, errs[0]); await close();
+}
+async function tilt(name, init, want, motion) {
+  const { page: p, cdp, errs, close } = await open({ cfg: { tilt: null, press: 1 }, init, motion });
+  const set = (b, g) => cdp.send('DeviceOrientation.setDeviceOrientationOverride', { alpha: 0, beta: b, gamma: g }); if (want === 'ok') await set(48, 0);
+  await p.tap('#go'); const asked = await p.isVisible('#ask'); await p.tap('#askOn'); await p.waitForTimeout(1700);
+  const st = await p.evaluate(() => [BU.app.state, BU.app.cfg.tilt, document.getElementById('askSay').textContent]);
+  if (want !== 'ok') { t(`기울기를 못 쓰는 곳(${name})에서는 이유를 말하고 화면 끌기로 넘어간다`, asked && st[0] === 'menu' && st[1] === false && st[2].includes(want), st[2]); await p.tap('#askOff'); t('  그대로 시작된다', await p.evaluate(() => BU.app.state) === 'play'); return close(); }
+  t('처음 한 번 묻고, 켜면 바로 시작한다', asked && st[0] === 'play' && st[1] === true);
+  const at = async (b, g) => { await set(b, g); await p.waitForTimeout(250); return p.evaluate(() => { __tick(24); return [BU.app.eye.p * 180 / Math.PI, BU.app.eye.look * 180 / Math.PI]; }); };
+  const base = await at(48, 0), flat = await at(28, 0), up = await at(62, 0), jit = await at(49.5, 0);
+  t('눕히면 발밑, 세우면 앞쪽, 좌우는 그대로', flat[0] < base[0] - 20 && up[0] > base[0] + 7 && Math.abs(flat[1] - base[1]) < 0.5, `기준 ${base[0].toFixed(0)} · 눕힘 ${flat[0].toFixed(0)} · 세움 ${up[0].toFixed(0)}도`);
+  t('2도 안쪽 손떨림에는 움직이지 않는다', Math.abs(jit[0] - base[0]) < 0.3, (jit[0] - base[0]).toFixed(2) + '도');
+  await at(30, 0); await p.evaluate(() => { document.getElementById('btnPause').click(); document.getElementById('resume').click(); __tick(2); }); const re = await p.evaluate(() => BU.app.eye.p * 180 / Math.PI);
+  t('자세를 바꾸고 이어서 하면 그 각도가 새 기준이 된다', Math.abs(re - base[0]) < 1.5, re.toFixed(1) + '도');
+  await p.reload(); await p.waitForFunction(() => { window.__tick(); return window.BU && BU.app && document.getElementById('boot').hidden; }); await set(50, 0); await p.tap('#go'); await p.waitForTimeout(1600);
+  t('다시 열어도 켜 둔 기울기로 바로 시작한다', await p.evaluate(() => BU.app.state === 'play' && BU.app.TC.tilt.live && !document.getElementById('ask').offsetParent));
+  t('기울기 점검 중 오류 없음', !errs.length, errs[0]); await close();
+}
+async function fold() {
+  const { page: p, errs, cdp, close } = await open({ cfg: { press: 1, full: true }, size: [411, 884] }); await p.tap('#go'); await p.waitForTimeout(250); const full = await p.evaluate(() => !!document.fullscreenElement);
+  const size = (width, height) => cdp.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
+  await size(908, 359); await p.waitForTimeout(150); await p.evaluate(() => __tick(5)); t('전체 화면으로 시작하고, 가로로 고정되며 크기가 바뀌어도 멈추지 않는다', full && await p.evaluate(() => BU.app.state) === 'play');
+  await p.evaluate(() => __tick(170));
+  await size(411, 884); await p.waitForTimeout(150); const s = await p.evaluate(() => BU.app.state); await p.tap('#resume'); await p.evaluate(() => __tick(10));
+  t('접으면 멈추고, 이어서 하면 접은 화면에서 계속된다', s === 'pause' && await p.evaluate(() => BU.app.state) === 'play' && !errs.length); 
+  const kits = await p.evaluate(() => { const c = {}; for (let i = 0; i < 90; i++) { document.getElementById('toMenu').click(); document.getElementById('go').click(); const s = BU.app.set, k = s.kit; c[k] = c[k] || {}; c[k][s.opp] = (c[k][s.opp] || 0) + 1; } return c; });
+  t('상대 유니폼은 빨강·흰색·검정이 고루 나오고 포메이션과 무관하다', Object.keys(kits).length === 3 && Object.values(kits).every(v => Object.keys(v).length === 3), JSON.stringify(kits)); await close();
+}
+(async () => {
+  await Promise.all([gestures(), tilt('', null, 'ok'), tilt('센서 없음', null, '기울기 값이 들어오지 않습니다'), tilt('허용 안 함', null, '허용되지 않았습니다', false), tilt('클로드 앱', () => { window.claude = { use: async n => n === 'permissions' ? { state: async () => 'unavailable', request: async () => {} } : null }; }, '클로드 앱 안에서는'), fold()]);
+  console.log(`\n${pass} 통과 · ${fail} 실패`); process.exit(fail ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); }); void D;

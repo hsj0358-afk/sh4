@@ -21,25 +21,34 @@
   <canvas id="body" width="336" height="336" aria-label="내 몸 방향과 발 표시"></canvas>
   <p id="state"></p>
   <div id="touch">
-    <div id="stick"><i></i></div>
-    <div class="turns"><button type="button" data-hold="q">몸 ◀</button><button type="button" data-hold="e">몸 ▶</button><button type="button" data-hold="z">어깨 ◀</button><button type="button" data-hold="c">어깨 ▶</button></div>
-    <div class="kicks"><button type="button" data-foot="L">왼발</button><button type="button" data-foot="R">오른발</button><button type="button" data-foot="K">롱킥</button><button type="button" id="tOne">논스톱</button></div>
+    <div id="zone"><div id="stick"><i></i></div></div>
+    <div id="acts"><button type="button" data-foot="R" data-kind="long">롱킥</button><button type="button" data-foot="R" data-kind="out">바깥발</button><button type="button" data-foot="L" data-kind="short">왼발</button><button type="button" data-foot="R" data-kind="short">오른발</button></div>
   </div>
 </div>
 
 <section id="menu" class="panel" aria-label="설정">
   <h1>센터백 빌드업</h1>
   <p class="lead">등번호 4번의 눈높이에서 22명이 움직이는 경기를 보고, 받고, 전개합니다.</p>
+  <p id="hist"></p>
   <div id="board" aria-hidden="true"></div>
   <fieldset><legend>우리 팀 포메이션</legend><div class="seg" id="fForm"></div></fieldset>
   <fieldset><legend>내 자리</legend><div class="seg" id="fSide"></div></fieldset>
   <fieldset><legend>상대 압박</legend><div class="seg" id="fPress"></div></fieldset>
   <fieldset><legend>경기 속도</legend><div class="seg" id="fSpeed"></div></fieldset>
-  <p class="secret"><b>상대 포메이션은 비공개입니다.</b> 4-2-3-1, 4-1-4-1, 4-4-2 가운데 하나가 정해져 다섯 시퀀스 동안 유지됩니다. 압박하러 나오는 사람과 비는 자리를 보고 알아내세요.</p>
-  <p class="secret"><b>성공 기준</b> 상대 앞줄과 중간 줄을 지나거나, 상대 진영 14m 안쪽까지 공을 가지고 나아가면 성공입니다.</p>
+  <fieldset><legend>한 세트의 시퀀스 수</legend><div class="seg" id="fLen"></div></fieldset>
+  <fieldset class="t"><legend>폰 기울기로 위아래 보기</legend><div class="seg" id="fTilt"></div><p id="tiltSay" class="say" role="status"></p></fieldset>
+  <p class="secret"><b>상대 포메이션은 비공개입니다.</b> 4-2-3-1, 4-1-4-1, 4-4-2 가운데 하나가 정해져 한 세트 동안 유지됩니다. 압박하러 나오는 사람과 비는 자리를 보고 알아내세요.</p>
+  <p class="secret"><b>성공 기준</b> 상대 여섯 명(앞줄과 중간 줄)을 공 뒤에 남기거나, 앞줄을 지나 상대 진영 14m 안쪽까지 공을 가지고 나아가면 성공입니다.</p>
   <button id="go" class="main" type="button">경기장으로</button>
   <details id="help" open><summary>조작법</summary><div id="keys"></div></details>
-  <details><summary>도움 표시</summary><div class="checks" id="fAid"></div></details>
+  <details><summary>도움 표시와 화면</summary><fieldset class="t"><legend>버튼 높이</legend><div class="seg" id="fHand"></div></fieldset><div class="checks" id="fAid"></div></details>
+</section>
+
+<section id="ask" class="card" hidden aria-label="기울기 선택">
+  <h2>폰을 세우고 눕혀서 볼까요?</h2>
+  <p>폰을 세우면 고개를 들어 앞을 보고, 눕히면 발밑을 봅니다. 오른손 엄지는 좌우 확인과 패스에만 쓰면 되어 더 편합니다.</p>
+  <p id="askSay" class="say" role="status"></p>
+  <div class="row"><button id="askOn" class="main" type="button">기울기로 시작</button><button id="askOff" type="button">화면 끌기로 시작</button></div>
 </section>
 
 <section id="pause" class="card" hidden aria-label="일시정지">
@@ -65,7 +74,7 @@
 
 <section id="summary" class="sheet one" hidden aria-label="세트 정리">
   <div class="notes">
-    <h2>다섯 시퀀스 정리</h2><p id="sLine"></p>
+    <h2 id="sHead">세트 정리</h2><p id="sLine"></p>
     <div class="feet" id="sFeet"></div>
     <h3>항목별 평균</h3><div id="sBars" class="bars"></div>
     <p id="sTip" class="tip"></p>
@@ -82,6 +91,7 @@
 <script src="js/sim.js"></script>
 <script src="js/review.js"></script>
 <script src="js/render.js"></script>
+<script src="js/touch.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

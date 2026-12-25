@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
   const BU = root.BU, { DEG, clamp, lerp, wrap, hyp } = BU;
-  const LEFT = 0x2f8fe0, RIGHT = 0xf0792a;                          // 왼발 파랑, 오른발 주황 — 화면 전체가 같은 약속을 쓴다
+  const LEFT = 0x45c8f5, RIGHT = 0xf0792a;                          // 왼발 하늘색, 오른발 주황 — 화면 전체가 같은 약속을 쓴다 (파랑 유니폼과 구분되게 밝은 쪽)
 
   function View(canvas, o) {
     const THREE = root.THREE, V = {}, mobile = !!(o && o.mobile);
@@ -102,8 +102,11 @@
 
     /* ------------------------------------------------ 선수 */
     const KIT = {
-      us: { shirt: 0xf6f7f4, trim: 0x2456a6, shorts: 0x2456a6, sock: 0xf6f7f4, num: '#1c3f7d' },
-      op: { shirt: 0xb8262b, trim: 0x7c161b, shorts: 0x22252b, sock: 0xb8262b, num: '#ffffff' },
+      /* 우리 팀은 상의·하의·양말 모두 파랑. 상대는 세트마다 한 벌을 무작위로 입는다 (포메이션과 무관하게 뽑는다) */
+      us: { shirt: 0x1f57c8, trim: 0x163f95, shorts: 0x1f57c8, sock: 0x1f57c8, num: '#ffffff' },
+      red: { shirt: 0xc7262d, trim: 0x8c171c, shorts: 0xc7262d, sock: 0xc7262d, num: '#ffffff' },
+      white: { shirt: 0xf5f6f2, trim: 0xb9beb8, shorts: 0xf5f6f2, sock: 0xf5f6f2, num: '#17181b' },
+      black: { shirt: 0x1c1d21, trim: 0x4a4d55, shorts: 0x1c1d21, sock: 0x1c1d21, num: '#ffffff' },
       gkus: { shirt: 0xf2c230, trim: 0xb98c10, shorts: 0x2d2f33, sock: 0xf2c230, num: '#2b2410' },
       gkop: { shirt: 0x2fa58a, trim: 0x1c6f5d, shorts: 0x1d3f3a, sock: 0x2fa58a, num: '#ffffff' }
     };
@@ -140,7 +143,7 @@
       }));
 
     function makePlayer(p) {
-      const kit = p.g === 'GK' ? (p.team ? 'gkop' : 'gkus') : p.team ? 'op' : 'us', s = (p.i * 7 + 3) % 5, G = bodyGeo(kit, s), K = KIT[kit], A = { g: new THREE.Group() };
+      const kit = p.g === 'GK' ? (p.team ? 'gkop' : 'gkus') : p.team ? (KIT[world.opt.kit] ? world.opt.kit : 'red') : 'us', s = (p.i * 7 + 3) % 5, G = bodyGeo(kit, s), K = KIT[kit], A = { g: new THREE.Group() };
       const mk = (geo, par, x, y, z) => { const m = new THREE.Mesh(geo, skinMat); m.position.set(x, y, z); par.add(m); return m; };
       const tall = 0.97 + ((p.i * 13) % 7) * 0.012 + (p.g === 'CB' || p.g === 'GK' ? 0.03 : 0);
       A.hip = new THREE.Group(); A.hip.position.y = 0.95; A.g.add(A.hip);
@@ -199,7 +202,11 @@
     V.kick = (i, foot) => { const A = actors[i]; if (A) { A.kick = 1; A.kf = foot === 'L' ? 0 : 1; } };
     V.resize = () => {
       const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1; R.setSize(w, h, false); const a = w / h; cam.aspect = a;
-      cam.fov = a > 1.2 ? clamp(2 * Math.atan(Math.tan(43.5 * DEG) / a) / DEG, 46, 68) : 72; cam.updateProjectionMatrix();
+      /* 가로는 넓게, 거의 정사각형(펼친 폴드)과 세로는 위아래를 넓혀 좌우 74도 안팎을 지킨다 */
+      cam.fov = a > 1.2 ? clamp(2 * Math.atan(Math.tan(43.5 * DEG) / a) / DEG, 46, 68) : clamp(2 * Math.atan(Math.tan(38 * DEG) / a) / DEG, 72, 84); cam.updateProjectionMatrix();
+      /* 세로로 긴 화면에서는 지평선을 위로 올려 하늘 대신 잔디를 더 보여 준다 (겨냥점도 함께 올라간다) */
+      V.lift = a > 1.2 ? 0 : a > 0.75 ? 0.12 : 0.15; if (V.lift) cam.setViewOffset(w, h, 0, V.lift * h, w, h); else cam.clearViewOffset(); canvas.parentElement.style.setProperty('--eye', (50 - V.lift * 100) + '%');
+      V.half = Math.atan(Math.tan(cam.fov * DEG / 2) * a);
     };
     /* pose: {look, pitch} — 1인칭 눈의 방향 */
     V.draw = (dt, eye, ui) => {
@@ -223,6 +230,8 @@
     };
     /* 화면 좌표 (겨냥 표시용) */
     V.project = (x, y, z) => { tmp.set(x, y, z).project(cam); return { x: (tmp.x + 1) / 2, y: (1 - tmp.y) / 2, in: tmp.z < 1 && Math.abs(tmp.x) < 1.05 && Math.abs(tmp.y) < 1.05 }; };
+    /* 느린 기기에서는 해상도를 낮춘다 (1 = 기본) */
+    const ratio = Math.min(root.devicePixelRatio || 1, mobile ? 1.6 : 2); V.quality = q => { R.setPixelRatio(Math.max(0.75, ratio * q)); V.resize(); };
     V.cam = cam; V.renderer = R; V.dispose = () => R.dispose();
     return V;
   }

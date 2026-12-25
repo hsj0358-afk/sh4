@@ -105,7 +105,7 @@
   const DENY = { '442': 'PIV', '4231': 'CB', '4141': 'PIV' };
 
   const PRESS = [
-    null,
+    { name: '없음', gap: 20, minF: -12, minB: 17, base: 0.1, mark: 0.2, react: 0.5, tackle: 99, engage: 60, hold: 10, still: true },   // 조작 익히기: 자리만 지킨다
     { name: '낮음', gap: 17, minF: -21, minB: 13, base: 0.2, mark: 0.3, react: 0.4, tackle: 0.55, engage: -27, hold: 8.5 },
     { name: '보통', gap: 12, minF: -29, minB: 5, base: 0.36, mark: 0.46, react: 0.33, tackle: 0.47, engage: -36, hold: 5 },
     { name: '높음', gap: 8.5, minF: -36, minB: -1, base: 0.56, mark: 0.62, react: 0.27, tackle: 0.35, engage: -60, hold: 0 }
@@ -375,7 +375,7 @@
       }
       if (presser) {
         /* 첫 패스가 나오기 전에는 거리를 두고 노린다. 그 뒤로는 신호·위치·거리로 달려들지 정한다 */
-        const d = dist(presser, at), go = !W.script && (W.pi > 0.52 || at.x > Pr.engage || d < 4);
+        const d = dist(presser, at), go = !W.script && !Pr.still && (W.pi > 0.52 || at.x > Pr.engage || d < 4);
         presser.job = '압박';
         /* 등 뒤로 지울 패스길 쪽에서 휘어 들어간다 */
         let deny = null, dd = 1e9;

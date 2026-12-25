@@ -119,14 +119,20 @@
     R: {
       side: 1, ko: '오른발',
       short: { lo: -65, hi: 18, LO: -100, HI: 52, vmax: 20.5, sigma: 1.1, wind: 0.17, range: 34 },
-      long: { lo: -48, hi: 14, LO: -72, HI: 34, sigma: 2.1, wind: 0.46, min: 20, range: 62 }
+      long: { lo: -48, hi: 14, LO: -72, HI: 34, sigma: 2.1, wind: 0.46, min: 20, range: 62 },
+      /* 아웃사이드: 몸을 돌리지 않고 오른쪽으로 짧게. 준비가 짧고 방향이 늦게 읽히는 대신 약하고 덜 정확하다 */
+      out: { lo: 10, hi: 78, LO: -10, HI: 102, vmax: 14.5, sigma: 1.9, wind: 0.13, range: 20 }
     },
     L: {
       side: -1, ko: '왼발',
       short: { lo: -18, hi: 65, LO: -52, HI: 100, vmax: 16.5, sigma: 1.8, wind: 0.21, range: 24 },
-      long: null                         // 왼발 롱킥은 없다 (요구사항 6)
+      long: null, out: null              // 왼발은 숏패스뿐이다 (요구사항 6)
     }
   };
+
+  /* 패스 강도: 약 −1 · 보통 0 · 강 1. 값은 받는 사람에게 닿을 때의 공 빠르기(m/s)다.
+   * 강하면 길목의 상대보다 먼저 지나가지만 덜 정확하고, 받는 동료가 잡기 어렵다. 약하면 그 반대다. */
+  const POWER = { '-1': 5.2, 0: 7.5, 1: 10.5 }, arrive = pw => POWER[Math.sign(+pw || 0)];
 
   /* 0(불가)~1(편함) 과, 차기 전에 더 돌아야 하는 각도(도, 부호 있음) */
   function footFit(foot, kind, phi) {
@@ -152,7 +158,7 @@
     const turnT = Math.abs(f.turn) > 4 ? 0.1 + Math.abs(f.turn) / 210 : 0;      // 몸을 돌리려면 공을 한 번 더 건드려야 한다
     const wind = k.wind + (1 - f.fit) * 0.18 + shift + turnT;
     const press = clamp((2.6 - (o.pressDist == null ? 9 : o.pressDist)) / 2.6, 0, 1);
-    const sigma = k.sigma * (1 + (1 - f.fit) * 2.8 + press * 0.8 + (o.moving || 0) * 0.35 + (o.firm ? 0.35 : 0) + (o.oneTouch ? 0.9 : 0));
+    const sigma = k.sigma * (1 + (1 - f.fit) * 2.8 + press * 0.8 + (o.moving || 0) * 0.35 + (o.firm > 0 ? 0.35 : 0) + (o.oneTouch ? 0.9 : 0));
     return { wind, shift, turn: f.turn, turnT, sigma, fit: f.fit, vmax: (k.vmax || 99) * (0.66 + 0.34 * f.fit), pace: 0.8 + 0.2 * f.fit };
   }
 
@@ -185,7 +191,7 @@
   Object.assign(BU, {
     PITCH, DEG, clamp, lerp, hyp, wrap, dist, yawTo, smooth, RNG, G,
     rollAt, groundSpeed, timeForRoll, lofted, stepBall, trajectory, timeToReach,
-    FOOT, footFit, kickPlan, touchPlan
+    FOOT, POWER, arrive, footFit, kickPlan, touchPlan
   });
   if (typeof module !== 'undefined') module.exports = BU;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

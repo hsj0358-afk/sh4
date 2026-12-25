@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>센터백 빌드업 시뮬레이터</title>
+<meta name="claude:search" content="센터백 4번의 1인칭 시점으로 11대11 빌드업을 연습하는 3D 축구 시뮬레이션 게임입니다. 어느 발로 잡고 몸을 어디로 돌려 어느 발로 패스할지 고르고, 시퀀스가 끝나면 잘된 점과 아쉬운 점을 전술판 리플레이로 돌려 봅니다. 푸른 잔디 경기장 위에 흰 분필색 패널. First-person football build-up trainer, soccer passing simulator.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=Black+Han+Sans&family=Gothic+A1:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-state="menu">
+<canvas id="view" aria-label="경기장 1인칭 화면"></canvas>
+<div id="shade"></div>
+
+<div id="hud" hidden>
+  <div id="cross"><svg viewBox="-60 -60 120 120" aria-hidden="true"><circle r="2.6" class="dot"/><path id="arcL" d="M-9 -26 A28 28 0 0 0 -9 26"/><path id="arcR" d="M9 -26 A28 28 0 0 1 9 26"/><circle id="hold" r="36" pathLength="100"/></svg><p id="aim"></p></div>
+  <p id="callL" class="call"></p><p id="callR" class="call"></p>
+  <div id="topbar"><p id="seq"></p><button id="btnPause" type="button">일시정지</button></div>
+  <p id="toast" role="status"></p>
+  <canvas id="body" width="336" height="336" aria-label="내 몸 방향과 발 표시"></canvas>
+  <p id="state"></p>
+  <div id="touch">
+    <div id="stick"><i></i></div>
+    <div class="turns"><button type="button" data-hold="q">몸 ◀</button><button type="button" data-hold="e">몸 ▶</button><button type="button" data-hold="z">어깨 ◀</button><button type="button" data-hold="c">어깨 ▶</button></div>
+    <div class="kicks"><button type="button" data-foot="L">왼발</button><button type="button" data-foot="R">오른발</button><button type="button" data-foot="K">롱킥</button><button type="button" id="tOne">논스톱</button></div>
+  </div>
+</div>
+
+<section id="menu" class="panel" aria-label="설정">
+  <h1>센터백 빌드업</h1>
+  <p class="lead">등번호 4번의 눈높이에서 22명이 움직이는 경기를 보고, 받고, 전개합니다.</p>
+  <div id="board" aria-hidden="true"></div>
+  <fieldset><legend>우리 팀 포메이션</legend><div class="seg" id="fForm"></div></fieldset>
+  <fieldset><legend>내 자리</legend><div class="seg" id="fSide"></div></fieldset>
+  <fieldset><legend>상대 압박</legend><div class="seg" id="fPress"></div></fieldset>
+  <fieldset><legend>경기 속도</legend><div class="seg" id="fSpeed"></div></fieldset>
+  <p class="secret"><b>상대 포메이션은 비공개입니다.</b> 4-2-3-1, 4-1-4-1, 4-4-2 가운데 하나가 정해져 다섯 시퀀스 동안 유지됩니다. 압박하러 나오는 사람과 비는 자리를 보고 알아내세요.</p>
+  <p class="secret"><b>성공 기준</b> 상대 앞줄과 중간 줄을 지나거나, 상대 진영 14m 안쪽까지 공을 가지고 나아가면 성공입니다.</p>
+  <button id="go" class="main" type="button">경기장으로</button>
+  <details id="help" open><summary>조작법</summary><div id="keys"></div></details>
+  <details><summary>도움 표시</summary><div class="checks" id="fAid"></div></details>
+</section>
+
+<section id="pause" class="card" hidden aria-label="일시정지">
+  <h2>일시정지</h2><p id="pauseText">화면을 누르면 이어집니다.</p>
+  <div class="row"><button id="resume" class="main" type="button">이어서 하기</button><button id="toMenu" type="button">설정으로</button></div>
+</section>
+
+<section id="review" class="sheet" hidden aria-label="리뷰">
+  <div class="film">
+    <canvas id="tactic" aria-label="전술판 리플레이"></canvas>
+    <div class="play"><button id="play" type="button">재생</button><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="리플레이 위치"></div>
+    <div id="chips" class="scroll"></div>
+    <p id="note"></p>
+  </div>
+  <div class="notes">
+    <p id="rNum"></p><h2 id="rTitle"></h2><p id="rLine"></p>
+    <h3>잘된 점</h3><ul id="rGood" class="find good"></ul>
+    <h3>아쉬운 점</h3><ul id="rBad" class="find bad"></ul>
+    <h3>항목별</h3><div id="rBars" class="bars"></div>
+    <div class="row sticky"><button id="next" class="main" type="button">다음 시퀀스</button><button id="again" type="button">같은 장면 다시</button><button id="rMenu" type="button">설정으로</button></div>
+  </div>
+</section>
+
+<section id="summary" class="sheet one" hidden aria-label="세트 정리">
+  <div class="notes">
+    <h2>다섯 시퀀스 정리</h2><p id="sLine"></p>
+    <div class="feet" id="sFeet"></div>
+    <h3>항목별 평균</h3><div id="sBars" class="bars"></div>
+    <p id="sTip" class="tip"></p>
+    <h3>상대는 어떤 포메이션이었나요?</h3>
+    <p class="hint">고르면 정답이 공개됩니다. 끝까지 모르고 싶으면 건너뛰세요. 다음 세트의 상대는 새로 정해집니다.</p><div class="seg" id="quiz"></div><p id="quizOut" role="status"></p>
+    <div class="row sticky"><button id="newSet" class="main" type="button">새 상대와 시작</button><button id="sMenu" type="button">설정으로</button></div>
+  </div>
+</section>
+
+<p id="boot">경기장을 준비하고 있습니다…</p>
+<script src="vendor/three.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/tactics.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/review.js"></script>
+<script src="js/render.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

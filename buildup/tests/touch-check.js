@@ -44,6 +44,31 @@ async function gestures() {
   t('바깥발·롱킥은 오른발로만', k.바깥발[1] === 'out' && k.롱[1] === 'long' && r.gone === 0);
   t('손짓 점검 중 오류 없음', !errs.length, errs[0]); await close();
 }
+async function defend() {
+  const { page: p, errs, close } = await open({ cfg: { press: 2, speed: 0.8, tipDef: 9 } });
+  const r = await p.evaluate(() => {
+    const A = BU.app, D = 180 / Math.PI, o = {}, mid = s => { const q = document.querySelector(s).getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; }, vis = s => getComputedStyle(document.querySelector(s)).visibility;
+    const start = () => { const id = A.state === 'review' ? 'again' : 'go'; document.getElementById(id).click(); __tick(20); }, z = () => document.getElementById('zone').getBoundingClientRect();
+    /* 상대가 내 앞 6m 에서 공을 끊은 장면 */
+    const lose = d => { const W = A.W, u = W.user; W.script = null; u.x = -30; u.yaw = 0; A.eye.look = 0; const q = W.oppList.find(x => x.g === 'ST'); q.x = u.x + d; q.z = u.z; W.ball.x = q.x - 0.5; W.ball.z = q.z; W.ball.owner = -1; W.pass = null; W.ctrl = null; for (const m of W.usList) if (!m.user && m.g !== 'GK') { m.x = 25; } W.result = { kind: 'turnover', t: W.t, by: q.i, on: -1, x: q.x, z: q.z, behind: 0 }; BU.TR.start(W, q.i); __tick(2); return q; };
+    start(); const sx = z().left + 90, sy = z().bottom - 120; lose(6); o.lab = [...document.querySelectorAll('#acts [data-kind=short]')].map(b => b.textContent.replace('\n', ' ')); o.hide = [vis('#acts [data-kind=long]'), vis('#acts [data-kind=out]')]; o.state = document.getElementById('state').textContent;
+    /* 중간까지 뒤로 밀기: 몸은 그대로 물러난다 */
+    let u = A.W.user, x0 = u.x; __pt('pointerdown', 1, sx, sy); __pt("pointermove", 1, sx, sy + 58); __tick(55); o.jog = [u.x - x0, u.yaw * D]; __pt('pointerup', 1, sx, sy + 58); __tick(3);
+    start(); lose(9); u = A.W.user; x0 = u.x; __pt('pointerdown', 1, sx, sy); __pt("pointermove", 1, sx, sy + 95); __tick(80); o.run = [u.x - x0, Math.abs(u.yaw * D), Math.hypot(u.vx, u.vz)]; __pt('pointerup', 1, sx, sy + 95); __tick(3);
+    /* 발 뻗기: 닿지 않으면 헛발, 닿으면 뺏는다 */
+    start(); let q = lose(6); let [bx, by] = mid('#acts [data-foot=L][data-kind=short]'); __pt('pointerdown', 2, bx, by); __pt('pointerup', 2, bx, by); __tick(14); o.miss = A.W.def.lunges.map(l => [l.foot, l.ok]); o.stuck = A.W.def.slow > A.W.t;
+    start(); q = lose(3); { const W = A.W; W.def.hold = W.t + 9; q.x = W.user.x + 1.45; q.z = W.user.z + 0.26; q.vx = q.vz = 0; W.ball.x = W.user.x + 0.9; W.ball.z = W.user.z + 0.26; } __tick(1); o.good = document.querySelector('#acts [data-foot=R][data-kind=short]').classList.contains('good'); [bx, by] = mid('#acts [data-foot=R][data-kind=short]'); __pt('pointerdown', 2, bx, by); __pt('pointerup', 2, bx, by); __tick(14); o.hit = A.W.def.out && [A.W.def.out.kind, A.W.def.out.me, A.W.def.out.how];
+    for (let i = 0; i < 400 && A.state === 'play'; i++) __tick(1); o.rev = [A.state, document.getElementById('rDef').offsetParent !== null, document.getElementById('rDefLine').textContent, document.querySelectorAll('#rDef li').length, document.querySelectorAll('#rBars > div').length]; document.querySelector('#rDef li button').click(); o.note = document.getElementById('note').textContent;
+    document.getElementById('again').click(); __tick(5); o.back = [...document.querySelectorAll('#acts [data-kind=short]')].map(b => b.textContent).join(); o.vis = vis('#acts [data-kind=long]'); return o;
+  });
+  t('뺏기면 패스 버튼은 숨고 발 뻗기 둘만 남는다', r.lab.join() === '왼발 뻗기,오른발 뻗기' && r.hide.every(v => v === 'hidden') && /수비/.test(r.state), r.state);
+  t('수비 중 왼손 중간까지 뒤로: 상대를 본 채 물러난다', r.jog[0] < -1 && Math.abs(r.jog[1]) < 20, r.jog.map(v => v.toFixed(1)).join('m, 골반 ') + '도');
+  t('수비 중 왼손 끝까지 뒤로: 돌아서 전력 질주한다', r.run[0] < -3 && r.run[1] > 150 && r.run[2] > 5.5, r.run.map(v => v.toFixed(1)).join(' / '));
+  t('멀리서 뻗으면 헛발이고 잠시 묶인다', String(r.miss) === 'L,false' && r.stuck);
+  t('닿을 때 버튼에 테두리가 켜지고, 누르면 그 발로 뺏는다', r.good && String(r.hit) === 'won,true,foot', String(r.hit));
+  t('리뷰에 뺏긴 뒤 수비가 따로 나온다', r.rev[0] === 'review' && r.rev[1] && r.rev[3] > 0 && r.rev[4] === 7 && r.note.length > 5, r.rev[2]);
+  t('다음 장면에서는 버튼이 원래대로 돌아온다', r.back === '왼발,오른발' && r.vis === 'visible'); t('수비 점검 중 오류 없음', !errs.length, errs[0]); await close();
+}
 async function tilt(name, init, want, motion) {
   const { page: p, cdp, errs, close } = await open({ cfg: { tilt: null, press: 1 }, init, motion });
   const set = (b, g) => cdp.send('DeviceOrientation.setDeviceOrientationOverride', { alpha: 0, beta: b, gamma: g }); if (want === 'ok') await set(48, 0);
@@ -72,6 +97,6 @@ async function fold() {
   t('상대 유니폼은 빨강·흰색·검정이 고루 나오고 포메이션과 무관하다', Object.keys(kits).length === 3 && Object.values(kits).every(v => Object.keys(v).length === 3), JSON.stringify(kits)); await close();
 }
 (async () => {
-  await Promise.all([gestures(), tilt('', null, 'ok'), tilt('센서 없음', null, '기울기 값이 들어오지 않습니다'), tilt('허용 안 함', null, '허용되지 않았습니다', false), tilt('클로드 앱', () => { window.claude = { use: async n => n === 'permissions' ? { state: async () => 'unavailable', request: async () => {} } : null }; }, '클로드 앱 안에서는'), fold()]);
+  await Promise.all([gestures(), defend(), tilt('', null, 'ok'), tilt('센서 없음', null, '기울기 값이 들어오지 않습니다'), tilt('허용 안 함', null, '허용되지 않았습니다', false), tilt('클로드 앱', () => { window.claude = { use: async n => n === 'permissions' ? { state: async () => 'unavailable', request: async () => {} } : null }; }, '클로드 앱 안에서는'), fold()]);
   console.log(`\n${pass} 통과 · ${fail} 실패`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); }); void D;

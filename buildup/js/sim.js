@@ -15,7 +15,7 @@
 
   /* face: 움직이지 않고 골반만 돌릴 방향(라디안) 또는 null — 모바일 스틱을 살짝 밀 때 쓴다 */
   /* fov: 화면에 실제로 보이는 좌우 폭의 절반(라디안). 없으면 46도 */
-  const emptyInput = () => ({ mv: { x: 0, z: 0 }, face: null, fov: 0, look: 0, turn: 0, align: false, trap: null, kick: null, run: false });
+  const emptyInput = () => ({ mv: { x: 0, z: 0 }, face: null, fov: 0, look: 0, turn: 0, align: false, trap: null, kick: null, run: false, tackle: null });       // run·tackle 은 뺏긴 뒤 수비에서만 쓴다
 
   function create(o) {
     const rng = RNG(o.seed);
@@ -276,6 +276,11 @@
     const mvYaw = ml > 0.2 ? Math.atan2(mz, mx) : null, rel = mvYaw == null ? 0 : Math.abs(wrap(mvYaw - p.yaw)) / DEG;
     let vmax = has ? 4.7 : rel < 60 ? (inp.run ? 7 : 5.4) : rel < 120 ? 4.1 : 3.5;
 
+    if (W.phase === 'def') {                                          // 전력 질주는 몸을 돌려 뛴다. 발을 뻗어 빗나가면 잠시 묶인다
+      if (inp.run && mvYaw != null) turn = clamp(wrap(mvYaw - p.yaw), -430 * DEG * dt, 430 * DEG * dt);
+      else if (rel >= 60) vmax = rel < 120 ? 4.9 : 4.4;               // 막아설 때의 옆걸음·뒷걸음
+      if (W.def.slow > W.t || W.def.lg) vmax *= 0.25;
+    }
     if (W.kick) {
       const k = W.kick;
       if (!has) W.kick = null;
@@ -488,12 +493,14 @@
     const last = W.inv[W.inv.length - 1];
     if (last && last.kick && !last.res) last.res = { kind: kind === 'out' ? 'out' : kind === 'offside' ? 'offside' : 'none', t: W.t, p: by, x: W.ball.x, z: W.ball.z, space: 0, packed: 0 };
     W.result = { kind, t: W.t, behind: W.behind || 0, by: by == null ? -1 : by, on: on == null ? -1 : on, x: W.ball.x, z: W.ball.z };
+    if (kind === 'turnover' && W.opt.def && by >= 0 && W.P[by].team === 1) { BU.TR.start(W, by); return; }       // 뺏긴 뒤 3~4초 수비로 이어진다
     W.note('end', { kind, by });
   }
 
   /* ------------------------------------------------------------ 한 걸음 */
   function step(W, dt, inp) {
     if (W.phase === 'done') return;
+    if (W.phase === 'def' || (W.def && W.phase === 'ended')) { BU.TR.step(W, dt, inp, { stepUser, stepAI, snap }); return; }
     W.t += dt;
     const b = W.ball, ps = W.pass;
     /* 전술이 바라보는 공의 자리: 패스가 나가면 도착할 곳까지 미리 반쯤 옮겨 간다 */

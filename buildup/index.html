@@ -38,7 +38,7 @@
   <fieldset><legend>한 세트의 시퀀스 수</legend><div class="seg" id="fLen"></div></fieldset>
   <fieldset class="t"><legend>폰 기울기로 위아래 보기</legend><div class="seg" id="fTilt"></div><p id="tiltSay" class="say" role="status"></p></fieldset>
   <p class="secret"><b>상대 포메이션은 비공개입니다.</b> 4-2-3-1, 4-1-4-1, 4-4-2 가운데 하나가 정해져 한 세트 동안 유지됩니다. 압박하러 나오는 사람과 비는 자리를 보고 알아내세요.</p>
-  <p class="secret"><b>성공 기준</b> 상대 여섯 명(앞줄과 중간 줄)을 공 뒤에 남기거나, 앞줄을 지나 상대 진영 14m 안쪽까지 공을 가지고 나아가면 성공입니다.</p>
+  <p class="secret"><b>성공 기준</b> 상대 여섯 명(앞줄과 중간 줄)을 공 뒤에 남기거나, 앞줄을 지나 상대 진영 14m 안쪽까지 공을 가지고 나아가면 성공입니다. 공을 뺏기면 바로 끝나지 않고 3~4초 동안 수비까지 이어집니다.</p>
   <button id="go" class="main" type="button">경기장으로</button>
   <details id="help" open><summary>조작법</summary><div id="keys"></div></details>
   <details><summary>도움 표시와 화면</summary><fieldset class="t"><legend>버튼 높이</legend><div class="seg" id="fHand"></div></fieldset><div class="checks" id="fAid"></div></details>
@@ -67,6 +67,7 @@
     <p id="rNum"></p><h2 id="rTitle"></h2><p id="rLine"></p>
     <h3>잘된 점</h3><ul id="rGood" class="find good"></ul>
     <h3>아쉬운 점</h3><ul id="rBad" class="find bad"></ul>
+    <div id="rDef" hidden><h3>뺏긴 뒤 수비</h3><p id="rDefLine"></p><ul id="rDefGood" class="find good"></ul><ul id="rDefBad" class="find bad"></ul></div>
     <h3>항목별</h3><div id="rBars" class="bars"></div>
     <div class="row sticky"><button id="next" class="main" type="button">다음 시퀀스</button><button id="again" type="button">같은 장면 다시</button><button id="rMenu" type="button">설정으로</button></div>
   </div>
@@ -88,6 +89,7 @@
 <script src="vendor/three.min.js"></script>
 <script src="js/core.js"></script>
 <script src="js/tactics.js"></script>
+<script src="js/trans.js"></script>
 <script src="js/sim.js"></script>
 <script src="js/review.js"></script>
 <script src="js/render.js"></script>

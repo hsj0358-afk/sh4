@@ -104,3 +104,7 @@ body[data-hand=low] #touch{--lift:20px}body[data-hand=mid] #touch{--lift:16vh}bo
 body.touch .panel{padding-bottom:max(20px,env(safe-area-inset-bottom,0px))}body.touch #go{position:sticky;bottom:12px;z-index:2;box-shadow:0 0 0 12px var(--paper)}
 @media(max-width:679px) and (min-height:560px){body.touch .notes{padding-bottom:96px}body.touch .sticky{position:fixed;left:0;right:0;bottom:0;margin:0;padding:12px 18px max(12px,env(safe-area-inset-bottom,0px));flex-wrap:nowrap}body.touch .sticky button{padding-inline:10px;flex:1 1 auto}}
 body.touch .sticky{flex-wrap:nowrap}body.touch .sticky button{padding-inline:12px}body.touch .sticky .main{flex:1 1 auto}
+/* 뺏긴 뒤 수비: 패스 버튼은 숨기고 발 뻗기 둘만 남긴다 */
+body.defend #acts [data-kind=long],body.defend #acts [data-kind=out]{visibility:hidden}body.defend #cross svg{opacity:0}body.defend #state{color:#ffe27a}
+#rDefLine{font-weight:700;margin-bottom:6px}#rDef .find:empty{display:none}
+#acts button{white-space:pre-line;line-height:1.25}body.touch .sticky button{white-space:nowrap;font-size:15px;padding-inline:8px}body.touch .call{top:max(15%,66px)}

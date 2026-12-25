@@ -160,8 +160,54 @@
       if (v.kick) { foot[v.kick.foot].pass++; if (v.kick.kind === 'out') foot.R.out++; if (v.res && v.res.kind === 'ok') foot[v.kick.foot].ok++; }
     }
     if (res.t) moments.push({ t: res.t, kind: 'end', n: -1, label: title });
+    const def = reviewDef(W);
+    if (def) { scores.def = def.score; def.lunges.forEach(l => moments.push({ t: l.t, kind: 'def', n: -1, label: FOOT[l.foot].ko + (l.ok ? ' 뻗기 성공' : ' 뻗기') })); moments.push({ t: def.t1, kind: 'def', n: -1, label: def.title }); } else scores.def = null;
     moments.sort((a, b) => a.t - b.t);
-    return { title, line, tone, kind: res.kind, good: pick(good, 3), bad: pick(bad, 3), scores, moments, stats: { foot, scans, recs, inv: W.inv.length, time: res.t } };
+    return { title, line, tone, kind: res.kind, good: pick(good, 3), bad: pick(bad, 3), scores, moments, def, stats: { foot, scans, recs, inv: W.inv.length, time: res.t } };
+  }
+
+  /* 뺏긴 직후 3~4초. 결과보다 내가 한 일(반응·자리·거리·몸·발 뻗기)을 먼저 본다 */
+  function reviewDef(W) {
+    const D = W.def; if (!D || !D.out) return null;
+    const o = D.out, S = D.S, dur = o.t - D.t0, good = [], bad = [], G = (w, t, title, text) => good.push({ w, t, title, text }), B = (w, t, title, text, fix) => bad.push({ w, t, title, text, fix });
+    const late = S.filter(s => s.t > 0.8), part = (L, f) => L.length ? L.filter(f).length / L.length : 0, side = part(late, s => s.gs), up = part(late, s => s.ahead < 0);
+    const mine = part(S.filter(s => s.t < 0.75), s => s.role === 'press') > 0.5, hold = S.filter(s => s.gs && s.d > 0.9 && s.d < 3.4 && s.t > 0.5), held = hold.length * 0.1;
+    const miss = D.lunges.filter(l => !l.ok), hit = D.lunges.find(l => l.ok), gain = Math.max(0, D.x0 - o.x), H = BU.HINT, r = D.react, base = D.robbed ? 0.3 : 0;
+    const inpos = part(S.filter(s => s.t < 1), s => s.dp < 2.2) > 0.6, lag = r == null ? 9 : r - base, late0 = lag > 1.7 && !inpos;
+
+    /* 전환 */
+    if (inpos) G(1.1, D.t0 + 0.4, '이미 막을 자리에 있었습니다', '공을 잃는 순간 공과 우리 골문 사이, 막아서거나 받칠 자리에 서 있었습니다.');
+    else if (lag <= 1.0) G(1.2, D.t0 + r, '바로 수비로 바꿨습니다', `공을 잃은 지 ${f1(r)}초 만에 막을 자리로 움직였습니다.`);
+    else if (late0) B(r == null ? 2.2 : 1.7, D.t0 + 0.8, '뺏긴 뒤 멈춰 있었습니다', r == null ? '수비가 끝날 때까지 막을 자리로 움직이지 않았습니다.' : `막을 자리로 움직이기까지 ${f1(r)}초가 걸렸습니다.`, '잃는 순간에는 아쉬워할 틈이 없습니다. 공과 우리 골문을 잇는 선 위로 먼저 뛰세요.');
+    /* 자리: 공과 골문 사이 */
+    if (side > 0.6) G(1.5, D.t0 + 1.2, '공과 골문 사이에 섰습니다', `0.8초 뒤부터 ${pct(side)}의 시간을 공과 우리 골문 사이에서 버텼습니다.`);
+    else if (up > 0.6 && r != null && dur > 1.6 && !(D.robbed && dur < 2)) B(1.9, D.t0 + 1.2, '상대 뒤를 쫓아갔습니다', `대부분의 시간(${pct(up)})을 공보다 상대 진영 쪽에 있어서, 막는 것이 아니라 따라가는 수비가 됐습니다.`, '공을 향해 뛰지 말고, 공이 갈 곳보다 우리 골문 쪽으로 먼저 뛰어 앞을 막으세요.');
+    /* 발 뻗기 */
+    if (hit) G(2.2, hit.t, `${FOOT[hit.foot].ko}로 뺏었습니다`, hit.gap >= 0.55 ? `상대가 공을 ${Math.round(hit.gap * 100)}cm 앞으로 쳐 놓은 순간에 뻗어 닿았습니다.` : `공은 아직 상대 발밑에 있었지만, ${f1(hit.d)}m 까지 붙어 발끝이 정확히 닿았습니다.`);
+    else if (o.me && o.kind === 'won') G(2, o.t, o.how === 'body' ? '몸으로 막아 뺏었습니다' : '패스길을 읽고 끊었습니다', o.how === 'body' ? '골문 쪽에서 버티고 서 있어 상대가 친 공이 나에게 걸렸습니다.' : '상대가 주려던 길 위에 먼저 서 있었습니다.');
+    if (o.me && o.kind === 'block') G(2.2, o.t, '슛을 몸으로 막았습니다', '슛하는 길 위에 서 있었습니다.');
+    if (miss.length) {
+      const l = miss.slice().sort((a, b) => b.d - a.d)[0], why = l.hid ? '상대 몸이 공을 가린 등 뒤 쪽이었습니다' : l.d > 1.6 ? `공까지 ${f1(l.d)}m 여서 발이 닿지 않는 거리였습니다` : l.ang > 45 ? `공이 몸 정면에서 ${Math.round(l.ang)}° 벗어나 있었습니다` : l.gap < 0.55 ? '공이 아직 상대 발밑에 붙어 있었습니다' : '닿기 직전에 상대가 방향을 바꿨습니다';
+      B(1.8 + miss.length * 0.2, l.t, miss.length > 1 ? `발을 ${miss.length}번 헛뻗었습니다` : '성급하게 발을 뻗었습니다', `${why}. 빗나가면 0.6초쯤 묶여 그대로 제쳐집니다.`, '1.4m 안에서 공이 상대 발을 떠날 때만 뻗으세요. 확신이 없으면 늦추기만 해도 동료가 돌아옵니다.');
+    } else if (D.cuts > 0 && part(S.filter(s => s.t > D.cutT + 0.3), s => s.gs) < 0.4) B(1.7, D.t0 + D.cutT, '달려들다 제쳐졌습니다', '빠르게 다가가다 상대가 옆으로 치자 멈추지 못했습니다.', '3m 앞에서 속도를 줄이고, 상대가 다가오면 같은 빠르기로 물러나세요.');
+    /* 늦추기 */
+    if (!hit && held >= 1.2) G(1.7, D.t0 + 1.5, '달려들지 않고 늦췄습니다', `골문 쪽에서 3m 안을 지키며 ${f1(held)}초 동안 막아 세웠습니다.` + (o.back > D.mates0 ? ` 그사이 동료 ${o.back - D.mates0}명이 더 돌아왔습니다.` : ''));
+    /* 몸 */
+    const st = hold.map(s => s.ang).sort((a, b) => a - b), a = st.length ? st[st.length >> 1] : null;
+    if (a != null && st.length >= 7) {
+      if (a >= 20 && a <= 80) G(0.9, D.t0 + 1.4, '옆으로 서서 막았습니다', `몸을 상대에게서 ${Math.round(a)}° 틀어, 어느 쪽으로 치고 나가도 따라갈 수 있었습니다.`);
+      else if (a < 12) B(1.1, D.t0 + 1.4, '정면으로 서서 막았습니다', '두 발이 나란하면 한쪽으로 치고 나갈 때 돌아서느라 늦습니다.', `한 발을 뒤로 빼듯 ${H.turn} 몸을 반쯤 틀어 두세요.`);
+      else if (a > 110) B(1.2, D.t0 + 1.4, '등을 보이고 막았습니다', `상대에게서 ${Math.round(a)}° 돌아서 있어 공이 보이지 않았습니다.`, '따라잡은 뒤에는 바로 몸을 돌려 공을 보세요.');
+    }
+    /* 역할 */
+    if (part(late, s => s.two) > 0.3 && !mine) B(1.6, D.t0 + 1.2, '동료와 함께 공으로 갔습니다', '동료가 이미 막고 있는데 나도 공에 붙어 골문 앞이 비었습니다.', '동료가 붙으면 나는 그 뒤 5~10m, 공과 골문 사이를 지키세요.');
+    else if (!mine && side > 0.5 && part(late, s => s.dp < 5) > 0.5) G(1.3, D.t0 + 1.5, '동료 뒤를 받쳤습니다', '동료가 공을 막는 동안 그 뒤에서 골문으로 가는 길을 닫았습니다.');
+
+    const who = o.me ? '내가' : o.by >= 0 && W.P[o.by].team === 0 ? i(W.P[o.by].lab) : '우리 팀이', sh = D.shot;
+    const T = { won: ['공을 되찾았습니다', `${who} ${f1(dur)}초 만에 다시 가져왔습니다.`], block: ['슛을 막아냈습니다', `${who} 상대의 슛을 막았습니다.`], clear: ['위험이 지나갔습니다', '공이 밖으로 나가 다시 자리를 잡을 수 있게 됐습니다.'], delay: ['상대를 늦췄습니다', `${f1(dur)}초 동안 ${Math.round(gain)}m 만 내주고 앞을 막아 세웠습니다.`], drive: ['밀고 들어왔습니다', `슛은 없었지만 ${f1(dur)}초 동안 ${Math.round(gain)}m 를 내줬습니다.`], danger: ['골문 앞이 열렸습니다', `우리 골문까지 ${Math.round(BU.hyp(o.x + 52.5, o.z))}m, 앞을 막는 사람이 없었습니다.`], shot: [o.how === 'goal' ? '골을 내줬습니다' : '슛을 내줬습니다', sh ? `${f1(sh.t - D.t0)}초 만에 ${Math.round(sh.d)}m 거리에서 슛을 허용했` + (o.how === 'goal' ? '고 골이 됐습니다.' : o.how === 'save' ? '고 골키퍼가 막아 줬습니다.' : '고 빗나갔습니다.') : ''] }[o.kind];
+    let sc = 55 + (inpos || lag <= 1.0 ? 12 : late0 ? -18 : 0) + (side - 0.4) * 30 - miss.length * 9 - (D.cuts && !hit ? 6 : 0) + (o.me ? 22 : 0) + clamp(held, 0, 2.5) * 5 + ({ won: 8, block: 4, delay: 10, clear: 3, drive: 0, danger: -8, shot: -10 })[o.kind];
+    const top = (L, n) => L.sort((x, y) => y.w - x.w).slice(0, n);
+    return { title: T[0], line: T[1] + (mine ? ' 내가 가장 가까운 수비수였습니다.' : ' 동료가 먼저 막아서는 상황이었습니다.'), kind: o.kind, mine, good: top(good, 2), bad: top(bad, 2), score: Math.round(clamp(sc, 5, 100)), t0: D.t0, t1: o.t, lunges: D.lunges };
   }
 
   function what0(k) { return k.kind === 'long' ? '롱킥' : k.kind === 'out' ? '아웃사이드' : '패스'; }
@@ -169,6 +215,6 @@
 
   /* 조작 안내 문구. 휴대폰에서는 main.js 가 손가락 조작 문구로 바꾼다 */
   BU.HINT = { scan: 'Z·C 키', turn: 'Q·E 로', trap: '마우스 왼쪽(왼발)·오른쪽(오른발) 버튼으로', one: 'F 를 누른 채 차서', power: '버튼을 길게 눌러' };
-  BU.review = review; BU.josaI = i; BU.frameAt = frameAt; BU.CATS = { scan: '주변 확인', body: '몸의 방향', touch: '첫 터치', foot: '발 선택', choice: '판단', exec: '패스 결과' };
+  BU.review = review; BU.reviewDef = reviewDef; BU.josaI = i; BU.frameAt = frameAt; BU.CATS = { scan: '주변 확인', body: '몸의 방향', touch: '첫 터치', foot: '발 선택', choice: '판단', exec: '패스 결과', def: '뺏긴 뒤 수비' };
   if (typeof module !== 'undefined') module.exports = BU;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

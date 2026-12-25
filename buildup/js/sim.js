@@ -15,7 +15,7 @@
 
   /* face: 움직이지 않고 골반만 돌릴 방향(라디안) 또는 null — 모바일 스틱을 살짝 밀 때 쓴다 */
   /* fov: 화면에 실제로 보이는 좌우 폭의 절반(라디안). 없으면 46도 */
-  const emptyInput = () => ({ mv: { x: 0, z: 0 }, face: null, fov: 0, look: 0, turn: 0, align: false, trap: null, kick: null, run: false, tackle: null });       // run·tackle 은 뺏긴 뒤 수비에서만 쓴다
+  const emptyInput = () => ({ mv: { x: 0, z: 0 }, face: null, fov: 0, look: 0, turn: 0, align: false, trap: null, kick: null, run: false, tackle: null, stop: false });       // run·tackle 은 뺏긴 뒤 수비에서만 쓴다
 
   function create(o) {
     const rng = RNG(o.seed);
@@ -173,7 +173,7 @@
   function userReceive(W, p, inp) {
     const b = W.ball, sp = hyp(b.vx, b.vz), inYaw = Math.atan2(b.vz, b.vx);
     const src = sp > 0.6 ? wrap(inYaw + Math.PI - p.yaw) : 0;
-    const mv = hyp(inp.mv.x, inp.mv.z) > 0.3 ? Math.atan2(inp.mv.z, inp.mv.x) : inp.face;
+    const mv = hyp(inp.mv.x, inp.mv.z) > 0.3 ? Math.atan2(inp.mv.z, inp.mv.x) : inp.stop ? null : inp.face;
     const auto = !inp.trap;
     const lat = -Math.sin(p.yaw) * (b.x - p.x) + Math.cos(p.yaw) * (b.z - p.z);
     const foot = inp.trap || (Math.abs(src) > 15 * DEG ? (src > 0 ? 'R' : 'L') : lat >= 0 ? 'R' : 'L');   // 정하지 않으면 가까운 발로 받는다

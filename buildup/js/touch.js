@@ -6,6 +6,7 @@
  *   오른손: 발 버튼. 공이 오기 전 톡 = 그 발로 받기, 누르고 있기 = 논스톱.
  *           공을 잡은 뒤 누르고 좌우로 끌기 = 겨냥, 위로 = 강하게, 아래로 = 약하게, 더 아래로 = 취소, 떼면 찬다.
  *           빈 화면 끌기 = 시선, 빠르게 쓸기 = 그쪽 어깨 너머 확인, 톡 = 그 동료 보기 (빈 곳이면 공 보기).
+ *   쉬운 조작(h.easy)에서는 왼손 = 이동만, 화면 끌기 = 시선, 쓸기 = 어깨 너머 + 그쪽으로 몸 열기, 발 버튼 = 그 발(위로 밀면 강하게)만 남는다.
  *   기울기: 시야 위아래만 맡는다. 폰을 눕히면 발밑, 세우면 앞쪽. 시작할 때의 각도가 기준이고, 켜면 화면 끌기는 좌우만 맡는다.
  */
 (function (root) {
@@ -26,12 +27,12 @@
       let dx = e.clientX - ox, dy = e.clientY - oy; const l = hyp(dx, dy);
       if (l > R * 1.25) { const k = (l - R * 1.25) / l; ox += dx * k; oy += dy * k; dx -= dx * k; dy -= dy * k; place(); }     // 엄지가 멀리 가면 스틱이 따라온다
       const m = Math.min(1, hyp(dx, dy) / R); S.r = m; S.a = Math.atan2(dx, -dy);
-      const n = hyp(dx, dy) || 1, q = m * R * 0.72; kn.style.transform = `translate(${dx / n * q}px,${dy / n * q}px)`; st.classList.toggle('run', m > INNER);
+      const n = hyp(dx, dy) || 1, q = m * R * 0.72; kn.style.transform = `translate(${dx / n * q}px,${dy / n * q}px)`; st.classList.toggle('run', m > (h.easy() ? DEAD : INNER));
     };
     const place = () => { const z = zone.getBoundingClientRect(); st.style.bottom = 'auto'; st.style.left = ox - z.left - st.offsetWidth / 2 + 'px'; st.style.top = oy - z.top - st.offsetHeight / 2 + 'px'; };
     zone.addEventListener('pointerdown', e => { if (sid != null || !h.playing()) return; e.preventDefault(); sid = e.pointerId; zone.setPointerCapture(sid); R = st.offsetWidth / 2; const z = zone.getBoundingClientRect(); ox = Math.max(e.clientX, z.left + R * 0.8); oy = Math.min(e.clientY, z.bottom - R * 0.6); zt = performance.now(); zx = e.clientX; zy = e.clientY; S.stick = true; h.stickStart(); st.classList.add('on'); place(); mv(e); });
     zone.addEventListener('pointermove', e => { if (e.pointerId === sid) mv(e); });
-    for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) zone.addEventListener(n, e => { if (e.pointerId !== sid) return; const tap = n === 'pointerup' && performance.now() - zt < 200 && hyp(e.clientX - zx, e.clientY - zy) < 12; rest(); if (tap) h.align(); });
+    for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) zone.addEventListener(n, e => { if (e.pointerId !== sid) return; const tap = n === 'pointerup' && performance.now() - zt < 200 && hyp(e.clientX - zx, e.clientY - zy) < 12; rest(); if (tap) { if (h.easy()) h.tap(e.clientX, e.clientY, true); else h.align(); } });       // 왼쪽 화면의 동료도 톡으로 고를 수 있게
 
     /* ---------------------------------------------- 오른손: 빈 화면 = 시선 */
     const view = $('view'); let id = null, px = 0, py = 0, x0 = 0, y0 = 0, t0 = 0, te = 0, axis = '', look0 = null;
@@ -43,7 +44,7 @@
     const lift = e => {
       if (e.pointerId !== id) return; id = null; S.look = false;
       const dx = e.clientX - x0, dy = e.clientY - y0;
-      if (e.type === 'pointerup' && performance.now() - t0 < 230 && Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.4) { h.restoreLook(look0); h.glance(Math.sign(dx)); }      // 쓸기 = 어깨 너머 확인
+      if (e.type === 'pointerup' && performance.now() - t0 < 230 && Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.4) { if (h.easy() && h.ball()) return; h.restoreLook(look0); h.glance(Math.sign(dx)); }      // 쓸기 = 어깨 너머 확인. 쉬운 조작에서 공이 있으면 급히 끈 것이므로 본 쪽에 그대로 둔다
       else if (e.type === 'pointerup' && performance.now() - t0 < 230 && hyp(dx, dy) < 12) { h.restoreLook(look0); h.tap(e.clientX, e.clientY); }
     };
     for (const n of ['pointerup', 'pointercancel']) view.addEventListener(n, lift);
@@ -56,9 +57,10 @@
       b.addEventListener('pointerdown', e => { e.preventDefault(); if (bid != null || S.btn) return; bid = e.pointerId; b.setPointerCapture(bid); bx = lx = e.clientX; by = e.clientY; bt = performance.now(); le = e.timeStamp; pw = ''; keep = h.saveLook(); S.btn = b; b.classList.add('down'); h.down(foot, kind); });
       b.addEventListener('pointermove', e => {
         if (e.pointerId !== bid) return; const dx = e.clientX - lx, up = by - e.clientY, g = accel(dx, e.timeStamp - le); lx = e.clientX; le = e.timeStamp;
-        if (Math.abs(e.clientX - bx) > 7) h.look(dx * g, 0, 0.0056);
-        S.edge = e.clientX > innerWidth - 26 ? 1 : e.clientX < 26 ? -1 : 0;             // 화면 끝에 닿으면 계속 돈다
+        const easy = h.easy(); if (!easy && Math.abs(e.clientX - bx) > 7) h.look(dx * g, 0, 0.0056);
+        S.edge = easy ? 0 : e.clientX > innerWidth - 26 ? 1 : e.clientX < 26 ? -1 : 0;             // 화면 끝에 닿으면 계속 돈다
         /* 경계에서 떨려도 바뀌지 않게, 들어갈 때와 나올 때의 문턱을 다르게 둔다 */
+        if (easy) { const q = pw ? 26 : 40; pw = up > q ? 'firm' : up < -q ? 'soft' : ''; h.power(pw); return; }        // 쉬운 조작: 엄지가 조금 밀려도 바뀌지 않게 넓게, 취소는 없다
         const lv = { firm: up > 22, cancel: up < -58, soft: up < -18 && up > -84 };
         if (!pw || !lv[pw]) pw = up > 34 ? 'firm' : up < -84 ? 'cancel' : up < -28 ? 'soft' : '';
         h.power(pw);

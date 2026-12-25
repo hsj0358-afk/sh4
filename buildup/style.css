@@ -114,3 +114,16 @@ body.map #map{display:block}body.map #toast{top:max(17%,calc(env(safe-area-inset
 body.touch #map{--mw:184px}body.touch.map #toast{top:max(17%,calc(env(safe-area-inset-top,0px) + 118px))}
 @media(max-height:559px){body.touch #map{--mw:158px}body.touch.map #toast{top:calc(env(safe-area-inset-top,0px) + 104px)}}
 @media(max-width:599px) and (min-height:560px){body.touch #map{--mw:min(164px,40vw)}body.touch.map #body{top:106px}body.touch.map #state{top:228px}body.touch.map #toast{top:108px;left:14px;transform:none;width:auto;max-width:calc(100vw - 156px);text-align:left;font-size:15px}body.touch.map .call{top:236px}}
+/* 조작 연습: 안내 상자와 손가락 그림. 지금 쓸 것만 밝게 둔다 */
+#coach{position:absolute;left:50%;top:17%;transform:translateX(-50%);width:min(430px,92vw);display:flex;gap:10px;align-items:center;background:#fffdf4;color:#15241b;text-shadow:none;padding:10px 10px 10px 16px;border-radius:12px;font-weight:700}#coach[hidden]{display:none}#coach p{flex:1}#coach.ok{background:#d9f2c4}#coach button{pointer-events:auto;font-size:14px;padding:8px 12px}
+body.map #coach{top:max(17%,calc(env(safe-area-inset-top,0px) + 118px))}
+#finger{display:none;position:absolute;width:46px;height:46px;border-radius:50%;background:rgba(255,226,122,.9);box-shadow:0 0 0 8px rgba(255,226,122,.3)}
+body[data-drill="0"] #stick:not(.on) i{background:#ffe27a;animation:push 1.6s ease-in-out infinite}
+body[data-drill="1"] #finger{display:block;left:56%;top:52%;animation:drag 2.4s ease-in-out infinite}
+body[data-drill="2"] #finger{display:block;left:56%;top:52%;animation:swipe 1.5s ease-out infinite}
+@keyframes push{0%,15%{transform:none}60%,85%{transform:translateY(-44px)}}@keyframes drag{0%,10%{transform:none}80%,90%{transform:translateX(130px)}}@keyframes swipe{0%,45%{transform:none;opacity:1}62%{transform:translateX(130px);opacity:1}63%,100%{transform:translateX(130px);opacity:0}}
+body[data-drill="0"] #acts,body[data-drill="1"] #acts,body[data-drill="2"] #acts,body[data-drill="3"] [data-kind=long],body[data-drill="3"] [data-kind=out]{opacity:.25}
+body[data-drill="3"] #acts [data-kind=short],body[data-drill="4"] #acts [data-kind=short]{box-shadow:0 0 0 5px rgba(255,226,122,.75)}
+#goDrill{margin-top:10px}#goDrill[hidden]{display:none}body.easy #stick::before{display:none}
+@media(max-height:559px){#coach,body.map #coach{top:calc(env(safe-area-inset-top,0px) + 50px);left:max(16px,env(safe-area-inset-left,0px));transform:none;width:min(340px,calc(50vw - 100px))}}
+@media(max-width:599px) and (min-height:560px){#coach,body.touch.map #coach{top:108px;left:14px;transform:none;width:calc(100vw - 156px);flex-wrap:wrap;gap:6px}#coach p{flex:1 1 100%}}

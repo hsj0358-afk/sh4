@@ -62,9 +62,11 @@
   }
   const refresh = () => { board(); demo(); };
   /* 첫 화면: 선수 메뉴와 코치 메뉴를 나눈다. 잠그는 것은 아니다 — 이 폰 안의 자료뿐이라 비밀번호는 뜻이 없다 */
-  const TABS = { player: [['pat', '빌드업', 'tabPat'], ['ck', '코너킥', 'tabCk'], ['play', '자유 연습', 'tabPlay'], ['me', '내 정보', 'tabMe'], ['set', '설정', 'tabSet']], coach: [['team', '1 팀', 'tabTeam'], ['roster', '2 선수단', 'tabRoster'], ['plan', '3 빌드업', 'tabPlan'], ['ckplan', '4 코너킥', 'tabCkPlan'], ['share', '5 보내기', 'tabShare']] };
-  const tabs = () => { const now = cfg.role === 'coach' ? cfg.ctab : cfg.tab; for (const r in TABS) for (const [k, , id] of TABS[r]) $(id).hidden = r !== cfg.role || k !== now; $('menu').scrollTop = 0; if (state === 'menu' && now === 'play') board(); if (coach) coach.drawAll(); };
-  const roles = () => { const c = cfg.role === 'coach', L = TABS[c ? 'coach' : 'player'], k = c ? 'ctab' : 'tab'; if (!L.some(t => t[0] === cfg[k])) cfg[k] = L[0][0]; seg('fTab', L, k, tabs); $('fTab').setAttribute('aria-label', c ? '감독/코치 메뉴' : '선수 메뉴'); tabs(); };
+  const TABS = { player: [['pat', '빌드업', 'tabPat'], ['ck', '코너킥', 'tabCk'], ['me', '내 정보', 'tabMe'], ['set', '설정', 'tabSet']], coach: [['team', '1 팀', 'tabTeam'], ['roster', '2 선수단', 'tabRoster'], ['plan', '3 빌드업', 'tabPlan'], ['ckplan', '4 코너킥', 'tabCkPlan'], ['share', '5 보내기', 'tabShare']] };
+  /* 빌드업 메뉴 안의 두 가지: 약속된 순서를 외우는 패턴 연습과, 정답 없이 스스로 정하는 자유 연습. 예전에는 자유 연습이 따로 있는 메뉴였다 */
+  const PRAC = [['pat', '패턴 연습', 'tabPat'], ['play', '자유 연습', 'tabPlay']]; if (cfg.tab === 'play') { cfg.tab = 'pat'; cfg.prac = 'play'; } if (!PRAC.some(q => q[0] === cfg.prac)) cfg.prac = 'pat';
+  const tabs = () => { const now = cfg.role === 'coach' ? cfg.ctab : cfg.tab, bu = cfg.role === 'player' && now === 'pat', free = bu && cfg.prac === 'play'; for (const r in TABS) for (const [k, , id] of TABS[r]) $(id).hidden = r !== cfg.role || k !== now; $('fPrac').hidden = !bu; $('tabPlay').hidden = !free; if (free) $('tabPat').hidden = true; $('menu').scrollTop = 0; if (state === 'menu' && free) board(); if (coach) coach.drawAll(); };
+  const roles = () => { const c = cfg.role === 'coach', L = TABS[c ? 'coach' : 'player'], k = c ? 'ctab' : 'tab'; if (!L.some(t => t[0] === cfg[k])) cfg[k] = L[0][0]; seg('fTab', L, k, tabs); seg('fPrac', PRAC, 'prac', tabs); $('fTab').setAttribute('aria-label', c ? '감독/코치 메뉴' : '선수 메뉴'); tabs(); };
   if (!TABS[cfg.role]) cfg.role = 'player';
   const sides = () => seg('fSide', T.REAR(cfg.form).map(s => [s.k, /^(CM|ST)[LR]$/.test(s.k) ? (s.k.endsWith('L') ? '왼쪽 ' : '오른쪽 ') + s.lab : s.lab]), 'side', refresh);
   seg('fRole', [['player', '선수'], ['coach', '감독/코치']], 'role', roles); roles();

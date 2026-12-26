@@ -16,7 +16,7 @@
 | `js/trans.js` | 공을 뺏긴 직후 3~4초: 상대의 역습, 우리 팀의 복귀, 내 발 뻗기, 결과 판정 |
 | `js/sim.js` | 한 시퀀스를 굴리는 엔진. 받기·차기·차단·태클·종료 판정·기록 |
 | `js/skill.js` | 선수별 패스 기술(거리별 확률) → 각도 오차, 누른 시간 → 세기 |
-| `js/scene.js` | 감독/코치 패턴의 자료 모양·진행·판정, 자리마다 할 일과 한마디, 기본 패턴 일곱(좌우를 뒤집으면 열넷)과 자동 고르기 |
+| `js/scene.js` | 감독/코치 패턴의 자료 모양·진행·판정, 자리마다 할 일과 한마디, 기본 패턴 열(좌우를 뒤집으면 스물)과 가져온 팀·쓸 때의 설명, 자동 고르기 |
 | `js/team.js` | 우리 팀: 이름·유니폼 색·보일 패턴(넷까지, 없으면 자동)·명단 한꺼번에 읽기·자리별 기록·팀 코드와 합치는 규칙 |
 | `js/corner.js` | 코너킥: 역할 여섯과 기본 전술 아홉, 달리기 시각 계산, 진행·판정·리뷰, 감독/코치가 그린 전술의 자료 검사 |
 | `js/cornerui.js` | 코너킥의 선수 메뉴와 감독/코치 메뉴, 전술 그리기 |
@@ -27,7 +27,7 @@
 | `js/main.js` | 입력, 화면 표시, 설정, 전술판 리플레이, 세트 진행 |
 | `tests/run.js` | 화면 없이 요구사항을 검증한다 (`node buildup/tests/run.js`) |
 | `tests/team.js` | 적은 확률이 실제 공의 오차로 나오는지, 패턴이 그린 대로 굴러가는지 본다 |
-| `tests/patterns.js` | 기본 패턴을 세 포메이션 · 열한 자리 모두에서 끝까지 할 수 있는지, 자리마다 넷을 자동으로 고르는지, 익히기에서 상대가 뺏지 않는지 본다. 포메이션 이름을 주면 그것만 본다 |
+| `tests/patterns.js` | 기본 패턴이 조기축구에서 할 만한 거리와 순서인지, 세 포메이션 · 열한 자리 모두에서 끝까지 할 수 있는지, 자리마다 넷을 자동으로 고르는지, 익히기에서 상대가 뺏지 않는지 본다. 포메이션 이름을 주면 그것만 본다 |
 | `tests/squad.js` | 자동과 감독/코치가 정한 것이 바뀌는 때, 유니폼 색이 서로 구별되는지, 명단을 읽는지, 기록과 팀 코드가 정해진 대로만 합쳐지는지 본다. `follow.js` 가 패턴을 따라 하는 가상 선수다 |
 | `tests/defbot.js` | 뺏긴 뒤 수비의 가상 선수(제대로·구경·달려들기)와 장면. `run.js` 가 쓴다 |
 | `tests/corner.js` | 코너킥: 전술 아홉의 역할 여섯을 가상 선수가 양쪽 코너에서 해 보고, 약속을 어기면 잡아내는지, 코드와 기록이 맞게 오가는지 본다 (`ckbot.js` 가 가상 선수) |
@@ -125,13 +125,14 @@
    - 몸의 각도·압박·이동·논스톱이 σ 를 키우는 비율은 원래 모델(`kickPlan`)을 그대로 곱한다
    - 예전에 '한 거리에 몇 %'로 적은 값과 예전 팀 코드는 거리별 확률로 옮겨 읽고, 다시 봐 달라고 알린다
 13. **선수 메뉴와 감독/코치 메뉴** — 첫 화면 위에서 [선수 | 감독/코치]를 고른다. 잠금은 없다. 자료가 그 폰 안에만 있어서 비밀번호로 지킬 것이 없기 때문이다.
-   - 선수: 빌드업 · 코너킥 · 자유 연습 · 내 정보 · 설정. 감독/코치는 일하는 차례대로 1 팀 · 2 선수단 · 3 빌드업 · 4 코너킥 · 5 보내기
+   - 선수: 빌드업(그 안에 패턴 연습 | 자유 연습) · 코너킥 · 내 정보 · 설정. 감독/코치는 일하는 차례대로 1 팀 · 2 선수단 · 3 빌드업 · 4 코너킥 · 5 보내기
    - 처음 열면 어느 자리에서 뛰는지만 묻는다. 자리를 누르면 바로 연습할 수 있다
    - 휴대폰의 '뒤로'는 앱을 나가지 않고 한 칸씩 물러난다(경기 → 일시정지 → 메뉴, 그리기 → 저장하고 메뉴)
    - 선수단은 한 줄에 한 명씩 '민수 23 LB' 처럼 붙여 넣으면 한꺼번에 들어간다. 순서가 바뀌거나 자리를 한글로 적어도 읽고, 비운 것은 남는 번호와 자리로 채운다
    - 선수에게 보이는 패턴은 **넷까지**다. 나머지는 지우지 않고 아래 목록에 남긴다. 한 번에 외워 경기에서 꺼내 쓸 만큼으로 줄인 값이고, 근거 자료가 있는 수는 아니다
-14. **빌드업 패턴** — 감독/코치가 정한 것이 없으면 **자동**이다. 기본 패턴 열넷(일곱 가지와 좌우를 뒤집은 것) 가운데 그 선수의 자리에서 공을 많이 만지는 것부터 넷을 고른다. 감독/코치가 하나라도 정하면 그것만 보이고, 모두 빼면 다시 자동이다. 팀 포메이션을 바꾸면 기본 패턴도 그 포메이션으로 바뀐다.
-   - 기본 패턴: 골키퍼에게 받아 옆으로 · 막히면 돌려 방향 바꾸기 · 6번이 내려오면 넓게 전진 · 골키퍼로 돌려 반대로 · 옆줄 따라 전진해 안으로 · 최전방에 찌르고 되받기 · 6번을 거쳐 반대로. 후방 빌드업에서 흔히 쓰는 길을 게임에 맞춰 옮긴 것이고, 특정 팀이나 교본의 것이 아니다
+14. **빌드업 패턴** — 감독/코치가 정한 것이 없으면 **자동**이다. 기본 패턴 스물(열 가지와 좌우를 뒤집은 것) 가운데 그 선수의 자리에서 공을 많이 만지는 것부터 넷을 고른다. 감독/코치가 하나라도 정하면 그것만 보이고, 모두 빼면 다시 자동이다. 팀 포메이션을 바꾸면 기본 패턴도 그 포메이션으로 바뀐다.
+   - 기본 패턴은 둘은 어느 팀이나 쓰는 길이고, 여덟은 빌드업으로 알려진 일곱 팀에서 가져와 **팀 이름을 붙였다**. 무엇을 가져오고 무엇을 뺐는지는 아래 '프로팀 빌드업에서 가져온 것'에 있다
+   - 감독/코치는 **목록**에서 [왼쪽]·[오른쪽]을 눌러 고른다. 이름을 누르면 그림과 설명이 펼쳐지고, '이것을 바탕으로 새 패턴 만들기'를 누르면 원래 것은 두고 하나를 더 만든다. 목록에 없는 것은 '새 패턴 만들기'로 처음부터 그린다. 코너킥 목록도 같은 방식이다
    - 그리기는 **받을 선수를 차례로 누르기**다. 누를 때마다 단계가 하나 생기고 나머지 21명은 공의 자리에 맞춰 저절로 선다. 자리를 끌어 옮기고 한마디를 적는 것은 '자리 고치기'에서 한다. 기본 패턴을 고치면 베낀 것이 감독/코치의 패턴이 된다. 저장하지 않고 닫으려면 두 번 눌러야 한다
    - 패턴은 시작 그림과 1~7단계로 상황을 만든다. 단계마다 공 가진 선수와 22명의 자리가 있고, 한마디는 자리마다 따로 또는 모두에게 적는다. 비워 두면 그림에서 읽은 움직임('왼쪽 앞으로 7m')을 보여 준다.
    - **열한 자리 모두에서 연습한다.** 그림에서 자리를 누르면 그 자리로 바뀌고, 그 자리가 단계마다 할 일이 나온다. 공을 만지지 않는 자리는 공이 떠나는 순간 제자리에 있었는지로 본다. 골키퍼 자리도 된다
@@ -154,15 +155,52 @@
 
 **성공 기준** — 상대 앞줄과 중간 줄(6명)을 지난 자리, 또는 앞줄을 지나 상대 진영 14m 안쪽에서 공을 0.75초 이상 지키면 성공이다.
 
+## 프로팀 빌드업에서 가져온 것
+
+분석 글에서 원리를 고른 뒤, 조기축구에서 되는 것만 남겼다. **글 전문은 열어 보지 못했고 검색에 나온 발췌만 읽었다.** 대부분 개인이나 전술 사이트의 해석이고 구단의 공식 자료가 아니다. 그림의 자리와 거리는 게임에 맞춰 정한 값이다.
+
+남긴 기준 다섯 — 짧은 패스는 25m 안 · 긴 킥은 골키퍼가 한 번(34m 안팎) · 패스 세 번 안에 끝난다 · 우리 골문 앞에서 등지고 받지 않는다 · 실패해도 뒤에 사람이 남는다. 앞의 셋은 `tests/patterns.js` 가 잰다. '쉬움'은 골키퍼에게 되돌리는 패스가 없는 것이다. 쉬움·보통은 이 기준과 가상 선수의 성공률을 보고 정한 것이고, 실제 팀으로 재 본 것은 아니다.
+
+| 패턴 | 가져온 원리 | 이럴 때 |
+|---|---|---|
+| 맨시티 반대로 돌리기 | 한쪽으로 압박을 불러들인 뒤 한두 번의 빠른 패스로 반대쪽 | 한쪽에 상대가 몰렸을 때 |
+| 바르셀로나 셋 만들기 | 6번이 두 센터백 사이로 내려와 셋이 된다(살리다 라볼피아나) | 상대 공격수가 둘일 때 |
+| 브라이턴 몰고 나가기 | 센터백이 공을 세워 두고 기다린다. 나오지 않으면 몰고 간다 | 상대가 나오지 않을 때 |
+| 브라이턴 6번 벽 패스 | 한 명이 옆에서 누르면 6번을 거쳐 반대 센터백에게 | 반대 센터백으로 가는 길이 막혔을 때 |
+| 애스턴빌라 옆줄 삼각형 | 센터백 · 풀백 · 6번이 깊은 곳에서 삼각형 | 옆줄에서 상대가 붙을 때 |
+| 광주 길게 한 방 | 압박을 끌어들인 뒤 안 풀리면 골키퍼가 측면 공격수에게 길게(울산전에서 준비했다는 분석) | 짧은 길이 모두 막혔을 때 |
+| 리버풀 골키퍼 끼우기 | 골키퍼가 두 센터백 사이로 올라와 한 명을 더한다 | 센터백이 눌릴 때 |
+| 인터밀란 찌르고 되받기 | 공격수가 내려와 받고 다른 선수가 빈 곳으로 뛰어든다 | 상대 앞줄 사이가 벌어졌을 때 |
+
+**뺀 것과 까닭**
+
+- 맨시티의 풀백·센터백이 미드필더로 들어가기 — 공을 잃으면 그 자리가 그대로 빈다. 자리를 바꿔 메우는 약속까지 함께 외워야 한다
+- 브라이턴의 골문 앞에서 짧게 주고받으며 끌어들이기 — 한 번의 실수가 바로 실점 기회가 된다
+- 아스날의 골킥에서 내려온 미드필더가 벽이 되어 센터백을 풀어 주기 — 우리 박스 안에서 등지고 원터치로 줘야 한다
+- 레버쿠젠의 짧게 · 짧게 · 길게 — 끝의 반대쪽 전환이 40m 를 넘는다
+- 인터밀란의 센터백이 상대 진영까지 겹쳐 올라가기 — 되돌아올 거리와 체력이 문제다
+
+출처
+
+- 맨시티: [The Bench View](https://thebenchviewsoccer.com/en-us/analysis/breaking-down-manchester-citys-build-up-from-the-back-against-high-presses) · [Tactics Journal](https://tacticsjournal.com/opinion/2024/01/27/manchester-city-bait-tottenhams-press-to-create-space-between-the-lines/) · [Coaches' Voice](https://learning.coachesvoice.com/cv/pep-guardiola-man-city-tactics-2016-2026/)
+- 바르셀로나(살리다 라볼피아나): [Total Football Studio](https://totalfootballstudio.com/library/salida-lavolpiana/) · [The Outfield](https://www.theoutfield.nyc/p/lets-talk-about-the-salida-lavolpiana) · [Futbol Idealists](https://www.futbolidealists.com/blog/tactical-theory-the-concept-of-la-salida-lavolpiana)
+- 브라이턴: [Coach Notes](https://coachnotes.co.uk/blogs/coaching-analysis/roberto-de-zerbi) · [Irish Times](https://www.irishtimes.com/sport/soccer/2023/04/24/ken-early-brighton-may-be-out-of-the-fa-cup-but-with-roberto-de-zerbi-they-are-changing-english-football/) · [Didar Kafroshi](https://medium.com/@didarkafroshi/how-brighton-build-up-and-progress-de-zerbis-brighton-438192b07ff0) · 투톱에게는 6번 벽이 막힌다는 지적: [Christoph](https://medium.com/@christophthetactician/aspect-analysis-brightons-double-pivot-staggering-under-de-zerbi-f9df442406b9)
+- 애스턴빌라: [Squawka](https://www.squawka.com/en/features/tactical-analysis-aston-villa-punching-above-their-weight/)
+- 광주: [에펨코리아의 전술 분석 글](https://www.fmkorea.com/best/9290731874) (한 사용자의 해석)
+- 리버풀: [The Football Analyst](https://the-footballanalyst.com/arne-slot-liverpool-tactical-analysis/)
+- 인터밀란: [Breaking The Lines](https://breakingthelines.com/tactical-preview/inter-vs-psg-a-dance-of-discipline-and-daring/) · [The Captn](https://thecaptn.substack.com/p/a-tactical-breakdown-of-inzaghis)
+- 뺀 것: 아스날 [Total Football Analysis](https://totalfootballanalysis.com/match-analysis/tottenham-arsenal-premier-league-2025-2026-analysis-tactics) · 레버쿠젠 [Khara Sports Daily](https://kharasportsdaily.com/xabi-alonso-leverkusen-tactics/)
+- 무리한 짧은 패스를 고집하지 말 것, 짧은 패스 두어 번이면 충분하다는 지도 자료: [Coach OS](https://www.coach-os.com/en/wiki/spielaufbau-jugendfussball-prinzipien) · [Vanta Sports](https://www.vantasports.ai/drills/football-build-up-from-the-back-coaching-guide)
+
 ## 프로팀 코너킥에서 가져온 것
 
 세 팀을 다룬 분석 글에서 원리를 고르고, 조기축구 인원과 킥에 맞춰 줄였다. **글 전문은 열어 보지 못했고 검색에 나온 발췌만 읽었다.** 아래 전술은 원리를 옮긴 것이지 실제 경기 장면을 그대로 옮긴 것이 아니다.
 
 | 팀 | 가져온 원리 | 이 게임의 전술 | 줄인 것 |
 |---|---|---|---|
-| 아스날 | 먼 포스트 바깥에 모여 있다가 여럿이 앞으로 뛰어 수비를 끌고, 한 명이 빈 곳을 친다. 같은 시작에서 앞과 뒤 어느 쪽으로도 간다. 키커가 두 팔을 드는 것이 출발 신호다 | 4번 앞으로 몰고 먼 쪽을 비운다 · 5번 같은 자리에서 니어로 돌진 | 박스 안 다섯여섯을 넷으로, 골문에 붙이는 킥만 쓰지 않고 두 발 모두 |
-| 브렌트포드 | 먼 포스트에서 직접 넣지 않고 골문 앞으로 되돌린다. 니어에서 살짝 흘려 뒤에서 끝낸다 | 6번 먼 포스트에서 되돌려 넣기 · 7번 니어에서 흘리고 먼 쪽 마무리 | 두 번 이어지므로 넷이 역할을 나누고 스크린은 하나만 |
-| 리즈 유나이티드 | 단순하게 서서 첫 볼을 힘으로 따내고, 걷어낸 공을 다시 넣어 계속 누른다 | 8번 한 줄로 서서 첫 볼 따내기 · 9번 걷어내면 다시 넣기 | 두 번째 크로스 한 번까지만 |
+| 아스날 | 먼 포스트 바깥에 모여 있다가 여럿이 앞으로 뛰어 수비를 끌고, 한 명이 빈 곳을 친다. 같은 시작에서 앞과 뒤 어느 쪽으로도 간다. 키커가 두 팔을 드는 것이 출발 신호다 | 4번 아스날 먼 쪽 비우기 · 5번 아스날 니어 돌진 | 박스 안 다섯여섯을 넷으로, 골문에 붙이는 킥만 쓰지 않고 두 발 모두 |
+| 브렌트포드 | 먼 포스트에서 직접 넣지 않고 골문 앞으로 되돌린다. 니어에서 살짝 흘려 뒤에서 끝낸다 | 6번 브렌트포드 되돌려 넣기 · 7번 브렌트포드 니어 흘리기 | 두 번 이어지므로 넷이 역할을 나누고 스크린은 하나만 |
+| 리즈 유나이티드 | 단순하게 서서 첫 볼을 힘으로 따내고, 걷어낸 공을 다시 넣어 계속 누른다 | 8번 리즈 한 줄 서기 · 9번 리즈 다시 넣기 | 두 번째 크로스 한 번까지만 |
 
 - 아스날: [Premier League](https://www.premierleague.com/en/news/4183525/blocking-decoys-and-brute-force-how-arsenal-unleash-gabriel-at-corners) · [Total Football Analysis](https://totalfootballanalysis.com/article/arsenal-dissecting-their-attacking-corners-so-you-can-do-them-too-tactics) · [footballbunsekicom](https://footballbunsekicom.com/set-piece/arsenals-attacking-corner-kicks-analysis-25-26/) · [Yahoo Sports](https://sports.yahoo.com/front-post-nudger-goalkeeper-blocker-151923061.html)
 - 브렌트포드: [MyGamePlan](https://www.mygameplan.ai/blog/brentford-corner-routines) · [Hybrid Marking](https://hybridmarking.substack.com/p/how-have-brentford-improved-at-corners) · [Sky Sports](https://www.skysports.com/football/news/11748/12845609/brentford-thomas-frank-tactics-analysed-bees-face-brighton-when-premier-league-resumes-this-weekend)

@@ -173,7 +173,7 @@
     if (inp.act) { C.act = { t, side: inp.act.side }; inp.act = null; if (C.st === 'air' && b.y > 1.2 && dist(u, b) < 9) u.hopT = t; }
 
     /* 나: 뛰면 몸이 뛰는 쪽으로, 서면 공 쪽으로 돈다 */
-    const mv = hyp(inp.mv.x, inp.mv.z), mine = Object.assign({}, inp, { run: mv > 0.8 ? 6.3 : false, face: inp.turn || inp.align ? null : mv > 0.35 ? Math.atan2(inp.mv.z, inp.mv.x) : C.st === 'set' && u.k === 'K' ? null : yawTo(u, b), kick: null });
+    const mv = hyp(inp.mv.x, inp.mv.z), mine = Object.assign({}, inp, { run: mv > 0.8 ? 6.3 : false, face: mv > 0.35 ? Math.atan2(inp.mv.z, inp.mv.x) : C.st === 'set' && u.k === 'K' ? null : yawTo(u, b), kick: null });
     lib.stepUser(W, dt, mine); if (mv < 0.2) { const k = Math.exp(-dt * 7); u.vx *= k; u.vz *= k; }
     if (calm(W) && C.meet && !C.shot && cur(W) && cur(W).w === u.k && C.meet.t - t < 0.7 && t < C.meet.t && dist(u, C.meet) < 1.8) { const k = 1 - Math.exp(-dt * 2.5); u.x += (C.meet.x - u.x) * k; u.z += (C.meet.z - u.z) * k; }       // 익히기: 마지막 한 걸음은 맞춰 준다
     if (u.k === 'K' && C.st !== 'air' && C.st !== 'end') runup(W, u, dt);

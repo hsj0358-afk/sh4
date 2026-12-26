@@ -59,11 +59,11 @@
       if (k) {
         moments.push({ t: k.t, kind: 'kick', n, label: (n + 1) + '번째 ' + what0(k) + (k.target >= 0 ? ' → ' + nm(k.target) : '') });
         const ko = FOOT[k.foot].ko, phi = Math.round(k.phi / DEG);
-        const what = k.kind === 'long' ? '롱킥' : k.kind === 'out' ? '아웃사이드 패스' : '패스';
+        const what = k.kind === 'long' ? '롱킥' : '패스';
         const dir = Math.abs(phi) < 15 ? '정면' : (phi < 0 ? '왼쪽' : '오른쪽') + ` ${Math.abs(phi)}°`;
         const altD = k.target >= 0 ? BU.hyp(k.aim.x - k.x, k.aim.z - k.z) : 0;
         /* 같은 순간에 고를 수 있던 다른 발·다른 면. 거리가 닿는 것만 견준다 */
-        const alts = k.kind === 'long' ? [] : [['L', 'short', '왼발'], ['R', 'short', '오른발 인사이드'], ['R', 'out', '오른발 아웃사이드']]
+        const alts = k.kind === 'long' ? [] : [['L', 'short', '왼발'], ['R', 'short', '오른발']]
           .filter(a => !(a[0] === k.foot && a[1] === k.kind) && altD <= FOOT[a[0]][a[1]].range)
           .map(a => ({ name: a[2], p: kickPlan(a[0], a[1], k.phi, { ballFoot: k.ballFoot, pressDist: k.press.d }) })).sort((a, b) => a.p.wind - b.p.wind);
         const alt = alts.find(a => a.p.fit > k.fit + 0.2 && a.p.wind < k.wind);
@@ -71,7 +71,6 @@
         S.foot.push(clamp(k.fit * 78 + 22 - (k.shift ? 14 : 0) - (Math.abs(k.turn) > 4 ? 25 : 0), 5, 100));
         if (k.fit < 0.7) B('foot', 1.5 + (e && e.kind !== 'ok' ? 0.9 : 0), k.t, `${ko}로 차기 어려운 각도였습니다`, `몸 기준 ${dir}로 ${ko} ${eul(what)} 해서 준비에 ${f1(k.wind)}초가 걸리고 공도 느려졌습니다.`, alt ? `이 각도는 ${J(alt.name, '이면', '면')} 준비 시간이 ${f1(alt.p.wind)}초로 줄고 더 정확합니다.` : '차기 전에 첫 터치로, 또는 ' + H.turn + ' 골반을 받는 동료 쪽으로 먼저 돌려 두세요.');
         else if (k.shift && k.press.d < 5) B('foot', 1.1, k.t, '공을 다른 발로 옮기느라 늦었습니다', `공은 ${FOOT[k.ballFoot].ko} 앞에 있었는데 ${ko}로 찼습니다. 옮기는 0.3초 동안 압박이 ${f1(k.press.d)}m 까지 붙었습니다.`, `다음 패스를 ${ko}로 할 생각이라면 첫 터치부터 ${ko} 앞에 놓으세요.`);
-        else if (k.kind === 'out' && k.fit > 0.95) G('foot', 1.45, k.t, '아웃사이드로 빠르게 연결했습니다', `몸 기준 ${dir}의 동료에게 몸을 돌리지 않고 오른발 바깥쪽으로 줬습니다. 준비 시간은 ${f1(k.wind)}초였습니다.`);
         else if (k.fit > 0.95 && !k.shift && Math.abs(phi) >= 18) G('foot', k.foot === 'L' ? 1.35 : 1, k.t, `각도에 맞는 발(${ko})을 썼습니다`, `몸 기준 ${dir}의 동료에게 ${ko}로 바로 연결했습니다. 준비 시간은 ${f1(k.wind)}초였습니다.`);
         /* 5. 선택 */
         const best = k.opts[0], mine = k.mine;
@@ -161,11 +160,11 @@
       const ok = scene.filter(x => x.ok).length; tone = res.kind === 'success' ? 'good' : 'bad'; title = res.kind === 'success' ? (ok === scene.length ? '패턴 완성' : '끝까지 갔지만 어긋난 곳이 있습니다') : '패턴이 끊겼습니다'; line = `확인한 ${scene.length}가지 가운데 ${ok}가지를 감독/코치가 그린 대로 했습니다.`; }
     const pick = (L, n) => { const seen = {}, out = []; L.sort((a, b) => b.w - a.w); for (const x of L) { const key = x.title; if (seen[key] || (seen['c' + x.cat] || 0) >= 2) continue; seen[key] = 1; seen['c' + x.cat] = (seen['c' + x.cat] || 0) + 1; out.push(x); if (out.length === n) break; } return out; };
     const scores = {}; for (const k in S) scores[k] = S[k].length ? Math.round(avg(S[k])) : null;
-    const foot = { L: { trap: 0, pass: 0, ok: 0, out: 0 }, R: { trap: 0, pass: 0, ok: 0, out: 0 } };
+    const foot = { L: { trap: 0, pass: 0, ok: 0 }, R: { trap: 0, pass: 0, ok: 0 } };
     let scans = 0, recs = 0;
     for (const v of W.inv) {
       if (v.rec) { recs++; scans += v.scans; if (!v.rec.one) foot[v.rec.foot].trap++; }
-      if (v.kick) { foot[v.kick.foot].pass++; if (v.kick.kind === 'out') foot.R.out++; if (v.res && v.res.kind === 'ok') foot[v.kick.foot].ok++; }
+      if (v.kick) { foot[v.kick.foot].pass++; if (v.res && v.res.kind === 'ok') foot[v.kick.foot].ok++; }
     }
     if (res.t) moments.push({ t: res.t, kind: 'end', n: -1, label: title });
     const def = reviewDef(W);
@@ -200,13 +199,6 @@
     } else if (D.cuts > 0 && part(S.filter(s => s.t > D.cutT + 0.3), s => s.gs) < 0.4) B(1.7, D.t0 + D.cutT, '달려들다 제쳐졌습니다', '빠르게 다가가다 상대가 옆으로 치자 멈추지 못했습니다.', '3m 앞에서 속도를 줄이고, 상대가 다가오면 같은 빠르기로 물러나세요.');
     /* 늦추기 */
     if (!hit && held >= 1.2) G(1.7, D.t0 + 1.5, '달려들지 않고 늦췄습니다', `골문 쪽에서 3m 안을 지키며 ${f1(held)}초 동안 막아 세웠습니다.` + (o.back > D.mates0 ? ` 그사이 동료 ${o.back - D.mates0}명이 더 돌아왔습니다.` : ''));
-    /* 몸 */
-    const st = hold.map(s => s.ang).sort((a, b) => a - b), a = st.length ? st[st.length >> 1] : null;
-    if (a != null && st.length >= 7 && !W.opt.easy) {                 // 쉬운 조작에서는 몸이 저절로 옆으로 선다. 하지 않은 일을 칭찬하거나 나무라지 않는다
-      if (a >= 20 && a <= 80) G(0.9, D.t0 + 1.4, '옆으로 서서 막았습니다', `몸을 상대에게서 ${Math.round(a)}° 틀어, 어느 쪽으로 치고 나가도 따라갈 수 있었습니다.`);
-      else if (a < 12) B(1.1, D.t0 + 1.4, '정면으로 서서 막았습니다', '두 발이 나란하면 한쪽으로 치고 나갈 때 돌아서느라 늦습니다.', `한 발을 뒤로 빼듯 ${H.turn} 몸을 반쯤 틀어 두세요.`);
-      else if (a > 110) B(1.2, D.t0 + 1.4, '등을 보이고 막았습니다', `상대에게서 ${Math.round(a)}° 돌아서 있어 공이 보이지 않았습니다.`, '따라잡은 뒤에는 바로 몸을 돌려 공을 보세요.');
-    }
     /* 역할 */
     if (part(late, s => s.two) > 0.3 && !mine) B(1.6, D.t0 + 1.2, '동료와 함께 공으로 갔습니다', '동료가 이미 막고 있는데 나도 공에 붙어 골문 앞이 비었습니다.', '동료가 붙으면 나는 그 뒤 5~10m, 공과 골문 사이를 지키세요.');
     else if (!mine && side > 0.5 && part(late, s => s.dp < 5) > 0.5) G(1.3, D.t0 + 1.5, '동료 뒤를 받쳤습니다', '동료가 공을 막는 동안 그 뒤에서 골문으로 가는 길을 닫았습니다.');
@@ -230,11 +222,11 @@
     if (W.result && W.result.kind !== 'success' && !Z.fail) { const n = BU.Scene.next(Z); if (n) out.push({ ok: false, t: W.result.t, title: `${Z.i + 1}단계: 여기서 끊겼습니다`, text: `${lab(n.b)}에게 공이 닿지 못했습니다.` }); }
     return out;
   }
-  function what0(k) { return k.kind === 'long' ? '롱킥' : k.kind === 'out' ? '아웃사이드' : '패스'; }
+  function what0(k) { return k.kind === 'long' ? '롱킥' : '패스'; }
   function frameAt(W, t) { let b = null; for (const f of W.frames) { if (f.t > t + 0.05) break; b = f; } return b || W.frames[0]; }
 
-  /* 조작 안내 문구. 휴대폰에서는 main.js 가 손가락 조작 문구로 바꾼다 */
-  BU.HINT = { scan: 'Z·C 키', turn: 'Q·E 로', trap: '마우스 왼쪽(왼발)·오른쪽(오른발) 버튼으로', one: 'F 를 누른 채 차서', power: '버튼을 길게 눌러' };
+  /* 조작 안내 문구. 컴퓨터에서는 main.js 가 글쇠 이름으로 바꾼다 */
+  BU.HINT = { scan: '원을 휙 쓸기', turn: '원을 톡 눌러', trap: '원 아래 [받기]를 눌러', one: '공이 오기 전에 패스 버튼을 눌러', power: '패스 버튼을 조금 더 오래 눌러' };
   BU.review = review; BU.reviewDef = reviewDef; BU.josaI = i; BU.frameAt = frameAt; BU.CATS = { scan: '주변 확인', body: '몸의 방향', touch: '첫 터치', foot: '발 선택', choice: '판단', exec: '패스 결과', def: '뺏긴 뒤 수비' };
   if (typeof module !== 'undefined') module.exports = BU;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

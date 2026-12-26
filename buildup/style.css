@@ -36,33 +36,15 @@ details{border-top:1.5px solid var(--line);margin-top:16px;padding-top:6px}summa
 
 /* 경기 화면 */
 #hud{position:fixed;inset:0;pointer-events:none;color:#fff;text-shadow:0 1px 3px rgba(0,20,0,.75)}
-#cross{position:absolute;left:50%;top:var(--eye,50%);width:120px;height:120px;transform:translate(-50%,-50%)}
-#cross svg{width:100%;height:100%;overflow:visible}.dot{fill:#fff;stroke:rgba(0,20,0,.6);stroke-width:1}
-#cross path{fill:none;stroke-width:6;stroke-linecap:round;opacity:0;transition:opacity .12s}#arcL{stroke:var(--left)}#arcR{stroke:var(--right)}
-#hold{fill:none;stroke:#fff;stroke-width:3;stroke-dasharray:0 100;transform:rotate(-90deg)}
-#aim{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font-weight:700;font-size:15px}
 .call{position:absolute;top:44%;font:400 26px/1 "Black Han Sans","Gothic A1",sans-serif;opacity:0;transition:opacity .12s;background:var(--red);padding:9px 14px;border-radius:10px;text-shadow:none;color:#fff;background:#b3262b}
 .call.calm{background:#2c7a3b}#callL{left:4vw}#callR{right:4vw}
 #topbar{position:absolute;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));top:max(12px,env(safe-area-inset-top,0px));display:flex;justify-content:space-between;align-items:center}
-#seq{font-weight:800}@media(max-width:599px) and (min-height:560px){body.touch.map #seq{max-width:calc(30vw - 26px);line-height:1.25}}#btnPause{pointer-events:auto;background:rgba(12,34,20,.62);border-color:transparent;color:#fff}
+#seq{font-weight:800}@media(max-width:599px) and (min-height:560px){body.map #seq{max-width:calc(30vw - 26px);line-height:1.25}}#btnPause{pointer-events:auto;background:rgba(12,34,20,.62);border-color:transparent;color:#fff}
 #toast{position:absolute;left:50%;top:17%;transform:translateX(-50%);max-width:90vw;text-align:center;background:rgba(12,34,20,.78);padding:10px 18px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .2s;text-shadow:none}
 #body{position:absolute;left:50%;bottom:max(34px,env(safe-area-inset-bottom,0px));width:168px;height:168px;transform:translateX(-50%)}
 #state{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-weight:700;font-size:15px}
-#touch,.t{display:none}
-body.touch #touch,body.touch .t{display:block}
-body.touch{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #hist{font-weight:700;font-size:15px;margin:-6px 0 14px}#hist:empty{display:none}.say{font-size:14px;color:var(--soft);margin-top:6px}.say:empty{display:none}
-/* 휴대폰 조작: --lift 는 버튼 높이, --b 는 발 버튼 크기. 왼쪽 끝 20px 은 '뒤로 가기' 쓸기와 겹치지 않게 비운다 */
-#touch{--lift:26px;--b:84px}
-#zone{position:absolute;left:max(20px,env(safe-area-inset-left,0px));bottom:0;width:min(44%,400px);height:66%;pointer-events:auto;touch-action:none}
-#stick{position:absolute;left:8px;bottom:var(--lift);width:128px;height:128px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.45);pointer-events:none}
-#stick::before{content:"";position:absolute;inset:24%;border-radius:50%;border:2px dashed rgba(255,255,255,.6)}#stick.run{background:rgba(255,255,255,.28);border-color:#fff}
-#stick i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:rgba(255,255,255,.88)}
-#acts{position:absolute;right:max(22px,env(safe-area-inset-right,0px));bottom:var(--lift);display:grid;grid-template-columns:var(--b) var(--b);gap:10px}
-#acts button{pointer-events:auto;touch-action:none;height:var(--b);padding:0;border-radius:22px;border:3px solid transparent;font-size:17px;font-weight:800;background:rgba(240,121,42,.92);color:#231104;transition:opacity .12s}
-#acts [data-kind=long],#acts [data-kind=out]{height:calc(var(--b)*.74);background:rgba(66,30,10,.72);color:#ffc79b;border-color:rgba(250,140,62,.8)}#acts [data-foot=L]{background:rgba(69,200,245,.94);color:#04222e}
-body.touch .call{top:15%;font-size:23px}
-#acts .good{border-color:#fff}#acts .dim{opacity:.5}#acts .sel{border-color:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.45)}#acts .down{opacity:1;filter:brightness(1.18)}
 .card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100% - 32px));background:var(--paper);border-radius:16px;padding:26px}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.row .main{flex:1 1 160px}
 
@@ -89,31 +71,30 @@ body.touch .call{top:15%;font-size:23px}
 .hint{color:var(--soft);font-size:15px;margin-bottom:8px}.tip{margin-top:18px;font-weight:700}#quizOut{margin-top:10px;font-weight:700;min-height:1.6em}
 @media(max-width:679px){.sheet{display:block}.film{position:static;height:auto}#tactic{height:auto;aspect-ratio:var(--ar,.9);max-height:62vh;flex:none}.notes{max-width:none}}
 /* 펼친 폴드처럼 크고 거의 정사각형인 화면: 엄지가 닿는 중간 높이, 버튼은 조금 크게 */
-@media(min-width:600px) and (min-height:560px){#touch{--lift:15vh;--b:92px}#stick{width:144px;height:144px}body.touch #body{width:148px;height:148px;bottom:30px}}
+@media(min-width:600px) and (min-height:560px){body #body{width:148px;height:148px;bottom:30px}}
 /* 접은 폴드 세로 */
-@media(max-width:599px) and (min-height:560px){#touch{--lift:44px;--b:76px}body.touch #body{width:118px;height:118px;bottom:auto;top:62px;left:auto;right:12px;transform:none}body.touch #state{bottom:auto;top:184px;left:auto;right:14px;text-align:right}body.touch #toast{top:216px;width:88vw}}
+@media(max-width:599px) and (min-height:560px){body #body{width:118px;height:118px;bottom:auto;top:62px;left:auto;right:12px;transform:none}body #state{bottom:auto;top:184px;left:auto;right:14px;text-align:right}body #toast{top:216px;width:88vw}}
 /* 접은 폴드 가로 */
-@media(max-height:559px){#touch{--lift:18px;--b:78px}#zone{height:84%}#stick{width:116px;height:116px}body.touch #body{width:112px;height:112px;bottom:30px}body.touch #state{bottom:8px;font-size:14px}}
-body[data-hand=low] #touch{--lift:20px}body[data-hand=mid] #touch{--lift:16vh}body[data-hand=high] #touch{--lift:30vh}
+@media(max-height:559px){body #body{width:112px;height:112px;bottom:30px}body #state{bottom:8px;font-size:14px}}
 @media(max-width:480px){.row button{padding-inline:12px}.row .main{flex-basis:120px}.bars{grid-template-columns:minmax(0,1fr)}.panel{padding-inline:18px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-@media(max-height:559px){#aim{top:auto;bottom:88%}
+@media(max-height:559px){
   .film{height:100dvh;position:sticky;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:6px 12px;padding:12px}#tactic{grid-row:1/4;height:100%}.film .scroll{flex-wrap:wrap;overflow:auto;max-height:104px}#note{overflow:auto}
-  .notes{padding-top:16px}.sticky{position:static}body.touch .sticky{position:sticky;margin-top:12px;padding:8px 0;flex-wrap:nowrap}body.touch .sticky button{min-height:40px;padding:4px 10px}}
+  .notes{padding-top:16px}.sticky{position:static}body .sticky{position:sticky;margin-top:12px;padding:8px 0;flex-wrap:nowrap}body .sticky button{min-height:40px;padding:4px 10px}}
 /* 자주 하려면 시작과 다음 버튼이 늘 손 닿는 곳에 있어야 한다 */
-body.touch .panel{--pb:max(20px,env(safe-area-inset-bottom,0px));padding-bottom:var(--pb)}body.touch #go{position:sticky;bottom:12px;z-index:2;box-shadow:0 0 0 12px var(--paper)}
-@media(max-width:679px) and (min-height:560px){body.touch .notes{padding-bottom:96px}body.touch .sticky{position:fixed;left:0;right:0;bottom:0;margin:0;padding:12px 18px max(12px,env(safe-area-inset-bottom,0px));flex-wrap:nowrap}body.touch .sticky button{padding-inline:10px;flex:1 1 auto}}
-body.touch .sticky{flex-wrap:nowrap}body.touch .sticky button{padding-inline:12px}body.touch .sticky .main{flex:1 1 auto}
-/* 뺏긴 뒤 수비: 패스 버튼은 숨기고 발 뻗기 둘만 남긴다 */
-body.defend #acts [data-kind=long],body.defend #acts [data-kind=out]{visibility:hidden}body.defend #cross svg{opacity:0}body.defend #state{color:#ffe27a}
+body .panel{--pb:max(20px,env(safe-area-inset-bottom,0px));padding-bottom:var(--pb)}body #go{position:sticky;bottom:12px;z-index:2;box-shadow:0 0 0 12px var(--paper)}
+@media(max-width:679px) and (min-height:560px){body .notes{padding-bottom:96px}body .sticky{position:fixed;left:0;right:0;bottom:0;margin:0;padding:12px 18px max(12px,env(safe-area-inset-bottom,0px));flex-wrap:nowrap}body .sticky button{padding-inline:10px;flex:1 1 auto}}
+body .sticky{flex-wrap:nowrap}body .sticky button{padding-inline:12px}body .sticky .main{flex:1 1 auto}
+/* 뺏긴 뒤 수비 */
+body.defend #state{color:#ffe27a}
 #rDefLine{font-weight:700;margin-bottom:6px}#rDef .find:empty{display:none}
-#acts button{white-space:pre-line;line-height:1.25}body.touch .sticky button{white-space:nowrap;font-size:15px;padding-inline:8px}body.touch .call{top:max(15%,66px)}
+body .sticky button{white-space:nowrap;font-size:15px;padding-inline:8px}body .call{top:max(15%,66px)}
 /* 미니맵: 위 가운데. 알림은 그 아래로 내린다. --mw 는 폭(세로는 74:41) */
 #map{--mw:200px;position:absolute;left:50%;top:max(8px,env(safe-area-inset-top,0px));width:var(--mw);height:calc(var(--mw)*41/74);transform:translateX(-50%);border-radius:8px;display:none}
 body.map #map{display:block}body.map #toast{top:max(17%,calc(env(safe-area-inset-top,0px) + 128px))}
-body.touch #map{--mw:184px}body.touch.map #toast{top:max(17%,calc(env(safe-area-inset-top,0px) + 118px))}
-@media(max-height:559px){body.touch #map{--mw:158px}body.touch.map #toast{top:calc(env(safe-area-inset-top,0px) + 104px)}}
-@media(max-width:599px) and (min-height:560px){body.touch #map{--mw:min(164px,40vw)}body.touch.map #body{top:106px}body.touch.map #state{top:228px}body.touch.map #toast{top:108px;left:14px;transform:none;width:auto;max-width:calc(100vw - 156px);text-align:left;font-size:15px}body.touch.map .call{top:236px}}
+body #map{--mw:184px}body.map #toast{top:max(17%,calc(env(safe-area-inset-top,0px) + 118px))}
+@media(max-height:559px){body #map{--mw:158px}body.map #toast{top:calc(env(safe-area-inset-top,0px) + 104px)}}
+@media(max-width:599px) and (min-height:560px){body #map{--mw:min(164px,40vw)}body.map #body{top:106px}body.map #state{top:228px}body.map #toast{top:108px;left:14px;transform:none;width:auto;max-width:calc(100vw - 156px);text-align:left;font-size:15px}body.map .call{top:258px}}
 /* 안내 상자: 조작 연습과 코치 장면이 함께 쓴다. 연습에서는 지금 쓸 것만 밝게 둔다 */
 #coach{position:absolute;z-index:2;left:50%;top:17%;transform:translateX(-50%);width:min(430px,92vw);display:flex;gap:10px;align-items:center;background:#fffdf4;color:#15241b;text-shadow:none;padding:10px 10px 10px 16px;border-radius:12px;font-weight:700}#coach[hidden]{display:none}#coach p{flex:1}#coach.ok{background:#d9f2c4}#coach button{pointer-events:auto;font-size:14px;padding:8px 12px}
 body.map #coach{top:max(17%,calc(env(safe-area-inset-top,0px) + 118px))}
@@ -126,11 +107,10 @@ body[data-drill="0"] .recv,body[data-drill="1"] .recv,body[data-drill="2"] .recv
 body[data-drill="4"] [data-act=trap],body[data-drill="5"] [data-act=short]{box-shadow:0 0 0 5px rgba(255,226,122,.8)}
 #goDrill{margin-top:10px}#goDrill[hidden]{display:none}
 @media(max-height:559px){#coach,body.map #coach{top:calc(env(safe-area-inset-top,0px) + 50px);left:max(16px,env(safe-area-inset-left,0px));transform:none;width:min(340px,calc(50vw - 100px))}}
-@media(max-width:599px) and (min-height:560px){#coach,body.touch.map #coach{top:108px;left:14px;transform:none;width:calc(100vw - 156px);flex-wrap:wrap;gap:6px}#coach p{flex:1 1 100%}}
+@media(max-width:599px) and (min-height:560px){#coach,body.map #coach{top:108px;left:14px;transform:none;width:calc(100vw - 156px);flex-wrap:wrap;gap:6px}#coach p{flex:1 1 100%}}
 /* 양손 조작: 가운데 양옆의 둥근 패드와 바깥 가장자리의 발 버튼. --pd 패드 지름, --kw 버튼 폭, --kc 버튼 묶음과 패드의 세로 가운데(아래에서).
    받기는 패드 바로 아래, 발 버튼 쪽으로 조금 치우친 곳: --rw 폭, --rh 높이, --rg 패드와의 틈, --rs 치우친 정도(지름의 몇 배). 패스 버튼과 떨어져 있어 빗나가도 패스가 나가지 않는다 */
-#hands{display:none;--pd:172px;--kw:86px;--rh:52px;--rg:10px;--rs:.26;--rw:calc(var(--pd)*.62);--min:calc(var(--pd)/2 + var(--rh) + var(--rg) + 10px + env(safe-area-inset-bottom,0px));--kc:max(24.5vh,var(--min));--px:31%;--ph:33%;--kl:max(20px,env(safe-area-inset-left,0px),calc(11% - var(--kw)/2));--kr:max(20px,env(safe-area-inset-right,0px),calc(11% - var(--kw)/2))}
-body.touch.hands #hands{display:block}body.hands #touch,body.hands #cross{display:none!important}
+#hands{--pd:172px;--kw:86px;--rh:52px;--rg:10px;--rs:.26;--rw:calc(var(--pd)*.62);--min:calc(var(--pd)/2 + var(--rh) + var(--rg) + 10px + env(safe-area-inset-bottom,0px));--kc:max(24.5vh,var(--min));--px:31%;--ph:33%;--kl:max(20px,env(safe-area-inset-left,0px),calc(11% - var(--kw)/2));--kr:max(20px,env(safe-area-inset-right,0px),calc(11% - var(--kw)/2))}
 .pad{position:absolute;bottom:0;height:calc(var(--kc)*2 + var(--pd)*.35);width:var(--ph);pointer-events:auto;touch-action:none}
 .pad[data-side=L]{left:calc(var(--px) - var(--ph)/2)}.pad[data-side=R]{right:calc(var(--px) - var(--ph)/2)}
 .ring{position:absolute;left:50%;bottom:calc(var(--kc) - var(--pd)/2);width:var(--pd);height:var(--pd);margin-left:calc(var(--pd)/-2);border-radius:50%;border:4px solid rgba(255,255,255,.72);background:rgba(255,255,255,.1)}
@@ -155,7 +135,7 @@ body.defend .keys [data-act=long],body.defend .recv{visibility:hidden}
 #tag{position:absolute;left:0;top:0;transform:translate(-50%,-120%);white-space:nowrap;background:rgba(12,34,20,.78);padding:5px 11px;border-radius:9px;font-weight:800;font-size:15px;text-shadow:none}#tag:empty{display:none}
 #gauge{position:absolute;left:50%;bottom:calc(var(--gb,46%));transform:translateX(-50%);width:min(280px,60vw);text-align:center;text-shadow:none;background:rgba(12,34,20,.8);padding:8px 12px 12px;border-radius:12px;font-weight:800}
 #gauge .sl{display:flex;justify-content:space-between;font-size:13px;line-height:1;margin-top:7px;min-height:13px;opacity:.85}#gauge div{position:relative;height:16px;border-radius:8px;background:rgba(255,255,255,.22);margin-top:6px;overflow:hidden}#gFill{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.62);border-right:5px solid #fff}#gZone{position:absolute;z-index:1;top:0;bottom:0;background:#38b34a;opacity:.8}#gauge.now #gZone{background:#8dff7a}#gauge.now{background:rgba(20,74,34,.92)}#gauge.off #gFill{background:#f0827f}
-body.touch.hands #body{transition:opacity .2s}body.hands.mine #body,body.hands.mine #state{opacity:0}
+#body{transition:opacity .2s}body.mine #body{opacity:0}
 @media(min-width:600px) and (min-height:560px){#hands{--pd:clamp(150px,23vw,204px);--kw:92px}}
 @media(max-width:599px) and (min-height:560px){#hands{--pd:112px;--kw:68px;--rh:50px;--rs:.08;--rw:90px;--kc:max(150px,var(--min));--px:36%;--ph:28%;--kl:max(10px,env(safe-area-inset-left,0px));--kr:max(10px,env(safe-area-inset-right,0px))}.keys{gap:12px}.keys [data-act=long]{height:80px}.keys [data-act=short]{height:98px}.recv{font-size:14px}.keys button{font-size:14px}#gauge{--gb:300px}}
 @media(max-height:559px){#hands{--pd:128px;--kw:80px;--rh:42px;--rg:6px;--rw:88px;--kc:var(--min);--px:28%;--ph:24%}.pad{height:calc(var(--kc) + var(--pd)*.62)}.keys{gap:12px}.recv{font-size:13px;border-radius:14px}.keys button{font-size:13px;line-height:1.12;border-radius:14px}.keys small{font-size:12px}.keys [data-act=long]{height:70px}.keys [data-act=short]{height:86px}#gauge{--gb:48%;width:256px}}
@@ -174,7 +154,7 @@ body[data-hand=low] #hands{--rh:42px;--rg:6px;--kc:var(--min)}body[data-hand=hig
 /* 접은 채 가로(높이 359px 쯤): 왼쪽에 그림 전체, 오른쪽에 패턴·단추·할 일. 스크롤하지 않고 시작할 수 있게 */
 @media(max-height:559px) and (min-width:700px){.panel{width:min(680px,100%);padding-top:max(10px,env(safe-area-inset-top,0px));display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.4fr);column-gap:16px;align-content:start}.panel>*{grid-column:1/-1}.panel h1{grid-column:1/-1;font-size:18px}#club{display:none}.panel .role{grid-column:1;margin:6px 0 8px}.panel .tabs{grid-column:2;margin:6px 0 8px}.role button{font-size:15px}
 #tabPat:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);column-gap:14px;align-items:start}#tabPat>*{grid-column:2}#tabPat>.pitch{grid-column:1;grid-row:2/10;margin:0;position:sticky;top:0}#tabPat>.pitch svg{height:auto;max-height:250px}#tabPat>.src{display:none}#tabPat>.top,#tabCk>.top{grid-column:1/-1;grid-row:1}.pats button{font-size:13px;padding:5px 8px;min-height:44px}.who1{margin-top:8px}
-#fPrac{margin:0 0 8px}#fPrac button{min-height:38px;padding-block:4px}body.touch #go{position:static;box-shadow:none}.gorow{position:static;grid-row:4;padding:8px 0;margin:0}.gorow button{min-height:46px}#tabPat>.pats{grid-row:2}#tabPat>.who1{grid-row:3}#tabPat>.jobs{grid-row:5}#tabPat>.why{grid-row:6}#tabPat>.rec{grid-row:7}#board svg{max-height:210px}}
+#fPrac{margin:0 0 8px}#fPrac button{min-height:38px;padding-block:4px}body #go{position:static;box-shadow:none}.gorow{position:static;grid-row:4;padding:8px 0;margin:0}.gorow button{min-height:46px}#tabPat>.pats{grid-row:2}#tabPat>.who1{grid-row:3}#tabPat>.jobs{grid-row:5}#tabPat>.why{grid-row:6}#tabPat>.rec{grid-row:7}#board svg{max-height:210px}}
 /* 팀 · 선수단 */
 .field{display:block;font-weight:700;font-size:15px}.kit{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center}.kit svg{width:96px;background:#4f8f3d;border-radius:12px;padding:8px}.kit text{font:800 14px Archivo,Arial,sans-serif}
 .sw{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px 2px}.sw button{border:0;padding:0;min-height:48px;background:none;display:grid;place-items:center}.sw button::before{content:"";width:36px;height:36px;border-radius:50%;background:var(--s);border:1.5px solid var(--soft)}.sw button[aria-pressed=true]::before{outline:3px solid var(--ink);outline-offset:2px}
@@ -216,6 +196,6 @@ button:disabled{opacity:.45;cursor:default}
 @media(max-width:599px),(max-aspect-ratio:6/5){#ckedit{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}#ckedit .draw{height:auto;aspect-ratio:36.8/23.6;max-height:58dvh}}#ckTools .roles{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
 @media(max-height:559px) and (min-width:700px){#tabCk:not([hidden]){display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:14px;align-items:start}#tabCk>*{grid-column:2}#tabCk>.pitch{grid-column:1;grid-row:2/10;margin:0;position:sticky;top:0}#tabCk>.src{display:none}#tabCk .club .pats{grid-template-columns:1fr}#tabCk>.pats{grid-row:2;grid-template-columns:1fr}#tabCk>.pats button{min-height:38px;padding:4px 8px;font-size:14px}#tabCk>.gorow{grid-row:3}#tabCk>.side{grid-row:4}#tabCk>.roles{grid-row:5;grid-template-columns:1fr 1fr}#tabCk>.who1{grid-row:6}#tabCk>.jobs{grid-row:7}#tabCk>.why{grid-row:8}#tabCk>.rec{grid-row:9}}
 body #toast.sign{font:400 44px/1.1 "Black Han Sans","Gothic A1",sans-serif!important;background:var(--red);background:#b3262b;padding:12px 26px}
-body.ck .recv,body.ck #cross,body.ck #body+#state:empty{display:none}body.ck[data-ck=""] .keys,body.ck[data-ck=""] #acts{visibility:hidden}body.ck[data-ck=kick] .keys [data-act=short],body.ck:not([data-ck=kick]) .keys [data-act=long]{visibility:hidden}body.ck #acts [data-kind=long],body.ck #acts [data-kind=out]{visibility:hidden}
-body.ck .keys .good,body.ck #acts .good{box-shadow:0 0 0 6px rgba(255,226,122,.75)}
+body.ck .recv,body.ck #body+#state:empty{display:none}body.ck[data-ck=""] .keys{visibility:hidden}body.ck[data-ck=kick] .keys [data-act=short],body.ck:not([data-ck=kick]) .keys [data-act=long]{visibility:hidden}
+body.ck .keys .good{box-shadow:0 0 0 6px rgba(255,226,122,.75)}
 body.ck[data-ck=kick] #body{display:none}@media(max-height:559px){body.ck #gauge{--gb:36px;width:236px}}

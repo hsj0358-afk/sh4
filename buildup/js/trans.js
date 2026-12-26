@@ -202,7 +202,7 @@
 
   /* 휘슬이 울린 뒤 1초: 새 판단도 다툼도 없이 모두 속도를 줄인다. 기록한 결과와 화면이 어긋나지 않게 한다 */
   function after(W, dt, inp, api) {
-    const b = W.ball, c = b.owner >= 0 ? W.P[b.owner] : null; api.stepUser(W, dt, Object.assign({}, inp, { mv: { x: 0, z: 0 }, turn: 0, align: false, run: false, tackle: null, kick: null }));       // 나도 멈춘다. 계속 달리면 멈춘 상대를 밀어 낸다
+    const b = W.ball, c = b.owner >= 0 ? W.P[b.owner] : null; api.stepUser(W, dt, Object.assign({}, inp, { mv: { x: 0, z: 0 }, face: null, run: false, tackle: null, kick: null }));       // 나도 멈춘다. 계속 달리면 멈춘 상대를 밀어 낸다
     for (const p of W.P) if (!p.user) { p.tx = p.x + p.vx * 0.2; p.tz = p.z + p.vz * 0.2; p.spd = Math.min(p.spd, 1.6); api.stepAI(W, p, dt); }
     if (c) { const r = 1 - Math.exp(-dt * 13); b.x += (c.x + Math.cos(c.yaw) * 0.5 - b.x) * r; b.z += (c.z + Math.sin(c.yaw) * 0.5 - b.z) * r; b.vx = c.vx; b.vz = c.vz; }
     else { stepBall(b, dt); if (W.def.out.how === 'goal') { const k = Math.exp(-dt * 14); b.vx *= k; b.vz *= k; } }       // 그물에 걸린다

@@ -35,7 +35,7 @@
   /* 각도 오차(라디안) */
   function sigma(s, foot, kind, D) {
     D = near(kind, D); const p = pct(s, foot, kind, D), full = p >= FULL;
-    return Math.min(CAP, TOL[kd(kind)] / ((full ? edge(s, foot, kind) : D) * zOf(clamp(p, 0.03, FULL))) * (kind === 'out' ? 1.4 : 1));
+    return Math.min(CAP, TOL[kd(kind)] / ((full ? edge(s, foot, kind) : D) * zOf(clamp(p, 0.03, FULL))));
   }
   /* D 미터 앞 동료에게 좋은 자세로 찼을 때의 성공 비율. 상대가 끊는 것은 넣지 않는다 */
   const chance = (s, foot, kind, D, more) => D > reach(s, foot, kind) * 1.15 || pct(s, foot, kind, D) <= 0 ? 0 : (1 - mishit(s, foot, kind, D)) * within(TOL[kd(kind)] / (Math.max(1, D) * Math.min(CAP, sigma(s, foot, kind, D) * (more || 1))));       // more: 자세·압박으로 커진 비율

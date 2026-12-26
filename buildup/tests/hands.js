@@ -7,7 +7,7 @@
 const open = require('./screen.js'), SPEED = +process.argv[2] || 0.6, N = +process.argv[3] || 24, PRESS = +(process.argv[4] || 2), SKILL = process.argv[5] || 'good', WHO = process.argv[6] || 'base';
 (async () => {
   const init = WHO === 'user' ? () => { if (!localStorage.getItem('bu4t')) localStorage.setItem('bu4t', JSON.stringify({ players: [{ id: 'u', name: '나', no: 4, pos: 'LCB', R: { short: { d: 5, a: 70 }, long: { d: 25, a: 40 } }, L: { short: { d: 3, a: 50 }, long: { d: 15, a: 10 } } }], me: 'u' })); } : null;
-  const { page: p, errs, close } = await open({ cfg: { speed: SPEED, press: PRESS, len: 8, ctl: 'hands', drill: true }, init });
+  const { page: p, errs, close } = await open({ cfg: { speed: SPEED, press: PRESS, len: 8 }, init });
   const r = await p.evaluate(([N, SKILL]) => {
     const A = BU.app, { DEG, wrap, yawTo, dist, clamp } = BU, BAD = SKILL === 'clumsy', HAND = BAD ? { react: 420, gap: 300, tap: 130, flick: 170, aim: 60 } : { react: 250, gap: 170, tap: 80, flick: 120, aim: 28 };
     let sd = 4242; const rnd = () => (sd = sd * 48271 % 2147483647) / 2147483647, gs = () => Math.sqrt(-2 * Math.log(rnd() + 1e-9)) * Math.cos(6.2832 * rnd()), sl = v => BAD ? gs() * v : 0, T = () => performance.now(), out = []; let touches = 0;

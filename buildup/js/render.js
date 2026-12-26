@@ -219,8 +219,8 @@
       const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1; R.setSize(w, h, false); const a = w / h; cam.aspect = a;
       /* 가로는 넓게, 거의 정사각형(펼친 폴드)과 세로는 위아래를 넓혀 좌우 74도 안팎을 지킨다 */
       cam.fov = a > 1.2 ? clamp(2 * Math.atan(Math.tan(43.5 * DEG) / a) / DEG, 46, 68) : clamp(2 * Math.atan(Math.tan(38 * DEG) / a) / DEG, 72, 84); cam.updateProjectionMatrix();
-      /* 세로로 긴 화면에서는 지평선을 위로 올려 하늘 대신 잔디를 더 보여 준다 (겨냥점도 함께 올라간다) */
-      V.lift = a > 1.2 ? 0 : a > 0.75 ? 0.12 : 0.15; if (V.lift) cam.setViewOffset(w, h, 0, V.lift * h, w, h); else cam.clearViewOffset(); canvas.parentElement.style.setProperty('--eye', (50 - V.lift * 100) + '%');
+      /* 세로로 긴 화면에서는 지평선을 위로 올려 하늘 대신 잔디를 더 보여 준다 */
+      V.lift = a > 1.2 ? 0 : a > 0.75 ? 0.12 : 0.15; if (V.lift) cam.setViewOffset(w, h, 0, V.lift * h, w, h); else cam.clearViewOffset();
       V.half = Math.atan(Math.tan(cam.fov * DEG / 2) * a);
       V.at = q => Math.atan((q - 0.5 + V.lift) * 2 * Math.tan(cam.fov * DEG / 2));                    // 화면 위에서 q(0~1) 되는 높이가 눈높이 가운데보다 몇 라디안 아래인가
     };
@@ -249,7 +249,7 @@
       arrows.forEach((m, i) => { m.visible = !!ui.arrow && !!ui.arrow.long === !!i; if (m.visible) { m.position.x = u.x; m.position.z = u.z; m.rotation.y = -ui.arrow.yaw; } });
       R.render(scene, cam);
     };
-    /* 화면 좌표 (겨냥 표시용) */
+    /* 화면 좌표 (바닥 화살표 끝의 이름표용) */
     V.project = (x, y, z) => { tmp.set(x, y, z).project(cam); return { x: (tmp.x + 1) / 2, y: (1 - tmp.y) / 2, in: tmp.z < 1 && Math.abs(tmp.x) < 1.05 && Math.abs(tmp.y) < 1.05 }; };
     /* 느린 기기에서는 해상도를 낮춘다 (1 = 기본) */
     const ratio = Math.min(root.devicePixelRatio || 1, mobile ? 1.6 : 2); V.quality = q => { R.setPixelRatio(Math.max(0.75, ratio * q)); V.resize(); };

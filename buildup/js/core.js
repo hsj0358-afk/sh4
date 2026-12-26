@@ -120,13 +120,11 @@
       side: 1, ko: '오른발',
       short: { lo: -65, hi: 18, LO: -100, HI: 52, vmax: 20.5, sigma: 1.1, wind: 0.17, range: 34 },
       long: { lo: -48, hi: 14, LO: -72, HI: 34, sigma: 2.1, wind: 0.46, min: 20, range: 62 },
-      /* 아웃사이드: 몸을 돌리지 않고 오른쪽으로 짧게. 준비가 짧고 방향이 늦게 읽히는 대신 약하고 덜 정확하다 */
-      out: { lo: 10, hi: 78, LO: -10, HI: 102, vmax: 14.5, sigma: 1.9, wind: 0.13, range: 20 }
     },
     L: {
       side: -1, ko: '왼발',
       short: { lo: -18, hi: 65, LO: -52, HI: 100, vmax: 16.5, sigma: 1.8, wind: 0.21, range: 24 },
-      long: { lo: -14, hi: 48, LO: -34, HI: 72, sigma: 4.2, wind: 0.5, min: 12, range: 40 }, out: null       // 왼발 바깥발은 없다
+      long: { lo: -14, hi: 48, LO: -34, HI: 72, sigma: 4.2, wind: 0.5, min: 12, range: 40 }
     }
   };
 

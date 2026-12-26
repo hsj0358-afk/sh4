@@ -13,10 +13,9 @@
     groundSpeed, timeForRoll, lofted, stepBall, trajectory, timeToReach } = BU;
   const T = BU.T;
 
-  /* face: 움직이지 않고 골반만 돌릴 방향(라디안) 또는 null — 모바일 스틱을 살짝 밀 때 쓴다 */
   /* fov: 화면에 실제로 보이는 좌우 폭의 절반(라디안). 없으면 46도 */
-  /* hips: 움직여도 골반을 그대로 둔다(몸 방향은 face 로만) · sight: 화면에 들어오는 가장 먼 바닥까지의 거리(m), 발밑을 보면 짧다 */
-  const emptyInput = () => ({ mv: { x: 0, z: 0 }, face: null, hips: false, sight: 0, fov: 0, look: 0, turn: 0, align: false, trap: null, kick: null, run: false, tackle: null, stop: false });       // run·tackle 은 뺏긴 뒤 수비에서만 쓴다
+  /* mv: 움직일 쪽 · face: 골반을 돌릴 쪽(없으면 그대로. 움직인다고 몸이 따라 돌지 않는다) · look: 고개 · sight: 화면에 들어오는 가장 먼 바닥까지의 거리(m), 발밑을 보면 짧다 */
+  const emptyInput = () => ({ mv: { x: 0, z: 0 }, face: null, sight: 0, fov: 0, look: 0, trap: null, kick: null, run: false, tackle: null });       // run·tackle 은 뺏긴 뒤 수비에서만 쓴다
 
   function create(o) {
     if (o.scene) o = Object.assign({}, o, { form: o.scene.form, oppForm: o.scene.opp, side: BU.Scene.keys(o.scene.form).includes(o.as) ? o.as : o.scene.me, def: false });
@@ -95,7 +94,7 @@
     const off = T.offsideLine(W);
     W.pass = {
       id: ++W.passId, from: p.i, to: rec ? rec.i : -1, kind, foot, t0: W.t, x0: b.x, z0: b.z, x1: aim.x, z1: aim.z,
-      tell: o.out ? W.t + 0.1 : W.t - Math.max(0, (o.wind || 0.2) - 0.24), out: !!o.out, firm: +o.firm || 0, byUser: !!p.user, meet: null, next: 0,
+      tell: W.t - Math.max(0, (o.wind || 0.2) - 0.24), firm: +o.firm || 0, byUser: !!p.user, meet: null, next: 0,
       offside: W.usList.filter(q => q !== p && q.x > off + 0.15 && q.x > 0).map(q => q.i), v0: hyp(b.vx, b.vz)
     };
     if (!rec) {
@@ -106,7 +105,7 @@
     p.busy = W.t + 0.45;
     for (const q of W.P) { q.tried = 0; q.icpt = null; q.tk = 0; }
     planPass(W);
-    W.note('pass', { from: p.i, to: W.pass.to, kind, foot, out: !!o.out, user: !!p.user });
+    W.note('pass', { from: p.i, to: W.pass.to, kind, foot, user: !!p.user });
     if (W.pass.to === W.user.i) openInv(W);
   }
 
@@ -179,7 +178,7 @@
   function userReceive(W, p, inp) {
     const b = W.ball, sp = hyp(b.vx, b.vz), inYaw = Math.atan2(b.vz, b.vx);
     const src = sp > 0.6 ? wrap(inYaw + Math.PI - p.yaw) : 0;
-    const mv = hyp(inp.mv.x, inp.mv.z) > 0.3 ? Math.atan2(inp.mv.z, inp.mv.x) : inp.stop ? null : inp.face;
+    const mv = hyp(inp.mv.x, inp.mv.z) > 0.3 ? Math.atan2(inp.mv.z, inp.mv.x) : null;
     const auto = !inp.trap;
     const lat = -Math.sin(p.yaw) * (b.x - p.x) + Math.cos(p.yaw) * (b.z - p.z);
     const foot = inp.trap || (Math.abs(src) > 15 * DEG ? (src > 0 ? 'R' : 'L') : lat >= 0 ? 'R' : 'L');   // 정하지 않으면 가까운 발로 받는다
@@ -240,7 +239,6 @@
 
   /* ------------------------------------------------------------ 사용자 */
   function startKick(W, p, k) {
-    if (!FOOT[k.foot][k.kind]) { W.note('deny', { why: 'left-' + k.kind }); return; }
     const tgt = k.target >= 0 ? W.P[k.target] : k.point, phi = wrap(yawTo(W.ball, tgt) - p.yaw), pi = pressInfo(W, p);
     const plan = kickPlan(k.foot, k.kind, phi, { ballFoot: W.ctrl.foot, pressDist: pi.d, moving: clamp(hyp(p.vx, p.vz) / 4.5, 0, 1), firm: k.firm });
     if (k.prep) plan.wind = Math.max(0.09, plan.wind - Math.min(0.3, k.prep));             // 버튼을 누르고 있는 동안 이미 발을 뒤로 빼고 있다
@@ -265,7 +263,7 @@
       target: k.target, aim: { x: tgt.x, z: tgt.z }, dist: D0, power: k.power == null ? null : k.power, mis, chance: S ? BU.Skill.chance(S, k.foot, k.kind, D0) : null, yaw: p.yaw, x: b.x, z: b.z, press: pressInfo(W, p), opts, mine, oppX, one: !!k.one, hold: W.cur.rec ? W.t - W.cur.rec.t : 0, ballFoot: W.ctrl ? W.ctrl.foot : k.foot,
       seen: k.target >= 0 ? W.t - W.P[k.target].seen : 0
     };
-    release(W, p, k.foot, k.kind === 'long' ? 'long' : 'short', { out: k.kind === 'out', target: k.target, point: k.point, sigma: k.plan.sigma, vmax: k.plan.vmax, pace: k.plan.pace, firm: k.firm, wind: k.plan.wind, power, slip, cap });
+    release(W, p, k.foot, k.kind, { target: k.target, point: k.point, sigma: k.plan.sigma, vmax: k.plan.vmax, pace: k.plan.pace, firm: k.firm, wind: k.plan.wind, power, slip, cap });
     W.kick = null; W.lastUser = W.t;
   }
 
@@ -278,10 +276,8 @@
     if (!away) W.away = false;
     else if (!W.away && fresh) { W.away = true; W.scans.push({ t: W.t, yaw: p.head }); }
 
-    /* 몸 돌리기: Q/E · 시선 맞추기 · 목이 돌아가는 한계(115도)를 넘으면 몸이 끌려간다 */
-    let turn = inp.turn * 250 * DEG * dt;
-    if (inp.align) { const d = wrap(inp.look - p.yaw); turn = clamp(d, -330 * DEG * dt, 330 * DEG * dt); }
-    if (inp.face != null && !inp.turn && !inp.align) { const d = wrap(inp.face - p.yaw); turn = clamp(d, -260 * DEG * dt, 260 * DEG * dt); }
+    /* 몸 돌리기 · 목이 돌아가는 한계(115도)를 넘으면 몸이 끌려간다 */
+    let turn = inp.face == null ? 0 : clamp(wrap(inp.face - p.yaw), -260 * DEG * dt, 260 * DEG * dt);
     const over = wrap(p.head - (p.yaw + turn)), lim = 115 * DEG;
     if (Math.abs(over) > lim) turn += over - Math.sign(over) * lim;
     let mx = inp.mv.x, mz = inp.mv.z; const ml = hyp(mx, mz); if (ml > 1) { mx /= ml; mz /= ml; }
@@ -307,7 +303,7 @@
     }
     if (has && W.ctrl.state === 'touch') {                           // 첫 터치를 따라간다
       const c = W.ctrl, d = dist(p, b), a = yawTo(p, b);
-      if (c.turnTo != null && !inp.turn && !inp.align) { const w = wrap(c.turnTo - p.yaw); turn = clamp(w, -c.plan.turnRate * DEG * dt, c.plan.turnRate * DEG * dt); }
+      if (c.turnTo != null) { const w = wrap(c.turnTo - p.yaw); turn = clamp(w, -c.plan.turnRate * DEG * dt, c.plan.turnRate * DEG * dt); }
       const s = clamp((d - 0.35) * 5, 0, 6.2); mx = Math.cos(a); mz = Math.sin(a); vmax = s; 
       if (W.t >= c.settle && d < 0.95) { c.state = 'feet'; b.vx = b.vz = 0; }
       else if (d > 2.9) { b.owner = -1; W.ctrl = null; W.note('lose', {}); planPass(W); }
@@ -322,10 +318,7 @@
       if (mvYaw != null && !W.kick) {
         const r = wrap(mvYaw - p.yaw), s = Math.abs(r) / DEG;
         if (s > 32 && s < 150) { c.shiftT = (c.shiftT || 0) + dt; if (c.shiftT > 0.22) c.foot = r > 0 ? 'R' : 'L'; } else c.shiftT = 0;
-        if (!inp.turn && !inp.align && !inp.hips) turn = clamp(r, -190 * DEG * dt, 190 * DEG * dt);
       }
-    } else if (mvYaw != null && !inp.turn && !inp.align && !inp.hips && rel < 65 && hyp(p.vx, p.vz) > 3.4) {
-      turn = clamp(wrap(mvYaw - p.yaw), -160 * DEG * dt, 160 * DEG * dt);
     }
     p.yaw = wrap(p.yaw + turn);
     drive(p, mx * vmax, mz * vmax, has ? 6.5 : 7.5, dt);

@@ -9,15 +9,15 @@ const LAG=0.22;
 function seen(W){const H=W._h=W._h||[];H.push({t:W.t,x:W.ball.x,z:W.ball.z,vx:W.ball.vx,vz:W.ball.vz});while(H.length>1&&H[1].t<=W.t-LAG)H.shift();return H[0];}
 const reach=(W,b,f)=>{const u=W.user,R=BU.TR.REACH,s=BU.FOOT[f].side;return hyp(u.x+Math.cos(u.yaw)*R.fwd-Math.sin(u.yaw)*s*R.side-b.x,u.z+Math.sin(u.yaw)*R.fwd+Math.cos(u.yaw)*s*R.side-b.z)<R.r-0.08;};
 const styles={
- good(W,inp){const D=W.def,u=W.user,b=seen(W),t=W.t-D.t0;inp.look=yawTo(u,b);inp.mv={x:0,z:0};inp.run=false;inp.turn=0;if(t<0.45)return;
+ good(W,inp){const D=W.def,u=W.user,b=seen(W),t=W.t-D.t0;inp.look=yawTo(u,b);inp.mv={x:0,z:0};inp.run=false;inp.face=null;if(t<0.45)return;
   const g=dist(b,G),ux=(G.x-b.x)/g,uz=(G.z-b.z)/g,near=W.usList.filter(p=>p.g!=='GK'&&!p.user).every(p=>dist(p,b)>dist(u,b)-0.5),db=dist(u,b),vb=hyp(b.vx,b.vz);
   /* 멀면 좁히고, 상대가 다가오면 같은 빠르기로 물러난다(2m). 상대가 느려지면 1.3m 까지 붙는다 */
   const m=near?(vb>3?2.1:1.25):Math.min(11,Math.max(5,g*.4)),S=D.spot,P=near||!S?{x:b.x+ux*m+b.vx*0.3,z:b.z+uz*m+b.vz*0.3}:S,ex=P.x-u.x,ez=P.z-u.z,d=hyp(ex,ez);
   let vx=ex*2.2+b.vx*0.85,vz=ez*2.2+b.vz*0.85;const v=hyp(vx,vz);inp.run=d>2.6&&v>4;const top=inp.run?7:4.6;if(v>0.25){const q=Math.min(1,v/top);inp.mv={x:vx/v*q,z:vz/v*q};}
-  if(!inp.run){const y=yawTo(u,b),s=Math.sign(wrap(yawTo(u,G)-y))||1,w=wrap(y+s*(near&&db<1.9?0.25:0.65)-u.yaw);inp.turn=Math.abs(w)>.1?Math.sign(w):0;}
+  if(!inp.run){const y=yawTo(u,b),s=Math.sign(wrap(yawTo(u,G)-y))||1;inp.face=y+s*(near&&db<1.9?0.25:0.65);}
   for(const f of ['L','R'])if(vb<4.2&&reach(W,b,f))inp.tackle=f;},
- watch(W,inp){inp.mv={x:0,z:0};inp.run=false;inp.turn=0;inp.look=yawTo(W.user,W.ball);},
- chase(W,inp){const D=W.def,u=W.user,b=seen(W);inp.look=yawTo(u,b);inp.turn=0;inp.mv={x:0,z:0};if(W.t-D.t0<0.45)return;const d=dist(u,b);inp.mv={x:(b.x-u.x)/d,z:(b.z-u.z)/d};inp.run=true;if(d<2.3)inp.tackle=wrap(yawTo(u,b)-u.yaw)<0?'L':'R';}
+ watch(W,inp){inp.mv={x:0,z:0};inp.run=false;inp.face=null;inp.look=yawTo(W.user,W.ball);},
+ chase(W,inp){const D=W.def,u=W.user,b=seen(W);inp.look=yawTo(u,b);inp.face=null;inp.mv={x:0,z:0};if(W.t-D.t0<0.45)return;const d=dist(u,b);inp.mv={x:(b.x-u.x)/d,z:(b.z-u.z)/d};inp.run=true;if(d<2.3)inp.tackle=wrap(yawTo(u,b)-u.yaw)<0?'L':'R';}
 };
 
 /* 장면을 직접 만든다. A: 내가 골문 쪽 4~8m 앞에서 맞선다. B: 동료 센터백이 가깝고 나는 12m 안팎 떨어져 있다 */

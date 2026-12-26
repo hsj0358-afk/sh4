@@ -83,7 +83,7 @@ const LABELS = ['ST', 'LW', 'RW', 'AM', 'CM', 'DM', 'LB', 'LCB', 'RCB', 'RB', 'G
   const good = BU.kickPlan('L', 'short', 50 * DEG, { ballFoot: 'L', pressDist: 5 }), poor = BU.kickPlan('R', 'short', 90 * DEG, { ballFoot: 'L', pressDist: 5 });
   t('3  맞지 않는 발은 준비가 길고 부정확하다', poor.wind > good.wind + 0.3 && poor.sigma > good.sigma, `${good.wind.toFixed(2)}초 대 ${poor.wind.toFixed(2)}초`);
 
-  /* 6. 왼발 롱패스는 있지만 오른발보다 짧고 부정확하다 (요구가 바뀌었다). 왼발 바깥발은 없다 */
+  /* 6. 왼발 롱패스는 있지만 오른발보다 짧고 부정확하다 (요구가 바뀌었다) */
   { const l = BU.kickPlan('L', 'long', 0, {}), r = BU.kickPlan('R', 'long', 0, {}); t('6  왼발 롱패스는 오른발보다 준비가 길고 부정확하고 짧다', l && l.sigma > r.sigma * 1.5 && l.wind > r.wind && BU.FOOT.L.long.range < BU.FOOT.R.long.range, `오차 ${l.sigma.toFixed(1)}도 대 ${r.sigma.toFixed(1)}도`); }
   {
     const W = BU.create({ form: '4231', oppForm: '442', side: 'LCB', press: 1, seed: 21 }), inp = BU.emptyInput(); W.script = null; W.ball.owner = W.user.i; W.ctrl = { p: W.user.i, foot: 'L', t0: 0, settle: 0, state: 'feet', heavy: false };
@@ -92,18 +92,17 @@ const LABELS = ['ST', 'LW', 'RW', 'AM', 'CM', 'DM', 'LB', 'LCB', 'RCB', 'RB', 'G
     t('6  오른발 롱킥은 공이 뜬다', W.ball.owner < 0 && W.pass && W.pass.kind === 'long' && W.ball.vy > 3);
   }
 
-  /* 바깥발 · 강도 · 몸 방향 */
+  /* 강도 · 몸 방향 */
   {
-    const o = BU.kickPlan('R', 'out', 45 * DEG, { ballFoot: 'R', pressDist: 5 }), s = BU.kickPlan('R', 'short', 45 * DEG, { ballFoot: 'R', pressDist: 5 });
-    t('6  바깥발은 오른발만 되고, 오른쪽 45도에서 안쪽보다 빠르다', BU.kickPlan('L', 'out', 0, {}) === null && o.wind < s.wind - 0.1 && o.vmax < s.vmax, `${o.wind.toFixed(2)}초 대 ${s.wind.toFixed(2)}초`);
     const go = (k, seed) => { const W = BU.create({ form: '4231', oppForm: '442', side: 'LCB', press: 1, seed }), inp = BU.emptyInput(); W.script = null; W.ball.owner = W.user.i; W.ctrl = { p: W.user.i, foot: k.foot, t0: 0, settle: 0, state: 'feet', heavy: false }; for (const q of W.oppList) q.x = 40; const m = W.P.find(p => p.k === 'RCB'); inp.look = 0; inp.kick = Object.assign({ kind: 'short', target: m.i, point: { x: 0, z: 0 }, firm: 0 }, k); for (let i = 0; i < 80 && W.ball.owner === W.user.i; i++) BU.step(W, 1 / 60, inp); return W; };
     const v = [-1, 0, 1].map(f => go({ foot: 'R', firm: f }, 21).pass.v0); t('강도: 약하게 < 보통 < 강하게 로 공이 빨라진다', v[0] < v[1] - 1 && v[1] < v[2] - 1, v.map(x => x.toFixed(1)).join(' < ') + ' m/s');
-    const L = go({ foot: 'L', kind: 'out' }, 21); t('6  왼발 바깥발을 눌러도 차지 않는다', L.ball.owner === L.user.i && L.log.some(e => e.type === 'deny'));
     const W = BU.create({ form: '4231', oppForm: '442', side: 'LCB', press: 1, seed: 21 }), inp = BU.emptyInput(); W.script = { at: 1e9, dead: 1e9 }; W.user.yaw = 50 * DEG; inp.look = 0; inp.mv = { x: -1, z: 0 }; const x0 = W.user.x; for (let i = 0; i < 60; i++) BU.step(W, 1 / 60, inp);
     t('3  반쯤 연 자세 그대로 뒷걸음할 수 있다', Math.abs(W.user.yaw / DEG - 50) < 3 && W.user.x < x0 - 2, `${(W.user.yaw / DEG).toFixed(0)}도 · ${(W.user.x - x0).toFixed(1)}m`);
     let n = 0, lost = 0; for (const press of [0, 1, 2, 3]) for (let s2 = 0; s2 < 120; s2++) { const X = BU.create({ form: T.FORMS[s2 % 3], oppForm: T.FORMS[(s2 / 3 | 0) % 3], side: s2 % 2 ? 'LCB' : 'RCB', press, seed: s2 * 977 + 13 }), q = X.P[X.ball.owner]; n++; if (!q || q.team || q.user) lost++; }
     t('시퀀스는 언제나 동료가 공을 가진 채 시작한다', !lost, n + '개');
     let tk = 0; for (let s2 = 0; s2 < 20; s2++) { const X = play({ form: '4231', oppForm: T.FORMS[s2 % 3], side: 'LCB', press: 0, seed: s2 * 31 + 5 }, { delay: 2.5 }); if (X.log.some(e => e.type === 'tackle')) tk++; } t('압박 없음에서는 뺏으러 오지 않는다', !tk);
+    { const L = new Function(src('vendor/three.min.js') + ';return THREE;')(), need = [...new Set(src('js/render.js').match(/THREE\.[A-Z]\w*/g))].map(n => n.slice(6)), no = need.filter(n => L[n] === undefined); t('3D 라이브러리 묶음에 화면이 쓰는 부품이 모두 있다', need.length > 20 && !no.length, no.join() || need.length + '개'); }
+    { const bad = fs.readdirSync(path.join(__dirname, '../js')).filter(f => /deviceorientation|devicemotion|DeviceOrientation|geolocation|getUserMedia|permissions|requestPointerLock/i.test(src('js/' + f))); t('폰의 센서나 권한을 쓰는 코드가 없다', !bad.length, bad.join()); }
     const kit = src('js/render.js').match(/us: \{ shirt: (0x\w+), trim: \w+, shorts: (0x\w+), sock: (0x\w+)/); t('유니폼: 우리 팀은 상의·하의·양말이 같은 파랑이다', kit && kit[1] === kit[2] && kit[2] === kit[3], kit && kit[1]);
   }
 

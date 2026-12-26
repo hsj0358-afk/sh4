@@ -9,7 +9,7 @@ const EX = S.clean({ v: 3, R: { short: [70, 50, 30, 20, 10], long: [40, 20, 10, 
 function kick(skill, foot, kind, D, seed, power, step) {
   const W = BU.create({ form: '4231', oppForm: '442', side: 'LCB', press: 0, seed, skill }), u = W.user, inp = BU.emptyInput(), m = W.usList.find(p => p.k === 'CM'); W.script = null; W.pass = null; u.x = -30; u.z = 0; u.vx = u.vz = 0; u.yaw = 0;
   W.P.forEach((p, i) => { if (p !== u && p !== m) { p.x = 40 + i % 5; p.z = -30 + i * 2.5; p.vx = p.vz = 0; } }); W.ball.owner = u.i; W.ball.x = u.x + 0.5; W.ball.z = 0; W.ctrl = { p: u.i, foot, t0: 0, settle: 0, state: 'feet', heavy: false }; m.run = null; m.vx = m.vz = 0;
-  inp.hips = true; let n = 0; const side = BU.FOOT[foot].side * 0.22; while (W.ball.owner === u.i && n++ < 90) { m.x = u.x + 0.5 + D; m.z = side; m.vx = m.vz = 0; m.think = 9; inp.kick = W.kick ? null : { foot, kind, target: m.i, point: m, firm: 0, power }; u.x = -30; u.z = 0; BU.step(W, 1 / 60, inp); }
+  let n = 0; const side = BU.FOOT[foot].side * 0.22; while (W.ball.owner === u.i && n++ < 90) { m.x = u.x + 0.5 + D; m.z = side; m.vx = m.vz = 0; m.think = 9; inp.kick = W.kick ? null : { foot, kind, target: m.i, point: m, firm: 0, power }; u.x = -30; u.z = 0; BU.step(W, 1 / 60, inp); }
   const v = W.pass, a = wrap(Math.atan2(W.ball.vz, W.ball.vx)), aim = Math.atan2(v.z1 - v.z0, v.x1 - v.x0); if (step) step(W, m); return { lat: W.inv[W.inv.length - 1].kick.mis ? 99 : Math.abs(Math.sin(wrap(a - aim))) * D, W, m, v0: v.v0 };
 }
 {

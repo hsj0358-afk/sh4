@@ -6,7 +6,7 @@
 <meta name="claude:search" content="센터백·풀백·중앙 미드필더의 1인칭 시점으로 11대11 빌드업을 연습하는 3D 축구 시뮬레이션 게임입니다. 어느 발로 잡고 몸을 어디로 돌려 어느 발로 패스할지 고르고, 시퀀스가 끝나면 잘된 점과 아쉬운 점을 전술판 리플레이로 돌려 봅니다. 푸른 잔디 경기장 위에 흰 분필색 패널. First-person football build-up trainer, soccer passing simulator.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=Black+Han+Sans&family=Gothic+A1:wght@400;500;700;800&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-state="menu">
@@ -14,7 +14,6 @@
 <div id="shade"></div>
 
 <div id="hud" hidden>
-  <div id="cross"><svg viewBox="-60 -60 120 120" aria-hidden="true"><circle r="2.6" class="dot"/><path id="arcL" d="M-9 -26 A28 28 0 0 0 -9 26"/><path id="arcR" d="M9 -26 A28 28 0 0 1 9 26"/><circle id="hold" r="36" pathLength="100"/></svg><p id="aim"></p></div>
   <p id="callL" class="call"></p><p id="callR" class="call"></p>
   <div id="topbar"><p id="seq"></p><button id="btnPause" type="button">일시정지</button></div>
   <canvas id="map" aria-label="미니맵: 내 둘레 앞뒤 20미터의 양 팀 선수와 공"></canvas>
@@ -22,10 +21,6 @@
   <div id="coach" hidden><p id="coachSay" role="status"></p><button id="skip" type="button">건너뛰기</button></div>
   <canvas id="body" width="336" height="336" aria-label="내 몸 방향과 발 표시"></canvas>
   <p id="state"></p>
-  <div id="touch">
-    <div id="zone"><div id="stick"><i></i></div></div>
-    <div id="acts"><button type="button" data-foot="R" data-kind="long">롱킥</button><button type="button" data-foot="R" data-kind="out">바깥발</button><button type="button" data-foot="L" data-kind="short">왼발</button><button type="button" data-foot="R" data-kind="short">오른발</button></div>
-  </div>
   <p id="tag"></p>
   <div id="gauge" hidden><p id="gText"></p><div><i id="gZone"></i><b id="gFill"></b></div><p class="sl"><span id="gL"></span><span id="gR"></span></p></div>
   <div id="hands">
@@ -60,11 +55,10 @@
   </div>
   <div id="tabMe" hidden></div>
   <div id="tabSet" hidden>
-  <fieldset class="t"><legend>조작 방식</legend><div class="seg" id="fCtl"></div><p id="ctlSay" class="say"></p><button id="goDrill" type="button">조작 연습 (1분)</button></fieldset>
+  <fieldset><legend>조작</legend><p class="say">왼손 엄지는 왼쪽 일만, 오른손 엄지는 오른쪽 일만 합니다.</p><button id="goDrill" type="button">조작 연습 (1분)</button></fieldset>
   <fieldset><legend>경기 속도</legend><div class="seg" id="fSpeed"></div></fieldset>
-  <fieldset class="t" id="tiltBox"><legend>폰 기울기로 위아래 보기</legend><div class="seg" id="fTilt"></div><p id="tiltSay" class="say" role="status"></p></fieldset>
-  <details id="help" open><summary>조작법</summary><div id="keys"></div></details>
-  <details><summary>도움 표시와 화면</summary><fieldset class="t" id="gazeBox"><legend>공을 받은 뒤의 시야</legend><div class="seg" id="fGaze"></div></fieldset><fieldset class="t"><legend>버튼 높이</legend><div class="seg" id="fHand"></div></fieldset><div class="checks" id="fAid"></div></details>
+  <details id="help"><summary>조작법</summary><div id="keys"></div></details>
+  <details><summary>도움 표시와 화면</summary><fieldset><legend>공을 받은 뒤의 시야</legend><div class="seg" id="fGaze"></div></fieldset><fieldset><legend>버튼 높이</legend><div class="seg" id="fHand"></div></fieldset><div class="checks" id="fAid"></div></details>
   </div>
   <div id="tabPlan" hidden></div>
   <div id="tabCkPlan" hidden></div>
@@ -83,15 +77,8 @@
   <div class="tools" id="ckTools"></div>
 </section>
 
-<section id="ask" class="card" hidden aria-label="기울기 선택">
-  <h2>폰을 세우고 눕혀서 볼까요?</h2>
-  <p>폰을 세우면 고개를 들어 앞을 보고, 눕히면 발밑을 봅니다. 오른손 엄지는 좌우 확인과 패스에만 쓰면 되어 더 편합니다.</p>
-  <p id="askSay" class="say" role="status"></p>
-  <div class="row"><button id="askOn" class="main" type="button">기울기로 시작</button><button id="askOff" type="button">화면 끌기로 시작</button></div>
-</section>
-
 <section id="pause" class="card" hidden aria-label="일시정지">
-  <h2>일시정지</h2><p id="pauseText">화면을 누르면 이어집니다.</p>
+  <h2>일시정지</h2><p>준비되면 이어서 하세요.</p>
   <div class="row"><button id="resume" class="main" type="button">이어서 하기</button><button id="toMenu" type="button">메뉴로</button></div>
 </section>
 

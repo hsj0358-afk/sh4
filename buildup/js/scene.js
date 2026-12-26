@@ -119,7 +119,7 @@
       ['RB', -23, 30.5, { RCB: '비어 있는 옆줄로 주고 뒤를 받친다', RB: '앞을 보며 받아 몰고 나간다', LCB: '줄을 맞춰 함께 올라간다', RW: '안쪽으로 들어가 앞을 비운다' }, { RCB: [-32, 18], o9: [-14, 26], o10: [-29, 8] }]]),
     make('s8', '브라이턴 몰고 나가기', form, '4231', [
       ['LCB', -37, -12, { '*': 'LCB 가 공을 세워 두고 상대를 기다린다' }, { RCB: [-38, 8], [six]: [-30, 6], o8: [-19, 0], o10: [-26, 1] }],       // o10·o8: 나오지 않고 기다리는 상대 최전방과 그 뒤
-      ['LCB', -26, -12, { LCB: '아무도 나오지 않으면 앞으로 몰고 간다', [six]: '몰고 갈 길을 비우고 뒤에 남는다', RCB: '가운데로 좁혀 빈자리를 채운다', LB: '옆줄에서 높이 올라간다', [mid]: '나오는 상대의 등 뒤에 선다' }, { RCB: [-36, 3], [six]: [-29, 7], LB: [-14, -30], [mid]: [-9, -9], o10: [-25, -3] }],
+      ['LCB', -26, -12, { LCB: '앞으로 몰고 간다. 상대가 나오면 바로 그 뒤의 동료에게', [six]: '몰고 갈 길을 비우고 뒤에 남는다', RCB: '가운데로 좁혀 빈자리를 채운다', LB: '옆줄에서 높이 올라간다', [mid]: '나오는 상대의 등 뒤에 선다' }, { RCB: [-36, 3], [six]: [-29, 7], LB: [-14, -30], [mid]: [-9, -9], o10: [-25, -3] }],
       [mid, -9, -10, { LCB: '상대가 나오는 순간 그 뒤의 동료에게, 주고 두세 걸음 따라간다', [mid]: '반쯤 연 몸으로 받아 앞을 본다', LB: '바깥으로 뛰어 올라간다', LW: '안쪽으로 들어가 상대 풀백을 끌고 간다', RCB: '가운데 뒤에 남아 지킨다', [six]: 'LCB 가 나온 자리를 지킨다' }, { LCB: [-21, -12], RCB: [-32, 3], [six]: [-28, -5], LB: [-7, -31] }]]),
     make('s9', '애스턴빌라 옆줄 삼각형', form, '442', [
       ['LCB', -37, -14, { '*': 'LCB · LB · 6번이 삼각형으로 선다' }, { LB: [-30, -29], [six]: [-26, -12] }],
@@ -235,9 +235,14 @@
   /* 한 장 넘어갔나, 끊겼나. 끝났으면 { kind, by } */
   function judge(W) {
     const S = W.scene, b = W.ball, n = next(S), o = b.owner;
+    /* 몰고 가던 중에 줬다: 상대가 나오면 자리에 닿기 전이라도 주는 것이 맞다. 몰고 가기는 거기서 끝난 것으로 치고, 그다음에 받기로 한 동료에게 갔는지를 본다 */
+    if (o < 0 && n && n.b === W.user.k && S.holder === W.user.i && W.pass && W.pass.from === W.user.i) {
+      const j = S.s.steps.findIndex((q, i) => i > S.i && q.b !== n.b); if (j > 0) { const a = at(S.s, S.i, n.b), z = at(S.s, S.i + 1, n.b); S.log.push({ i: S.i + 1, kind: 'carry', t: W.t, d: dist(W.user, a), left: dist(W.user, z), far: dist(a, z) }); while (S.i < j - 1) advance(W); }
+      return null;
+    }
     if (o < 0) return null; if (!n) return W.t > S.endAt && !W.P[o].team ? { kind: 'success', by: o } : null;       // 공이 우리 발에 있을 때만 끝까지 간 것이다
     const p = W.P[o]; if (p.team) return null;
-    if (o === S.holder) { if (p.user && n.b === p.k && dist(p, spot(W)) < 1.5) { S.log.push({ i: S.i + 1, kind: 'carry', t: W.t }); advance(W); } return null; }
+    if (o === S.holder) { if (p.user && n.b === p.k && dist(p, spot(W)) < 1.5) { S.log.push({ i: S.i + 1, kind: 'carry', t: W.t, left: 0 }); advance(W); } return null; }
     const mine = W.P[S.holder].user; S.gave = S.holder; S.holder = o;
     if (p.k === n.b) { if (mine) S.log.push({ i: S.i + 1, kind: 'pass', to: p.k, ok: true, t: W.t }); advance(W); return null; }
     S.fail = { i: S.i + 1, kind: mine ? 'pass' : 'stray', to: p.k, want: n.b }; if (mine) S.log.push({ i: S.i + 1, kind: 'pass', to: p.k, want: n.b, ok: false, t: W.t }); return { kind: 'hold', by: o };

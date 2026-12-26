@@ -216,7 +216,8 @@
     for (const e of L) {
       const n = e.i + '단계: ';
       if (e.kind === 'place') { const ok = e.d < BU.Scene.IN, tip = BU.Scene.say(K, e.back ? e.i - 1 : e.i, W.user.k); out.push({ ok, t: e.t, title: n + (ok ? '제때 자리에 있었습니다' : '자리에 늦었습니다'), text: `공이 떠나는 순간 감독/코치가 정한 자리에서 ${f1(e.d)}m 떨어져 있었습니다.` + (tip ? ` “${tip}”` : '') }); }
-      else if (e.kind === 'pass') out.push({ ok: e.ok, t: e.t, title: n + (e.ok ? `${lab(e.to)}에게 연결했습니다` : `${lab(e.want)} 대신 ${lab(e.to)}에게 갔습니다`), text: e.ok ? '약속한 동료가 공을 잡았습니다.' : `이 패턴에서는 ${lab(e.want)}에게 주기로 했습니다.` });
+      else if (e.kind === 'pass') out.push({ ok: e.ok, t: e.t, title: n + (e.ok ? `${lab(e.to)}에게 연결했습니다` : e.want === W.user.k ? `몰고 갈 차례에 ${lab(e.to)}에게 줬습니다` : `${lab(e.want)} 대신 ${lab(e.to)}에게 갔습니다`), text: e.ok ? '약속한 동료가 공을 잡았습니다.' : e.want === W.user.k ? '이 패턴에서는 공을 몰고 가는 것으로 끝납니다.' : `이 패턴에서는 ${lab(e.want)}에게 주기로 했습니다.` });
+      else if (e.left > 1.5) { const go = Math.max(0, e.far - e.left), ok = go > e.far / 3; out.push({ ok, t: e.t, title: n + (ok ? `${Math.round(go)}m 몰고 나가다 줬습니다` : '몰고 나가기 전에 줬습니다'), text: ok ? '상대가 나오면 자리에 닿기 전이라도 바로 주는 것이 맞습니다.' : `이 패턴은 ${Math.round(e.far)}m 쯤 몰고 나가 상대를 끌어낸 뒤에 줍니다. 조금 더 몰아 보세요.` }); }
       else out.push({ ok: true, t: e.t, title: n + '공을 몰고 자리까지 갔습니다', text: '약속한 자리까지 공을 가지고 갔습니다.' });
     }
     if (W.result && W.result.kind !== 'success' && !Z.fail) { const n = BU.Scene.next(Z); if (n) out.push({ ok: false, t: W.result.t, title: `${Z.i + 1}단계: 여기서 끊겼습니다`, text: `${lab(n.b)}에게 공이 닿지 못했습니다.` }); }

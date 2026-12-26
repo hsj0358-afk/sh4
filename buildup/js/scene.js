@@ -214,7 +214,9 @@
   function face(W) {
     const S = W.scene, n = next(S), nn = S.s.steps[S.i + 2], me = W.user; if (!n || n.b !== me.k || !nn || nn.b === me.k) return null; if (W.ball.owner < 0 && S.open != null) return S.open;       // 공이 오는 동안은 패스가 떠날 때 정한 방향 그대로
     const p = at(S.s, S.i + 1, me.k), q = at(S.s, S.i + 2, nn.b), a = yawTo(p, W.ball);
-    const h = BU.wrap(yawTo(p, q) - a) / 2, f = a + h; return Math.abs(h) > 1.3 && Math.abs(BU.wrap(f - me.yaw)) > Math.PI / 2 ? f + Math.PI : f;       // 거의 등 뒤에서 오는 공은 어느 쪽 어깨를 열어도 된다. 지금 몸에서 가까운 쪽으로
+    const h = BU.wrap(yawTo(p, q) - a) / 2, f = a + h, o = Math.abs(BU.wrap(f)), Q = Math.PI / 2;
+    /* 공과 다음 동료가 거의 맞은편이면 어느 쪽 어깨를 열어도 둘 다 보인다. 상대 골문 쪽을 보는 어깨로 연다. 둘이 비슷하면 지금 몸에서 가까운 쪽 */
+    return Math.abs(h) > 1.3 && (Math.abs(o - Q) < 0.26 ? Math.abs(BU.wrap(f - me.yaw)) > Q : o > Q) ? f + Math.PI : f;
   }
   const far = W => { const a = spot(W); return a ? dist(W.user, a) : 0; };
   function advance(W) { const S = W.scene; S.i++; S.t0 = W.t; S.inAt = 0; S.open = null; S.d0 = far(W); if (!next(S)) S.endAt = W.t + 0.9; pace(W); W.note('scene', { i: S.i }); }

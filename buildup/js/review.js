@@ -24,7 +24,9 @@
     const G = (cat, w, t, title, text) => good.push({ cat, w, t, title, text });
     const B = (cat, w, t, title, text, fix) => bad.push({ cat, w, t, title, text, fix });
 
-    W.inv.forEach((v, n) => {
+    /* 끝난 뒤의 여운에 받고 찬 것은 평가하지 않는다 */
+    const T1 = W.result ? W.result.t + 0.02 : 1e9, inv = W.inv.filter(v => (v.rec ? v.rec.t : v.kick ? v.kick.t : v.t0) <= T1).map(v => v.kick && v.kick.t > T1 ? Object.assign({}, v, { kick: null, res: null }) : v);
+    inv.forEach((v, n) => {
       const r = v.rec, k = v.kick, e = v.res;
       if (r) {
         moments.push({ t: r.t, kind: 'rec', n, label: (n + 1) + '번째 받기' + (v.called ? ' (불러서)' : '') });
@@ -37,7 +39,15 @@
         /* 2. 몸의 방향 */
         const ahead = W.usList.filter(p => !p.user && p.g !== 'GK'), fr = frameAt(W, r.t);
         const hid = fr ? ahead.filter(p => fr.a[p.i * 3] > r.x - 2 && Math.abs(wrap(Math.atan2(fr.a[p.i * 3 + 1] - r.z, fr.a[p.i * 3] - r.x) - r.yaw)) > 100 * DEG).length : 0;
-        if (!r.one) {
+        /* 패턴에서는 다음 패스가 뒤로 갈 수도 있다. 공과 다음에 줄 동료를 함께 보는 방향이면 골문을 등져도 맞게 받은 것이다. 받고 끝나는 차례에는 몸 방향을 안내하지 않으므로 지적하지도 않는다 */
+        const off = r.open == null ? null : Math.abs(wrap(r.yaw - r.open)) / DEG;
+        if (r.one) { /* 논스톱은 찬 각도로 본다 */ }
+        else if (W.scene) {
+          if (off != null) S.body.push(clamp(110 - off, 5, 100));
+          if (off != null && off < 40) G('body', 1.3, r.t, '다음 패스에 맞게 몸을 열고 받았습니다', '공과 다음에 줄 동료를 함께 볼 수 있는 방향이었습니다.');
+          else if (off != null && off > 60) B('body', 1.7, r.t, '다음 동료를 볼 수 없는 몸으로 받았습니다', `공과 다음에 줄 동료를 함께 보는 방향에서 ${Math.round(off)}° 돌아가 있었습니다.`, '패스가 오는 동안 ' + H.turn + ' 골반을 공과 다음 동료의 가운데로 돌려 두세요.');
+        }
+        else {
           S.body.push(clamp(100 - Math.max(0, up - 65) * 1.15 - (Math.abs(r.src) > 105 * DEG ? 25 : 0), 5, 100));
           if (up <= 78 && Math.abs(r.src) <= 105 * DEG && Math.abs(r.src) > 20 * DEG) G('body', 1.3, r.t, '몸을 열고 받았습니다', `골반이 앞쪽으로 ${Math.round(90 - Math.min(90, up)) > 60 ? '활짝' : '반쯤'} 열려 있어 공과 앞쪽 동료를 함께 볼 수 있었습니다.`);
           else if (up > 95) B('body', 1.7 + hid * 0.12, r.t, '몸이 닫힌 채로 받았습니다', `${Math.abs(r.src) < 35 * DEG ? '공이 온 쪽을 정면으로 보고 받아' : '골반이 우리 골문 쪽으로 돌아간 채 받아'}(앞쪽에서 ${Math.round(up)}° 돌아선 자세)` + (hid ? ` 앞쪽 동료 ${hid}명이 등 뒤에 있었습니다.` : ' 앞으로 이어 가려면 한 번 더 돌아야 했습니다.') + ' 상대는 이 자세를 압박 신호로 삼습니다.', '패스가 오는 동안 ' + H.turn + ' 골반을 미리 돌려, 공과 앞쪽이 함께 보이는 반쯤 열린 자세를 만드세요.');
@@ -69,7 +79,7 @@
         const alt = alts.find(a => a.p.fit > k.fit + 0.2 && a.p.wind < k.wind);
         /* 4. 찬 발 */
         S.foot.push(clamp(k.fit * 78 + 22 - (k.shift ? 14 : 0) - (Math.abs(k.turn) > 4 ? 25 : 0), 5, 100));
-        if (k.fit < 0.7) B('foot', 1.5 + (e && e.kind !== 'ok' ? 0.9 : 0), k.t, `${ko}로 차기 어려운 각도였습니다`, `몸 기준 ${dir}로 ${ko} ${eul(what)} 해서 준비에 ${f1(k.wind)}초가 걸리고 공도 느려졌습니다.`, alt ? `이 각도는 ${J(alt.name, '이면', '면')} 준비 시간이 ${f1(alt.p.wind)}초로 줄고 더 정확합니다.` : '차기 전에 첫 터치로, 또는 ' + H.turn + ' 골반을 받는 동료 쪽으로 먼저 돌려 두세요.');
+        if (k.fit < 0.7) B('foot', 1.5 + (e && e.kind !== 'ok' ? 0.9 : 0), k.t, `${ko}로 차기 어려운 각도였습니다`, k.one ? `몸 기준 ${dir}로 ${ko} 논스톱 ${eul(what)} 해서 공이 느리고 부정확해졌습니다.` : `몸 기준 ${dir}로 ${ko} ${eul(what)} 해서 준비에 ${f1(k.wind)}초가 걸리고 공도 느려졌습니다.`, alt ? `이 각도는 ${J(alt.name, '이면', '면')} 준비 시간이 ${f1(alt.p.wind)}초로 줄고 더 정확합니다.` : '차기 전에 첫 터치로, 또는 ' + H.turn + ' 골반을 받는 동료 쪽으로 먼저 돌려 두세요.');
         else if (k.shift && k.press.d < 5) B('foot', 1.1, k.t, '공을 다른 발로 옮기느라 늦었습니다', `공은 ${FOOT[k.ballFoot].ko} 앞에 있었는데 ${ko}로 찼습니다. 옮기는 0.3초 동안 압박이 ${f1(k.press.d)}m 까지 붙었습니다.`, `다음 패스를 ${ko}로 할 생각이라면 첫 터치부터 ${ko} 앞에 놓으세요.`);
         else if (k.fit > 0.95 && !k.shift && Math.abs(phi) >= 18) G('foot', k.foot === 'L' ? 1.35 : 1, k.t, `각도에 맞는 발(${ko})을 썼습니다`, `몸 기준 ${dir}의 동료에게 ${ko}로 바로 연결했습니다. 준비 시간은 ${f1(k.wind)}초였습니다.`);
         /* 5. 선택 */
@@ -87,7 +97,7 @@
           /* 막혔을 때 뒤나 옆으로 돌린 것도 좋은 판단이다 */
           const fwdBest = k.opts.filter(o => o.packed >= 1 && o.p > 0.62).length;
           if (e && e.kind === 'ok' && k.press.d < 7 && mine.packed === 0 && mine.prog < 4 && mine.p > 0.75 && !fwdBest) G('choice', 1.5, k.t, '무리하지 않고 돌렸습니다', `앞으로 가는 길이 모두 막힌 순간에 ${nm(k.target)}에게 돌려 공을 지켰습니다. 앞이 막혔을 때 다시 시작하는 것도 빌드업입니다.`);
-          if (k.seen > 2.5) B('scan', 0.9, k.t, '보지 않고 준 패스', `${eul(nm(k.target))} 마지막으로 본 것이 ${f1(k.seen)}초 전이었습니다.`, '차기 직전에 받는 동료를 한 번 더 보세요.');
+          if (k.seen > 2.5) B('scan', 0.9, k.t, '보지 않고 준 패스', k.seen > k.t ? `${eul(nm(k.target))} 한 번도 보지 않고 찼습니다.` : `${eul(nm(k.target))} 마지막으로 본 것이 ${f1(k.seen)}초 전이었습니다.`, '차기 직전에 받는 동료를 한 번 더 보세요.');
         }
         /* 6. 결과 */
         if (e) {
@@ -138,7 +148,7 @@
       if (e) moments.push({ t: e.t, kind: 'res', n, label: e.kind === 'ok' ? (n + 1) + '번째 연결' : (n + 1) + '번째 ' + ({ int: '차단', deflect: '굴절', tackled: '뺏김', out: '아웃', duel: '경합', spill: '놓침', offside: '오프사이드' }[e.kind] || '결과') });
     });
 
-    const res = W.result || { kind: 'hold', by: -1, t: W.t }, last = W.inv[W.inv.length - 1];
+    const res = W.result || { kind: 'hold', by: -1, t: W.t }, last = inv[inv.length - 1];
     const lk = last && last.kick, lr = last && last.res;
     let title, line, tone = 'mid';
     if (res.kind === 'success') { title = '빌드업 성공'; tone = 'good'; const who = res.by === W.user.i ? '내가' : i(nm(res.by) || '동료'); line = res.behind >= 6 ? `${who} 상대 앞줄과 중간 줄(${res.behind}명)을 지나온 자리에서 공을 잡았습니다.` : `${who} 상대 진영 ${Math.round(res.x)}m 지점까지 나아가 공을 잡았습니다. 상대 ${res.behind}명이 공보다 뒤에 있습니다.`; }
@@ -162,7 +172,7 @@
     const scores = {}; for (const k in S) scores[k] = S[k].length ? Math.round(avg(S[k])) : null;
     const foot = { L: { trap: 0, pass: 0, ok: 0 }, R: { trap: 0, pass: 0, ok: 0 } };
     let scans = 0, recs = 0;
-    for (const v of W.inv) {
+    for (const v of inv) {
       if (v.rec) { recs++; scans += v.scans; if (!v.rec.one) foot[v.rec.foot].trap++; }
       if (v.kick) { foot[v.kick.foot].pass++; if (v.res && v.res.kind === 'ok') foot[v.kick.foot].ok++; }
     }
@@ -170,7 +180,7 @@
     const def = reviewDef(W);
     if (W.scene) scores.choice = null; if (def) { scores.def = def.score; def.lunges.forEach(l => moments.push({ t: l.t, kind: 'def', n: -1, label: FOOT[l.foot].ko + (l.ok ? ' 뻗기 성공' : ' 뻗기') })); moments.push({ t: def.t1, kind: 'def', n: -1, label: def.title }); } else scores.def = null;
     moments.sort((a, b) => a.t - b.t);
-    return { title, line, tone, kind: res.kind, good: pick(good, 3), bad: pick(bad, 3), scores, moments, def, scene, stats: { foot, scans, recs, inv: W.inv.length, time: res.t } };
+    return { title, line, tone, kind: res.kind, mates: !!W.scene && BU.Scene.mates(W), good: pick(good, 3), bad: pick(bad, 3), scores, moments, def, scene, stats: { foot, scans, recs, inv: W.inv.length, time: res.t } };
   }
 
   /* 뺏긴 직후 3~4초. 결과보다 내가 한 일(반응·자리·거리·몸·발 뻗기)을 먼저 본다 */
@@ -215,12 +225,19 @@
     const Z = W.scene, L = W.scene.log, K = Z.s, lab = k => BU.Scene.label(K, k), out = [];
     for (const e of L) {
       const n = e.i + '단계: ';
-      if (e.kind === 'place') { const ok = e.d < BU.Scene.IN, tip = BU.Scene.say(K, e.back ? e.i - 1 : e.i, W.user.k); out.push({ ok, t: e.t, title: n + (ok ? '제때 자리에 있었습니다' : '자리에 늦었습니다'), text: `공이 떠나는 순간 감독/코치가 정한 자리에서 ${f1(e.d)}m 떨어져 있었습니다.` + (tip ? ` “${tip}”` : '') }); }
+      if (e.kind === 'place') { const ok = !e.late, tip = BU.Scene.say(K, e.back ? e.i - 1 : e.i, W.user.k); out.push({ ok, t: e.t, title: n + (!ok ? '자리에 늦었습니다' : e.d < BU.Scene.IN ? '제때 자리에 있었습니다' : '자리로 제때 가고 있었습니다'), text: (ok && e.d >= BU.Scene.IN ? `공이 떠나는 순간 자리까지 ${f1(e.d)}m 남아 있었지만, 동료가 빨리 준 것이라 늦은 것은 아닙니다.` : `공이 떠나는 순간 감독/코치가 정한 자리에서 ${f1(e.d)}m 떨어져 있었습니다.`) + (tip ? ` “${tip}”` : '') }); }
       else if (e.kind === 'pass') out.push({ ok: e.ok, t: e.t, title: n + (e.ok ? `${lab(e.to)}에게 연결했습니다` : e.want === W.user.k ? `몰고 갈 차례에 ${lab(e.to)}에게 줬습니다` : `${lab(e.want)} 대신 ${lab(e.to)}에게 갔습니다`), text: e.ok ? '약속한 동료가 공을 잡았습니다.' : e.want === W.user.k ? '이 패턴에서는 공을 몰고 가는 것으로 끝납니다.' : `이 패턴에서는 ${lab(e.want)}에게 주기로 했습니다.` });
       else if (e.left > 1.5) { const go = Math.max(0, e.far - e.left), ok = go > e.far / 3; out.push({ ok, t: e.t, title: n + (ok ? `${Math.round(go)}m 몰고 나가다 줬습니다` : '몰고 나가기 전에 줬습니다'), text: ok ? '상대가 나오면 자리에 닿기 전이라도 바로 주는 것이 맞습니다.' : `이 패턴은 ${Math.round(e.far)}m 쯤 몰고 나가 상대를 끌어낸 뒤에 줍니다. 조금 더 몰아 보세요.` }); }
       else out.push({ ok: true, t: e.t, title: n + '공을 몰고 자리까지 갔습니다', text: '약속한 자리까지 공을 가지고 갔습니다.' });
     }
-    if (W.result && W.result.kind !== 'success' && !Z.fail) { const n = BU.Scene.next(Z); if (n) out.push({ ok: false, t: W.result.t, title: `${Z.i + 1}단계: 여기서 끊겼습니다`, text: `${lab(n.b)}에게 공이 닿지 못했습니다.` }); }
+    const R = W.result, F = Z.fail, no = (title, text) => out.push({ ok: false, t: F ? F.t : R.t, title: `${F ? F.i : Z.i + 1}단계: ${title}`, text });
+    if (R && R.kind !== 'success' && !(F && F.kind === 'pass')) {
+      const n = BU.Scene.next(Z), me = W.user, h = W.P[Z.holder], free = BU.Scene.mates(W) ? ' 동료끼리 주고받던 중이라 기록에는 넣지 않습니다.' : '';
+      if (F) no(F.to === me.k ? `${lab(F.want)}에게 가는 공을 내가 잡았습니다` : `${lab(F.want)} 대신 ${lab(F.to)}에게 갔습니다`, F.to === me.k ? '동료끼리 주고받을 차례입니다. 패스길에서 비켜 서세요.' : '동료의 패스가 다른 동료에게 갔습니다.' + free);
+      else if (!n) out.push({ ok: false, t: R.t, title: `마지막에 받은 공을 잃었습니다`, text: `${i(h.user ? '내' : lab(h.k))} 받았지만 바로 ${R.kind === 'turnover' ? '뺏겼습니다' : '놓쳤습니다'}.` + free });
+      else if (R.kind === 'hold' && R.by === me.i) no('공을 너무 오래 갖고 있었습니다', n.b === me.k ? '흰 원까지 몰고 나갔어야 합니다.' : `${lab(n.b)}에게 줄 차례였습니다.`);
+      else no('여기서 끊겼습니다', `${n.b === me.k ? h.user ? '몰고 가는 중에 공을 잃었습니다.' : '나에게 공이 닿지 못했습니다.' : `${lab(n.b)}에게 공이 닿지 못했습니다.`}` + free);
+    }
     return out;
   }
   function what0(k) { return k.kind === 'long' ? '롱킥' : '패스'; }

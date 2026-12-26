@@ -207,7 +207,7 @@
     W.ctrl = { p: p.i, foot, t0: W.t, settle: W.t + pl.settle, state: 'touch', heavy, plan: pl, turnTo: mv, shiftT: 0 };
     W.pass = null; W.lastUser = W.t;
     c.rec = {
-      t: W.t, foot, auto, src, far: pl.far, away: pl.away, yaw: p.yaw, look: p.head, touch: mv, rel, q: pl.q, heavy, settle: pl.settle, press: pi, speed: sp, x: p.x, z: p.z,
+      t: W.t, foot, auto, src, far: pl.far, away: pl.away, yaw: p.yaw, look: p.head, touch: mv, rel, q: pl.q, heavy, settle: pl.settle, press: pi, speed: sp, x: p.x, z: p.z, open: W.scene ? W.scene.open : null,
       opts: optionsNow(W, p, true)
     };
     W.note('trap', { foot, heavy, q: pl.q });
@@ -591,7 +591,7 @@
         W.liveT = good && !(W.ctrl && W.ctrl.state === 'touch') ? W.liveT + dt : 0;
         if (W.liveT > 0.75) finish(W, 'success', p.i);
       }
-      if (W.t > 48 && b.owner >= 0) finish(W, 'hold', b.owner);
+      if (W.t > (W.scene && W.opt.calm ? 150 : 48) && b.owner >= 0) finish(W, 'hold', b.owner);
     } else if (W.phase === 'ended' && W.t > W.endAt) W.phase = 'done';
 
     if (W.phase !== 'pre' && W.t >= W.frameAt) { W.frameAt = W.t + 1 / 12; snap(W); }

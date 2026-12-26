@@ -32,6 +32,8 @@ if (!only.length) {
   console.log('[틀리면 잡아낸다]');
   T('가만히 있으면 시작 자리부터 실패', () => { for (const r of ['V', 'T1', 'T2', 'S', 'B']) { const L = many(3, { t: 'b2', role: r, idle: true }); eq(good(L), 0, r); eq(title(L, /시작 자리에서 벗어나/), 3, r); } });
   T('신호를 듣자마자 뛰면 너무 이르다고 한다', () => { const M = many(6, { t: 'f1', role: 'T2', early: true }); yes(title(M, /너무 일찍 뛰었습니다/) >= 5, String(title(M, /너무 일찍 뛰었습니다/))); });
+  T('사람만큼 늦게 반응해도(0.4초) 늦었다고 하지 않는다. 1.2초 늦으면 늦었다고 한다', () => { const L = r => CK.LIB.flatMap(t => ['T1', 'T2', 'S'].flatMap(role => many(2, { t: t.id, role, react: r }))), a = title(L(0.4), /늦게 뛰었|출발하지/), M = L(1.2), b = title(M, /늦게 뛰었|출발하지/); yes(a === 0 && b > M.length * 0.4, `${a} · ${b}/${M.length}`); });
+  T('제자리에 닿았거나 공을 맞혔으면 늦게 뛰었다고 하지 않는다', () => { for (const t of CK.LIB) for (const role of ['T1', 'T2', 'S', 'B']) for (const q of many(3, { t: t.id, role, react: 0.6 })) { const s = q.r.scene, late = s.find(x => /늦게 뛰었/.test(x.title)); yes(!late || !s.some(x => /약속한 곳에 도착/.test(x.title)), t.id + role); } });
   T('누르지 않으면 공이 지나간다', () => { const L = many(5, { t: 'b2', role: 'T2', mute: true, calm: true }); eq(good(L), 0); eq(title(L, /때를 놓쳤/), 5); });
   T('골키퍼 앞을 비우면 골키퍼에게 자주 잡힌다', () => { const a = many(30, { t: 'l1', role: 'V' }).filter(q => q.r.out === 'caught').length, b = many(30, { t: 'l1', role: 'V', idle: true }).filter(q => q.r.out === 'caught').length; yes(b >= a + 5, `지킴 ${a} · 비움 ${b}`); });
   T('키커: 힘이 모자라거나 넘치면 거리를 말해 준다', () => { const a = play({ t: 'b1', role: 'K', calm: true, power: 24 }), b = play({ t: 'b1', role: 'K', calm: true, power: 54 }); yes(/짧았습니다/.test(a.r.scene[0].text), a.r.scene[0].text); yes(/길었습니다/.test(b.r.scene[0].text), b.r.scene[0].text); });

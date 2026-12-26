@@ -212,16 +212,22 @@
   const want = W => { const n = next(W.scene); return n ? W.usList.find(p => p.k === n.b) : null; };
   /* 받기 전에 서 있으면 좋은 몸의 방향: 공과 다음에 줄 동료의 가운데. 둘 다 보인다. 내가 받을 차례가 아니면 null */
   function face(W) {
-    const S = W.scene, n = next(S), nn = S.s.steps[S.i + 2], me = W.user; if (!n || n.b !== me.k || !nn || nn.b === me.k) return null;
-    const p = at(S.s, S.i + 1, me.k), q = at(S.s, S.i + 2, nn.b), a = yawTo(p, W.ball); return a + BU.wrap(yawTo(p, q) - a) / 2;
+    const S = W.scene, n = next(S), nn = S.s.steps[S.i + 2], me = W.user; if (!n || n.b !== me.k || !nn || nn.b === me.k) return null; if (W.ball.owner < 0 && S.open != null) return S.open;       // 공이 오는 동안은 패스가 떠날 때 정한 방향 그대로
+    const p = at(S.s, S.i + 1, me.k), q = at(S.s, S.i + 2, nn.b), a = yawTo(p, W.ball);
+    const h = BU.wrap(yawTo(p, q) - a) / 2, f = a + h; return Math.abs(h) > 1.3 && Math.abs(BU.wrap(f - me.yaw)) > Math.PI / 2 ? f + Math.PI : f;       // 거의 등 뒤에서 오는 공은 어느 쪽 어깨를 열어도 된다. 지금 몸에서 가까운 쪽으로
   }
   const far = W => { const a = spot(W); return a ? dist(W.user, a) : 0; };
-  function advance(W) { const S = W.scene; S.i++; S.t0 = W.t; S.inAt = 0; S.d0 = far(W); if (!next(S)) S.endAt = W.t + 0.9; pace(W); W.note('scene', { i: S.i }); }
+  function advance(W) { const S = W.scene; S.i++; S.t0 = W.t; S.inAt = 0; S.open = null; S.d0 = far(W); if (!next(S)) S.endAt = W.t + 0.9; pace(W); W.note('scene', { i: S.i }); }
+  /* 공이 떠난 순간 자리에 있었나. 자리가 정해진 뒤로 알아보고(0.9초) 공을 보며 옆걸음·뒷걸음으로(초당 3.2m) 갈 시간이 모자랐다면, 그만큼 다가와 있으면 늦은 것이 아니다 */
+  function place(W, d) {
+    const S = W.scene, p = S.sp, left = p ? p.d - Math.max(0, W.t - p.t - 0.9) * 3.2 : 0;
+    if (W.phase === 'live') S.log.push({ i: S.i + 1, kind: 'place', d, t: W.t, late: d >= IN && d > left + 0.8, back: hold(W, W.user) });
+  }
   /* 동료가 공을 가졌을 때 */
   function carry(W, p, kick) {
     const S = W.scene, n = next(S), me = W.user, i = W.usList.indexOf(p), calm = !!W.opt.calm, wait = calm ? SLOW : WAIT; p.wantYaw = null; p.run = null; if (!n) { p.tx = p.x; p.tz = p.z; return; }
     const held = W.t - Math.max(W.ctrl.settle, S.t0);
-    if (n.b === p.k) { goTo(p, n.us[i]); if (dist(p, { x: p.tx, z: p.tz }) < 1 || held > 5) { const a = spot(W), d = dist(me, a); if (d >= IN && held < wait + 0.5) return; S.log.push({ i: S.i + 1, kind: 'place', d, t: W.t, late: d >= IN }); advance(W); } return; }
+    if (n.b === p.k) { goTo(p, n.us[i]); if (dist(p, { x: p.tx, z: p.tz }) < 1 || held > 5) { const a = spot(W), d = dist(me, a); if (d >= IN && held < wait + 0.5) return; place(W, d); advance(W); } return; }
     p.tx = p.x; p.tz = p.z; p.spd = 1.5; const m = want(W), a = spot(W), d = dist(me, a), j = W.usList.indexOf(m); p.wantYaw = yawTo(p, m);
     const nd = BU.nearest(W.oppList, p).d, there = m === me || dist(m, { x: n.us[j][0], z: n.us[j][1] }) < 3;
     /* 내가 받을 차례가 아니면 시험에서는 오래 기다리지 않는다. 뛰어서 자리에 갈 만큼만 주고 바로 찬다 */
@@ -230,24 +236,36 @@
     /* 익히기: 자리에 온 뒤 읽을 시간을 주고, 받을 차례면 몸을 열 때까지(길어도 5초) 기다린다 */
     const f = calm && m === me ? face(W) : null, open = f == null || Math.abs(BU.wrap(f - me.yaw)) < 0.75, rest = W.t - (S.inAt || W.t), ask = W.call && m === me, ready = ask ? set && held > 0.25 && W.t > W.call.t + 0.2 : calm ? set && held > 1 && (open ? rest > 1.3 : rest > 5) : set && held > (nd < 3.5 ? 0.25 : 1);
     if (ask && !ready && d >= IN && !W.call.why && W.t > W.call.t + 0.4) { W.call.why = 'place'; W.note('deaf', { p: p.i, why: 'place' }); }       // 부르기: 흰 원에 있으면 기다리지 않고 바로 준다
-    if (ready || held > wait || (S.s.auto && !calm && nd < 3 && held > 0.25)) { S.log.push({ i: S.i + 1, kind: 'place', d, t: W.t, late: d >= IN, back: hold(W, me) }); kick(W, p, m, dist(p, m) > 32 ? 'long' : 'short'); S.gave = p.i; p.think = 0; }
+    if (ready || held > wait || (S.s.auto && !calm && nd < 3 && held > 0.25)) { place(W, d); S.open = m === me ? face(W) : null; kick(W, p, m, dist(p, m) > 32 ? 'long' : 'short'); S.gave = p.i; p.think = 0; }
   }
   /* 한 장 넘어갔나, 끊겼나. 끝났으면 { kind, by } */
   function judge(W) {
-    const S = W.scene, b = W.ball, n = next(S), o = b.owner;
+    const S = W.scene, b = W.ball, o = b.owner, me = W.user, sp = spot(W);
+    if (!sp) S.sp = null; else if (!S.sp || dist(sp, S.sp) > 0.5) S.sp = { x: sp.x, z: sp.z, t: W.t, d: dist(me, sp) };       // 흰 원이 옮겨 간 때
+    /* 논스톱: 공을 갖지 않고 바로 내보내므로 주인으로 잡히지 않는다. 내가 받은 것으로 친다 */
+    const k = W.cur && W.cur.kick; if (o < 0 && k && k.one && k.t !== S.one) { S.one = k.t; const r = S.holder !== me.i && took(W, me); if (r) return r; }
+    const n = next(S);
+    /* 내가 마지막으로 받고 다시 내보냈다: 약속은 거기서 끝났다 */
+    if (!n && o < 0 && S.holder === me.i && W.pass && W.pass.from === me.i) return { kind: 'success', by: me.i };
     /* 몰고 가던 중에 줬다: 상대가 나오면 자리에 닿기 전이라도 주는 것이 맞다. 몰고 가기는 거기서 끝난 것으로 치고, 그다음에 받기로 한 동료에게 갔는지를 본다 */
-    if (o < 0 && n && n.b === W.user.k && S.holder === W.user.i && W.pass && W.pass.from === W.user.i) {
-      const j = S.s.steps.findIndex((q, i) => i > S.i && q.b !== n.b); if (j > 0) { const a = at(S.s, S.i, n.b), z = at(S.s, S.i + 1, n.b); S.log.push({ i: S.i + 1, kind: 'carry', t: W.t, d: dist(W.user, a), left: dist(W.user, z), far: dist(a, z) }); while (S.i < j - 1) advance(W); }
+    if (o < 0 && n && n.b === me.k && S.holder === me.i && W.pass && W.pass.from === me.i) {
+      const j = S.s.steps.findIndex((q, i) => i > S.i && q.b !== n.b); if (j > 0) { const a = at(S.s, S.i, n.b), z = at(S.s, S.i + 1, n.b); S.log.push({ i: S.i + 1, kind: 'carry', t: W.t, d: dist(me, a), left: dist(me, z), far: dist(a, z) }); while (S.i < j - 1) advance(W); }
       return null;
     }
     if (o < 0) return null; if (!n) return W.t > S.endAt && !W.P[o].team ? { kind: 'success', by: o } : null;       // 공이 우리 발에 있을 때만 끝까지 간 것이다
     const p = W.P[o]; if (p.team) return null;
     if (o === S.holder) { if (p.user && n.b === p.k && dist(p, spot(W)) < 1.5) { S.log.push({ i: S.i + 1, kind: 'carry', t: W.t, left: 0 }); advance(W); } return null; }
-    const mine = W.P[S.holder].user; S.gave = S.holder; S.holder = o;
-    if (p.k === n.b) { if (mine) S.log.push({ i: S.i + 1, kind: 'pass', to: p.k, ok: true, t: W.t }); advance(W); return null; }
-    S.fail = { i: S.i + 1, kind: mine ? 'pass' : 'stray', to: p.k, want: n.b }; if (mine) S.log.push({ i: S.i + 1, kind: 'pass', to: p.k, want: n.b, ok: false, t: W.t }); return { kind: 'hold', by: o };
+    return took(W, p);
   }
+  /* 우리 선수 p 가 새로 공을 만졌다. 약속한 사람이면 다음 그림으로, 아니면 끊긴 것 */
+  function took(W, p) {
+    const S = W.scene, n = next(S), mine = W.P[S.holder].user; if (!n) return null; S.gave = S.holder; S.holder = p.i;
+    if (p.k === n.b) { if (mine) S.log.push({ i: S.i + 1, kind: 'pass', to: p.k, ok: true, t: W.t }); advance(W); return null; }
+    S.fail = { i: S.i + 1, kind: mine ? 'pass' : 'stray', to: p.k, want: n.b, t: W.t }; if (mine) S.log.push({ i: S.i + 1, kind: 'pass', to: p.k, want: n.b, ok: false, t: W.t }); return { kind: 'hold', by: p.i };
+  }
+  /* 끊긴 것이 동료들끼리의 일이었나: 내가 준 것도, 내가 받을 차례도, 내가 끼어든 것도 아니었다. 그런 판은 기록에 넣지 않는다 */
+  function mates(W) { const S = W.scene, me = W.user, n = next(S); return !!W.result && W.result.kind !== 'success' && !(S.fail ? S.fail.kind === 'pass' || S.fail.to === me.k : S.holder === me.i || (n ? n.b === me.k : S.gave === me.i)); }
 
-  BU.Scene = { MAX, IN, SRC, about, facts, keys, at, label, layout, extend, against, clean, mirror, library, auto, face, say, move, role, jobs, busy, start, mate, opp, carry, judge, spot, hold, want, next, cur, lane };
+  BU.Scene = { MAX, IN, SRC, about, facts, keys, at, label, layout, extend, against, clean, mirror, library, auto, face, say, move, role, jobs, busy, start, mate, opp, carry, judge, mates, spot, hold, want, next, cur, lane };
   if (typeof module !== 'undefined') module.exports = BU;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

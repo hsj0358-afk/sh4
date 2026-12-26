@@ -428,7 +428,7 @@
       if (drill && e.type === 'end') continue;
       if (e.type === 'end' && e.ck) { hold = null; if (e.ck === 'goal') snd.whistle(); toast({ goal: '골!', saved: '골키퍼가 막았습니다', wide: '빗나갔습니다', blocked: '수비 몸에 맞았습니다', cleared: '수비가 걷어냈습니다', caught: '골키퍼가 잡았습니다', miss: '공이 지나갔습니다' }[e.ck], 1600); continue; }
       if (e.type === 'end' && e.def) { snd.whistle(); toast({ won: '공을 되찾았습니다', block: '슛을 막아냈습니다', clear: '위험이 지나갔습니다', delay: '상대를 늦췄습니다', drive: '밀고 들어왔습니다', danger: '골문 앞이 열렸습니다', shot: { goal: '골을 내줬습니다', save: '슛 허용 · 골키퍼가 막았습니다' }[e.how] || '슛 허용 · 빗나갔습니다' }[e.def], 1600); }
-      else if (e.type === 'end') { snd.whistle(); toast({ success: '빌드업 성공', turnover: '공을 잃었습니다', out: '아웃', offside: '오프사이드', hold: '점유 유지' }[e.kind], 1600); }
+      else if (e.type === 'end') { snd.whistle(); toast({ success: W.scene ? '패턴을 끝까지 이었습니다' : '빌드업 성공', turnover: '공을 잃었습니다', out: '아웃', offside: '오프사이드', hold: !W.scene ? '점유 유지' : W.scene.fail ? '약속과 다른 동료에게 갔습니다' : '공을 너무 오래 갖고 있었습니다' }[e.kind], 1600); }
     }
   }
   /* 어깨 너머 확인: 0.12초에 돌아보고, 0.18초 보고, 0.14초에 돌아온다. 프로 미드필더의 확인 한 번이 평균 0.4초라는 자료에 맞췄다 */
@@ -478,11 +478,11 @@
   /* 패턴이 끝났을 때: 이 선수의 이 자리 기록에 남기고, 다음에 할 것을 고른다. 익히기 → 시험 → 다음 패턴의 차례다. set.go = [큰 단추, 작은 단추]가 할 일 */
   const away = trial => trial === 'see' ? '목록으로' : trial ? '고치러 가기' : '메뉴로';       // 'see': 목록에서 해 본 것, true: 그리다가 해 본 것
   function scored() {
-    const all = rev.kind === 'success' && rev.scene.every(x => x.ok), g = set.guide, k = W.user.k, c = set.trial ? null : Tm.mark(rec, me().id, set.scene, k, g, all); if (c) { saveRec(); coach.drawPat(); coach.drawRoster(); }
+    const all = rev.kind === 'success' && rev.scene.every(x => x.ok), g = set.guide, k = W.user.k, c = set.trial || rev.mates ? null : Tm.mark(rec, me().id, set.scene, k, g, all); if (c) { saveRec(); coach.drawPat(); coach.drawRoster(); }
     const run = guide => () => { set.guide = guide; nextSeq(true); }, nx = !g && all && !set.trial ? coach.following(set.scene) : null, on = () => { cfg.pat = nx.id; save(); coach.drawPat(); play(nx, true, Tm.near(nx.form, coach.as)); };
     const L = g ? (all ? [['시험 보기', run(false)], ['한 번 더 익히기', run(true)]] : [['다시 익히기', run(true)], ['시험 보기', run(false)]]) : all ? (nx ? [['다음 패턴', on], ['한 번 더 시험', run(false)]] : [['한 번 더 시험', run(false)], ['다시 익히기', run(true)]]) : [['다시 시험', run(false)], ['다시 익히기', run(true)]];
     set.go = L.map(q => q[1]); $('next').textContent = L[0][0]; $('again').textContent = L[1][0]; $('rMenu').textContent = away(set.trial);
-    $('rNote').textContent = (rev.stats.inv ? '' : '공을 만지지 않은 자리라, 단계마다 제때 자리에 있었는지만 봅니다. ') + (c ? `${me().name === '나' ? '' : me().name + ' · '}${W.user.lab} 기록: 익히기 ${c[0]}번, ${c[2] ? `시험 ${c[2]}번 가운데 ${c[1]}번 성공` : '시험은 아직'}` : '감독/코치 메뉴에서 해 본 것은 기록에 남지 않습니다.') + (!g && all && !nx && !set.trial ? '. 이 자리의 패턴을 모두 해냈습니다. [내 정보]에서 감독/코치에게 기록을 보내 보세요' : '');
+    $('rNote').textContent = (rev.stats.inv ? '' : '공을 만지지 않은 자리라, 단계마다 제때 자리에 있었는지만 봅니다. ') + (c ? `${me().name === '나' ? '' : me().name + ' · '}${W.user.lab} 기록: 익히기 ${c[0]}번, ${c[2] ? `시험 ${c[2]}번 가운데 ${c[1]}번 성공` : '시험은 아직'}` : rev.mates && !set.trial ? '동료끼리 주고받다 끊긴 판이라 기록에 넣지 않았습니다. 한 번 더 해 보세요.' : '감독/코치 메뉴에서 해 본 것은 기록에 남지 않습니다.') + (!g && all && !nx && !set.trial ? '. 이 자리의 패턴을 모두 해냈습니다. [내 정보]에서 감독/코치에게 기록을 보내 보세요' : '');
   }
   function scoredCorner() {
     const q = set.ck, t = q.t, all = rev.kind === 'success', g = q.guide, c = q.trial ? null : Tm.mark(rec, me().id, coach.corner.key(t), q.role, g, all); if (c) { saveRec(); coach.corner.draw(); coach.drawRoster(); }

@@ -297,7 +297,8 @@
   const mypath = W => { const L = path(W.ck.c, W.ck.t, me(W)).map(p => w(W, p)); L[0] = home(W, W.user); if (me(W) === 'V' && L.length > 1) L[L.length - 1] = front(W); return L; }, goAt = W => W.ck.T0 == null ? 1e9 : W.ck.T0 + W.ck.P.go[me(W)];
   function watch(W) {
     const C = W.ck, u = W.user, J = C.J, L = mypath(W); if (C.st === 'set' || u.k === 'K') return;
-    if (J.left == null && dist(u, L[0]) > 1.4 && hyp(u.vx, u.vz) > 1.5) J.left = W.t - 0.25;
+    /* 출발한 때는 자리를 벗어난 것을 알아챈 때가 아니라 몸이 움직이기 시작한 때다 */
+    if (hyp(u.vx, u.vz) < 0.6) J.rest = W.t; if (J.left == null && dist(u, L[0]) > 1.4 && hyp(u.vx, u.vz) > 1.5) J.left = Math.max(J.rest || 0, W.t - 0.8);
     if (W.t > goAt(W) && C.wp < L.length - 1) { const i = Math.max(1, C.wp || 1); C.wp = i; if (dist(u, L[i]) < 1.5) C.wp = i + 1; }
   }
   /* 첫 접촉 때 약속한 자리에 있었나 */
@@ -345,9 +346,10 @@
     } else {
       add(C.ts || 0, J.d0 < 1.6 ? '시작 자리에 섰습니다' : '시작 자리에서 벗어나 있었습니다', J.d0 < 1.6, J.d0 < 1.6 ? `${zone(start(C.c, C.t, r))}. 어느 전술이든 같은 곳에서 시작해야 상대가 읽지 못합니다.` : `신호 때 ${m1(J.d0)}m 떨어져 있었습니다. 시작 자리는 ${zone(start(C.c, C.t, r))}입니다.`);
       const q = C.t.seq.findIndex(s => s.w === r), g = (C.T0 || 0) + P.go[r], later = P.go[r] > P.at[0] - 0.1;
-      if (far > 3 && r !== 'V' && !(later && out.kind === 'miss')) { const d = J.left == null ? 9 : J.left - g, ok = d > -0.5 && d < 0.65; add(Math.min(g, W.t), ok ? '제때 출발했습니다' : d >= 9 ? '출발하지 않았습니다' : d < 0 ? '너무 일찍 뛰었습니다' : '늦게 뛰었습니다', ok, d >= 9 ? `${when(P, r, C.t)} 뛰어야 합니다.` : ok ? `${when(P, r, C.t)} 뛰는 약속대로였습니다.` : d < 0 ? `${m1(-d)}초 빨랐습니다. 먼저 뛰면 수비가 자리를 잡고 기다립니다. ${when(P, r, C.t)} 뛰세요.` : `${m1(d)}초 늦었습니다. ${when(P, r, C.t)} 바로 뛰세요.`); }
+      if (far > 3 && r !== 'V' && !(later && out.kind === 'miss')) { const d = J.left == null ? 9 : J.left - g, made = q >= 0 ? C.log['t' + q] != null : J.arr >= 0 && J.arr < 1.8, slow = d >= 0.65 && d < 1.4 && made, ok = d > -0.5 && d < 0.65 || slow; add(Math.min(g, W.t), slow ? '조금 늦었지만 제때 닿았습니다' : ok ? '제때 출발했습니다' : d >= 9 ? '출발하지 않았습니다' : d < 0 ? '너무 일찍 뛰었습니다' : '늦게 뛰었습니다', ok, d >= 9 ? `${when(P, r, C.t)} 뛰어야 합니다.` : slow ? `${m1(d)}초 늦게 출발했습니다. ${when(P, r, C.t)} 바로 뛰면 여유가 생깁니다.` : ok ? `${when(P, r, C.t)} 뛰는 약속대로였습니다.` : d < 0 ? `${m1(-d)}초 빨랐습니다. 먼저 뛰면 수비가 자리를 잡고 기다립니다. ${when(P, r, C.t)} 뛰세요.` : `${m1(d)}초 늦었습니다. ${when(P, r, C.t)} 바로 뛰세요.`); }
       if (q < 0 && far > 0.6 && J.arr >= 0) add(tc, J.arr < 1.8 ? '약속한 곳에 도착했습니다' : '약속한 곳까지 가지 못했습니다', J.arr < 1.8, J.arr < 1.8 ? `공이 닿을 때 ${zone(end)}에 있었습니다.` : `공이 닿을 때 ${m1(J.arr)}m 모자랐습니다. ${zone(end)}가 비면 그쪽 수비가 자유로워집니다.`);
-      if (r === 'V') { const ok = J.block && J.block.gk; add(tc, ok ? '골키퍼가 나오는 길을 막았습니다' : '골키퍼 앞이 비었습니다', !!ok, ok ? '골키퍼와 공 사이에 서 있었습니다.' : `골키퍼와 ${m1(J.gk || 0)}m 떨어져 있었습니다. 팔을 쓰지 말고, 나올 길에 먼저 서세요.`); if (J.stay != null) add(C.log.t1 || tc, J.stay ? '골키퍼 앞에 남아 있었습니다' : '수비와 함께 나왔습니다', !J.stay, J.stay ? '동료가 다시 띄우는 순간 골키퍼 앞에 남아 있으면 오프사이드가 될 수 있습니다. 걷어내면 바로 나오세요.' : '다시 띄울 때 오프사이드 걱정이 없습니다.'); else if (C.shot && C.shot.how !== 'blocked') add(C.shot.t, J.sight ? '슛 순간 골키퍼 눈앞에 있었습니다' : '슛 순간 비켜 있었습니다', !J.sight, J.sight ? '동료가 슛하는 순간 골키퍼의 시야를 가리면 오프사이드로 골이 취소될 수 있습니다. 동료가 맞히는 순간 옆으로 한 걸음 비키세요.' : '골이 취소될 걱정이 없습니다.'); }
+      if (r === 'V') { const ok = J.block && J.block.gk; add(tc, ok ? '골키퍼가 나오는 길을 막았습니다' : '골키퍼 앞이 비었습니다', !!ok, ok ? '골키퍼와 공 사이에 서 있었습니다.' : `골키퍼와 ${m1(J.gk || 0)}m 떨어져 있었습니다. 팔을 쓰지 말고, 나올 길에 먼저 서세요.`); if (J.stay != null) add(C.log.t1 || tc, J.stay ? '골키퍼 앞에 남아 있었습니다' : '수비와 함께 나왔습니다', !J.stay, J.stay ? '동료가 다시 띄우는 순간 골키퍼 앞에 남아 있으면 오프사이드가 될 수 있습니다. 걷어내면 바로 나오세요.' : '다시 띄울 때 오프사이드 걱정이 없습니다.'); else if (C.shot && C.shot.how !== 'blocked') if (J.sight && out.t - C.shot.t < 0.75) add(C.shot.t, '슛이 빨라 비킬 틈이 없었습니다', true, '동료가 맞히기 직전에 반걸음 옆으로 서면 골키퍼의 시야를 가리지 않아, 오프사이드로 골이 취소될 걱정이 없습니다.');       // 사람이 보고 움직이는 데 드는 시간보다 짧은 슛
+        else add(C.shot.t, J.sight ? '슛 순간 골키퍼 눈앞에 있었습니다' : '슛 순간 비켜 있었습니다', !J.sight, J.sight ? '동료가 슛하는 순간 골키퍼의 시야를 가리면 오프사이드로 골이 취소될 수 있습니다. 동료가 맞히는 순간 옆으로 한 걸음 비키세요.' : '골이 취소될 걱정이 없습니다.'); }
       else if (r === 'S' && C.t.seq.some(s => hyp(s.at[0] - end[0], s.at[1] - end[1]) < 2.6)) { const ok = J.block && J.block.d < 1.9; add(tc, ok ? '수비 한 명을 붙잡아 두었습니다' : '막은 수비가 없었습니다', !!ok, ok ? `공이 닿을 때 수비와 ${m1(J.block.d)}m 였습니다.` : `가장 가까운 수비가 ${m1(J.block ? J.block.d : 9)}m 떨어져 있었습니다. 타깃을 맡은 수비 바로 앞에 서세요.`); }
       const mine = q >= 0 ? C.log['t' + q] != null : null;
       if (q >= 0 || C.lost && r === 'B') {

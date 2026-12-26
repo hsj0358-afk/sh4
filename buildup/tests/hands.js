@@ -1,0 +1,76 @@
+/* 양손 조작 점검: 실제 화면(main.js·touch.js)에 왼손·오른손 엄지 이벤트를 따로 넣어
+ * 자리 잡기 → 확인(쓸기) → 몸 열기(톡) → 받을 발 → 첫 터치 → 몸 돌리기(톡) → 누르는 시간으로 패스가 다 되는지 잰다.
+ *   node buildup/tests/hands.js [배속 0.6] [시퀀스 수 24] [압박 2] [손 good|clumsy] [선수 base|user]
+ * 엄지마다 할 일이 줄을 서고, 동작마다 반응·이동 시간을 쓴다(HAND). 시간은 가상 시계다. 사람을 잰 값이 아니다.
+ * 선수 user = 사용자가 예로 든 능력표(오른발 숏 5m 70% · 롱 25m 40%, 왼발 숏 3m 50% · 롱 15m 10%) */
+'use strict';
+const open = require('./screen.js'), SPEED = +process.argv[2] || 0.6, N = +process.argv[3] || 24, PRESS = +(process.argv[4] || 2), SKILL = process.argv[5] || 'good', WHO = process.argv[6] || 'base';
+(async () => {
+  const init = WHO === 'user' ? () => { if (!localStorage.getItem('bu4t')) localStorage.setItem('bu4t', JSON.stringify({ players: [{ id: 'u', name: '나', no: 4, pos: 'LCB', R: { short: { d: 5, a: 70 }, long: { d: 25, a: 40 } }, L: { short: { d: 3, a: 50 }, long: { d: 15, a: 10 } } }], me: 'u' })); } : null;
+  const { page: p, errs, close } = await open({ cfg: { speed: SPEED, press: PRESS, len: 8, ctl: 'hands', drill: true }, init });
+  const r = await p.evaluate(([N, SKILL]) => {
+    const A = BU.app, { DEG, wrap, yawTo, dist, clamp } = BU, BAD = SKILL === 'clumsy', HAND = BAD ? { react: 420, gap: 300, tap: 130, flick: 170, aim: 60 } : { react: 250, gap: 170, tap: 80, flick: 120, aim: 28 };
+    let sd = 4242; const rnd = () => (sd = sd * 48271 % 2147483647) / 2147483647, gs = () => Math.sqrt(-2 * Math.log(rnd() + 1e-9)) * Math.cos(6.2832 * rnd()), sl = v => BAD ? gs() * v : 0, T = () => performance.now(), out = []; let touches = 0;
+    const mid = s => { const q = document.querySelector(s).getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; }, key = (f, a) => mid(`#hands [data-foot=${f}][data-act=${a}]`);
+    document.getElementById('go').click();
+    for (let n = 0; n < N; n++) {
+      if (A.state === 'review') document.getElementById('next').click(); if (A.state === 'summary') document.getElementById('newSet').click();
+      /* 엄지 하나: 할 일 줄, 다음에 손이 비는 때, 지금 패드를 밀고 있나 */
+      const H = {}; for (const s of ['L', 'R']) { const [cx, cy] = mid(`.pad[data-side=${s}] .ring`); H[s] = { s, id: s === 'L' ? 1 : 2, cx, cy, R: document.querySelector('.ring').offsetWidth / 2, q: [], free: 0, on: false }; }
+      const up = h => { if (h.on) { __pt('pointerup', h.id, h.x, h.y); h.on = false; } }, at = (h, ms, f) => { h.q.push([ms, f]); };
+      const drag = (ang, m) => { ang += sl(0.22); const h = Math.sin(ang) < 0 ? H.L : H.R, o = h === H.L ? H.R : H.L; up(o); if (h.q.length || T() < h.free) return; if (!h.on) { __pt('pointerdown', h.id, h.cx, h.cy); h.on = true; h.x = h.cx; h.y = h.cy; } h.x = h.cx + Math.sin(ang) * m * h.R; h.y = h.cy - Math.cos(ang) * m * h.R; __pt('pointermove', h.id, h.x, h.y); };
+      const idle = () => { up(H.L); up(H.R); };
+      const act = (h, delay, ms, down, move, end) => { up(h); touches++; const t0 = Math.max(T() + delay, h.free); at(h, t0, down); if (move) for (let k = 1; k <= 4; k++) at(h, t0 + ms * k / 5, () => move(k / 4)); at(h, t0 + ms, end); h.free = t0 + ms + HAND.gap; return t0 + ms; };
+      const tap = (d, delay) => { const h = d < 0 ? H.L : H.R, x = h.cx + sl(4), y = h.cy + sl(4); return act(h, delay, HAND.tap + Math.abs(sl(25)), () => __pt('pointerdown', h.id, x, y), null, () => __pt('pointerup', h.id, x + sl(2), y + sl(2))); };
+      const flick = (d, delay) => { const h = d < 0 ? H.L : H.R; return act(h, delay, HAND.flick, () => __pt('pointerdown', h.id, h.cx, h.cy), k => __pt('pointermove', h.id, h.cx + d * 80 * k, h.cy + 6 * k), () => __pt('pointerup', h.id, h.cx + d * 80, h.cy + 6)); };
+      const press = (f, a, delay, ms, done) => { const h = H[f], [x, y] = key(f, a); return act(h, delay, ms, () => { __pt('pointerdown', h.id + 4, x, y); }, null, () => { __pt('pointerup', h.id + 4, x + sl(5), y + sl(7)); if (done) done(); }); };
+      const log = []; let stage = 0, rec = null, tgt = null, guard = 0, df = null, mvAt = 0;
+      while (A.state === 'play' && guard++ < 9000) {
+        const W = A.W, u = W.user, t = T(), has = W.ball.owner === u.i, inc = W.pass && W.pass.to === u.i && W.ball.owner < 0;
+        if (W.phase === 'def') {
+          if (!df) { H.L.q = []; H.R.q = []; idle(); df = { at: t + HAND.react + 60, H: [], press: 0 }; }
+          df.H.push([t, W.ball.x, W.ball.z, W.ball.vx, W.ball.vz]); while (df.H.length > 1 && df.H[1][0] <= t - 200) df.H.shift(); const [, bx, bz, vx, vz] = df.H[0];
+          if (t > df.at) { df.at = t + 120; const g = Math.hypot(-52.5 - bx, bz), ux = (-52.5 - bx) / g, uz = -bz / g, vb = Math.hypot(vx, vz), mine = W.def.role === 'press', S = !mine && W.def.spot, m = vb > 3 ? 2.1 : 1.3, px = S ? S.x : bx + ux * m + vx * 0.3, pz = S ? S.z : bz + uz * m + vz * 0.3, ex = (px - u.x) * 2.2 + vx * 0.85, ez = (pz - u.z) * 2.2 + vz * 0.85, v = Math.hypot(ex, ez); if (v < 0.8) idle(); else drag(wrap(Math.atan2(ez, ex) - A.eye.look), Math.hypot(px - u.x, pz - u.z) > 2.6 && v > 4 ? 1 : clamp(0.55 + v / 14, 0.55, 0.9)); }
+          const G = document.querySelector('#hands [data-act=short].good'); if (G && !df.press) { df.press = t + 200; df.foot = G.dataset.foot; } if (df.press && t > df.press) { if (G) press(df.foot, 'short', 0, 60); df.press = t + 500; if (!G) df.press = 0; }
+        } else if (W.phase === 'live') {
+          if (!has && !inc && stage === 0) { const s = A.spot; if (s && t > mvAt) { mvAt = t + 150; drag(wrap(yawTo(u, s) - A.eye.look), 0.85); } else if (!s) idle(); }
+          if (inc && stage === 0) {
+            stage = 1; idle(); const src = wrap(yawTo(u, W.ball)), t0 = t, far = src < 0 ? 1 : -1; rec = { t0 }; log.push(rec); flick(far, HAND.react);
+            const want = clamp(src * 0.45, -70 * DEG, 70 * DEG), k = Math.round(wrap(want - u.yaw) / (45 * DEG)); for (let i = 0; i < Math.min(2, Math.abs(k)); i++) tap(Math.sign(k), HAND.react);
+            const f = src < 0 ? 'R' : 'L'; rec.want = f; press(f, 'trap', HAND.react, HAND.tap, () => { rec.foot = T() - t0; });
+          }
+          if (inc && stage === 1 && !rec.scan && W.scans.some(s => s.t > W.t - 0.3)) rec.scan = t - rec.t0;
+          if (inc && stage === 1 && dist(W.ball, u) < 3.4) { const pi = BU.pressInfo(W, u); stage = 2; if (pi.d < 9) { const away = wrap(pi.ang + Math.PI), fw = Math.abs(away) > 110 * DEG ? Math.sign(away) * 90 * DEG : away; touches++; rec.push = fw; } }
+          if (stage === 2 && inc && rec.push != null) drag(wrap(rec.push - A.eye.look), 0.95);
+          if (has && stage && stage < 3) { stage = 3; idle(); rec.recv = t; rec.fly = t - rec.t0; rec.r = W.inv[W.inv.length - 1].rec; H.L.q = []; H.R.q = []; H.L.free = H.R.free = t + HAND.react + HAND.gap * 0.6; }
+          if (has && stage === 3 && t > H.L.free && W.ctrl && W.ctrl.state === 'feet') {
+            /* 줄 동료와 발을 정하고, 몸을 그쪽으로 톡톡 돌린 뒤 누르는 시간으로 찬다 */
+            const sk = A.team.players[0], pi = BU.pressInfo(W, u); let best = null;
+            for (const O of BU.optionsNow(W, W.ball, true).slice(0, 12)) { const m = W.P[O.rec], turn = wrap(yawTo(u, m) - u.yaw), k = Math.round(turn / (45 * DEG)), left = turn - k * 45 * DEG; for (const f of ['L', 'R']) { const kd = O.kind, pl = BU.kickPlan(f, kd, left, { ballFoot: W.ctrl.foot, pressDist: pi.d }), c = BU.Skill.chance(sk, f, kd, O.D, pl.sigma / BU.FOOT[f][kd].sigma), s = O.score - (1 - c) * 0.2 - Math.abs(k) * 0.03; if (!best || s > best.s) best = { s, m, f, kd, k, D: O.D, c }; } }
+            if (best) { stage = 4; tgt = best; rec.dec = t; rec.bf = best.f + ',' + best.kd; rec.c = best.c; for (let i = 0; i < Math.abs(best.k); i++) tap(Math.sign(best.k), 0); H[best.f].free = Math.max(H.L.free, H.R.free, t); tgt.ready = Math.max(H.L.free, H.R.free) + 60; }
+          }
+          if (stage === 4 && has && tgt && !tgt.sent && t > tgt.ready) {
+            /* 정면의 동료가 다르면 누른 채 옆으로 밀어 바꾼다 */
+            const h = H[tgt.f], [x, y] = key(tgt.f, tgt.kd === 'long' ? 'long' : 'short'), sk = A.team.players[0]; touches++; __pt('pointerdown', h.id + 4, x, y); tgt.x = x; tgt.y = y; tgt.dn = t; tgt.sent = true; tgt.hold = BU.Skill.holdFor(sk, tgt.f, tgt.kd, dist(u, tgt.m)) * 1000 + gs() * HAND.aim; tgt.n = 0; tgt.next = t + 200;
+          }
+          if (stage === 4 && tgt && tgt.sent && has) {
+            if (A.aim.target !== tgt.m.i && t > tgt.next && tgt.n < 4) { const cur = A.aim.target >= 0 ? W.P[A.aim.target] : null, d = Math.sign(wrap(yawTo(u, tgt.m) - (cur ? yawTo(u, cur) : A.aim.yaw))) || 1; tgt.x += d * 42; tgt.n++; tgt.next = t + 130; __pt('pointermove', H[tgt.f].id + 4, tgt.x, tgt.y); }
+            if (t - tgt.dn >= Math.max(tgt.hold, tgt.n ? tgt.next - tgt.dn : 0)) { rec.hit = A.aim.target === tgt.m.i; rec.slid = tgt.n; __pt('pointerup', H[tgt.f].id + 4, tgt.x, tgt.y); rec.kick = t - rec.recv; stage = 5; }
+          }
+          if (stage >= 3 && !has) { if (stage === 4 && tgt.sent) __pt('pointerup', H[tgt.f].id + 4, tgt.x, tgt.y); stage = 0; H.L.q = []; H.R.q = []; tgt = null; }
+          if (stage > 0 && stage < 3 && !inc && !has) stage = 0;
+        }
+        for (const h of [H.L, H.R]) { const due = h.q.filter(e => e[0] <= T()); h.q = h.q.filter(e => e[0] > T()); due.forEach(e => e[1]()); }
+        __tick();
+      }
+      idle(); if (A.state === 'review') out.push({ log, kind: A.rev.kind, sc: A.rev.scores, def: A.rev.def && { kind: A.rev.def.kind, me: A.W.def.out.me }, res: A.W.inv.map(v => v.res && v.res.kind), pw: A.W.inv.filter(v => v.kick && v.kick.power != null).map(v => BU.Skill.matched(v.kick.power, v.kick.dist)) });
+    }
+    return { out, touches };
+  }, [N, SKILL]);
+  const L = r.out.flatMap(x => x.log).filter(m => m.recv), q = (a, k) => { a = a.filter(v => v > 0).sort((x, y) => x - y); return a.length ? (a[Math.floor((a.length - 1) * k)] / 1000).toFixed(2) + '초' : '-'; }, pc = (a, n) => n ? (a / n * 100).toFixed(0) + '%' : '-', K = L.filter(m => m.kick), V = r.out.map(x => x.def).filter(Boolean), pw = r.out.flatMap(x => x.pw), w = a => Math.abs(Math.atan2(Math.sin(a), Math.cos(a)));
+  console.log(`양손 조작 · ${SKILL === 'clumsy' ? '서툰 손' : '익숙한 손'} · 선수 ${WHO} · 배속 ${SPEED} · 압박 ${PRESS} · 시퀀스 ${r.out.length} · 받기 ${L.length} · 받기 한 번에 손짓 ${(r.touches / Math.max(1, L.length)).toFixed(1)}번`);
+  console.log(`  공이 오는 시간 ${q(L.map(m => m.fly), 0.5)} · 받기 전에: 확인 ${pc(L.filter(m => m.scan).length, L.length)} · 몸 열기 ${pc(L.filter(m => w(m.r.yaw) < 1.4).length, L.length)} · 고른 발로 받기 ${pc(L.filter(m => m.r.foot === m.want && !m.r.auto).length, L.length)}`);
+  console.log(`  받고 차기까지 ${q(K.map(m => m.kick), 0.5)} · 찬 비율 ${pc(K.length, L.length)} · 고른 동료에게 ${pc(K.filter(m => m.hit).length, K.length)} (밀어서 바꾼 것 ${K.filter(m => m.slid).length}) · 알맞은 세기 ${pc(pw.filter(Boolean).length, pw.length)} · 버튼 ${JSON.stringify(L.reduce((a, m) => (m.bf && (a[m.bf] = (a[m.bf] || 0) + 1), a), {}))}`);
+  console.log(`  성공 ${r.out.filter(x => x.kind === 'success').length}/${r.out.length} · 내 패스 연결 ${pc(r.out.flatMap(x => x.res).filter(x => x === 'ok').length, r.out.flatMap(x => x.res).filter(Boolean).length)} · 항목 ${JSON.stringify(['scan', 'body', 'touch', 'foot', 'choice', 'exec', 'def'].reduce((a, k) => { const v = r.out.map(x => x.sc[k]).filter(x => x != null); a[k] = Math.round(v.reduce((x, y) => x + y, 0) / Math.max(1, v.length)); return a; }, {}))} · 뺏긴 뒤 ${V.length}번 슛·위험 ${pc(V.filter(v => ['shot', 'danger'].includes(v.kind)).length, V.length)} · 오류 ${errs.length} ${errs[0] || ''}`);
+  await close(); process.exitCode = errs.length ? 1 : 0;
+})().catch(e => { console.error(e); process.exit(1); });

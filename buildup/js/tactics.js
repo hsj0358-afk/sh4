@@ -216,9 +216,17 @@
       p.lookBall = true; return;
     }
     if (p.g === 'GK') { p.tx = base.x; p.tz = base.z; p.spd = 3.5; return; }
-    const from = W.focus, R = p.slot.R;
+    const c = seek(W, p, base, rng, [p.tx, p.tz]);
+    p.tx = c.x; p.tz = c.z;
+    const d = hyp(p.x - c.x, p.z - c.z);
+    p.spd = clamp(1.6 + d * 0.75, 1.6, p.g === 'CB' ? 5.2 : 6.4);
+  }
+
+  /* 기준 자리 둘레에서 패스길이 열리고 상대와 동료에게서 떨어진 자리를 고른다 */
+  function seek(W, p, base, rng, keep) {
+    const opp = W.oppList, off = offsideLine(W), from = W.focus, R = p.slot.R;
     let best = -1e9, bx = base.x, bz = base.z;
-    const cand = [[p.tx, p.tz], [base.x, base.z]];
+    const cand = [keep, [base.x, base.z]];
     for (let i = 0; i < 9; i++) { const a = rng() * 6.283, r = R * Math.sqrt(rng()); cand.push([base.x + Math.cos(a) * r, base.z + Math.sin(a) * r]); }
     const support = p.g === 'PIV' || p.g === 'FB' || p.g === 'CB';
     for (let i = 0; i < cand.length; i++) {
@@ -237,9 +245,13 @@
       if (i === 0) s += 0.32;                                       // 자리를 자꾸 바꾸지 않는다
       if (s > best) { best = s; bx = c.x; bz = c.z; }
     }
-    p.tx = bx; p.tz = bz;
-    const d = hyp(p.x - bx, p.z - bz);
-    p.spd = clamp(1.6 + d * 0.75, 1.6, p.g === 'CB' ? 5.2 : 6.4);
+    return { x: bx, z: bz };
+  }
+  /* 내가 가면 좋은 자리 (0.4초마다). 동료를 움직이는 난수와 따로 굴려, 안내를 켜고 꺼도 경기가 달라지지 않는다 */
+  function userSpot(W) {
+    const u = W.user, S = W.uspot || (W.uspot = { at: -9, x: u.x, z: u.z, rng: BU.RNG(W.seed + 7) });
+    if (W.t >= S.at) { S.at = W.t + 0.4; const q = seek(W, u, attackBase(W, u), S.rng, [S.x, S.z]); S.x = q.x; S.z = q.z; }
+    return S;
   }
 
   /* 약속된 움직임: 공 가진 선수가 앞을 보고 여유가 있을 때 하나씩 튀어나온다 */
@@ -425,8 +437,8 @@
   function buildTeams(W, userSide) {
     const P = [];
     ATTACK[W.form].forEach(s => {
-      const u = s.k === userSide;
-      P.push({ team: 0, k: s.k, lab: s.lab, no: u ? 4 : s.no, g: s.g, slot: s, user: u });
+      const u = s.k === userSide, cb = userSide === 'LCB' || userSide === 'RCB';                 // 4번은 센터백인 나. 내가 다른 자리면 왼쪽 센터백이 4번이다
+      P.push({ team: 0, k: s.k, lab: s.lab, no: u ? W.opt.no || (cb ? 4 : s.no) : !cb && s.k === 'LCB' ? 4 : s.no, g: s.g, slot: s, user: u });
     });
     DEFEND[W.oppForm].forEach(s => P.push({ team: 1, k: s.k, lab: '', no: s.no, g: s.g, slot: s, user: false }));
     P.forEach((p, i) => Object.assign(p, {
@@ -436,6 +448,6 @@
     return P;
   }
 
-  BU.T = { ATTACK, DEFEND, PRESS_COST, PRESS, DENY, buildTeams, passOption, optionValue, optionScore, laneOpen, attackBase, attackThink, scheduleRuns, rollPlan, defendThink, lines, offsideLine, FORMS: ['4231', '4141', '442'] };
+  BU.T = { ATTACK, DEFEND, PRESS_COST, PRESS, DENY, buildTeams, passOption, optionValue, optionScore, laneOpen, attackBase, attackThink, userSpot, scheduleRuns, rollPlan, defendThink, lines, offsideLine, FORMS: ['4231', '4141', '442'] };
   if (typeof module !== 'undefined') module.exports = BU;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

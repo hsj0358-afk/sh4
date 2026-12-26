@@ -126,7 +126,7 @@
     L: {
       side: -1, ko: '왼발',
       short: { lo: -18, hi: 65, LO: -52, HI: 100, vmax: 16.5, sigma: 1.8, wind: 0.21, range: 24 },
-      long: null, out: null              // 왼발은 숏패스뿐이다 (요구사항 6)
+      long: { lo: -14, hi: 48, LO: -34, HI: 72, sigma: 4.2, wind: 0.5, min: 12, range: 40 }, out: null       // 왼발 바깥발은 없다
     }
   };
 

@@ -17,35 +17,52 @@
   <div id="cross"><svg viewBox="-60 -60 120 120" aria-hidden="true"><circle r="2.6" class="dot"/><path id="arcL" d="M-9 -26 A28 28 0 0 0 -9 26"/><path id="arcR" d="M9 -26 A28 28 0 0 1 9 26"/><circle id="hold" r="36" pathLength="100"/></svg><p id="aim"></p></div>
   <p id="callL" class="call"></p><p id="callR" class="call"></p>
   <div id="topbar"><p id="seq"></p><button id="btnPause" type="button">일시정지</button></div>
-  <canvas id="map" aria-label="미니맵: 우리 포백 네 명과 공의 자리"></canvas>
+  <canvas id="map" aria-label="미니맵: 내 둘레 앞뒤 20미터의 양 팀 선수와 공"></canvas>
   <p id="toast" role="status"></p>
   <div id="coach" hidden><p id="coachSay" role="status"></p><button id="skip" type="button">건너뛰기</button></div>
-  <i id="finger" aria-hidden="true"></i>
   <canvas id="body" width="336" height="336" aria-label="내 몸 방향과 발 표시"></canvas>
   <p id="state"></p>
   <div id="touch">
     <div id="zone"><div id="stick"><i></i></div></div>
     <div id="acts"><button type="button" data-foot="R" data-kind="long">롱킥</button><button type="button" data-foot="R" data-kind="out">바깥발</button><button type="button" data-foot="L" data-kind="short">왼발</button><button type="button" data-foot="R" data-kind="short">오른발</button></div>
   </div>
+  <p id="tag"></p>
+  <div id="gauge" hidden><p id="gText"></p><div><i id="gZone"></i><b id="gFill"></b></div></div>
+  <div id="hands">
+    <div class="keys" data-side="L"><button type="button" data-foot="L" data-act="long">왼발<br>롱패스</button><button type="button" data-foot="L" data-act="trap">받기</button><button type="button" data-foot="L" data-act="short">왼발<br>숏패스</button></div>
+    <div class="pad" data-side="L"><div class="ring"><i></i><b aria-hidden="true"></b></div></div>
+    <div class="pad" data-side="R"><div class="ring"><i></i><b aria-hidden="true"></b></div></div>
+    <div class="keys" data-side="R"><button type="button" data-foot="R" data-act="long">오른발<br>롱패스</button><button type="button" data-foot="R" data-act="trap">받기</button><button type="button" data-foot="R" data-act="short">오른발<br>숏패스</button></div>
+  </div>
 </div>
 
 <section id="menu" class="panel" aria-label="설정">
   <h1>센터백 빌드업</h1>
-  <p class="lead">등번호 4번의 눈높이에서 22명이 움직이는 경기를 보고, 받고, 전개합니다.</p>
+  <p class="lead">내 눈높이에서 22명이 움직이는 경기를 보고, 받고, 전개합니다.</p>
   <p id="hist"></p>
+  <div class="seg" id="fTab"></div>
+  <div id="tabPlay">
   <div id="board" aria-hidden="true"></div>
-  <fieldset class="t"><legend>조작 방식</legend><div class="seg" id="fCtl"></div><p id="ctlSay" class="say"></p><button id="goDrill" type="button">조작 연습 (30초)</button></fieldset>
+  <fieldset class="t"><legend>조작 방식</legend><div class="seg" id="fCtl"></div><p id="ctlSay" class="say"></p><button id="goDrill" type="button">조작 연습 (40초)</button></fieldset>
   <fieldset><legend>우리 팀 포메이션</legend><div class="seg" id="fForm"></div></fieldset>
   <fieldset><legend>내 자리</legend><div class="seg" id="fSide"></div></fieldset>
   <fieldset><legend>상대 압박</legend><div class="seg" id="fPress"></div></fieldset>
   <fieldset><legend>경기 속도</legend><div class="seg" id="fSpeed"></div></fieldset>
   <fieldset><legend>한 세트의 시퀀스 수</legend><div class="seg" id="fLen"></div></fieldset>
-  <fieldset class="t"><legend>폰 기울기로 위아래 보기</legend><div class="seg" id="fTilt"></div><p id="tiltSay" class="say" role="status"></p></fieldset>
+  <fieldset class="t" id="tiltBox"><legend>폰 기울기로 위아래 보기</legend><div class="seg" id="fTilt"></div><p id="tiltSay" class="say" role="status"></p></fieldset>
   <p class="secret"><b>상대 포메이션은 비공개입니다.</b> 4-2-3-1, 4-1-4-1, 4-4-2 가운데 하나가 정해져 한 세트 동안 유지됩니다. 압박하러 나오는 사람과 비는 자리를 보고 알아내세요.</p>
   <p class="secret"><b>성공 기준</b> 상대 여섯 명(앞줄과 중간 줄)을 공 뒤에 남기거나, 앞줄을 지나 상대 진영 14m 안쪽까지 공을 가지고 나아가면 성공입니다. 공을 뺏기면 바로 끝나지 않고 3~4초 동안 수비까지 이어집니다.</p>
   <button id="go" class="main" type="button">경기장으로</button>
   <details id="help" open><summary>조작법</summary><div id="keys"></div></details>
-  <details><summary>도움 표시와 화면</summary><fieldset class="t"><legend>버튼 높이</legend><div class="seg" id="fHand"></div></fieldset><div class="checks" id="fAid"></div></details>
+  <details><summary>도움 표시와 화면</summary><fieldset class="t" id="gazeBox"><legend>공을 받은 뒤의 시야</legend><div class="seg" id="fGaze"></div></fieldset><fieldset class="t"><legend>버튼 높이</legend><div class="seg" id="fHand"></div></fieldset><div class="checks" id="fAid"></div></details>
+  </div>
+  <div id="tabScene" hidden></div>
+  <div id="tabMe" hidden></div>
+</section>
+
+<section id="edit" hidden aria-label="장면 그리기">
+  <div class="draw"><canvas id="plan" aria-label="장면 그림판: 선수를 끌어 옮깁니다"></canvas></div>
+  <div class="tools" id="tools"></div>
 </section>
 
 <section id="ask" class="card" hidden aria-label="기울기 선택">
@@ -69,6 +86,7 @@
   </div>
   <div class="notes">
     <p id="rNum"></p><h2 id="rTitle"></h2><p id="rLine"></p>
+    <div id="rScene" hidden><h3>장면대로 했나</h3><ul id="rSteps" class="find good"></ul></div>
     <h3>잘된 점</h3><ul id="rGood" class="find good"></ul>
     <h3>아쉬운 점</h3><ul id="rBad" class="find bad"></ul>
     <div id="rDef" hidden><h3>뺏긴 뒤 수비</h3><p id="rDefLine"></p><ul id="rDefGood" class="find good"></ul><ul id="rDefBad" class="find bad"></ul></div>
@@ -92,12 +110,15 @@
 <p id="boot">경기장을 준비하고 있습니다…</p>
 <script src="vendor/three.min.js"></script>
 <script src="js/core.js"></script>
+<script src="js/skill.js"></script>
 <script src="js/tactics.js"></script>
 <script src="js/trans.js"></script>
 <script src="js/sim.js"></script>
+<script src="js/scene.js"></script>
 <script src="js/review.js"></script>
 <script src="js/render.js"></script>
 <script src="js/touch.js"></script>
+<script src="js/coach.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

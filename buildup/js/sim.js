@@ -15,9 +15,11 @@
 
   /* face: 움직이지 않고 골반만 돌릴 방향(라디안) 또는 null — 모바일 스틱을 살짝 밀 때 쓴다 */
   /* fov: 화면에 실제로 보이는 좌우 폭의 절반(라디안). 없으면 46도 */
-  const emptyInput = () => ({ mv: { x: 0, z: 0 }, face: null, fov: 0, look: 0, turn: 0, align: false, trap: null, kick: null, run: false, tackle: null, stop: false });       // run·tackle 은 뺏긴 뒤 수비에서만 쓴다
+  /* hips: 움직여도 골반을 그대로 둔다(몸 방향은 face 로만) · sight: 화면에 들어오는 가장 먼 바닥까지의 거리(m), 발밑을 보면 짧다 */
+  const emptyInput = () => ({ mv: { x: 0, z: 0 }, face: null, hips: false, sight: 0, fov: 0, look: 0, turn: 0, align: false, trap: null, kick: null, run: false, tackle: null, stop: false });       // run·tackle 은 뺏긴 뒤 수비에서만 쓴다
 
   function create(o) {
+    if (o.scene) o = Object.assign({}, o, { form: o.scene.form, oppForm: o.scene.opp, side: o.scene.me, def: false });
     const rng = RNG(o.seed);
     const W = {
       opt: o, seed: o.seed, rng, t: 0, form: o.form, side: o.side, oppForm: o.oppForm, press: o.press == null ? 2 : o.press,
@@ -30,9 +32,12 @@
     W.usList = W.P.filter(p => p.team === 0);
     W.oppList = W.P.filter(p => p.team === 1);
     W.user = W.P.find(p => p.user);
-    const near = o.side === 'LCB' ? 'L' : 'R', other = o.side === 'LCB' ? 'RCB' : 'LCB';
+    if (o.scene) return BU.Scene.start(W, o.scene);
+    const cb = W.user.g === 'CB', near = o.side === 'LCB' ? 'L' : 'R', other = o.side === 'LCB' ? 'RCB' : 'LCB';
     const piv = W.usList.filter(p => p.g === 'PIV').sort((a, b) => Math.abs(a.slot.d[1] - W.user.slot.d[1]) - Math.abs(b.slot.d[1] - W.user.slot.d[1]))[0];
-    const srcK = o.source || rng.weighted([['GK', 3], [other, 3.4], [near + 'B', 1.8], [piv.k, 1.6]]);
+    /* 첫 패스는 가까운 동료가 준다. 센터백이 아니면 내 기준 자리 둘레의 뒤쪽 동료들 가운데서 고른다 */
+    const around = () => W.usList.filter(p => !p.user && 'GK CB PIV FB'.includes(p.g)).map(p => [p.k, 1 / Math.max(8, hyp(p.slot.d[0] - W.user.slot.d[0], p.slot.d[1] - W.user.slot.d[1])) ** 2]).sort((a, b) => b[1] - a[1]).slice(0, 4);
+    const srcK = o.source || rng.weighted(cb ? [['GK', 3], [other, 3.4], [near + 'B', 1.8], [piv.k, 1.6]] : around());
     const src = W.P.find(p => p.k === srcK && p.team === 0);
     W.source = srcK;
 
@@ -49,12 +54,12 @@
     W.script = { at: 1e9, dead: 1e9 };                             // 화면에 나오기 전에는 패스하지 않는다
     const idle = emptyInput(); idle.look = yawTo(W.user, W.ball); W.user.yaw = idle.look;
     for (let i = 0; i < 150; i++) step(W, 1 / 60, idle);
-    W.user.x = clamp(W.user.x, -46, 20);
+    W.user.x = clamp(W.user.x, -46, cb ? 20 : 34);
     W.user.yaw = W.user.head = yawTo(W.user, W.ball);
     W.phase = 'live'; W.t = 0; W.log.length = 0; W.frames.length = 0; W.scans.length = 0; W.frameAt = 0; W.nextDef = 0; W.nextRun = 2.5;
     for (const p of W.P) { p.think = rng() * 0.28; p.seen = -99; p.run = null; p.tk = 0; }
     W.ctrl = { p: src.i, foot: 'R', t0: 0, settle: 0, state: 'feet', heavy: false };
-    W.script = { at: rng.range(2.4, 3.6), dead: 0 }; W.script.dead = W.script.at + 0.9;
+    W.script = { at: rng.range(2.4, 3.6), dead: 0 }; W.script.dead = W.script.at + (cb ? 0.9 : 4);        // 앞자리일수록 길이 자주 막히니 더 기다려 준다
     W.kick = null; W.pass = null;
     return W;
   }
@@ -76,13 +81,14 @@
       aim = { x: rec.x + clamp(rec.vx * tt * lead, -9, 14), z: clamp(rec.z + rec.vz * tt * lead, -33.2, 33.2) };
       if (kind === 'long' && rec.run && rec.run.type === '침투') aim.x = Math.min(aim.x + 2, 46);
     }
-    const D = Math.max(1.5, dist(b, aim)), g1 = W.rng.gauss(), g2 = W.rng.gauss();
+    const Dt = Math.max(1.5, dist(b, aim)), g1 = W.rng.gauss(), g2 = W.rng.gauss();
+    const D = Math.min(o.cap || 99, (o.power || Dt)) * (1 + g2 * (o.slip || 0));             // 누른 시간이 맞지 않으면 짧거나 길다. 힘껏 차도 닿는 거리에는 끝이 있다
     const yaw = yawTo(b, aim) + g1 * o.sigma * DEG;
     if (kind === 'long') {
-      const max = FOOT.R.long.range, L = lofted(clamp(D * (1 + g2 * 0.028 * (o.sigma / 2)), 12, max), D > 40 ? 36 : 32);
+      const max = FOOT.R.long.range, L = lofted(clamp(D * (1 + g2 * 0.028 * Math.min(2, o.sigma / 2)), 12, max), D > 40 ? 36 : 32);
       b.vx = Math.cos(yaw) * L.vh; b.vz = Math.sin(yaw) * L.vh; b.vy = L.vy; b.y = 0.02;
     } else {
-      const v = Math.min(groundSpeed(D, rec ? vEnd : 3.6 + 1.6 * (+o.firm || 0)) * (o.pace || 1), o.vmax) * (1 + g2 * 0.03 * o.sigma / 1.4);
+      const v = Math.min(groundSpeed(D, rec ? (o.power && o.power < Dt ? 4.5 : vEnd) : 3.6 + 1.6 * (+o.firm || 0)) * (o.pace || 1), o.vmax) * (1 + g2 * 0.03 * Math.min(2, o.sigma / 1.4));
       b.vx = Math.cos(yaw) * v; b.vz = Math.sin(yaw) * v; b.vy = 0; b.y = 0;
     }
     b.owner = -1; b.bounced = 0; W.ctrl = null;
@@ -125,7 +131,7 @@
     const L = [], lag = ps ? Math.max(0, ps.tell + react - W.t) : 0, mt = ps && ps.meet && !W.P[ps.to].user ? ps.meet.t : 9;
     for (const q of W.oppList) {
       q.icpt = null;
-      if (q.g === 'GK') continue;
+      if (q.g === 'GK' || (ps && !ps.byUser && drawn(W))) continue;
       for (const pt of tr) {
         if (pt.y > 1.5 || pt.t > mt + 0.15) continue;
         if (timeToReach(q, pt, 0.55, 7.3) + lag <= pt.t) { L.push({ q, pt }); break; }
@@ -185,11 +191,11 @@
 
     if (inp.kick && inp.kick.one) {                                  // 논스톱 패스
       const k = inp.kick, ph = wrap(yawTo(b, k.target >= 0 ? W.P[k.target] : k.point) - p.yaw);
-      const pl = kickPlan(k.foot, k.kind === 'out' && k.foot === 'R' ? 'out' : 'short', ph, { pressDist: pi.d, moving: 0.4, firm: k.firm, oneTouch: true });
+      const kd = FOOT[k.foot][k.kind] ? k.kind : 'short', pl = kickPlan(k.foot, kd, ph, { pressDist: pi.d, moving: 0.4, firm: k.firm, oneTouch: true });
       const wild = Math.abs(pl.turn) > 20 ? 2.4 : 1;
       c.rec = { t: W.t, foot: k.foot, one: true, auto: false, src, far: null, yaw: p.yaw, look: p.head, touch: null, q: pl.fit, heavy: false, settle: 0, press: pi, speed: sp, x: p.x, z: p.z, opts: optionsNow(W, b, false) };
       inp.kick = null;
-      finishKick(W, p, { foot: k.foot, kind: k.kind === 'out' && k.foot === 'R' ? 'out' : 'short', target: k.target, point: k.point, firm: k.firm, plan: Object.assign(pl, { sigma: pl.sigma * wild, wind: 0.1 }), phi: ph, one: true });
+      finishKick(W, p, { foot: k.foot, kind: kd, power: k.power, target: k.target, point: k.point, firm: k.firm, plan: Object.assign(pl, { sigma: pl.sigma * wild, wind: 0.1 }), phi: ph, one: true });
       return;
     }
     const pl = touchPlan(foot, src, rel, sp);
@@ -234,26 +240,32 @@
 
   /* ------------------------------------------------------------ 사용자 */
   function startKick(W, p, k) {
-    if (k.foot === 'L' && k.kind !== 'short') { W.note('deny', { why: 'left-' + k.kind }); return; }
+    if (!FOOT[k.foot][k.kind]) { W.note('deny', { why: 'left-' + k.kind }); return; }
     const tgt = k.target >= 0 ? W.P[k.target] : k.point, phi = wrap(yawTo(W.ball, tgt) - p.yaw), pi = pressInfo(W, p);
     const plan = kickPlan(k.foot, k.kind, phi, { ballFoot: W.ctrl.foot, pressDist: pi.d, moving: clamp(hyp(p.vx, p.vz) / 4.5, 0, 1), firm: k.firm });
-    W.kick = { foot: k.foot, kind: k.kind, target: k.target, point: k.point, firm: k.firm, t0: W.t, tk: W.t + plan.wind, plan, phi };
+    if (k.prep) plan.wind = Math.max(0.09, plan.wind - Math.min(0.3, k.prep));             // 버튼을 누르고 있는 동안 이미 발을 뒤로 빼고 있다
+    W.kick = { foot: k.foot, kind: k.kind, target: k.target, point: k.point, firm: k.firm, power: k.power, t0: W.t, tk: W.t + plan.wind, plan, phi };
     W.note('wind', { foot: k.foot, kind: k.kind });
   }
   function finishKick(W, p, k) {
     const b = W.ball, tgt = k.target >= 0 ? W.P[k.target] : k.point;
     if (!W.cur || W.cur.kick) { W.cur = { n: W.inv.length + 1, t0: W.t, from: -1, scans: 0, rec: null, kick: null, res: null }; W.inv.push(W.cur); }
     const oppX = {}; for (const q of W.oppList) oppX[q.i] = q.x;
+    /* 선수의 능력을 적어 두었으면 오차와 힘이 거기서 나온다. 자세·압박에 따라 커지는 비율은 kickPlan 의 것을 그대로 곱한다 */
+    const S = W.opt.skill, D0 = dist(b, tgt); let slip = 0, cap = null;
+    if (S) { const F = FOOT[k.foot][k.kind]; k.plan.sigma = Math.min(40, BU.Skill.sigma(S, k.foot, k.kind, D0) / DEG * k.plan.sigma / F.sigma); slip = (1 - (S[k.foot][k.kind === 'long' ? 'long' : 'short'].a) / 100) * 0.16; cap = BU.Skill.reach(S, k.foot, k.kind); }
+    let power = k.power == null ? null : BU.Skill.matched(k.power, D0) ? null : k.power, mis = false;
+    if (S && W.rng() < BU.Skill.mishit(S, k.foot, k.kind)) { mis = true; power = D0 * W.rng.range(0.25, 0.6); k.plan.sigma = Math.max(k.plan.sigma, 18); }       // 빗맞았다
     const opts = optionsNow(W, b, true);
     const at = pw => T.passOption(W, b, W.P[k.target], k.kind === 'long' ? 'long' : 'short', k.plan.vmax, { vEnd: BU.arrive(pw), pace: k.plan.pace });
     const mine = k.target >= 0 ? at(k.firm) : null, pows = mine && k.kind !== 'long' ? { '-1': at(-1).p, 0: at(0).p, 1: at(1).p } : null;       // 같은 패스를 다른 강도로 찼다면
     if (mine) mine.score = T.optionScore(mine, b.x);
     W.cur.kick = {
       t: W.t, foot: k.foot, kind: k.kind, firm: +k.firm || 0, pows, phi: k.phi, fit: k.plan.fit, wind: k.plan.wind, shift: k.plan.shift, turn: k.plan.turn, sigma: k.plan.sigma,
-      target: k.target, aim: { x: tgt.x, z: tgt.z }, yaw: p.yaw, x: b.x, z: b.z, press: pressInfo(W, p), opts, mine, oppX, one: !!k.one, hold: W.cur.rec ? W.t - W.cur.rec.t : 0, ballFoot: W.ctrl ? W.ctrl.foot : k.foot,
+      target: k.target, aim: { x: tgt.x, z: tgt.z }, dist: D0, power: k.power == null ? null : k.power, mis, chance: S ? BU.Skill.chance(S, k.foot, k.kind, D0) : null, yaw: p.yaw, x: b.x, z: b.z, press: pressInfo(W, p), opts, mine, oppX, one: !!k.one, hold: W.cur.rec ? W.t - W.cur.rec.t : 0, ballFoot: W.ctrl ? W.ctrl.foot : k.foot,
       seen: k.target >= 0 ? W.t - W.P[k.target].seen : 0
     };
-    release(W, p, k.foot, k.kind === 'long' ? 'long' : 'short', { out: k.kind === 'out', target: k.target, point: k.point, sigma: k.plan.sigma, vmax: k.plan.vmax, pace: k.plan.pace, firm: k.firm, wind: k.plan.wind });
+    release(W, p, k.foot, k.kind === 'long' ? 'long' : 'short', { out: k.kind === 'out', target: k.target, point: k.point, sigma: k.plan.sigma, vmax: k.plan.vmax, pace: k.plan.pace, firm: k.firm, wind: k.plan.wind, power, slip, cap });
     W.kick = null; W.lastUser = W.t;
   }
 
@@ -261,8 +273,8 @@
     const p = W.user, b = W.ball, has = b.owner === p.i;
     p.head = inp.look;
     /* 주변 확인(스캔): 공에서 50도 넘게 눈을 떼고, 1.2초 넘게 못 본 선수가 실제로 눈에 들어왔을 때만 한 번으로 센다 */
-    const away = Math.abs(wrap(yawTo(p, b) - p.head)) > 50 * DEG, half = inp.fov || 46 * DEG; let fresh = false;
-    for (const q of W.P) if (q !== p && Math.abs(wrap(yawTo(p, q) - p.head)) < half) { if (W.t - q.seen > 1.2) fresh = true; q.seen = W.t; }
+    const away = Math.abs(wrap(yawTo(p, b) - p.head)) > 50 * DEG, half = inp.fov || 46 * DEG, far = inp.sight || 999; let fresh = false;
+    for (const q of W.P) if (q !== p && dist(p, q) < far && Math.abs(wrap(yawTo(p, q) - p.head)) < half) { if (W.t - q.seen > 1.2) fresh = true; q.seen = W.t; }
     if (!away) W.away = false;
     else if (!W.away && fresh) { W.away = true; W.scans.push({ t: W.t, yaw: p.head }); }
 
@@ -310,9 +322,9 @@
       if (mvYaw != null && !W.kick) {
         const r = wrap(mvYaw - p.yaw), s = Math.abs(r) / DEG;
         if (s > 32 && s < 150) { c.shiftT = (c.shiftT || 0) + dt; if (c.shiftT > 0.22) c.foot = r > 0 ? 'R' : 'L'; } else c.shiftT = 0;
-        if (!inp.turn && !inp.align) turn = clamp(r, -190 * DEG * dt, 190 * DEG * dt);
+        if (!inp.turn && !inp.align && !inp.hips) turn = clamp(r, -190 * DEG * dt, 190 * DEG * dt);
       }
-    } else if (mvYaw != null && !inp.turn && !inp.align && rel < 65 && hyp(p.vx, p.vz) > 3.4) {
+    } else if (mvYaw != null && !inp.turn && !inp.align && !inp.hips && rel < 65 && hyp(p.vx, p.vz) > 3.4) {
       turn = clamp(wrap(mvYaw - p.yaw), -160 * DEG * dt, 160 * DEG * dt);
     }
     p.yaw = wrap(p.yaw + turn);
@@ -330,6 +342,7 @@
   function aiCarry(W, p, dt) {
     const c = W.ctrl, near = nearest(W.oppList, p);
     p.tx = p.x; p.tz = p.z; p.spd = 2;
+    if (W.scene) return BU.Scene.carry(W, p, aiKick);
     const script = W.script;
     if (script) {                                                    // 첫 패스는 나에게 온다
       p.wantYaw = yawTo(p, W.user);
@@ -337,7 +350,8 @@
       if (near.d < 5 && W.t > 1.2 && W.phase !== 'pre') script.at = Math.min(script.at, W.t);
       if (W.t < script.at) return;
       const o = T.passOption(W, W.ball, W.user, 'short', 19, { vEnd: 7, react: T.PRESS[W.press].react });
-      if (o.p > 0.72 && o.slack > [0, 1, 0.7, 0.45][W.press]) { W.script = null; return aiKick(W, p, W.user, 'short'); }
+      const up = !'CB FB'.includes(W.user.g);                          // 앞자리는 늘 상대가 붙어 있다. 조금 좁아도 준다
+      if (o.p > (up ? 0.5 : 0.72) && o.slack > (up ? 0.1 : [0, 1, 0.7, 0.45][W.press])) { W.script = null; return aiKick(W, p, W.user, 'short'); }
       if (W.t > script.dead) W.script = null;                          // 나에게 오는 길이 막혔으면 다른 동료를 거쳐 온다
       return;
     }
@@ -427,6 +441,7 @@
       const reach = p.user ? 0.9 : isRec ? 0.85 : 0.72;
       if (d > (b.y > 0.9 ? 1.1 : reach)) continue;
       if (p.user && b.y > 1.0 && !falling) continue;
+      if (p.team === 1 && ps && !ps.byUser && drawn(W)) continue;
       if (p.team === 1 && ps) {
         if (p.tried === ps.id) continue;
         if (W.t < ps.tell + react * 0.8 && d > 0.42) continue;       // 아직 반응하지 못했다
@@ -498,6 +513,8 @@
   }
 
   /* ------------------------------------------------------------ 한 걸음 */
+  /* 코치가 그린 대로 움직이는 상대인가. 이때 상대는 내 공과 내 패스만 건드린다 */
+  const drawn = W => W.scene && !W.scene.s.auto;
   function step(W, dt, inp) {
     if (W.phase === 'done') return;
     if (W.phase === 'def' || (W.def && W.phase === 'ended')) { BU.TR.step(W, dt, inp, { stepUser, stepAI, snap }); return; }
@@ -507,7 +524,7 @@
     const f = ps && ps.meet && b.owner < 0 ? { x: lerp(b.x, ps.meet.x, 0.6), z: lerp(b.z, ps.meet.z, 0.6) } : b;
     const k = 1 - Math.exp(-dt * 5); W.focus.x += (f.x - W.focus.x) * k; W.focus.z += (f.z - W.focus.z) * k;
 
-    if (W.t >= W.nextDef) { W.nextDef = W.t + 0.1; T.defendThink(W); }
+    if (W.t >= W.nextDef) { W.nextDef = W.t + 0.1; if (drawn(W)) BU.Scene.opp(W); else T.defendThink(W); }
     if (b.owner < 0) {
       if (ps && b.y < 0.01 && hyp(b.vx, b.vz) < 0.7) { W.pass = null; planPass(W); }      // 멈춘 공은 주인 없는 공이다
       else if (ps && W.t > ps.next) planPass(W);
@@ -521,7 +538,7 @@
       if (p.user) continue;
       if (p.team === 0) {
         if (owner === p) aiCarry(W, p, dt);
-        else if ((p.think -= dt) <= 0) { p.think = 0.26; p.wantYaw = null; T.attackThink(W, p); }
+        else if ((p.think -= dt) <= 0) { p.think = 0.26; p.wantYaw = null; if (W.scene) BU.Scene.mate(W, p); else T.attackThink(W, p); }
       } else if (owner === p) { p.tx = -50; p.tz = p.z * 0.6; p.spd = 6; }
       stepAI(W, p, dt);
     }
@@ -534,17 +551,18 @@
         const gx = p.x + Math.cos(y) * lead - Math.sin(y) * side, gz = p.z + Math.sin(y) * lead + Math.cos(y) * side, r = 1 - Math.exp(-dt * 14);
         b.x += (gx - b.x) * r; b.z += (gz - b.z) * r; b.y = 0; b.vx = p.vx; b.vz = p.vz;
       }
-      if (W.phase === 'live' && !W.script) tackles(W, dt);
+      if (W.phase === 'live' && !W.script && !(drawn(W) && !p.user)) tackles(W, dt);
     } else {
       stepBall(b, dt);
       if (W.phase !== 'pre') contest(W, inp);
     }
     /* 패스하고 나서 다시 도와줄 자리로 갔나 (리뷰용) */
     const aft = W.inv[W.inv.length - 1];
-    if (W.phase === 'live' && aft && aft.kick && aft.after == null && W.t > aft.kick.t + 2.6) aft.after = b.owner >= 0 && W.P[b.owner].team === 0 && b.owner !== W.user.i ? dist(W.user, T.attackBase(W, W.user)) : -1;
+    if (W.phase === 'live' && aft && aft.kick && aft.after == null && W.t > aft.kick.t + 2.6) aft.after = b.owner >= 0 && W.P[b.owner].team === 0 && b.owner !== W.user.i ? dist(W.user, W.scene ? BU.Scene.spot(W) || W.user : T.attackBase(W, W.user)) : -1;
     /* 끝났나 */
     if (W.phase === 'live') {
       if (Math.abs(b.z) > PITCH.hz + 0.11 || Math.abs(b.x) > PITCH.hx + 0.11) finish(W, 'out', -1);
+      else if (W.scene) { const r = BU.Scene.judge(W); if (r) finish(W, r.kind, r.by); }
       else if (b.owner >= 0 && W.P[b.owner].team === 0) {
         const p = W.P[b.owner]; let behind = 0; for (const q of W.oppList) if (q.g !== 'GK' && q.x < b.x - 0.5) behind++;
         W.behind = behind; W.bestX = Math.max(W.bestX, b.x);

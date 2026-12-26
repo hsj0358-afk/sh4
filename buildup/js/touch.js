@@ -1,12 +1,18 @@
 /* 빌드업 시뮬레이터 — 휴대폰 조작 (갤럭시 Z 폴드7 기준)
  *
+ * 양손 조작 (h.hands): 화면 아래 좌우의 둥근 패드와 그 바깥의 발 버튼. 왼손 엄지는 왼쪽 일만, 오른손 엄지는 오른쪽 일만 한다.
+ *   패드 끌기 = 그쪽 반원 안에서 이동 (0.11초 넘게 누르고 끌 때부터. 두 패드를 함께 끌면 방향이 더해진다)
+ *   패드 쓸기 = 그쪽 어깨 너머 확인 (0.23초 안에 42px 넘게. 위로 쓸면 고개만 든다) · 패드 톡 = 몸을 그쪽으로 45도 (0.21초 · 12px 안)
+ *   받기 = 그 발로 받는다 · 숏·롱 = 누르고 있는 시간이 세기, 떼면 찬다. 공이 오기 전에 누르면 논스톱
+ *   누른 채 옆으로 밀기 = 그쪽 다음 동료로 바꾸기 · 멀리 밀었다 떼기 = 취소
+ *
+ * 전체 조작:
  *   왼손  : 왼쪽 아래 아무 데나 대면 그 자리가 스틱이 된다.
  *           살짝 밀면 제자리에서 골반만 그쪽으로, 끝까지 밀면 이동(골반은 그대로라 반쯤 열고 뒷걸음도 된다).
  *           톡 = 골반을 지금 보는 쪽으로. 공이 닿는 순간 밀던 쪽으로 첫 터치.
  *   오른손: 발 버튼. 공이 오기 전 톡 = 그 발로 받기, 누르고 있기 = 논스톱.
  *           공을 잡은 뒤 누르고 좌우로 끌기 = 겨냥, 위로 = 강하게, 아래로 = 약하게, 더 아래로 = 취소, 떼면 찬다.
  *           빈 화면 끌기 = 시선, 빠르게 쓸기 = 그쪽 어깨 너머 확인, 톡 = 그 동료 보기 (빈 곳이면 공 보기).
- *   쉬운 조작(h.easy)에서는 왼손 = 이동만, 화면 끌기 = 시선, 쓸기 = 어깨 너머 + 그쪽으로 몸 열기, 발 버튼 = 그 발(위로 밀면 강하게)만 남는다.
  *   기울기: 시야 위아래만 맡는다. 폰을 눕히면 발밑, 세우면 앞쪽. 시작할 때의 각도가 기준이고, 켜면 화면 끌기는 좌우만 맡는다.
  */
 (function (root) {
@@ -27,12 +33,12 @@
       let dx = e.clientX - ox, dy = e.clientY - oy; const l = hyp(dx, dy);
       if (l > R * 1.25) { const k = (l - R * 1.25) / l; ox += dx * k; oy += dy * k; dx -= dx * k; dy -= dy * k; place(); }     // 엄지가 멀리 가면 스틱이 따라온다
       const m = Math.min(1, hyp(dx, dy) / R); S.r = m; S.a = Math.atan2(dx, -dy);
-      const n = hyp(dx, dy) || 1, q = m * R * 0.72; kn.style.transform = `translate(${dx / n * q}px,${dy / n * q}px)`; st.classList.toggle('run', m > (h.easy() ? DEAD : INNER));
+      const n = hyp(dx, dy) || 1, q = m * R * 0.72; kn.style.transform = `translate(${dx / n * q}px,${dy / n * q}px)`; st.classList.toggle('run', m > INNER);
     };
     const place = () => { const z = zone.getBoundingClientRect(); st.style.bottom = 'auto'; st.style.left = ox - z.left - st.offsetWidth / 2 + 'px'; st.style.top = oy - z.top - st.offsetHeight / 2 + 'px'; };
     zone.addEventListener('pointerdown', e => { if (sid != null || !h.playing()) return; e.preventDefault(); sid = e.pointerId; zone.setPointerCapture(sid); R = st.offsetWidth / 2; const z = zone.getBoundingClientRect(); ox = Math.max(e.clientX, z.left + R * 0.8); oy = Math.min(e.clientY, z.bottom - R * 0.6); zt = performance.now(); zx = e.clientX; zy = e.clientY; S.stick = true; h.stickStart(); st.classList.add('on'); place(); mv(e); });
     zone.addEventListener('pointermove', e => { if (e.pointerId === sid) mv(e); });
-    for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) zone.addEventListener(n, e => { if (e.pointerId !== sid) return; const tap = n === 'pointerup' && performance.now() - zt < 200 && hyp(e.clientX - zx, e.clientY - zy) < 12; rest(); if (tap) { if (h.easy()) h.tap(e.clientX, e.clientY, true); else h.align(); } });       // 왼쪽 화면의 동료도 톡으로 고를 수 있게
+    for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) zone.addEventListener(n, e => { if (e.pointerId !== sid) return; const tap = n === 'pointerup' && performance.now() - zt < 200 && hyp(e.clientX - zx, e.clientY - zy) < 12; rest(); if (tap) h.align(); });
 
     /* ---------------------------------------------- 오른손: 빈 화면 = 시선 */
     const view = $('view'); let id = null, px = 0, py = 0, x0 = 0, y0 = 0, t0 = 0, te = 0, axis = '', look0 = null;
@@ -44,7 +50,7 @@
     const lift = e => {
       if (e.pointerId !== id) return; id = null; S.look = false;
       const dx = e.clientX - x0, dy = e.clientY - y0;
-      if (e.type === 'pointerup' && performance.now() - t0 < 230 && Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.4) { if (h.easy() && h.ball()) return; h.restoreLook(look0); h.glance(Math.sign(dx)); }      // 쓸기 = 어깨 너머 확인. 쉬운 조작에서 공이 있으면 급히 끈 것이므로 본 쪽에 그대로 둔다
+      if (e.type === 'pointerup' && performance.now() - t0 < 230 && Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.4) { h.restoreLook(look0); h.glance(Math.sign(dx)); }      // 쓸기 = 어깨 너머 확인
       else if (e.type === 'pointerup' && performance.now() - t0 < 230 && hyp(dx, dy) < 12) { h.restoreLook(look0); h.tap(e.clientX, e.clientY); }
     };
     for (const n of ['pointerup', 'pointercancel']) view.addEventListener(n, lift);
@@ -57,10 +63,9 @@
       b.addEventListener('pointerdown', e => { e.preventDefault(); if (bid != null || S.btn) return; bid = e.pointerId; b.setPointerCapture(bid); bx = lx = e.clientX; by = e.clientY; bt = performance.now(); le = e.timeStamp; pw = ''; keep = h.saveLook(); S.btn = b; b.classList.add('down'); h.down(foot, kind); });
       b.addEventListener('pointermove', e => {
         if (e.pointerId !== bid) return; const dx = e.clientX - lx, up = by - e.clientY, g = accel(dx, e.timeStamp - le); lx = e.clientX; le = e.timeStamp;
-        const easy = h.easy(); if (!easy && Math.abs(e.clientX - bx) > 7) h.look(dx * g, 0, 0.0056);
-        S.edge = easy ? 0 : e.clientX > innerWidth - 26 ? 1 : e.clientX < 26 ? -1 : 0;             // 화면 끝에 닿으면 계속 돈다
+        if (Math.abs(e.clientX - bx) > 7) h.look(dx * g, 0, 0.0056);
+        S.edge = e.clientX > innerWidth - 26 ? 1 : e.clientX < 26 ? -1 : 0;             // 화면 끝에 닿으면 계속 돈다
         /* 경계에서 떨려도 바뀌지 않게, 들어갈 때와 나올 때의 문턱을 다르게 둔다 */
-        if (easy) { const q = pw ? 26 : 40; pw = up > q ? 'firm' : up < -q ? 'soft' : ''; h.power(pw); return; }        // 쉬운 조작: 엄지가 조금 밀려도 바뀌지 않게 넓게, 취소는 없다
         const lv = { firm: up > 22, cancel: up < -58, soft: up < -18 && up > -84 };
         if (!pw || !lv[pw]) pw = up > 34 ? 'firm' : up < -84 ? 'cancel' : up < -28 ? 'soft' : '';
         h.power(pw);
@@ -70,6 +75,34 @@
         const dx = e.clientX - bx; if (e.type === 'pointerup' && performance.now() - bt < 230 && Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(e.clientY - by) * 1.4 && h.waiting()) { h.undo(); h.restoreLook(keep); h.glance(Math.sign(dx)); return; }
         h.up(foot, e.type !== 'pointerup'); };
       for (const n of ['pointerup', 'pointercancel']) b.addEventListener(n, end);
+      b.addEventListener('contextmenu', e => e.preventDefault());
+    });
+
+    /* ---------------------------------------------- 양손 조작: 패드 둘과 발 버튼 여섯 */
+    S.pads = {};
+    document.querySelectorAll('#hands .pad').forEach(z => {
+      const dir = z.dataset.side === 'L' ? -1 : 1, ring = z.querySelector('.ring'), kn = ring.firstElementChild, P = S.pads[z.dataset.side] = { on: false, x: 0, y: 0, t0: 0 }; let pid = null, ox = 0, oy = 0, x0 = 0, y0 = 0, R = 60;
+      const off = () => { pid = null; P.on = false; P.x = P.y = 0; ring.classList.remove('on', 'run'); kn.style.transform = ''; }; free.push(off);
+      const mv = e => {
+        let dx = e.clientX - ox, dy = e.clientY - oy; const l = hyp(dx, dy); if (l > R * 1.25) { const k = (l - R * 1.25) / l; ox += dx * k; oy += dy * k; dx -= dx * k; dy -= dy * k; }
+        const x = dir * Math.max(0, dir * dx), n = Math.max(1, hyp(x, dy) / R); P.x = x / R / n; P.y = -dy / R / n;       // 그쪽 반원만: 반대쪽으로 끈 만큼은 버린다
+        kn.style.transform = `translate(${P.x * R * 0.72}px,${-P.y * R * 0.72}px)`; ring.classList.toggle('run', hyp(P.x, P.y) > DEAD);
+      };
+      z.addEventListener('pointerdown', e => { e.preventDefault(); if (pid != null || !h.playing()) return; pid = e.pointerId; z.setPointerCapture(pid); R = ring.offsetWidth / 2; ox = x0 = e.clientX; oy = y0 = e.clientY; P.t0 = performance.now(); P.on = true; ring.classList.add('on'); h.stickStart(); });
+      z.addEventListener('pointermove', e => { if (e.pointerId === pid) mv(e); });
+      for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) z.addEventListener(n, e => {
+        if (e.pointerId !== pid) return; const ms = performance.now() - P.t0, dx = e.clientX - x0, dy = e.clientY - y0, d = hyp(dx, dy); off(); if (n !== 'pointerup') return;
+        if (ms < 210 && d < 12) h.turn(dir); else if (ms < 230 && d > 42) { if (-dy > Math.abs(dx) * 1.3) h.headUp(); else h.glance(dir); }
+      });
+      z.addEventListener('contextmenu', e => e.preventDefault());
+    });
+    /* 두 패드를 더한 이동. 쓸기와 톡이 이동으로 새지 않게 0.11초 뒤부터 */
+    S.move = () => { let x = 0, y = 0; const t = performance.now(); for (const k in S.pads) { const P = S.pads[k]; if (P.on && t - P.t0 > 110 && hyp(P.x, P.y) > DEAD) { x += P.x; y += P.y; } } const n = Math.max(1, hyp(x, y)); return { x: x / n, y: y / n, r: Math.min(1, hyp(x, y)) }; };
+    document.querySelectorAll('#hands button').forEach(b => {
+      const foot = b.dataset.foot, act = b.dataset.act; let bid = null, x0 = 0, y0 = 0, step = 0, far = false; const off = () => { bid = null; b.classList.remove('down'); }; free.push(off);
+      b.addEventListener('pointerdown', e => { e.preventDefault(); if (bid != null || !h.playing()) return; bid = e.pointerId; b.setPointerCapture(bid); x0 = e.clientX; y0 = e.clientY; step = 0; far = false; b.classList.add('down'); h.press(foot, act); });
+      b.addEventListener('pointermove', e => { if (e.pointerId !== bid || act === 'trap') return; const dx = e.clientX - x0, n = Math.trunc(dx / 38); if (n !== step) { h.slide(Math.sign(n - step)); step = n; } const f = Math.abs(e.clientY - y0) > (far ? 70 : 95); if (f !== far) { far = f; h.cancel(far); } });
+      for (const n of ['pointerup', 'pointercancel']) b.addEventListener(n, e => { if (e.pointerId !== bid) return; off(); h.release(foot, act, far || n !== 'pointerup'); });
       b.addEventListener('contextmenu', e => e.preventDefault());
     });
 

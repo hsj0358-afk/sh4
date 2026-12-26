@@ -83,12 +83,11 @@ const LABELS = ['ST', 'LW', 'RW', 'AM', 'CM', 'DM', 'LB', 'LCB', 'RCB', 'RB', 'G
   const good = BU.kickPlan('L', 'short', 50 * DEG, { ballFoot: 'L', pressDist: 5 }), poor = BU.kickPlan('R', 'short', 90 * DEG, { ballFoot: 'L', pressDist: 5 });
   t('3  맞지 않는 발은 준비가 길고 부정확하다', poor.wind > good.wind + 0.3 && poor.sigma > good.sigma, `${good.wind.toFixed(2)}초 대 ${poor.wind.toFixed(2)}초`);
 
-  /* 6. 왼발 롱킥은 없다 */
-  t('6  왼발 롱킥 계획은 만들어지지 않는다', BU.kickPlan('L', 'long', 0, {}) === null && !!BU.kickPlan('R', 'long', 0, {}));
+  /* 6. 왼발 롱패스는 있지만 오른발보다 짧고 부정확하다 (요구가 바뀌었다). 왼발 바깥발은 없다 */
+  { const l = BU.kickPlan('L', 'long', 0, {}), r = BU.kickPlan('R', 'long', 0, {}); t('6  왼발 롱패스는 오른발보다 준비가 길고 부정확하고 짧다', l && l.sigma > r.sigma * 1.5 && l.wind > r.wind && BU.FOOT.L.long.range < BU.FOOT.R.long.range, `오차 ${l.sigma.toFixed(1)}도 대 ${r.sigma.toFixed(1)}도`); }
   {
     const W = BU.create({ form: '4231', oppForm: '442', side: 'LCB', press: 1, seed: 21 }), inp = BU.emptyInput(); W.script = null; W.ball.owner = W.user.i; W.ctrl = { p: W.user.i, foot: 'L', t0: 0, settle: 0, state: 'feet', heavy: false };
-    inp.look = 0; inp.kick = { foot: 'L', kind: 'long', target: 10, point: { x: 0, z: 0 }, firm: false }; BU.step(W, 1 / 60, inp);
-    t('6  경기 중에 왼발 롱킥을 눌러도 차지 않는다', !W.kick && W.log.some(e => e.type === 'deny'));
+    inp.look = 0;
     inp.kick = { foot: 'R', kind: 'long', target: 10, point: { x: 0, z: 0 }, firm: false }; for (let i = 0; i < 90 && W.ball.owner === W.user.i; i++) BU.step(W, 1 / 60, inp);
     t('6  오른발 롱킥은 공이 뜬다', W.ball.owner < 0 && W.pass && W.pass.kind === 'long' && W.ball.vy > 3);
   }

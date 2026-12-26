@@ -161,7 +161,7 @@
         A.tex = [labelTex(p.lab, 'rgba(24,62,122,.93)', '#fff'), labelTex(p.lab, '#f0792a', '#fff')];
         A.lab = new THREE.Sprite(new THREE.SpriteMaterial({ map: A.tex[0], depthTest: false, transparent: true, fog: false })); A.lab.renderOrder = 20; scene.add(A.lab);
       }
-      if (p.user) { A.torso.visible = false; A.arms.forEach(a => { a.u.visible = false; }); const belt = new THREE.Mesh(once('belt', () => merge([part(cyl(0.165, 0.18, 0.2, 14), K.shorts, mat(0, -0.05, 0, 0.78, 1, 1.02))])), skinMat); A.hip.add(belt); }
+      if (p.user) { A.torso.visible = false; A.arms.forEach(a => { a.u.visible = false; }); const belt = new THREE.Mesh(once('belt', () => merge([part(cyl(0.165, 0.18, 0.2, 14), K.shorts, mat(0, -0.05, 0, 0.78, 1, 1.02))])), skinMat); A.hip.add(belt); A.belt = belt; }
       return A;
     }
     /* 한 명의 자세: 달리기 주기 · 차기 · 팔 들기 */
@@ -192,7 +192,11 @@
     const ballS = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), blob); ballS.rotation.x = -Math.PI / 2; scene.add(ballS);
     /* 위치 안내 고리 */
     const ring = new THREE.Mesh(new THREE.RingGeometry(0.75, 0.9, 40), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.03; ring.visible = false; scene.add(ring);
+    /* 줄 동료의 방향: 내 발에서 뻗는 바닥 화살표. 숏은 이어진 흰 선, 롱은 끊어진 노란 선 */
+    const strip = (q, tip) => { const v = []; for (const [a, b] of q) v.push(a, 0, -0.07, b, 0, -0.07, b, 0, 0.07, a, 0, -0.07, b, 0, 0.07, a, 0, 0.07); v.push(tip - 0.42, 0, -0.24, tip, 0, 0, tip - 0.42, 0, 0.24); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); return g; };
+    const arrows = [[[[0.75, 2.2]], 0xffffff], [[[0.75, 1.1], [1.3, 1.65], [1.85, 2.2]], 0xffe27a]].map(([q, c]) => { const m = new THREE.Mesh(strip(q, 2.6), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide })); m.position.y = 0.035; m.visible = false; scene.add(m); return m; });
 
+    const ghost = new THREE.MeshBasicMaterial({ visible: false });
     let actors = [], world = null, bob = 0;
     const tmp = new THREE.Vector3();
     V.load = W => {
@@ -207,16 +211,20 @@
       /* 세로로 긴 화면에서는 지평선을 위로 올려 하늘 대신 잔디를 더 보여 준다 (겨냥점도 함께 올라간다) */
       V.lift = a > 1.2 ? 0 : a > 0.75 ? 0.12 : 0.15; if (V.lift) cam.setViewOffset(w, h, 0, V.lift * h, w, h); else cam.clearViewOffset(); canvas.parentElement.style.setProperty('--eye', (50 - V.lift * 100) + '%');
       V.half = Math.atan(Math.tan(cam.fov * DEG / 2) * a);
+      V.at = q => Math.atan((q - 0.5 + V.lift) * 2 * Math.tan(cam.fov * DEG / 2));                    // 화면 위에서 q(0~1) 되는 높이가 눈높이 가운데보다 몇 라디안 아래인가
     };
     /* pose: {look, pitch} — 1인칭 눈의 방향 */
     V.draw = (dt, eye, ui) => {
       const W = world; if (!W) return;
       const u = W.user, v = hyp(u.vx, u.vz); bob += dt * (4.2 + v * 1.55);
       const amp = clamp(v / 6, 0, 1) * (ui.bob === false ? 0 : 0.028);
-      const ex = u.x + Math.cos(u.yaw) * 0.05 + Math.cos(eye.look) * 0.07, ez = u.z + Math.sin(u.yaw) * 0.05 + Math.sin(eye.look) * 0.07;
+      const bk = clamp((-eye.pitch - 0.35) / 0.35, 0, 1) * 0.24;                     // 발밑을 볼 때는 눈을 조금 뒤로 빼 두 발과 공이 함께 보이게
+      const ex = u.x + Math.cos(u.yaw) * 0.05 + Math.cos(eye.look) * (0.07 - bk), ez = u.z + Math.sin(u.yaw) * 0.05 + Math.sin(eye.look) * (0.07 - bk);
       cam.position.set(ex, 1.72 + Math.abs(Math.sin(bob)) * amp - amp * 0.5, ez); cam.rotation.set(eye.pitch, -eye.look - Math.PI / 2, Math.sin(bob) * amp * 0.12);
       W.P.forEach((p, i) => {
         const A = actors[i]; A.call = ui.calls && ui.calls.has(i) ? 1 : 0; pose(A, p, W, dt, p.x, p.z, p.yaw);
+        /* 발밑을 볼 때: 내 바지와 허벅지가 두 발을 가리지 않게 빼고, 발은 조금 앞에 그린다 */
+        if (p.user) { A.belt.visible = bk < 0.05; A.legs.forEach(L => { L.th.material = bk < 0.05 ? skinMat : ghost; }); A.g.position.x += Math.cos(p.yaw) * bk * 0.7; A.g.position.z += Math.sin(p.yaw) * bk * 0.7; }
         if (A.lab) {
           const d = hyp(p.x - ex, p.z - ez), k = 0.56 * Math.max(0.66, d / 11.5); A.lab.scale.set(k * 2.28 * 0.5, k * 0.5, 1); A.lab.position.set(p.x, 1.98 * A.tall + k * 0.17, p.z);
           A.lab.material.map = A.tex[ui.target === i ? 1 : 0]; A.lab.material.opacity = d < 1.2 ? 0.2 : 1; A.lab.renderOrder = ui.target === i ? 30 : 20 - d * 0.01;
@@ -225,7 +233,8 @@
       const b = W.ball, y = 0.125 + b.y; const mx = b.x - ballM.position.x, mz = b.z - ballM.position.z, m = hyp(mx, mz);
       if (m > 0.0005 && m < 2) ballM.rotateOnWorldAxis(tmp.set(mz / m, 0, -mx / m), m / 0.125);
       ballM.position.set(b.x, y, b.z); const ss = 0.42 + b.y * 0.05; ballS.position.set(b.x + SH.x * (0.08 + b.y), 0.022, b.z + SH.z * (0.08 + b.y)); ballS.scale.set(ss, ss, 1);
-      ring.visible = !!ui.spot; if (ui.spot) ring.position.set(ui.spot.x, 0.03, ui.spot.z);
+      ring.visible = !!ui.spot; if (ui.spot) { ring.position.set(ui.spot.x, 0.03, ui.spot.z); ring.scale.setScalar(clamp(hyp(ui.spot.x - ex, ui.spot.z - ez) / 6, 1, 2)); }
+      arrows.forEach((m, i) => { m.visible = !!ui.arrow && !!ui.arrow.long === !!i; if (m.visible) { m.position.x = u.x; m.position.z = u.z; m.rotation.y = -ui.arrow.yaw; } });
       R.render(scene, cam);
     };
     /* 화면 좌표 (겨냥 표시용) */

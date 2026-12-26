@@ -241,6 +241,9 @@
       flat.uniforms.box.value = [w / 2 / F, -Math.asinh(dn), Math.asinh(up), m]; flat.uniforms.k.value = [0.5 / x, -dn * c, 1 / ((up + dn) * c)];
     };
     V.at = q => Math.atan(Math.sinh((q - 0.5 + V.lift) * H / F));              // 화면 위에서 q(0~1) 되는 높이가 눈높이 가운데보다 몇 라디안 아래인가
+    /* 넓은 시야를 작은 화면에 담으면 먼 선수가 너무 작아진다. 4m 부터 키우기 시작해 15m 밖은 1.5배로 그린다. 서 있는 자리와 판정은 그대로다.
+     * 골키퍼와 골문 앞에 선 선수는 골대보다 커 보이지 않게 1.25배까지만 키운다 */
+    V.grow = (d, keeper, x) => 1 + 0.5 * clamp((d - 4) / 11, 0, 1) * (keeper ? 0.5 : lerp(1, 0.5, clamp((Math.abs(x || 0) - 42) / 5, 0, 1)));
     /* pose: {look, pitch} — 1인칭 눈의 방향 */
     V.draw = (dt, eye, ui) => {
       const W = world; if (!W) return;
@@ -253,14 +256,15 @@
         const A = actors[i]; A.call = ui.calls && ui.calls.has(i) ? 1 : 0; pose(A, p, W, dt, p.x, p.z, p.yaw);
         /* 발밑을 볼 때: 내 바지와 허벅지가 두 발을 가리지 않게 빼고, 발은 조금 앞에 그린다 */
         if (p.user) { A.belt.visible = bk < 0.05; A.legs.forEach(L => { L.th.material = bk < 0.05 ? skinMat : ghost; }); A.g.position.x += Math.cos(p.yaw) * bk * 0.7; A.g.position.z += Math.sin(p.yaw) * bk * 0.7; }
+        const d = hyp(p.x - ex, p.z - ez), gr = p.user ? 1 : V.grow(d, p.g === 'GK', p.x); A.g.scale.setScalar(A.tall * gr); A.sh.scale.set(1.75 * gr, 0.72 * gr, 1);
         if (A.lab) {
-          const d = hyp(p.x - ex, p.z - ez), k = 2 * clamp(canvas.clientWidth / 60, 12, 17) * Math.max(7.6, d) / F; A.lab.scale.set(k * 2.28 * 0.5, k * 0.5, 1); A.lab.position.set(p.x, 1.98 * A.tall + k * 0.17 + (p.hop || 0), p.z);
+          const k = 2 * clamp(canvas.clientWidth / 60, 12, 17) * Math.max(7.6, d) / F; A.lab.scale.set(k * 2.28 * 0.5, k * 0.5, 1); A.lab.position.set(p.x, 1.98 * A.tall * gr + k * 0.17 + (p.hop || 0), p.z);
           A.lab.material.map = A.tex[ui.target === i ? 1 : 0]; A.lab.material.opacity = d < 1.2 ? 0.2 : 1; A.lab.renderOrder = ui.target === i ? 30 : 20 - d * 0.01;
         }
       });
-      const b = W.ball, y = 0.125 + b.y; const mx = b.x - ballM.position.x, mz = b.z - ballM.position.z, m = hyp(mx, mz);
-      if (m > 0.0005 && m < 2) ballM.rotateOnWorldAxis(tmp.set(mz / m, 0, -mx / m), m / 0.125);
-      ballM.position.set(b.x, y, b.z); const ss = 0.42 + b.y * 0.05; ballS.position.set(b.x + SH.x * (0.08 + b.y), 0.022, b.z + SH.z * (0.08 + b.y)); ballS.scale.set(ss, ss, 1);
+      const b = W.ball, bg = V.grow(hyp(b.x - ex, b.z - ez)), y = 0.125 * bg + b.y; ballM.scale.setScalar(bg); const mx = b.x - ballM.position.x, mz = b.z - ballM.position.z, m = hyp(mx, mz);
+      if (m > 0.0005 && m < 2) ballM.rotateOnWorldAxis(tmp.set(mz / m, 0, -mx / m), m / 0.125 / bg);
+      ballM.position.set(b.x, y, b.z); const ss = 0.42 + b.y * 0.05; ballS.position.set(b.x + SH.x * (0.08 + b.y), 0.022, b.z + SH.z * (0.08 + b.y)); ballS.scale.set(ss * bg, ss * bg, 1);
       halo.visible = !!ui.ball; if (ui.ball) { const d = hyp(b.x - ex, b.z - ez), k = Math.max(0.42, d * 20 / F); halo.position.set(b.x, y, b.z); halo.scale.set(k, k, 1); }
       ring.visible = !!ui.spot; if (ui.spot) { ring.position.set(ui.spot.x, 0.03, ui.spot.z); ring.scale.setScalar(clamp(hyp(ui.spot.x - ex, ui.spot.z - ez) / 6, 1, 2)); }
       arrows.forEach((m, i) => { m.visible = !!ui.arrow && !!ui.arrow.long === !!i; if (m.visible) { m.position.x = u.x; m.position.z = u.z; m.rotation.y = -ui.arrow.yaw; } });

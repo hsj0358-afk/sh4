@@ -215,7 +215,7 @@
     const Z = W.scene, L = W.scene.log, K = Z.s, lab = k => BU.Scene.label(K, k), out = [];
     for (const e of L) {
       const n = e.i + '단계: ';
-      if (e.kind === 'place') { const ok = e.d < BU.Scene.IN, tip = BU.Scene.say(K, e.i, W.user.k); out.push({ ok, t: e.t, title: n + (ok ? '제때 자리에 있었습니다' : '자리에 늦었습니다'), text: `공이 떠나는 순간 감독/코치가 정한 자리에서 ${f1(e.d)}m 떨어져 있었습니다.` + (tip ? ` “${tip}”` : '') }); }
+      if (e.kind === 'place') { const ok = e.d < BU.Scene.IN, tip = BU.Scene.say(K, e.back ? e.i - 1 : e.i, W.user.k); out.push({ ok, t: e.t, title: n + (ok ? '제때 자리에 있었습니다' : '자리에 늦었습니다'), text: `공이 떠나는 순간 감독/코치가 정한 자리에서 ${f1(e.d)}m 떨어져 있었습니다.` + (tip ? ` “${tip}”` : '') }); }
       else if (e.kind === 'pass') out.push({ ok: e.ok, t: e.t, title: n + (e.ok ? `${lab(e.to)}에게 연결했습니다` : `${lab(e.want)} 대신 ${lab(e.to)}에게 갔습니다`), text: e.ok ? '약속한 동료가 공을 잡았습니다.' : `이 패턴에서는 ${lab(e.want)}에게 주기로 했습니다.` });
       else out.push({ ok: true, t: e.t, title: n + '공을 몰고 자리까지 갔습니다', text: '약속한 자리까지 공을 가지고 갔습니다.' });
     }

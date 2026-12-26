@@ -2,7 +2,7 @@
  * 코치가 정하지 않았을 때 자동으로 나가는 패턴이 세 포메이션 · 열한 자리 모두에서 굴러가는가 · 익히기에서는 상대가 뺏지 않는가 */
 'use strict';
 const BU = require('./load.js'), act = require('./follow.js'), T = BU.T, Z = BU.Scene; let pass = 0, fail = 0;
-const t = (n, ok, info) => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + n + (info != null ? '  — ' + info : '')); };
+const dist2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), t = (n, ok, info) => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + n + (info != null ? '  — ' + info : '')); };
 
 for (const f of process.argv[2] ? [process.argv[2]] : T.FORMS) {
   const L = Z.library(f), base = L.filter(s => !s.id.endsWith('m')), K = Z.keys(f), bad = [], row = [], odd = [], N = 8;
@@ -10,6 +10,12 @@ for (const f of process.argv[2] ? [process.argv[2]] : T.FORMS) {
   /* 조기축구에서 할 수 있는 것만: 짧은 패스는 25m 안, 긴 킥은 골키퍼가 한 번, 네 번 안에 끝난다. '쉬움'은 골키퍼에게 되돌리는 패스가 없다. 우리 골문 앞(16m)에서 등지고 받지 않는다 */
   { const hard = []; for (const s of base) { const A = Z.about(s.id), F = Z.facts(s); if (!A || !A.when || !['쉬움', '보통'].includes(A.level)) hard.push(s.id + ' 설명 없음'); s.steps.forEach((q, i) => { const w = Z.lane(s, i); if (w && w.D > 25 && !(q.b === 'GK' && w.D <= 36)) hard.push(s.id + ' ' + w.D.toFixed(0) + 'm'); if (w && w.gap < 3.5) hard.push(s.id + ' 길이 좁다 ' + w.gap.toFixed(1)); if (i && q.b === 'GK' && A.level === '쉬움') hard.push(s.id + ' 골키퍼에게'); }); if (F.n > 3 || F.n < 1 || A.src !== 'base' && !s.name.startsWith(A.team)) hard.push(s.id + ' ' + s.name); }
     t(`${f}: 패턴이 모두 조기축구에서 할 만한 거리와 순서이고, 가져온 것은 팀 이름으로 시작한다`, !hard.length, hard.join(', ') || base.map(s => Z.facts(s).far + 'm').join(' ')); }
+  /* 동료의 움직임: 센터백은 늘 같은 쪽 풀백보다 뒤, 준 사람은 그 자리에 서 있지 않는다, 상대는 약속한 패스길을 가로질러 뛰지 않는다 */
+  { const no = []; for (const s of L) s.steps.forEach((q, i) => { const P = k => Z.at(s, i, k); for (const d of ['L', 'R']) if (P(d + 'B').x - P(d + 'CB').x < 2) no.push(`${s.id}#${i} ${d}CB 가 ${d}B 앞`); if (!i) return; const p = s.steps[i - 1].b, a = Z.at(s, i - 1, p); if (p !== q.b && p !== 'GK' && BU.dist(a, P(p)) < 3.5) no.push(`${s.id}#${i} ${p} 가 주고 서 있다`);
+      const w = Z.lane(s, i - 1); if (w) q.op.forEach((o, j) => { if (!j) return; const side = r => (w.b.x - w.a.x) * (r[1] - w.a.z) - (w.b.z - w.a.z) * (r[0] - w.a.x), e = s.steps[i - 1].op[j], u = side(e), v = side(o); if (u * v < 0) { const t = u / (u - v), x = e[0] + (o[0] - e[0]) * t, z = e[1] + (o[1] - e[1]) * t, D = w.D * w.D, c = ((x - w.a.x) * (w.b.x - w.a.x) + (z - w.a.z) * (w.b.z - w.a.z)) / D; if (c > 0 && c < 1) no.push(`${s.id}#${i} 상대${j} 가 길을 가로지른다`); } }); });
+    t(`${f}: 센터백은 풀백 뒤에서 받치고, 준 동료는 움직이고, 상대는 패스길을 가로지르지 않는다`, !no.length, no.slice(0, 6).join(', ')); }
+  { const s = base.find(q => q.id === 's5'), R = [false, true].map(calm => { let over = 0, gave = null, run = 0, got = 0, held = 0; act(s, 7, { as: 'LCB', calm, watch: W => { const p = k => W.usList[K.indexOf(k)], b = p('LB'); if (p('LCB').x > b.x) over++; if (W.ball.owner === b.i) got = got || W.t; else if (got && !gave) { gave = { x: b.x, z: b.z, t: W.t }; held = W.t - got; } if (gave && W.t < gave.t + 2) run = dist2(b, gave); } }); return { over, run, held }; });
+    t(`${f}: 옆줄 따라 전진해 안으로. LB 는 오래 끌지 않고 LW 에게 주고 바로 올라가며, LCB 가 LB 를 앞지르지 않는다`, R.every(r => !r.over && r.run > 6) && R[0].held < 1.6, R.map(r => `앞지름 ${r.over} · 준 뒤 2초 동안 ${r.run.toFixed(1)}m · 공 잡은 시간 ${r.held.toFixed(1)}초`).join(' / ')); }
   const pick = K.map(k => { const A = Z.auto(f, k); if (A.length !== 4 || new Set(A.map(s => s.id)).size !== 4) bad.push(k + ' 넷이 아니다'); if (new Set(A.map(s => s.id.replace('m', ''))).size < 2) bad.push(k + ' 같은 패턴의 좌우뿐'); return [k, A.filter(s => s.steps.some(q => q.b === k)).length]; });
   t(`${f}: 어느 자리든 네 개를 자동으로 고르고, 그 자리가 공을 만지는 것부터 고른다`, !bad.length && pick.every(q => q[1] >= (/^(LW|RW|ST|STL|STR|AM|CM|CML|CMR|RB|LB)$/.test(q[0]) ? 1 : 3)), pick.map(q => q.join(' ')).join(', ') + (bad[0] ? ' · ' + bad.join(', ') : ''));
   let calm = 0, all = 0; for (const s of base) for (const k of K) {

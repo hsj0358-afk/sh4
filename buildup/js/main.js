@@ -315,9 +315,10 @@
     const Z = W.scene, Q = BU.Scene, n = Q.next(Z), m = Q.want(W), u = W.user, on = has(), taps = a => { const k = Math.round(wrap(a - front()) / (45 * DEG)), d = k < 0 ? '왼쪽' : '오른쪽'; return !k ? '' : `${d} 원 톡 ${Math.abs(k)}번`; };
     let b = '끝까지 해냈습니다', t = '';
     if (n) {
-      const i = Z.i + 1, p = Z.s.steps[Z.i].b, sp = Q.spot(W), far = sp && dist(sp, u) > (sayFar ? 1 : 1.8), lab = k => Q.label(Z.s, k); sayFar = !!far; t = Q.say(Z.s, i, u.k);
+      const i = Z.i + 1, p = Z.s.steps[Z.i].b, sp = Q.spot(W), far = sp && dist(sp, u) > (sayFar ? 1 : 1.8), lab = k => Q.label(Z.s, k); back = Q.hold(W, u); sayFar = !!far; t = Q.say(Z.s, back ? i - 1 : i, u.k);
       if (on && m && !m.user) { const k = taps(yawTo(u, m)); b = k ? `${k} — ${m.lab} 쪽 보기` : `${m.lab}에게 ${dist(u, m) > 27 ? '롱패스' : dist(u, m) > 18 ? '숏패스, 강하게' : '숏패스'}`; }
       else if (on) b = '공을 몰고 흰 원까지';
+      else if (back) b = far ? `흰 원으로 — ${lab(p)} 뒤 받치기` : `좋습니다. ${lab(p)}의 패스가 떠나면 따라 올라갑니다`;
       else if (far) b = m && m.user ? `흰 원으로 — ${lab(p)}에게 받을 차례` : `흰 원으로 — ${lab(p)} → ${lab(n.b)}`;
       else if (m && m.user) { const f = Q.face(W), k = f == null ? '' : taps(f); b = W.pass && W.pass.to === u.i ? '공이 옵니다. 받으세요' : k ? `${k} — 몸을 엽니다` : `좋습니다. ${lab(p)}의 패스를 기다리세요`; if (Z.s.steps[Z.i + 2]) t = [t, `다음은 ${lab(Z.s.steps[Z.i + 2].b)}`].filter(Boolean).join(' · '); }
       else b = `좋습니다. ${lab(p)} → ${lab(n.b)}를 지켜보세요`;

@@ -5,7 +5,8 @@
  *   me 는 자리를 고르지 않았을 때의 자리. says 가 비어 있으면 그림에서 읽은 할 일(move)을 보여 준다
  *   us 는 T.ATTACK[form], op 는 T.DEFEND[opp] 의 순서. 좌표는 미터 (x: 상대 골문 쪽 +, z: 오른쪽 +)
  * 진행: 모두 다음 그림의 자리로 움직이고, 내가 가야 할 자리는 흰 원이다. 다음 그림의 주인이 공을 잡으면 한 장 넘어간다.
- *   동료 차례면 내가 원 안에 들어왔을 때(늦어도 4.5초 뒤) 동료가 차고, 내 차례면 내가 그 동료에게 줘야 한다.
+ *   동료 차례면 내가 원 안에 들어왔을 때 동료가 찬다. 내가 받을 차례면 4.5초까지, 아니면 뛰어서 갈 만큼(1초~)만 기다린다.
+ *   공 뒤를 받치는 사람은 공이 떠날 때까지 뒤에 남고(hold), 준 사람은 곧바로 다음 자리로 뛴다(gave). 내 차례면 내가 그 동료에게 줘야 한다.
  *   auto:false 면 상대는 그린 자리로만 움직이고 내 패스만 끊는다. true 면 평소처럼 스스로 압박한다.
  *   W.opt.calm(익히기) 이면 상대는 그린 자리에 서 있기만 하고, 동료는 내가 자리에 와서 몸을 열 때까지 기다린다. 순서와 자리부터 외우는 단계다
  */
@@ -22,10 +23,20 @@
   /* 그림 i 의 공 주인이 다음 그림의 주인에게 줄 때 패스길에서 가장 가까운 상대까지의 거리 */
   function lane(sc, i) { const n = sc.steps[i + 1]; if (!n || n.b === sc.steps[i].b) return null; const a = at(sc, i, sc.steps[i].b), b = at(sc, i + 1, n.b); return { a, b, D: dist(a, b), gap: Math.min(...n.op.slice(1).map(q => off({ x: q[0], z: q[1] }, a, b).d)) }; }
 
+  /* 뒤를 받치는 자리. 공이 두 센터백 앞으로 나가면 센터백은 공보다 뒤, 같은 쪽 풀백보다 뒤에 선다. 공 쪽 센터백은 풀백이 비운 옆을, 다른 센터백은 가운데를 맡고,
+   * 공이 옆에 있으면 반대쪽 풀백은 가운데로 좁히고, 6번은 공 가까이에서 받을 각을 주다가, 공이 윙이나 줄 사이까지 가면 그 뒤에 남는다. 공이 멀리 갈수록 줄도 따라 올라간다 (공이 -25m 면 줄은 -35m, -7m 면 -24m) */
+  function cover(L, k, x, z) {
+    const P = q => L.find(p => p.k === q), sg = z < 0 ? -1 : 1, near = sg < 0 ? 'L' : 'R', far = sg < 0 ? 'R' : 'L'; if (x < -33 || /^(LCB|RCB|GK)$/.test(k)) return;
+    const X = x - (6 + 0.42 * (x + 34)), zc = Math.abs(z) > 20 ? 17 : clamp(Math.abs(z), 7, 12), put = (q, a, b) => { const p = P(q); if (p && q !== k) { p.x = a; p.z = b; } };
+    put(near + 'CB', X, sg * zc); put(far + 'CB', X, sg * (zc - 15)); const fb = P(near + 'B'), of = P(far + 'B'); if (near + 'B' !== k) fb.x = Math.max(Math.abs(z) < 10 ? Math.min(fb.x, x + 2) : fb.x, X + 9);
+    if (Math.abs(z) < 10) put(far + 'B', Math.min(of.x, x - 1), of.z); else put(far + 'B', X + 7, sg * (zc - 31.5));
+    const six = P('DM') || P('CML'); if (six && six.k !== k) six.x = clamp(six.x, X + 6, x > -18 ? x - 7 : x + 2);
+  }
   /* 공이 k 선수의 (x,z) 에 있을 때 22명의 자연스러운 자리. 새 그림을 그릴 때의 밑그림 */
   function layout(form, opp, k, x, z) {
     const W = BU.create({ form, oppForm: opp, side: 'LCB', press: 2, seed: 11, source: 'GK' }), h = W.usList.find(p => p.k === k); W.plan = {}; W.script = null; W.pass = null; W.focus = { x, z }; Object.assign(W.ball, { x, z, owner: h.i }); W.ctrl = { p: h.i, t0: 0, settle: 0 };
     for (const p of W.usList) { const b = p === h ? { x, z } : T.attackBase(W, p); p.x = p.tx = b.x; p.z = p.tz = b.z; }
+    cover(W.usList, k, x, z);
     const L = W.usList.filter(p => p !== h && p.g !== 'GK').sort((a, b) => dist(a, h) - dist(b, h)); for (let n = 0; n < 3; n++) L.forEach((p, i) => { for (const q of [h].concat(L.slice(0, i))) push(p, q, q, 6); p.tx = p.x = clamp(p.x, -50, 48); p.tz = p.z = clamp(p.z, -32.5, 32.5); });       // 동료끼리 겹쳐 서지 않게
     for (let n = 0; n < 8; n++) { T.defendThink(W); for (const q of W.oppList) { q.x = q.tx; q.z = q.tz; } }
     for (const q of W.oppList) push(q, { x, z }, { x, z }, 4.5);               // 압박하러 온 상대가 공 위에 겹쳐 서지 않게
@@ -53,7 +64,11 @@
   function clear(s, i, list) {
     const w = lane(s, i), K = keys(s.form), two = w && [s.steps[i].b, s.steps[i + 1].b]; if (!w) return;
     for (const st of list) st.us = st.us.map((o, j) => { const p = { x: o[0], z: o[1] }; if (j && !two.includes(K[j])) push(p, w.a, w.b, 3); return [h5(p.x), h5(p.z)]; });       // 우리 동료도 길을 비킨다
-    for (const st of list) st.op = st.op.map((o, j) => { const p = { x: o[0], z: o[1] }; if (j) push(p, w.a, w.b, clamp(w.D * 0.36, 4, 9)); return [h5(p.x), h5(p.z)]; });
+    const part = L => { for (const st of L) st.op = st.op.map((o, j) => { const p = { x: o[0], z: o[1] }; if (j) push(p, w.a, w.b, clamp(w.D * 0.36, 4, 9)); return [h5(p.x), h5(p.z)]; }); }; part(list);
+    /* 상대가 다음 자리로 뛰다가 패스길을 가로질러 우연히 끊지 않게, 길 앞에서 멈춰 세운다 */
+    const ux = w.b.x - w.a.x, uz = w.b.z - w.a.z, side = q => ux * (q[1] - w.a.z) - uz * (q[0] - w.a.x), A = s.steps[i].op, to = s.steps[i + 1];
+    to.op = to.op.map((q, j) => { const p = A[j], a = side(p), b = side(q); if (!j || a * b >= 0) return q; const t = a / (a - b), x = p[0] + (q[0] - p[0]) * t, z = p[1] + (q[1] - p[1]) * t, u = ((x - w.a.x) * ux + (z - w.a.z) * uz) / (ux * ux + uz * uz); return u < -0.05 || u > 1.05 ? q : [h5(p[0] + (q[0] - p[0]) * t * 0.6), h5(p[1] + (q[1] - p[1]) * t * 0.6)]; });
+    part([to]);
   }
   /* 그리기: 마지막 그림에서 k 에게 패스를 잇는다. k 는 서 있던 자리에서 받고(24m 넘게 멀면 10m 까지 내려와서), 나머지 21명은 공의 자리에 맞춰 옮긴다. 공 가진 선수 자신이면 8m 몰고 나간다 */
   function extend(s, k, keep) {
@@ -71,52 +86,51 @@
   const base = form => { const [six, mid, top, far] = WHO[form]; return [
     make('s1', '골키퍼에게 받아 옆으로', form, '442', [
       ['GK', -47, 0, { '*': '골키퍼가 잡으면 바로 벌린다' }, { LCB: [-38, -10] }],
-      ['LCB', -39.5, -19, { LCB: '박스 모서리 밖, 몸을 열고 받는다', GK: '압박이 오기 전에 옆으로 정확하게', LB: '옆줄까지 벌려 다음 패스를 기다린다', RCB: '골문 쪽에서 뒤를 받친다', [six]: '상대 앞줄 사이로 얼굴을 보여 준다' }, { LB: [-28, -30.5] }],
-      ['LB', -25, -30.5, { LCB: '주고 나서 안쪽 뒤에서 받쳐 준다', LB: '옆줄을 등지고 앞을 보며 받는다', [six]: 'LB 가 줄 수 있는 안쪽에 선다', LW: '높이 올라가 상대 풀백을 묶는다' }, { LCB: [-36, -15] }]]),
+      ['LCB', -39.5, -19, { LCB: '박스 모서리 밖, 몸을 열고 받는다', GK: '압박이 오기 전에 옆으로 정확하게', LB: '옆줄까지 벌려 다음 패스를 기다린다', RCB: '골문 쪽에서 뒤를 받친다', [six]: '상대 앞줄 사이로 얼굴을 보여 준다' }, { LB: [-28, -30.5], GK: [-47, -6] }],
+      ['LB', -25, -30.5, { LCB: '주고 나서 안쪽 뒤에서 받쳐 준다', LB: '옆줄을 등지고 앞을 보며 받는다', [six]: 'LB 가 줄 수 있는 안쪽에 선다', LW: '높이 올라가 상대 풀백을 묶는다' }, { LCB: [-35, -15] }]]),
     make('s2', '맨시티 반대로 돌리기', form, '442', [
-      ['RB', -26, 29, { '*': '공이 반대쪽이면 가운데로 좁힌다' }, { LCB: [-37, -2] }],
-      ['RCB', -36, 13, { LCB: '옆 센터백보다 두세 걸음 뒤로', RCB: 'RB 뒤에서 받아 고개를 반대로', RB: '앞이 막히면 서두르지 말고 뒤로', LB: '아직 좁게, 다음에 벌릴 준비' }, { LCB: [-39, -8] }],
-      ['LCB', -39, -11, { LCB: '뒤에서 받아 몸을 왼쪽으로 연다', RCB: '한 박자에 옆으로, 약하지 않게', LB: '공이 넘어오는 동안 옆줄로 벌린다', GK: '막히면 받을 수 있게 가운데 뒤에' }, { LB: [-31, -29] }],
-      ['LB', -30, -29.5, { LCB: '한 박자에 반대쪽으로', LB: '앞을 보며 받아 비어 있는 앞으로', LW: '안쪽으로 들어가 LB 의 앞을 비운다' }, { LCB: [-37, -15] }]]),
+      ['RB', -26, 29, { '*': '공이 반대쪽이면 가운데로 좁힌다' }, { LCB: [-37, -2], RCB: [-34, 12] }],
+      ['RCB', -36, 13, { LCB: '옆 센터백보다 두세 걸음 뒤로', RCB: 'RB 뒤에서 받아 고개를 반대로', RB: '뒤로 주고 바로 옆줄 앞으로 빠져 상대를 묶는다', LB: '아직 좁게, 다음에 벌릴 준비' }, { LCB: [-39, -8], RB: [-20, 30.5] }],
+      ['LCB', -39, -11, { LCB: '뒤에서 받아 몸을 왼쪽으로 연다', RCB: '한 박자에 옆으로, 주고 가운데로 좁힌다', LB: '공이 넘어오는 동안 옆줄로 벌린다', RB: '공이 넘어가면 다시 좁혀 내려온다', GK: '막히면 받을 수 있게 가운데 뒤에' }, { LB: [-31, -29], RCB: [-39, 5] }],
+      ['LB', -30, -29.5, { LCB: '한 박자에 반대쪽으로, 주고 뒤를 받친다', LB: '앞을 보며 받아 비어 있는 앞으로', LW: '안쪽으로 들어가 LB 의 앞을 비운다' }, { LCB: [-38, -16], o5: [-24, -23] }]]),
     make('s3', '바르셀로나 셋 만들기', form, '442', [
       ['GK', -47, 0, { '*': '6번이 두 센터백 사이로 내려온다' }, { LCB: [-38, -10] }],
-      [six, -39, 0, { LCB: '6번이 받으면 옆줄 쪽으로 넓게', RCB: '6번이 받으면 옆줄 쪽으로 넓게', [six]: '두 센터백 사이로 내려와 몸을 반쯤 열고', LB: '센터백이 벌리면 더 높이 올라간다', RB: '센터백이 벌리면 더 높이 올라간다' }, { LCB: [-34, -20], RCB: [-34, 20], [mid]: [-10, -11] }],
-      ['LCB', -32, -21, { LCB: '앞으로 한 걸음 나가며 받는다', [six]: '벌린 쪽으로 주고 그 자리에서 받쳐 준다', [mid]: '상대 미드필더 사이로 움직여 몸을 연다' }, { RCB: [-34, 18], [mid]: [-11, -12] }],
-      [mid, -12, -13, { LCB: '줄 사이의 동료에게 강하게 찔러 준다', [mid]: '돌아설 수 있게 반쯤 연 몸으로', LW: '상대 풀백을 끌고 안쪽이나 뒤로' }, { LCB: [-28, -17] }]]),
+      [six, -39, 0, { LCB: '6번이 받으면 옆줄 쪽으로 넓게', RCB: '6번이 받으면 옆줄 쪽으로 넓게', [six]: '두 센터백 사이로 내려와 몸을 반쯤 열고', LB: '센터백이 벌리면 더 높이 올라간다', RB: '센터백이 벌리면 더 높이 올라간다' }, { LCB: [-34, -20], RCB: [-34, 20], LB: [-23, -30], RB: [-23, 30], [mid]: [-10, -11] }],
+      ['LCB', -32, -21, { LCB: '앞으로 한 걸음 나가며 받는다', [six]: '벌린 쪽으로 주고 그 뒤로 따라가 받친다', RCB: '가운데로 좁혀 6번과 함께 뒤를 지킨다', [mid]: '상대 미드필더 사이로 움직여 몸을 연다' }, { RCB: [-36, 11], [six]: [-39, -8], LB: [-19, -31], [mid]: [-11, -12] }],
+      [mid, -12, -13, { LCB: '줄 사이의 동료에게 강하게, 주고 따라 올라간다', [six]: '센터백이 나간 자리를 채운다', [mid]: '돌아설 수 있게 반쯤 연 몸으로', LB: '바깥으로 뛰어 올라간다', LW: '상대 풀백을 끌고 안쪽이나 뒤로' }, { LCB: [-25, -16], RCB: [-31, 8], [six]: [-31, -4], LB: [-9, -31] }]]),
     make('s4', '리버풀 골키퍼 끼우기', form, '4231', [
       ['LCB', -34, -13, { LCB: '내가 공을 갖고 상대를 끌어낸다' }],
-      ['GK', -45, -1, { LCB: '붙으면 골키퍼에게 주고 옆으로 빠진다', GK: '두 센터백 사이로 올라와 반대발 쪽으로 받는다', RCB: '반대쪽으로 넓게 벌린다', RB: '옆줄에서 다음을 준비한다' }, { LCB: [-40, -17] }],
-      ['RCB', -38, 17, { LCB: '반대쪽으로 풀린다. 나는 가운데 뒤를 채운다', GK: '한 번에 반대쪽으로', RCB: '앞을 보며 받는다', RB: 'RCB 가 받으면 앞으로 올라간다', [far]: '상대 앞줄 뒤에서 받을 자리로' }, { LCB: [-41, -6], [far]: [-22, 9], o10: [-39, 5], o8: [-28, 0] }],
-      [far, -20, 9, { RCB: '안쪽의 동료에게 바로 찔러 준다', [far]: '반쯤 연 몸으로 받아 앞을 본다', RB: '옆줄로 높이 올라간다' }, { RCB: [-35, 15], o10: [-33, 3], o8: [-23, 0] }]]),
+      ['GK', -45, -1, { LCB: '붙으면 골키퍼에게 주고 옆으로 빠진다', GK: '두 센터백 사이로 올라와 반대발 쪽으로 받는다', RCB: '반대쪽으로 넓게 벌린다', RB: '옆줄에서 다음을 준비한다' }, { LCB: [-40, -18], RCB: [-39, 15], RB: [-30, 29.5] }],
+      ['RCB', -38, 17, { LCB: '반대쪽으로 풀린다. 나는 가운데 뒤를 채운다', GK: '한 번에 반대쪽으로, 주고 골문 쪽으로 물러난다', RCB: '앞을 보며 받는다', RB: 'RCB 가 받으면 앞으로 올라간다', [far]: '상대 앞줄 뒤에서 받을 자리로' }, { LCB: [-41, -6], RB: [-24, 30.5], [six]: [-25, -3], [far]: [-22, 9], o10: [-39, 5], o8: [-28, 0] }],
+      [far, -20, 9, { RCB: '안쪽의 동료에게 바로, 주고 뒤를 받친다', LCB: '줄을 맞춰 함께 올라간다', [far]: '반쯤 연 몸으로 받아 앞을 본다', RB: '옆줄로 높이 올라간다' }, { RCB: [-32, 13], LCB: [-33, -3], RB: [-13, 31], [six]: [-26, -2], o10: [-33, 3], o8: [-23, 0] }]]),
     make('s5', '옆줄 따라 전진해 안으로', form, '4231', [
       ['LCB', -36, -14, { '*': 'LCB 가 앞을 보면 LB 가 벌린다' }, { LB: [-27, -29] }],
-      ['LB', -25, -30, { LCB: 'LB 의 앞발에 준다', LB: '앞을 보며 받는다', LW: '내려오는 척하다 옆줄에서 기다린다', [mid]: 'LW 가 안쪽으로 줄 자리에 선다' }, { LW: [-7, -29], [mid]: [-6, -14] }],
-      ['LW', -7, -29, { LB: '옆줄을 따라 LW 의 앞발에', LW: '상대를 등지지 말고 옆으로 서서 받는다', [mid]: '상대 줄 사이로 들어간다', LCB: 'LB 뒤를 받친다' }, { LB: [-22, -28], [mid]: [-5, -13] }],
-      [mid, -9, -14, { LW: '안쪽의 동료에게 한 박자에', [mid]: '받으면 앞을 본다', LB: '바깥으로 뛰어 올라간다', [top]: '상대 센터백을 뒤로 끌고 간다' }, { LB: [-12, -30] }]]),
+      ['LB', -25, -30, { LCB: 'LB 의 앞발에 주고 뒤를 받친다', LB: '앞을 보며 받아 바로 LW 를 본다', LW: '내려오는 척하다 옆줄에서 기다린다', [mid]: 'LW 가 안쪽으로 줄 자리에 선다' }, { LCB: [-35, -18], LW: [-7, -28], [mid]: [-6, -14], o1: [4, -26], o10: [-28, -9] }],
+      ['LW', -7, -28, { LB: '한두 번에 LW 의 앞발에, 주고 바로 바깥으로 뛰어 올라간다', LW: '상대를 등지지 말고 옆으로 서서 받는다', [mid]: '상대 줄 사이로 들어간다', [six]: '공을 잃을 때를 대비해 뒤에 남는다', LCB: 'LB 가 올라간 자리로 따라 올라가 받친다' }, { LB: [-14, -32], LCB: [-25, -18], [mid]: [-5, -13], o1: [1, -26], o10: [-21, -9] }],
+      [mid, -9, -14, { LW: '안쪽의 동료에게 한 박자에, 주고 안쪽 앞으로 뛴다', [mid]: '받으면 앞을 본다', LB: '멈추지 말고 LW 바깥을 돌아 앞지른다', LCB: '공 뒤에서 가운데로 좁힌다', [top]: '상대 센터백을 뒤로 끌고 간다' }, { LB: [-2, -32], LW: [7, -20], LCB: [-26, -13], o1: [4, -23], o10: [-19, -7] }]]),
     make('s6', '인터밀란 찌르고 되받기', form, '442', [
-      ['LCB', -34, -12, { '*': '앞줄 사이가 열리면 최전방을 본다' }, { [top]: [-7, -3], [far]: [-20, 6], [six]: [-29, 4] }],
-      [top, -14, -5, { LCB: '강하고 낮게, 최전방의 발밑으로', [top]: '상대를 등지고 내려와 받는다', [far]: '최전방이 받을 때 그 앞으로 뛴다', [six]: '공을 잃을 때를 대비해 뒤에 남는다' }, { [far]: [-19, 6], [six]: [-28, 3], o9: [-25, -15], o10: [-26, 2] }],       // o9·o10: 한 번에 지나친 상대 앞줄 둘
-     
-      [far, -17, 6, { [top]: '원터치로 앞을 보는 동료에게', [far]: '앞을 보며 받는다', LW: '뒷공간으로 뛴다', RW: '뒷공간으로 뛴다', [six]: '뒤에서 가운데를 지킨다' }, { [top]: [-9, -5], [six]: [-26, -3], o9: [-24, -11], o10: [-23, 1] }]]),
+      ['LCB', -34, -12, { '*': '앞줄 사이가 열리면 최전방을 본다' }, { [top]: [-7, -3], [far]: [-20, 6], [six]: [-27, 2], [mid]: [-3, -14] }],
+      [top, -14, -5, { LCB: '강하고 낮게 최전방의 발밑으로, 주고 줄을 올린다', [top]: '상대를 등지고 내려와 받는다', [far]: '최전방이 받을 때 그 앞으로 뛴다', [six]: '공을 잃을 때를 대비해 뒤에 남는다' }, { [far]: [-19, 6], [six]: [-25, 1], [mid]: [-6, -14], o9: [-25, -15], o10: [-26, 2] }],       // o9·o10: 한 번에 지나친 상대 앞줄 둘
+      [far, -17, 6, { [top]: '원터치로 앞을 보는 동료에게, 주고 돌아서 뒷공간으로', [far]: '앞을 보며 받는다', LW: '뒷공간으로 뛴다', RW: '뒷공간으로 뛴다', LCB: '줄을 맞춰 가운데를 지킨다', [six]: '뒤에서 가운데를 지킨다' }, { [top]: [-4, -4], [six]: [-24, -2], o9: [-24, -11], o10: [-23, 1] }]]),
     make('s7', '브라이턴 6번 벽 패스', form, '4231', [
       ['LCB', -37, -14, { '*': '한쪽에 몰리면 6번을 거쳐 반대로' }, { [six]: [-26, -4], RCB: [-36, 8] }],
-      [six, -26, -3, { LCB: '6번의 먼 발로 준다', [six]: '상대 앞줄 뒤에서 옆으로 선 몸으로', RCB: '6번이 받으면 옆으로 벌려 받을 준비', RB: '옆줄에서 높이를 맞춘다' }, { RCB: [-36, 14], RB: [-27, 29] }],
-      ['RCB', -36, 15, { [six]: '한두 번 터치로 반대쪽 센터백에게', RCB: '앞으로 나가며 받는다', LCB: '가운데로 좁혀 뒤를 받친다', RB: '더 높이 벌린다' }, { RB: [-24, 30] }],
-      ['RB', -23, 30.5, { RCB: '비어 있는 옆줄로', RB: '앞을 보며 받아 몰고 나간다', RW: '안쪽으로 들어가 앞을 비운다' }, { RCB: [-33, 13] }]]),
+      [six, -26, -3, { LCB: '6번의 먼 발로 주고 가운데로 좁힌다', [six]: '상대 앞줄 뒤에서 옆으로 선 몸으로', RCB: '6번이 받으면 옆으로 벌려 받을 준비', RB: '옆줄에서 높이를 맞춘다' }, { LCB: [-37, -8], RCB: [-36, 14], RB: [-27, 29], o10: [-36, -4] }],
+      ['RCB', -36, 15, { [six]: '한두 번 터치로 반대쪽 센터백에게, 주고 앞에서 다시 얼굴을 보인다', RCB: '앞으로 나가며 받는다', LCB: '가운데로 좁혀 뒤를 받친다', RB: '더 높이 벌린다' }, { [six]: [-20, 3], LCB: [-40, -2], RB: [-24, 30], o9: [-13, 21], o10: [-36, 3] }],
+      ['RB', -23, 30.5, { RCB: '비어 있는 옆줄로 주고 뒤를 받친다', RB: '앞을 보며 받아 몰고 나간다', LCB: '줄을 맞춰 함께 올라간다', RW: '안쪽으로 들어가 앞을 비운다' }, { RCB: [-32, 18], o9: [-14, 26], o10: [-29, 8] }]]),
     make('s8', '브라이턴 몰고 나가기', form, '4231', [
       ['LCB', -37, -12, { '*': 'LCB 가 공을 세워 두고 상대를 기다린다' }, { RCB: [-38, 8], [six]: [-30, 6], o8: [-19, 0], o10: [-26, 1] }],       // o10·o8: 나오지 않고 기다리는 상대 최전방과 그 뒤
-      ['LCB', -26, -12, { LCB: '아무도 나오지 않으면 앞으로 몰고 간다', [six]: '몰고 갈 길을 비우고 뒤에 남는다', RCB: '가운데로 좁혀 빈자리를 채운다', LB: '옆줄에서 높이 올라간다', [mid]: '나오는 상대의 등 뒤에 선다' }, { RCB: [-36, 3], [six]: [-30, 5], LB: [-14, -30], [mid]: [-9, -9], o10: [-25, -3] }],
-      [mid, -9, -10, { LCB: '상대가 나오는 순간, 그 뒤의 동료에게', [mid]: '반쯤 연 몸으로 받아 앞을 본다', LW: '안쪽으로 들어가 상대 풀백을 끌고 간다', [six]: 'LCB 가 나온 자리를 지킨다' }, { LCB: [-25, -11], RCB: [-34, 4], [six]: [-28, -4], LB: [-10, -30] }]]),
+      ['LCB', -26, -12, { LCB: '아무도 나오지 않으면 앞으로 몰고 간다', [six]: '몰고 갈 길을 비우고 뒤에 남는다', RCB: '가운데로 좁혀 빈자리를 채운다', LB: '옆줄에서 높이 올라간다', [mid]: '나오는 상대의 등 뒤에 선다' }, { RCB: [-36, 3], [six]: [-29, 7], LB: [-14, -30], [mid]: [-9, -9], o10: [-25, -3] }],
+      [mid, -9, -10, { LCB: '상대가 나오는 순간 그 뒤의 동료에게, 주고 두세 걸음 따라간다', [mid]: '반쯤 연 몸으로 받아 앞을 본다', LB: '바깥으로 뛰어 올라간다', LW: '안쪽으로 들어가 상대 풀백을 끌고 간다', RCB: '가운데 뒤에 남아 지킨다', [six]: 'LCB 가 나온 자리를 지킨다' }, { LCB: [-21, -12], RCB: [-32, 3], [six]: [-28, -5], LB: [-7, -31] }]]),
     make('s9', '애스턴빌라 옆줄 삼각형', form, '442', [
       ['LCB', -37, -14, { '*': 'LCB · LB · 6번이 삼각형으로 선다' }, { LB: [-30, -29], [six]: [-26, -12] }],
-      ['LB', -29, -30, { LCB: 'LB 의 앞발에 주고 뒤를 받친다', LB: '받기 전에 안쪽을 먼저 본다', [six]: 'LB 와 비스듬히, 상대 두 명 사이로', LW: '높이 서서 상대 풀백을 묶는다' }, { LCB: [-38, -18], [six]: [-24, -14] }],
-      [six, -23, -14, { LB: '붙은 상대를 지나 안쪽 6번에게', [six]: '반쯤 연 몸으로 받아 앞을 본다', LCB: '막히면 되받을 자리를 지킨다', [mid]: '6번이 받으면 앞에서 보여 준다' }, { LCB: [-36, -14], LB: [-25, -30], [mid]: [-6, -8], o9: [-30, -22], o10: [-30, -5], o6: [-15, -2] }],       // o9·o10: 안쪽으로 빠지며 지나친 상대 앞줄 둘
-      [mid, -6, -13, { [six]: '앞의 동료에게 한 박자에', [mid]: '줄 사이에서 돌아선다', LB: '바깥으로 뛰어 올라간다', [top]: '상대 센터백을 뒤로 끌고 간다' }, { LB: [-14, -30], LCB: [-32, -12], o9: [-25, -20], o10: [-25, -6], o6: [-10, 0] }]]),
+      ['LB', -29, -30, { LCB: 'LB 의 앞발에 주고 뒤를 받친다', LB: '받기 전에 안쪽을 먼저 본다', [six]: 'LB 와 비스듬히, 상대 두 명 사이로', LW: '높이 서서 상대 풀백을 묶는다' }, { LCB: [-38, -18], [six]: [-24, -14], o9: [-30, -13], o10: [-29, -5] }],
+      [six, -23, -14, { LB: '붙은 상대를 지나 안쪽 6번에게, 주고 옆줄 앞으로 뛴다', [six]: '반쯤 연 몸으로 받아 앞을 본다', LCB: '막히면 되받을 자리를 지킨다', [mid]: '6번이 받으면 앞에서 보여 준다' }, { LCB: [-35, -15], LB: [-18, -32], [mid]: [-6, -8], o9: [-31, -20], o10: [-30, -5], o6: [-15, -2] }],       // o9·o10: 안쪽으로 빠지며 지나친 상대 앞줄 둘
+      [mid, -6, -13, { [six]: '앞의 동료에게 한 박자에, 주고 뒤에서 받친다', [mid]: '줄 사이에서 돌아선다', LB: '멈추지 말고 바깥으로 뛰어 올라간다', LCB: '공을 따라 줄을 올린다', [top]: '상대 센터백을 뒤로 끌고 간다' }, { LB: [-5, -32], LCB: [-27, -14], [six]: [-16, -9], o9: [-25, -20], o10: [-25, -6], o6: [-10, 0] }]]),
     make('s10', '광주 길게 한 방', form, '442', [
       ['LCB', -37, -12, { '*': '상대가 다 올라오면 짧게 고집하지 않는다' }, { RW: [-8, 27], [far]: [-20, 9] }],
-      ['GK', -47, -2, { LCB: '앞이 모두 막히면 골키퍼에게', GK: '받으면서 반대쪽 앞을 본다', RW: '옆줄에서 떨어져 뜬 공을 준비한다', [far]: 'RW 앞으로 뛰어들 준비', RB: 'RW 뒤에서 흘러나올 공을 본다' }, { LCB: [-38, -14], RW: [-22, 23], [far]: [-21, 8], RB: [-29, 25] }],
-      ['RW', -24, 22, { GK: '반대쪽 RW 에게 길게 띄운다', RW: '내려오며 공을 잡아 지킨다', [far]: 'RW 가 줄 수 있는 앞에 선다', LCB: '공이 뜨면 줄을 함께 올린다', RCB: '공이 뜨면 줄을 함께 올린다' }, { LCB: [-32, -10], RCB: [-32, 6], [far]: [-23, 12], RB: [-27, 26] }],
-      [far, -20, 12, { RW: '안쪽으로 뛰어든 동료에게 짧게', [far]: '앞을 보며 받는다', [top]: '뒷공간으로 뛴다', LCB: '줄을 맞춰 더 올라간다' }, { LCB: [-27, -9], RCB: [-27, 7], RB: [-20, 27] }]])
+      ['GK', -47, -2, { LCB: '앞이 모두 막히면 골키퍼에게, 주고 옆으로 벌린다', GK: '받으면서 반대쪽 앞을 본다', RW: '옆줄에서 떨어져 뜬 공을 준비한다', [far]: 'RW 앞으로 뛰어들 준비', RB: 'RW 뒤에서 흘러나올 공을 본다' }, { LCB: [-40, -18], RCB: [-41, 12], RW: [-22, 23], [far]: [-21, 8], RB: [-29, 25] }],
+      ['RW', -24, 22, { GK: '반대쪽 RW 에게 길게 띄운다', RW: '내려오며 공을 잡아 지킨다', [far]: 'RW 가 줄 수 있는 앞에 선다', LCB: '공이 뜨면 줄을 함께 올린다', RCB: '공이 뜨면 줄을 함께 올린다' }, { LCB: [-33, -9], RCB: [-33, 6], [six]: [-25, 1], [far]: [-23, 12], RB: [-31, 27] }],
+      [far, -20, 12, { RW: '안쪽으로 뛰어든 동료에게 짧게, 주고 앞으로 돈다', [far]: '앞을 보며 받는다', [top]: '뒷공간으로 뛴다', LCB: '줄을 맞춰 더 올라간다', RB: 'RW 바깥으로 뛰어 올라간다' }, { LCB: [-29, -8], RCB: [-29, 7], [six]: [-24, 1], RW: [-7, 24], RB: [-15, 30], o7: [-27, 15], o10: [-14, 3] }]])
   ]; };
   /* 어느 팀에서 무엇을 가져왔나: [이름, 한 줄, 그 팀이 하는 것과 우리가 줄인 것]. 출처는 README */
   const SRC = {
@@ -173,36 +187,50 @@
     W.ball.x = h.x + 0.5; W.ball.z = h.z; W.ball.owner = h.i; W.focus = { x: h.x, z: h.z }; W.script = null; W.nextRun = 1e9; W.plan = {};
     W.ctrl = { p: h.i, foot: 'R', t0: 0, settle: 0.3, state: 'feet', heavy: false }; W.phase = 'live';
     for (const p of W.P) p.yaw = p.head = p === h ? 0 : yawTo(p, W.ball);
-    W.scene = { s: sc, i: 0, t0: 0, holder: h.i, log: [], fail: null, endAt: 0 }; pace(W); return W;
+    W.scene = { s: sc, i: 0, t0: 0, holder: h.i, log: [], fail: null, endAt: 0, gave: -1, d0: 0 }; W.scene.d0 = far(W); pace(W); return W;
   }
   function pace(W) {
     const S = W.scene, q = next(S) || cur(S);
     W.usList.forEach((p, i) => { p.tx = q.us[i][0]; p.tz = q.us[i][1]; p.sv = clamp(dist(p, { x: p.tx, z: p.tz }) / 2.4, 1.6, 6.6); }); W.oppList.forEach((p, i) => { if (S.s.auto && !W.opt.calm) return; p.tx = q.op[i][0]; p.tz = q.op[i][1]; p.sv = clamp(dist(p, { x: p.tx, z: p.tz }) / 2.4, 1.6, 6.6); });
   }
+  /* 지금 갈 자리. 앞으로 나가 받을 사람은 다음 그림으로 먼저 움직이고, 공 뒤를 받치는 사람은 공이 떠날 때까지 뒤에 남았다가 공을 따라 올라간다.
+   * 그러지 않으면 풀백이 공을 갖고 있는 동안 센터백이 풀백을 앞질러 간다 */
+  function hold(W, p) {
+    const S = W.scene, n = next(S), c = cur(S), o = W.ball.owner; if (!n || o < 0 || o !== S.holder || o === p.i || p.k === n.b || p.i === S.gave && p.g !== 'CB') return false;       // 센터백 말고는, 주고 나서 멈추지 않고 올라간다
+    const j = W.usList.indexOf(p), hx = c.us[W.usList.indexOf(W.P[o])][0]; return c.us[j][0] <= hx - 3 && n.us[j][0] > hx - 6;
+  }
+  const post = (W, p) => (hold(W, p) ? cur(W.scene) : next(W.scene) || cur(W.scene)).us[W.usList.indexOf(p)];
   const goTo = (p, a) => { p.tx = a[0]; p.tz = a[1]; p.spd = p.sv || 3; p.run = null; };
-  function mate(W, p) { const S = W.scene; goTo(p, (next(S) || cur(S)).us[W.usList.indexOf(p)]); }
+  function mate(W, p) {
+    goTo(p, post(W, p)); const d = dist(p, { x: p.tx, z: p.tz }); if (p.i === W.scene.gave) p.spd = clamp(d / 1.5, p.spd, BU.RUN.plan);       // 주고 나면 바로 뛴다
+    /* 자리에 와서도 굳어 있지 않고 한두 걸음씩 각을 다시 맞춘다 */
+    if (d < 1.6 && p.g !== 'GK') { const a = W.t * 0.8 + p.i * 1.9; p.tx += Math.cos(a) * 0.8; p.tz += Math.sin(a * 0.7) * 0.8; p.spd = 1.3; }
+  }
   function opp(W) { const S = W.scene, q = next(S) || cur(S); W.presser = -1; W.pi = 0; W.oppList.forEach((p, i) => goTo(p, q.op[i])); }
   /* 내가 가야 할 자리. 내가 공을 갖고 있으면, 다음 그림에서도 내가 공 주인일 때(몰고 가기)만 */
-  function spot(W) { const S = W.scene, n = next(S), q = n || cur(S); if (W.ball.owner === W.user.i && (!n || n.b !== W.user.k)) return null; const p = q.us[W.usList.indexOf(W.user)]; return { x: p[0], z: p[1] }; }
+  function spot(W) { const n = next(W.scene); if (W.ball.owner === W.user.i && (!n || n.b !== W.user.k)) return null; const p = post(W, W.user); return { x: p[0], z: p[1] }; }
   const want = W => { const n = next(W.scene); return n ? W.usList.find(p => p.k === n.b) : null; };
   /* 받기 전에 서 있으면 좋은 몸의 방향: 공과 다음에 줄 동료의 가운데. 둘 다 보인다. 내가 받을 차례가 아니면 null */
   function face(W) {
     const S = W.scene, n = next(S), nn = S.s.steps[S.i + 2], me = W.user; if (!n || n.b !== me.k || !nn || nn.b === me.k) return null;
     const p = at(S.s, S.i + 1, me.k), q = at(S.s, S.i + 2, nn.b), a = yawTo(p, W.ball); return a + BU.wrap(yawTo(p, q) - a) / 2;
   }
-  function advance(W) { const S = W.scene; S.i++; S.t0 = W.t; S.inAt = 0; if (!next(S)) S.endAt = W.t + 0.9; pace(W); W.note('scene', { i: S.i }); }
+  const far = W => { const a = spot(W); return a ? dist(W.user, a) : 0; };
+  function advance(W) { const S = W.scene; S.i++; S.t0 = W.t; S.inAt = 0; S.d0 = far(W); if (!next(S)) S.endAt = W.t + 0.9; pace(W); W.note('scene', { i: S.i }); }
   /* 동료가 공을 가졌을 때 */
   function carry(W, p, kick) {
     const S = W.scene, n = next(S), me = W.user, i = W.usList.indexOf(p), calm = !!W.opt.calm, wait = calm ? SLOW : WAIT; p.wantYaw = null; p.run = null; if (!n) { p.tx = p.x; p.tz = p.z; return; }
     const held = W.t - Math.max(W.ctrl.settle, S.t0);
     if (n.b === p.k) { goTo(p, n.us[i]); if (dist(p, { x: p.tx, z: p.tz }) < 1 || held > 5) { const a = spot(W), d = dist(me, a); if (d >= IN && held < wait + 0.5) return; S.log.push({ i: S.i + 1, kind: 'place', d, t: W.t, late: d >= IN }); advance(W); } return; }
     p.tx = p.x; p.tz = p.z; p.spd = 1.5; const m = want(W), a = spot(W), d = dist(me, a), j = W.usList.indexOf(m); p.wantYaw = yawTo(p, m);
-    const nd = BU.nearest(W.oppList, p).d, set = d < IN && (m === me || dist(m, { x: n.us[j][0], z: n.us[j][1] }) < 3);
+    const nd = BU.nearest(W.oppList, p).d, there = m === me || dist(m, { x: n.us[j][0], z: n.us[j][1] }) < 3;
+    /* 내가 받을 차례가 아니면 시험에서는 오래 기다리지 않는다. 뛰어서 자리에 갈 만큼만 주고 바로 찬다 */
+    const set = there && (d < IN || !calm && m !== me && held > clamp(S.d0 / 4.8 + 0.5, 1, WAIT));
     if (d < IN) S.inAt = S.inAt || W.t; else S.inAt = 0;
     /* 익히기: 자리에 온 뒤 읽을 시간을 주고, 받을 차례면 몸을 열 때까지(길어도 5초) 기다린다 */
     const f = calm && m === me ? face(W) : null, open = f == null || Math.abs(BU.wrap(f - me.yaw)) < 0.75, rest = W.t - (S.inAt || W.t), ask = W.call && m === me, ready = ask ? set && held > 0.25 && W.t > W.call.t + 0.2 : calm ? set && held > 1 && (open ? rest > 1.3 : rest > 5) : set && held > (nd < 3.5 ? 0.25 : 1);
     if (ask && !ready && d >= IN && !W.call.why && W.t > W.call.t + 0.4) { W.call.why = 'place'; W.note('deaf', { p: p.i, why: 'place' }); }       // 부르기: 흰 원에 있으면 기다리지 않고 바로 준다
-    if (ready || held > wait || (S.s.auto && !calm && nd < 3 && held > 0.25)) { S.log.push({ i: S.i + 1, kind: 'place', d, t: W.t, late: d >= IN }); kick(W, p, m, dist(p, m) > 32 ? 'long' : 'short'); }
+    if (ready || held > wait || (S.s.auto && !calm && nd < 3 && held > 0.25)) { S.log.push({ i: S.i + 1, kind: 'place', d, t: W.t, late: d >= IN, back: hold(W, me) }); kick(W, p, m, dist(p, m) > 32 ? 'long' : 'short'); S.gave = p.i; p.think = 0; }
   }
   /* 한 장 넘어갔나, 끊겼나. 끝났으면 { kind, by } */
   function judge(W) {
@@ -210,11 +238,11 @@
     if (o < 0) return null; if (!n) return W.t > S.endAt && !W.P[o].team ? { kind: 'success', by: o } : null;       // 공이 우리 발에 있을 때만 끝까지 간 것이다
     const p = W.P[o]; if (p.team) return null;
     if (o === S.holder) { if (p.user && n.b === p.k && dist(p, spot(W)) < 1.5) { S.log.push({ i: S.i + 1, kind: 'carry', t: W.t }); advance(W); } return null; }
-    const mine = W.P[S.holder].user; S.holder = o;
+    const mine = W.P[S.holder].user; S.gave = S.holder; S.holder = o;
     if (p.k === n.b) { if (mine) S.log.push({ i: S.i + 1, kind: 'pass', to: p.k, ok: true, t: W.t }); advance(W); return null; }
     S.fail = { i: S.i + 1, kind: mine ? 'pass' : 'stray', to: p.k, want: n.b }; if (mine) S.log.push({ i: S.i + 1, kind: 'pass', to: p.k, want: n.b, ok: false, t: W.t }); return { kind: 'hold', by: o };
   }
 
-  BU.Scene = { MAX, IN, SRC, about, facts, keys, at, label, layout, extend, against, clean, mirror, library, auto, face, say, move, role, jobs, busy, start, mate, opp, carry, judge, spot, want, next, cur, lane };
+  BU.Scene = { MAX, IN, SRC, about, facts, keys, at, label, layout, extend, against, clean, mirror, library, auto, face, say, move, role, jobs, busy, start, mate, opp, carry, judge, spot, hold, want, next, cur, lane };
   if (typeof module !== 'undefined') module.exports = BU;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

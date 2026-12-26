@@ -3,12 +3,13 @@
  * team = { v:5, name, form:'4231', color:'blue', players:[…], scenes:[…], pick:[패턴 id 최대 4개], me:'내 선수 id' }
  *   scenes 는 코치가 직접 그린 것(보관함). pick 은 선수에게 보일 것이고, 기본 패턴(scene.js 의 library)의 id 도 들어간다.
  *   pick 이 비어 있으면 자동이다: 선수마다 자기 자리에서 공을 많이 만지는 기본 패턴 넷이 나간다 (patterns).
+ *   ck = 코너킥 설정(역할 · 시작 자리 · 고른 전술 · 그린 전술). 모양은 corner.js 에 있다.
  * rec  = { 선수 id: { 패턴 도장: { 위치: [익힌 횟수, 시험 성공, 시험 횟수] } } }.  도장에는 그림의 지문이 들어 있어, 코치가 그림을 고치면 새로 센다.
  * 코드는 방향이 둘이다: 코치 → 선수(team: 팀·패턴·명단), 선수 → 코치(me: 내 정보와 기록). 'all' 은 코치끼리 전부 옮길 때.
  */
 (function (root) {
   'use strict';
-  const BU = root.BU, T = BU.T, S = BU.Skill, Z = BU.Scene, MAX = 4;
+  const BU = root.BU, T = BU.T, S = BU.Skill, Z = BU.Scene, CK = BU.CK, MAX = 4;
 
   /* ------------------------------------------------ 색 */
   const COLORS = { blue: ['파랑', '#1f57c8'], sky: ['하늘', '#62b5ea'], navy: ['남색', '#15274f'], green: ['초록', '#1f7a45'], red: ['빨강', '#c7262d'], orange: ['주황', '#e8692a'], yellow: ['노랑', '#f2c230'], purple: ['보라', '#6b3fa0'], white: ['흰색', '#f5f6f2'], black: ['검정', '#1c1d21'] };
@@ -41,7 +42,7 @@
   const usable = (t, L) => L.filter((id, i) => L.indexOf(id) === i && (t.scenes.some(s => s.id === id) || (own(id) && built(t.form, id)))).slice(0, MAX);
   function clean(o) {
     o = o && typeof o === 'object' ? o : {}; const arr = v => Array.isArray(v) ? v : [], fresh = o.v === 5, A = adopt(arr(o.scenes).map(Z.clean).filter(Boolean), arr(o.pick).map(String));
-    const t = { v: 5, name: String(o.name || '').slice(0, 16), form: T.ATTACK[o.form] ? o.form : '4231', color: colorOf(o.color || o.kit), players: arr(o.players).map(p => { const c = S.clean(p); if (p && p.bare) c.bare = 1; return c; }), scenes: A.scenes, pick: [], me: String(o.me || '') };
+    const t = { v: 5, name: String(o.name || '').slice(0, 16), form: T.ATTACK[o.form] ? o.form : '4231', color: colorOf(o.color || o.kit), players: arr(o.players).map(p => { const c = S.clean(p); if (p && p.bare) c.bare = 1; return c; }), scenes: A.scenes, pick: [], me: String(o.me || ''), ck: CK.clean(o.ck) };
     /* 예전 저장값: 고른 것이 없거나 본보기 넷 그대로면 자동으로 본다. 직접 그린 것이 있으면 그것을 보인다 */
     t.pick = usable(t, fresh || (Array.isArray(o.pick) && A.pick.join() !== 's1,s2,s3,s4') ? A.pick : A.scenes.map(s => s.id)); return t;
   }
@@ -60,10 +61,10 @@
   }
 
   /* ------------------------------------------------ 기록 */
-  const stamp = sc => { const s = JSON.stringify([sc.form, sc.opp, sc.auto, sc.steps.map(q => [q.b, q.us, q.op])]); let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return sc.id + '~' + h.toString(36); };
+  const stamp = sc => { if (sc.key) return sc.key; const s = JSON.stringify([sc.form, sc.opp, sc.auto, sc.steps.map(q => [q.b, q.us, q.op])]); let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return sc.id + '~' + h.toString(36); };
   const got = (rec, id, sc, k) => { const a = rec[id] && rec[id][stamp(sc)]; return (a && a[k]) || [0, 0, 0]; };
   function mark(rec, id, sc, k, guide, ok) { const a = rec[id] = rec[id] || {}, b = a[stamp(sc)] = a[stamp(sc)] || {}, c = b[k] = b[k] || [0, 0, 0]; if (guide) { if (ok) c[0]++; } else { c[2]++; if (ok) c[1]++; } return c; }
-  const cleanRec = o => { const r = {}; if (!o || typeof o !== 'object') return r; for (const id of Object.keys(o).slice(0, 80)) { const a = {}; if (!o[id] || typeof o[id] !== 'object') continue; for (const st of Object.keys(o[id]).slice(0, 80)) { const b = {}; if (!o[id][st] || typeof o[id][st] !== 'object') continue; for (const k of Object.keys(o[id][st])) { const v = o[id][st][k]; if (slot(k) && Array.isArray(v)) b[k] = [0, 1, 2].map(i => Math.max(0, Math.min(9999, Math.round(+v[i]) || 0))); } a[st.slice(0, 40)] = b; } r[id.slice(0, 16)] = a; } return r; };
+  const cleanRec = o => { const r = {}; if (!o || typeof o !== 'object') return r; for (const id of Object.keys(o).slice(0, 80)) { const a = {}; if (!o[id] || typeof o[id] !== 'object') continue; for (const st of Object.keys(o[id]).slice(0, 80)) { const b = {}; if (!o[id][st] || typeof o[id][st] !== 'object') continue; for (const k of Object.keys(o[id][st])) { const v = o[id][st][k]; if ((slot(k) || CK.PLAY.includes(k)) && Array.isArray(v)) b[k] = [0, 1, 2].map(i => Math.max(0, Math.min(9999, Math.round(+v[i]) || 0))); } a[st.slice(0, 40)] = b; } r[id.slice(0, 16)] = a; } return r; };
 
   /* ------------------------------------------------ 팀 코드: 서버 없이 붙여넣기로 나눈다 */
   const b64 = s => { const u = new TextEncoder().encode(s); let t = ''; for (const c of u) t += String.fromCharCode(c); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
@@ -71,24 +72,28 @@
   /* 자리는 0.5m 단위라 한 값이 한 바이트에 들어간다. 단체방에 붙이기 좋게 짧게 줄인다. 예전 코드는 숫자 배열이었다 */
   const flat = L => btoa(String.fromCharCode(...L.flat().map(v => Math.round(v * 2) + 110))), pairs = v => { const L = typeof v === 'string' ? [...atob(v)].map(c => c.charCodeAt(0) - 110) : Array.isArray(v) ? v : [], o = []; for (let i = 0; i + 1 < L.length; i += 2) o.push([L[i] / 2, L[i + 1] / 2]); return o; };
   const person = (p, full) => [p.id, p.name, p.no, p.pos].concat(full ? S.KINDS.map(([f, k]) => p[f][k].map(v => v / 10)) : []), draw = s => [s.id, s.name, s.form, s.opp, s.me, s.auto ? 1 : 0, s.steps.map(q => [q.b, q.says, flat(q.us), flat(q.op)])];
+  /* 코너킥 설정. 선수에게는 고른 전술만 보낸다. 역할은 명단에 있는 사람만 */
+  function corner(team, all) { const c = team.ck, o = { on: c.on, own: c.own.filter(t => all || c.on.includes(t.id)), who: {}, calls: c.calls, base: c.base }; for (const r in c.who) if (team.players.some(p => p.id === c.who[r] && p.name !== '나')) o.who[r] = c.who[r]; for (const k in o) if (!(Array.isArray(o[k]) ? o[k] : Object.keys(o[k])).length) delete o[k]; return o; }
   function encode(team, kind, rec) {
     const me = team.players.find(p => p.id === team.me) || team.players[0], o = { v: 5, k: kind };
     if (kind === 'me') { o.p = [person(me, true)]; o.r = (rec && rec[me.id]) || {}; }
-    else { const L = team.scenes.filter(s => kind === 'all' || team.pick.includes(s.id)); o.t = [team.name, team.color, team.color, team.color, team.pick, team.form]; o.s = L.map(draw); o.p = team.players.filter(p => p.name !== '나').map(p => person(p, kind === 'all')); }       // 기본 패턴은 id 만 보내므로 짧다. 선수에게는 명단만 보낸다. 패스 기술은 본인 것이 옳다
+    else if (kind === 'ck') { o.c = corner(team, false); o.p = team.players.filter(p => p.name !== '나' && Object.values(team.ck.who).includes(p.id)).map(p => person(p, false)); }       // 코너킥만: 팀 이름·색·빌드업 패턴은 건드리지 않는다
+    else { const L = team.scenes.filter(s => kind === 'all' || team.pick.includes(s.id)); o.t = [team.name, team.color, team.color, team.color, team.pick, team.form]; o.s = L.map(draw); o.p = team.players.filter(p => p.name !== '나').map(p => person(p, kind === 'all')); o.c = corner(team, kind === 'all'); }       // 기본 패턴은 id 만 보내므로 짧다. 선수에게는 명단만 보낸다. 패스 기술은 본인 것이 옳다
     const body = b64(JSON.stringify(o)); return `BU1.${body.length}.${body}`;
   }
-  /* 돌려주는 값: { kind, name, color, form, pick, players, scenes, rec } 또는 { err } */
+  /* 돌려주는 값: { kind, name, color, form, pick, players, scenes, ck, rec } 또는 { err } */
   function decode(text) {
     if (String(text || '').length > 300000) return { err: '코드가 너무 깁니다. 패턴 수를 줄여 다시 받아 주세요.' };
     const m = /BU1\.(\d+)\.([\w-]+)/.exec(String(text || '').replace(/\s+/g, '')); if (!m) return { err: '팀 코드가 아닙니다. BU1 으로 시작하는 글자를 통째로 붙여 넣어 주세요.' };
     if (m[2].length < +m[1]) return { err: '코드가 중간에서 잘렸습니다. 처음부터 끝까지 다시 복사해 주세요.' };
     try {
-      const o = JSON.parse(un64(m[2].slice(0, +m[1]))), arr = v => Array.isArray(v) ? v : [], t = arr(o.t), kind = ['team', 'me', 'all'].includes(o.k) ? o.k : 'old';
+      const o = JSON.parse(un64(m[2].slice(0, +m[1]))), arr = v => Array.isArray(v) ? v : [], t = arr(o.t), kind = ['team', 'me', 'all', 'ck'].includes(o.k) ? o.k : 'old';
       const players = arr(o.p).slice(0, 40).map(a => { const q = { id: a[0], name: a[1], no: a[2], pos: a[3], R: {}, L: {}, v: o.v }; if (a.length > 4) S.KINDS.forEach(([f, k], i) => { q[f][k] = Array.isArray(a[4]) ? arr(a[4 + i]).map(v => v * 10) : { d: a[4 + i * 2], a: a[5 + i * 2] }; }); const c = S.clean(q); if (a.length <= 4) c.bare = 1; return c; });
       const scenes = arr(o.s).slice(0, 60).map(a => Z.clean({ id: a[0], name: a[1], form: a[2], opp: a[3], me: a[4], auto: a[5], steps: arr(a[6]).map(q => ({ b: q[0], [typeof q[1] === 'string' ? 'say' : 'says']: q[1], us: pairs(q[2]), op: pairs(q[3]) })) })).filter(Boolean);
-      if (!(players.length + scenes.length) && kind !== 'team') return { err: '코드 안에 선수도 패턴도 없습니다.' };
+      if (kind === 'ck' && !o.c) return { err: '코드 안에 코너킥 전술이 없습니다.' };
+      if (!(players.length + scenes.length) && kind !== 'team' && kind !== 'ck') return { err: '코드 안에 선수도 패턴도 없습니다.' };
       const A = adopt(scenes, arr(t[4]).map(String)); if (o.v === 4 && A.pick.join() === 's1,s2,s3,s4') A.pick = [];
-      return { kind, name: String(t[0] || '').slice(0, 16), color: colorOf(t[1]), form: T.ATTACK[t[5]] ? t[5] : '', pick: A.pick, players, scenes: A.scenes, rec: kind === 'me' && players[0] ? cleanRec({ [players[0].id]: o.r })[players[0].id] || {} : {} };
+      return { kind, name: String(t[0] || '').slice(0, 16), color: colorOf(t[1]), form: T.ATTACK[t[5]] ? t[5] : '', pick: A.pick, players, scenes: A.scenes, ck: o.c && kind !== 'me' ? CK.clean(o.c) : null, rec: kind === 'me' && players[0] ? cleanRec({ [players[0].id]: o.r })[players[0].id] || {} : {} };
     } catch (e) { return { err: '코드를 읽지 못했습니다. 다시 복사해 주세요.' }; }
   }
   /* 받은 것을 우리 팀에 합친다. 이 기기에 있는 '내 정보'와 기록은 덮지 않는다. 돌려주는 값은 알려 줄 말 */
@@ -98,15 +103,19 @@
       const p = r.players[0], i = find(team.players, p, []); if (i < 0) team.players.push(p); else { p.id = team.players[i].id; team.players[i] = p; } rec[p.id] = r.rec;
       return `${p.name} 선수의 정보와 연습 기록을 넣었습니다.`;
     }
-    r.scenes.forEach(s => put(team.scenes, s));
+    r.scenes.forEach(s => put(team.scenes, s)); const to = {};       // 받은 id → 이 폰의 id
     for (const p of r.players) {
-      const i = find(team.players, p, r.players); if (i < 0) { team.players.push(p); continue; } const q = team.players[i];
-      if (r.kind === 'team') { rename(team, rec, q.id, p.id); Object.assign(q, { id: p.id, name: p.name, no: p.no, pos: p.pos }); }       // 이름·번호·자리는 코치가 정한 대로, 패스 기술은 이 폰의 것 그대로
-      else if (q.id !== team.me) { p.id = q.id; team.players[i] = p; }
+      const i = find(team.players, p, r.players), was = p.id; to[was] = was; if (i < 0) { team.players.push(p); continue; } const q = team.players[i];
+      if (r.kind === 'ck') { rename(team, rec, q.id, p.id); Object.assign(q, { id: p.id, name: p.name, no: p.no }); }
+      else if (r.kind === 'team') { rename(team, rec, q.id, p.id); Object.assign(q, { id: p.id, name: p.name, no: p.no, pos: p.pos }); }       // 이름·번호·자리는 코치가 정한 대로, 패스 기술은 이 폰의 것 그대로
+      else if (q.id !== team.me) { p.id = q.id; team.players[i] = p; to[was] = q.id; } else to[was] = q.id;
     }
+    /* 코너킥: 고른 전술·역할·시작 자리는 받은 대로, 이 폰에서 그린 전술은 남긴다. 코너킥이 없던 때의 코드면 그대로 둔다 */
+    if (r.ck) { const who = {}; for (const k in r.ck.who) if (to[r.ck.who[k]]) who[k] = to[r.ck.who[k]]; team.ck = CK.clean(Object.assign({}, r.ck, { who, own: r.ck.own.concat(team.ck.own.filter(t => !r.ck.own.some(q => q.id === t.id))) })); }
+    if (r.kind === 'ck') { const n = CK.list(team.ck).length, m = Object.keys(team.ck.who).length; return `코너킥 전술 ${n}개${m ? `와 역할 ${m}명을` : '를'} 받았습니다. 빌드업 패턴과 팀 설정은 그대로입니다.`; }
     if (r.kind === 'old') { for (const s of r.scenes) if (team.pick.length < MAX && !team.pick.includes(s.id)) team.pick.push(s.id); return `선수 ${r.players.length}명과 패턴 ${r.scenes.length}개를 가져왔습니다.`; }
     team.name = r.name; team.color = r.color; if (r.form) team.form = r.form; team.pick = usable(team, r.pick);
-    return `${team.name || '우리 팀'}의 ${team.pick.length ? `패턴 ${team.pick.length}개` : '팀 설정'}${r.players.length ? `${team.pick.length ? '와' : '과'} 명단 ${r.players.length}명을` : team.pick.length ? '를' : '을'} 받았습니다.` + (team.pick.length ? '' : ' 패턴은 자리에 맞춰 자동으로 나옵니다.');
+    return `${team.name || '우리 팀'}의 ${team.pick.length ? `패턴 ${team.pick.length}개` : '팀 설정'}${r.players.length ? `${team.pick.length ? '와' : '과'} 명단 ${r.players.length}명을` : team.pick.length ? '를' : '을'} 받았습니다.` + (team.pick.length ? '' : ' 패턴은 자리에 맞춰 자동으로 나옵니다.') + (r.ck && r.ck.on.length ? ` 코너킥 전술 ${r.ck.on.length}개도 들어 있습니다.` : '');
   }
 
   /* ------------------------------------------------ 명단 한꺼번에: 한 줄에 한 명 '민수 23 LB'. 순서가 바뀌거나 자리를 한글로 적어도 읽는다 */

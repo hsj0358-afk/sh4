@@ -44,6 +44,7 @@
   <div class="seg role" id="fRole" role="group" aria-label="누구인가요"></div>
   <div class="tabs" id="fTab" role="group"></div>
   <div id="tabPat"></div>
+  <div id="tabCk" hidden></div>
   <div id="tabPlay" hidden>
   <p class="lead">정해진 패턴 없이, 움직이는 22명 사이에서 받고 전개합니다.</p>
   <p id="hist"></p>
@@ -65,6 +66,7 @@
   <details><summary>도움 표시와 화면</summary><fieldset class="t" id="gazeBox"><legend>공을 받은 뒤의 시야</legend><div class="seg" id="fGaze"></div></fieldset><fieldset class="t"><legend>버튼 높이</legend><div class="seg" id="fHand"></div></fieldset><div class="checks" id="fAid"></div></details>
   </div>
   <div id="tabPlan" hidden></div>
+  <div id="tabCkPlan" hidden></div>
   <div id="tabTeam" hidden></div>
   <div id="tabRoster" hidden></div>
   <div id="tabShare" hidden></div>
@@ -73,6 +75,11 @@
 <section id="edit" hidden aria-label="패턴 그리기">
   <div class="draw"><canvas id="plan" aria-label="패턴 그림판: 선수를 끌어 옮깁니다"></canvas></div>
   <div class="tools" id="tools"></div>
+</section>
+
+<section id="ckedit" hidden aria-label="코너킥 전술 그리기">
+  <div class="draw" id="ckPic"></div>
+  <div class="tools" id="ckTools"></div>
 </section>
 
 <section id="ask" class="card" hidden aria-label="기울기 선택">
@@ -125,10 +132,12 @@
 <script src="js/trans.js"></script>
 <script src="js/sim.js"></script>
 <script src="js/scene.js"></script>
+<script src="js/corner.js"></script>
 <script src="js/team.js"></script>
 <script src="js/review.js"></script>
 <script src="js/render.js"></script>
 <script src="js/touch.js"></script>
+<script src="js/cornerui.js"></script>
 <script src="js/coach.js"></script>
 <script src="js/main.js"></script>
 </body>

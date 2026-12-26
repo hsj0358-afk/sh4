@@ -4,10 +4,10 @@
   const $ = id => document.getElementById(id), body = document.body;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let coarse = BU.likelyTouch(), TC = null;                         // coarse: 손가락 조작, TC: 휴대폰 조작 상태 (touch.js)
-  const NAMES = { '4231': '4-2-3-1', '4141': '4-1-4-1', '442': '4-4-2' }, KITS = { red: ['빨간색', '#c7262d'], white: ['흰색', '#f5f6f2'], black: ['검은색', '#1c1d21'] }, Tm = BU.Team;
+  const NAMES = { '4231': '4-2-3-1', '4141': '4-1-4-1', '442': '4-4-2' }, KITS = { red: ['빨간색', '#c7262d'], white: ['흰색', '#f5f6f2'], black: ['검은색', '#1c1d21'] }, Tm = BU.Team, CK = BU.CK;
 
   /* ------------------------------------------------ 설정 (이 브라우저에만 남는다) */
-  const cfg = { form: '4231', side: 'LCB', press: 1, speed: coarse ? 0.6 : 0.8, len: 5, fit: true, calls: true, spot: true, map: true, def: true, sound: true, buzz: true, full: true, sens: 1, tilt: null, ctl: 'hands', gaze: 'feet', slow: true, drill: false, role: 'player', tab: 'pat', ctab: 'team', pat: '', as: '', ready: false, seeOpp: true, seeUs: true, hand: 'auto', tips: 0, tipDef: 0, hist: [] };
+  const cfg = { form: '4231', side: 'LCB', press: 1, speed: coarse ? 0.6 : 0.8, len: 5, fit: true, calls: true, spot: true, map: true, def: true, sound: true, buzz: true, full: true, sens: 1, tilt: null, ctl: 'hands', gaze: 'feet', slow: true, drill: false, role: 'player', tab: 'pat', ctab: 'team', pat: '', as: '', ckPat: '', ckRole: '', ckSide: 'R', ready: false, seeOpp: true, seeUs: true, hand: 'auto', tips: 0, tipDef: 0, hist: [] };
   try { Object.assign(cfg, JSON.parse(localStorage.getItem('bu4') || '{}')); } catch (e) { /* 저장소를 못 쓰면 기본값 */ }
   try { if (localStorage.getItem('bu4t') && !/"ready"/.test(localStorage.getItem('bu4') || '')) cfg.ready = true; } catch (e) { /* 무시 */ }       // 전부터 쓰던 사람에게는 자리를 다시 묻지 않는다
   if (!T.ATTACK[cfg.form]) cfg.form = '4231'; if (cfg.ctl === 'easy') { cfg.ctl = 'hands'; cfg.drill = false; cfg.tips = 0; }       // 예전의 쉬운 조작은 양손 조작이 됐다
@@ -30,8 +30,8 @@
   let trap = null, press = null, oneKick = null, aim = { target: -1, point: { x: 0, z: 0 }, d: 20 }, stick = { x: 0, y: 0 }, callT = 0, raise = new Set(), raiseAt = 0, menuT = 0;
   /* 휴대폰의 '뒤로': 앱을 나가지 않고 한 칸씩 물러난다. 경기 → 일시정지 → 메뉴, 리뷰 → 메뉴, 그리기 → 저장하고 메뉴 */
   let held = false; const hook = () => { if (held) return; try { history.pushState({ bu: 1 }, ''); held = true; } catch (e) { /* 막힌 곳에서는 그대로 */ } };
-  addEventListener('popstate', () => { if (!held) return; held = false; if (state === 'menu') return; if (state === 'edit') coach.back(); else if (state === 'play') pause(); else toMenu(); if (state !== 'menu') hook(); });
-  const show = s => { if (s !== 'menu') hook(); state = s; body.dataset.state = s; for (const id of ['menu', 'edit', 'review', 'summary', 'pause']) $(id).hidden = id !== s; $('hud').hidden = !(s === 'play' || s === 'pause'); if (s !== 'play' && document.pointerLockElement) document.exitPointerLock(); };
+  addEventListener('popstate', () => { if (!held) return; held = false; if (state === 'menu') return; if (state === 'edit') coach.back(); else if (state === 'ckedit') coach.corner.back(); else if (state === 'play') pause(); else toMenu(); if (state !== 'menu') hook(); });
+  const show = s => { if (s !== 'menu') hook(); state = s; body.dataset.state = s; for (const id of ['menu', 'edit', 'ckedit', 'review', 'summary', 'pause']) $(id).hidden = id !== s; $('hud').hidden = !(s === 'play' || s === 'pause'); if (s !== 'play' && document.pointerLockElement) document.exitPointerLock(); };
 
   /* ------------------------------------------------ 소리 */
   const snd = (() => {
@@ -62,12 +62,12 @@
   }
   const refresh = () => { board(); demo(); };
   /* 첫 화면: 선수 메뉴와 코치 메뉴를 나눈다. 잠그는 것은 아니다 — 이 폰 안의 자료뿐이라 비밀번호는 뜻이 없다 */
-  const TABS = { player: [['pat', '패턴', 'tabPat'], ['play', '자유 연습', 'tabPlay'], ['me', '내 정보', 'tabMe'], ['set', '설정', 'tabSet']], coach: [['team', '1 팀', 'tabTeam'], ['roster', '2 선수단', 'tabRoster'], ['plan', '3 패턴', 'tabPlan'], ['share', '4 보내기', 'tabShare']] };
+  const TABS = { player: [['pat', '빌드업', 'tabPat'], ['ck', '코너킥', 'tabCk'], ['play', '자유 연습', 'tabPlay'], ['me', '내 정보', 'tabMe'], ['set', '설정', 'tabSet']], coach: [['team', '1 팀', 'tabTeam'], ['roster', '2 선수단', 'tabRoster'], ['plan', '3 빌드업', 'tabPlan'], ['ckplan', '4 코너킥', 'tabCkPlan'], ['share', '5 보내기', 'tabShare']] };
   const tabs = () => { const now = cfg.role === 'coach' ? cfg.ctab : cfg.tab; for (const r in TABS) for (const [k, , id] of TABS[r]) $(id).hidden = r !== cfg.role || k !== now; $('menu').scrollTop = 0; if (state === 'menu' && now === 'play') board(); if (coach) coach.drawAll(); };
-  const roles = () => { const c = cfg.role === 'coach', L = TABS[c ? 'coach' : 'player'], k = c ? 'ctab' : 'tab'; if (!L.some(t => t[0] === cfg[k])) cfg[k] = L[0][0]; seg('fTab', L, k, tabs); $('fTab').setAttribute('aria-label', c ? '코치 메뉴' : '선수 메뉴'); tabs(); };
+  const roles = () => { const c = cfg.role === 'coach', L = TABS[c ? 'coach' : 'player'], k = c ? 'ctab' : 'tab'; if (!L.some(t => t[0] === cfg[k])) cfg[k] = L[0][0]; seg('fTab', L, k, tabs); $('fTab').setAttribute('aria-label', c ? '감독/코치 메뉴' : '선수 메뉴'); tabs(); };
   if (!TABS[cfg.role]) cfg.role = 'player';
   const sides = () => seg('fSide', T.REAR(cfg.form).map(s => [s.k, /^(CM|ST)[LR]$/.test(s.k) ? (s.k.endsWith('L') ? '왼쪽 ' : '오른쪽 ') + s.lab : s.lab]), 'side', refresh);
-  seg('fRole', [['player', '선수'], ['coach', '코치']], 'role', roles); roles();
+  seg('fRole', [['player', '선수'], ['coach', '감독/코치']], 'role', roles); roles();
   const forms = () => seg('fForm', T.FORMS.map(f => [f, NAMES[f]]), 'form', () => { fixSide(); sides(); refresh(); }); forms(); sides();
   seg('fPress', [[0, '없음'], [1, '낮음'], [2, '보통'], [3, '높음']], 'press');
   seg('fSpeed', [[0.6, '60%'], [0.8, '80%'], [1, '100%']], 'speed');
@@ -123,12 +123,20 @@
   function reset() { hip = hold = armed = spotV = spotS = null; up = dside = 0; lockT = -1; tempo = 1; $('gauge').hidden = true; $('tag').textContent = ''; eye.look = W.user.yaw; eye.pitch = -0.07; eye.off = 0; trap = null; press = null; oneKick = null; glance = snap = turnTo = null; ref = eye.look; mapX = null; if (TC) { TC.reset(); TC.tilt.center(); } inp.kick = null; callT = 0; raise.clear(); }
   function nextSeq(again) {
     if (!again) { set.n++; seed = (Math.random() * 1e9) | 0; }
+    if (set.ck) return nextCorner(again);
     const sc = set.scene, base = { press: cfg.press, kit: set.kit, easy: hands(), skill: me(), no: me().no, nos: Tm.numbers(team, me().no), seed };
     W = BU.create(sc ? Object.assign(base, { scene: sc, as: set.as, calm: set.guide }) : Object.assign(base, { form: cfg.form, side: cfg.side, oppForm: set.opp, def: !!cfg.def })); V.load(W); logAt = 0; reset();
     $('seq').textContent = sc ? (set.guide ? '익히기' : '시험') + ` · ${W.user.lab}` : `시퀀스 ${set.n} / ${set.len}`; show('play'); lock(); snd.start(); snd.amb(true); $('coach').hidden = !(sc && set.guide); $('skip').hidden = true;
     const src = W.P[W.ball.owner]; if (sc) { $('toast').style.opacity = 0; if (!set.guide) toast('시험입니다. 표시가 없고, 상대가 실제로 끊습니다', 2600); return; }
     const L = hands() ? HTIPS : TIPS, tip = coarse && cfg.tips < L.length ? L[cfg.tips++] : ''; if (tip) save();
     toast(`${BU.josaI(src.lab)} 공을 갖고 있습니다. ` + (tip || (set.n === 1 ? `상대는 ${KITS[set.kit][0]} 유니폼입니다` : '받기 전에 주변을 보고 몸을 여세요')), tip ? 4200 : 3200);
+  }
+  /* 코너킥 한 번. 섞어서 시험이면 전술을 무작위로 고르고, 무엇인지는 키커의 신호로만 알려 준다 */
+  function nextCorner(again) {
+    const q = set.ck, c = team.ck, who = {}; if (again && !q.guide) seed = (Math.random() * 1e9) | 0; if (q.mix) q.t = q.mix[Math.floor(Math.random() * q.mix.length)]; for (const r of CK.ALL) { const p = team.players.find(p => p.id === c.who[r] && p.name !== '나'); if (p && p.id !== me().id) who[r] = p; }
+    W = CK.create({ t: q.t, c, role: q.role, side: q.side, calm: q.guide, who, skill: me(), no: me().no, kit: set.kit, seed }); V.load(W); logAt = 0; reset(); eye.look = W.user.yaw;
+    $('seq').textContent = `코너킥 ${q.guide ? '익히기' : '시험'} · ${CK.ko(q.role)}`; show('play'); lock(); snd.start(); snd.amb(true); $('coach').hidden = !q.guide; $('skip').hidden = true; $('toast').style.opacity = 0;
+    if (!q.guide) toast(q.role === 'K' ? (q.mix ? `이번에는 ‘${q.t.call}’ ${q.t.name}입니다` : '시험입니다. 누르고 있다가 알맞은 세기에서 떼세요') : q.mix ? '시작 자리로 가서 신호를 들으세요. 어느 전술인지는 신호로만 압니다' : `시험입니다. 시작 자리로 가서 ‘${q.t.call}’ 신호를 기다리세요`, 3000);
   }
   const HTIPS = ['공이 오기 전에 원을 휙 쓸어 어깨 너머를 보세요', '원 아래 [받기]로 받을 발을 고르고, 원을 톡 눌러 몸을 열어 두세요', '패스 버튼은 초록 칸에서 떼면 됩니다', '공이 오기 전에 패스를 누르면 논스톱입니다'];
   const TIPS = ['공이 오기 전에 화면을 옆으로 쓸어 어깨 너머를 보세요', '왼손 스틱을 살짝만 밀면 몸만 돌아갑니다. 앞쪽으로 반쯤 여세요', '받을 발을 톡 눌러 두고, 받은 뒤 발 버튼을 떼면 찹니다', '발 버튼을 누른 채 옆으로 끌면 겨냥, 위로 밀면 강한 패스입니다'];
@@ -141,7 +149,7 @@
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && wasFull) { wasFull = false; if (state === 'play') pause(); } });
   document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') pause(); });
   const buzz = ms => { if (coarse && cfg.buzz && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) { /* 무시 */ } };
-  let toastT = 0; const toast = (t, ms) => { $('toast').textContent = t; $('toast').style.opacity = 1; toastT = performance.now() + (ms || 1600); };
+  let toastT = 0; const toast = (t, ms) => { $('toast').textContent = t; $('toast').classList.remove('sign'); $('toast').style.opacity = 1; toastT = performance.now() + (ms || 1600); };
 
   /* ------------------------------------------------ 입력 */
   const view = $('view'); let locked = false, noLock = false;
@@ -156,7 +164,11 @@
   $('btnPause').onclick = pause;
   const has = () => W && W.ball.owner === W.user.i;
   /* 발 버튼을 누르고 떼기. finger 면 휴대폰 규칙(떼면 차고, 끌어 겨냥하고, 누르고 기다리면 논스톱) */
+  /* 코너킥의 단추: 키커는 누르고 있는 시간이 세기, 나머지는 공이 닿기 직전에 한 번 누른다 */
+  const ckDown = foot => { if (state !== 'play' || W.ck.st === 'end' || hold) return; if (W.user.k === 'K') { if (W.ck.st === 'set') { hold = { foot, kind: 'long', t: performance.now(), target: -1, off: false }; buzz(6); } } else { inp.act = { side: foot }; buzz(10); } };
+  const ckUp = (foot, bad) => { if (!hold || hold.foot !== foot) return; const q = hold; hold = null; if (bad || q.off) return toast('킥을 거뒀습니다', 700); inp.kick = { foot, power: S.power(me(), foot, 'long', (performance.now() - q.t) / 1000) }; };
   const footDown = (foot, kind, finger) => {
+    if (W && W.ck) return ckDown(foot);
     if (state === 'play' && W.phase === 'def') { if (!finger || kind === 'short') inp.tackle = foot; return; }       // 뺏긴 뒤에는 그 발을 뻗는다
     if (state !== 'play' || W.phase !== 'live') return; kind = kind || 'short';
     if (has()) { press = { foot, kind, finger, kick: true, power: '', t: performance.now() }; return; }
@@ -166,6 +178,7 @@
   };
   const PW = { firm: 1, soft: -1 }, PKO = { firm: '강하게', soft: '약하게', cancel: '놓으면 취소', '': '보통' };
   const footUp = (foot, cancelled) => {
+    if (W && W.ck) return ckUp(foot, cancelled);
     if (!press || press.foot !== foot) return; const p = press; press = null;
     if (!p.kick) { if (oneKick && oneKick.hold) { oneKick = null; inp.kick = null; } return; }
     if (state !== 'play' || !has()) return;
@@ -205,20 +218,22 @@
       waiting: () => !!press && !press.kick, undo: () => { trap = press ? press.was : trap; press = null; if (oneKick && oneKick.hold) oneKick = null; inp.kick = null; },
       power: p => { if (press && press.power !== p) { press.power = p; buzz(p ? 10 : 5); if (p === 'cancel' && oneKick && oneKick.hold) { oneKick = null; inp.kick = null; press.off = true; } } },
       /* 양손 조작 */
-      turn: d => { if (W.phase === 'def') { dside = d; return; } if (W.phase !== 'live') return; hip = wrap((hip != null ? hip : W.user.yaw) + d * 45 * DEG); lockT = -1; retarget(); buzz(6); if (drill) drill.turned = d; },
+      turn: d => { if (W.ck) return; if (W.phase === 'def') { dside = d; return; } if (W.phase !== 'live') return; hip = wrap((hip != null ? hip : W.user.yaw) + d * 45 * DEG); lockT = -1; retarget(); buzz(6); if (drill) drill.turned = d; },
       canTrap: () => W.phase === 'live' && !has(),
       headUp: () => { up = 0.9; glance = null; },
       press: (foot, act) => {
+        if (W.ck) { if (act !== 'trap') { ckDown(foot); if (hold) hold.act = act; } return; }
         if (W.phase === 'def') { if (act === 'short') inp.tackle = foot; return; } if (W.phase !== 'live') return;
         if (act === 'trap') { trap = foot; armed = null; buzz(8); return; }
         if (hold) return; armed = null; hold = { foot, kind: act, t: performance.now(), target: null, off: false }; takeAim(); hold.target = aim.target; buzz(6);
       },
       release: (foot, act, bad) => {
+        if (W.ck) { if (hold && hold.act === act) ckUp(foot, bad); return; }
         if (!hold || hold.foot !== foot || hold.kind !== act) return; const q = hold; hold = null; if (bad) { toast('패스를 거뒀습니다', 700); return; }
         const sec = (performance.now() - q.t) / 1000, k = shot(q, sec); k.slid = q.slid;
         if (has()) inp.kick = Object.assign(k, { prep: sec * cfg.speed * tempo }); else if (W.phase === 'live') armed = Object.assign(k, { t: W.t });
       },
-      slide: d => { slideTo(d); if (drill && hold) drill.slid = true; }, cancel: v => { if (hold) hold.off = v; }
+      slide: d => { if (W.ck) return; slideTo(d); if (drill && hold) drill.slid = true; }, cancel: v => { if (hold) hold.off = v; }
     });
     aids(); keysHelp(); $('help').open = false;
     const ctl = () => {
@@ -240,9 +255,9 @@
   }
   $('askOn').onclick = () => { cfg.tilt = true; save(); tiltTry('askSay').then(ok => { if (ok) { $('ask').hidden = true; newSet(); } }); };
   $('askOff').onclick = () => { cfg.tilt = false; save(); drawTilt(); $('ask').hidden = true; newSet(); };
-  $('go').onclick = newSet; $('toMenu').onclick = $('rMenu').onclick = $('sMenu').onclick = toMenu; function toMenu() { if (drill) stopDrill(); $('coach').hidden = true; snd.amb(false); if (document.fullscreenElement) { wasFull = false; document.exitFullscreen().catch(() => {}); } const t = editing; editing = null; if (t) { coach.open(t); return; } show('menu'); hist(); demo(); }
-  $('next').onclick = () => { if (set.scene) set.go[0](); else if (set.n >= set.len) summary(); else nextSeq(); };
-  $('again').onclick = () => { if (set.scene) return set.go[1](); set.list.pop(); nextSeq(true); }; $('newSet').onclick = newSet;
+  $('go').onclick = newSet; $('toMenu').onclick = $('rMenu').onclick = $('sMenu').onclick = toMenu; function toMenu() { if (drill) stopDrill(); $('coach').hidden = true; snd.amb(false); if (document.fullscreenElement) { wasFull = false; document.exitFullscreen().catch(() => {}); } const t = editing; editing = null; if (t) { if (t.ck) coach.corner.edit(t.ck); else coach.open(t); return; } show('menu'); hist(); demo(); }
+  $('next').onclick = () => { if (set.scene || set.ck) set.go[0](); else if (set.n >= set.len) summary(); else nextSeq(); };
+  $('again').onclick = () => { if (set.scene || set.ck) return set.go[1](); set.list.pop(); nextSeq(true); }; $('newSet').onclick = newSet;
 
   /* ------------------------------------------------ 겨냥 */
   /* 양손 조작: 내 몸 정면에 가장 가까운 동료. 시야 가운데와 같지만, 공이 올 때처럼 눈이 공을 따라가는 동안에도 흔들리지 않게 골반 방향으로 잰다.
@@ -277,6 +292,7 @@
     const u = W.user, p = S.power(me(), q.foot, q.kind, sec), a = front(); return { foot: q.foot, kind: q.kind, target: q.target, firm: 0, power: p, point: { x: clamp(u.x + Math.cos(a) * p, -52, 52), z: clamp(u.z + Math.sin(a) * p, -33.8, 33.8) } };
   }
   function takeAim() {
+    if (W.ck) { aim = { target: -1, point: { x: W.ball.x, z: W.ball.z }, d: 0, yaw: eye.yaw, long: false, out: false }; return; }
     if (hands()) return handsAim();
     const u = W.user, a = eye.yaw; const cone = (coarse ? 12 : 9) * DEG;
     let best = null, bc = cone;
@@ -319,7 +335,7 @@
   /* 내가 가야 할 자리 (바닥의 흰 원 · 몸 그림의 화살표 · 미니맵이 같은 값을 쓴다)
      코치 패턴이면 코치가 그린 자리, 빌드업이면 패스길이 열리고 상대에게서 떨어진 자리, 뺏긴 뒤에는 막을 길목 */
   function spotNow(dt) {
-    if (drill) return drill.ring || null; if (!cfg.spot) return null; const u = W.user;
+    if (drill) return drill.ring || null; if (W.ck) { const q = set.ck && set.ck.guide ? CK.spot(W) : null; return q && dist(q, W.user) > 0.7 ? q : null; } if (!cfg.spot) return null; const u = W.user;
     if (W.phase === 'def') return W.def.spot && dist(W.def.spot, u) > 1.2 ? W.def.spot : null; if (W.phase !== 'live') return null;
     if (W.scene) { if (!set.guide) return null; const q = BU.Scene.spot(W); return q && dist(q, u) > 0.8 ? q : null; }
     if (has() || (W.pass && W.pass.to === u.i)) { spotS = null; return null; }
@@ -334,9 +350,9 @@
   function drawMap(dt) {
     const on = cfg.map; body.classList.toggle('map', !!on); if (!on) return;
     const cv = $('map'), d = Math.min(devicePixelRatio || 1, 3), cw = cv.clientWidth, ch = cv.clientHeight, w = Math.round(cw * d), h = Math.round(ch * d); if (!w) return; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
-    const x = mc, s = w / MINI.w, u = W.user, F = W.usList.filter(p => p.g === 'CB' || p.g === 'FB').sort((a, b) => ORDER[a.lab] - ORDER[b.lab]);
-    const want = clamp(u.x - MINI.h / 2, -55, 55 - MINI.h); mapX = mapX == null ? want : mapX + (want - mapX) * (1 - Math.exp(-dt * 6));
-    const X = z => w / 2 + z * s, Y = a => h - (a - mapX) * s, r = Math.max(6.5 * d, 2.5 * s), ro = r * 0.78;
+    const x = mc, Z = W.ck ? { w: 54, h: 30, z: 9.5 * W.ck.m, x: 26 } : MINI, s = w / Z.w, u = W.user, F = W.usList.filter(p => p.g === 'CB' || p.g === 'FB').sort((a, b) => ORDER[a.lab] - ORDER[b.lab]);
+    const want = W.ck ? Z.x : clamp(u.x - MINI.h / 2, -55, 55 - MINI.h); mapX = mapX == null ? want : mapX + (want - mapX) * (1 - Math.exp(-dt * 6));
+    const X = z => w / 2 + (z - (Z.z || 0)) * s, Y = a => h - (a - mapX) * s, r = Math.max(6.5 * d, 2.5 * s), ro = r * 0.78;
     x.clearRect(0, 0, w, h); x.fillStyle = 'rgba(14,48,26,.74)'; x.fillRect(0, 0, w, h);
     x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = d; x.setLineDash([]); x.strokeRect(X(-34), Y(52.5), 68 * s, 105 * s); x.beginPath(); x.moveTo(X(-34), Y(0)); x.lineTo(X(34), Y(0)); x.moveTo(X(9.15), Y(0)); x.arc(X(0), Y(0), 9.15 * s, 0, 7); x.stroke();
     for (const g of [-1, 1]) { const e = 52.5 * g; x.strokeRect(X(-20.16), Math.min(Y(e), Y(e - 16.5 * g)), 40.32 * s, 16.5 * s); x.strokeRect(X(-9.16), Math.min(Y(e), Y(e - 5.5 * g)), 18.32 * s, 5.5 * s); }
@@ -357,6 +373,7 @@
   }
   /* 양손 조작의 표시: 발 버튼의 성공 가능성, 바닥 화살표 끝의 이름, 세기 눈금 */
   const KEYS = [...document.querySelectorAll('#hands button')].map(b => [b, b.dataset.foot, b.dataset.act]), word = (b, t) => { if (b._t !== t) { b._t = t; b.innerHTML = t; } };
+  const uncorner = () => { body.classList.remove('ck'); delete body.dataset.ck; for (const [b, f, kd] of ACTS) if (kd !== 'short') b.textContent = kd === 'long' ? '롱킥' : '바깥발'; else b.textContent = FOOT[f].ko; };
   const coming = () => W.phase === 'live' && !!W.pass && W.pass.to === W.user.i;
   const pointing = () => W.phase === 'live' && (has() || !!hold || !!armed || (!!W.pass && W.pass.to === W.user.i && dist(W.ball, W.user) < 7));       // 바닥 화살표를 보일 때
   function handsHud(act, arrow) {
@@ -399,7 +416,22 @@
     const s = `<b>${esc(b)}</b>${t ? `<span>${esc(t)}</span>` : ''}`; if (s !== said) { said = s; $('coachSay').innerHTML = s; } $('coach').classList.toggle('ok', !n);
   }
   let said = '', sayFar = false;
+  /* 코너킥의 단추 글자와 세기 눈금 */
+  const CKW = { head: s => `헤더<br>${s ? '니어 쪽' : '먼 쪽'}`, foot: (s, f) => `${FOOT[f].ko}<br>슛`, back: () => '되돌려<br>주기', flick: () => '뒤로<br>흘리기', cross: () => '다시<br>띄우기' };
+  function cornerHud(now, dt) {
+    const Q = W.ck, u = W.user, k = CK.keys(W), left = CK.mineIn(W), guide = set.ck.guide, hot = guide && left != null && left < 0.5 && left > -0.15, D = Q.t.seq[0].at, need = hyp(D[0] - 52.2, D[1] - 33.7), sk = me(); body.classList.add('ck'); body.dataset.ck = k;
+    const put = (b, f, big) => { let w = ''; if (k === 'kick') { const inn = (f === 'L') === Q.m > 0; w = `${FOOT[f].ko}<br>${inn ? '안으로' : '밖으로'}<small>${Math.round(S.chance(sk, f, 'long', need) * 20) * 5}%</small>`; } else if (k) w = CKW[k]((f === 'L' ? -1 : 1) * Q.m > 0, f); if (!big) w = w.replace(/<br>/g, '\n').replace(/<small>.*<\/small>/, ''); if (big) word(b, w); else if (b.textContent !== w) b.textContent = w; b.classList.toggle('good', !!hot); b.classList.remove('sel', 'dim'); };
+    if (hands()) for (const [b, f, a] of KEYS) { if (a !== 'trap') put(b, f, true); } else if (TC) for (const [b, f, kd] of ACTS) if (kd === 'short') put(b, f, false);
+    const g = $('gauge'); g.hidden = !hold; if (hold) {
+      const p = S.power(sk, hold.foot, 'long', (performance.now() - hold.t) / 1000), lo = S.HOLD.long.lo, hi = S.reach(sk, hold.foot, 'long'), at = v => clamp((v - lo) / (hi - lo), 0, 1) * 100, s = S.slack(need), ok = S.matched(p, need);
+      $('gZone').style.left = at(need - s) + '%'; $('gZone').style.width = Math.max(5, at(need + s) - at(need - s)) + '%'; $('gFill').style.width = at(p) + '%'; g.classList.toggle('off', hold.off); g.classList.toggle('now', ok && !hold.off); $('gText').textContent = hold.off ? '떼면 취소' : need - s >= hi ? `${Math.round(need)}m · 이 발로는 힘껏 차도 ${Math.round(hi)}m 입니다` : `${CK.zone(D)} ${Math.round(need)}m` + (ok ? ' · 지금 떼세요!' : ''); $('gL').textContent = $('gR').textContent = '';
+    }
+    if (guide) { const [b, t] = CK.say(W), h = `<b>${esc(b)}</b>${t ? `<span>${esc(t)}</span>` : ''}`; if (h !== said) { said = h; $('coachSay').innerHTML = h; } $('coach').classList.toggle('ok', Q.st === 'end' && Q.out.kind === 'goal'); }
+    $('tag').textContent = ''; $('aim').textContent = ''; $('arcL').style.opacity = $('arcR').style.opacity = 0; $('callL').style.opacity = $('callR').style.opacity = 0; body.classList.remove('mine', 'defend', 'got'); $('state').textContent = guide ? '' : Q.st === 'set' ? (u.k === 'K' ? '누르고 있다가 알맞은 세기에서 떼기' : '시작 자리로') : ''; if (now > toastT) $('toast').style.opacity = 0;
+    raise.clear(); drawBody(); drawMap(dt || 0);
+  }
   function hud(now, dt) {
+    if (W.ck) return cornerHud(now, dt); if (body.classList.contains('ck')) uncorner();
     const u = W.user, on = has(), inc = W.pass && W.pass.to === u.i, act = on || inc || oneKick || hold || armed;
     if (hands()) handsHud(act && W.phase === 'live', pointing()); if (W.scene && set.guide) caption();
     const L = $('arcL'), R = $('arcR'), t = aim.target >= 0 ? W.P[aim.target] : null;
@@ -467,6 +499,9 @@
   function handsFingers(dt) {
     const u = W.user, b = W.ball, D = W.phase === 'def', on = has(), inc = !!W.pass && W.pass.to === u.i && b.owner < 0, ease = q => 1 - Math.exp(-dt * q), yb = yawTo(u, b), db = dist(u, b), m = TC.move(), half = V.half || 0.8;
     stick = { x: m.x, y: m.y }; inp.hips = !D; inp.stop = true; inp.face = null; if (m.r > 0 && !glance) ref = wrap(ref + wrap(eye.look - ref) * ease(D ? 9 : 3));
+    if (W.ck) {                                                       // 코너킥: 자리를 찾을 때는 그 자리를, 그 뒤로는 공을 본다. 뜬 공은 고개를 들어 따라간다
+      const o = CK.gaze(W), d = Math.max(1, dist(u, o)); if (!TC.look) { if (!glance) eye.look = wrap(eye.look + wrap(CK.look(W, half, set.ck.guide) - eye.look) * ease(5)); const w = W.ck.st === 'air' && o === b ? clamp(Math.atan2(b.y - 1.5, d) * 0.9, -0.5, 0.5) : up > 0 ? 0.1 : -0.06; eye.pitch += (w - eye.pitch) * ease(6); } if (up > 0) up -= dt; return;
+    }
     if (D) inp.face = wrap(yb + (dside || Math.sign(wrap(yawTo(u, BU.TR.GOAL) - yb)) || 1) * 38 * DEG); else if (hip != null) inp.face = hip; else if (!on && Math.abs(wrap(yb - u.yaw)) > 18 * DEG) inp.face = yb;
     let want = D ? yb : hip != null ? hip : on ? u.yaw : yb;
     if (!D && !on) { const e = wrap(yb - want), lim = half * (inc ? 0.5 : 0.8); if (Math.abs(e) > lim) want = wrap(yb - Math.sign(e) * lim); }       // 몸을 돌려도 공은 화면 안에 남긴다
@@ -504,7 +539,8 @@
   function events() {
     for (; logAt < W.log.length; logAt++) {
       const e = W.log[logAt];
-      if (e.type === 'pass') { if (e.user) { lockT = -1; hip = null; up = 0; } V.kick(e.from, e.foot); const d = dist(W.user, W.P[e.from]); if (state === 'play') snd.kick(0.5 / (1 + d * 0.09), e.kind === 'long'); if (e.user) buzz(18); }
+      if (e.type === 'sign' && state === 'play') { toast(`${e.call}!`, 1500); $('toast').classList.add('sign'); snd.trap(); buzz(20); continue; }
+      if (e.type === 'pass') { if (e.user) { lockT = -1; hip = null; up = 0; } if (!e.head) V.kick(e.from, e.foot); const d = dist(W.user, W.P[e.from]); if (state === 'play') snd.kick(0.5 / (1 + d * 0.09), e.kind === 'long'); if (e.user) buzz(18); }
       if (state !== 'play') continue;
       if (drill) { if (e.type === 'trap') drill.trap = true; if (e.type === 'pass' && e.user) { drill.kick = true; const v = W.inv[W.inv.length - 1]; drill.one = !!(v && v.kick && v.kick.one); } }
       /* 닿기 직전에 톡 했으면 아직 도는 중이다. 첫 터치를 밀지 않았으면 끝까지 돌게 둔다 */
@@ -513,6 +549,7 @@
       if (e.type === 'lost') { press = null; oneKick = null; hold = armed = hip = null; dside = 0; trap = null; inp.kick = null; inp.tackle = null; callT = 0; buzz(45); snd.trap(); const first = cfg.tipDef < 3; if (first) { cfg.tipDef++; save(); } toast(first ? '공을 뺏겼습니다! 공과 우리 골문 사이로 뛰어 막으세요' : '공을 뺏겼습니다!', first ? 2600 : 1100); }
       if (e.type === 'lunge') { V.kick(W.user.i, e.foot); buzz(14); }
       if (drill && e.type === 'end') continue;
+      if (e.type === 'end' && e.ck) { hold = null; if (e.ck === 'goal') snd.whistle(); toast({ goal: '골!', saved: '골키퍼가 막았습니다', wide: '빗나갔습니다', blocked: '수비 몸에 맞았습니다', cleared: '수비가 걷어냈습니다', caught: '골키퍼가 잡았습니다', miss: '공이 지나갔습니다' }[e.ck], 1600); continue; }
       if (e.type === 'end' && e.def) { snd.whistle(); toast({ won: '공을 되찾았습니다', block: '슛을 막아냈습니다', clear: '위험이 지나갔습니다', delay: '상대를 늦췄습니다', drive: '밀고 들어왔습니다', danger: '골문 앞이 열렸습니다', shot: { goal: '골을 내줬습니다', save: '슛 허용 · 골키퍼가 막았습니다' }[e.how] || '슛 허용 · 빗나갔습니다' }[e.def], 1600); }
       else if (e.type === 'end') { snd.whistle(); toast({ success: '빌드업 성공', turnover: '공을 잃었습니다', out: '아웃', offside: '오프사이드', hold: '점유 유지' }[e.kind], 1600); }
     }
@@ -540,17 +577,17 @@
     inp.mv.x = Math.cos(a) * f - Math.sin(a) * r; inp.mv.z = Math.sin(a) * f + Math.cos(a) * r;
     inp.look = eye.yaw; inp.turn = (key.e ? 1 : 0) - (key.q ? 1 : 0); inp.align = !!key.space; inp.trap = trap;
     takeAim();
-    if (oneKick) { if ((!oneKick.hold && W.t - oneKick.t > 3) || has()) { oneKick = null; inp.kick = null; } else inp.kick = { one: true, foot: oneKick.foot, kind: oneKick.kind, target: aim.target, point: aim.point, firm: press && PW[press.power] || 0 }; }
+    if (W.ck) { /* 코너킥의 킥은 단추에서 바로 온다 */ } else if (oneKick) { if ((!oneKick.hold && W.t - oneKick.t > 3) || has()) { oneKick = null; inp.kick = null; } else inp.kick = { one: true, foot: oneKick.foot, kind: oneKick.kind, target: aim.target, point: aim.point, firm: press && PW[press.power] || 0 }; }
     else if (hands() && !has() && (hold && !hold.off || armed)) inp.kick = Object.assign({ one: true }, hold ? shot(hold, (performance.now() - hold.t) / 1000) : armed);
     else if (inp.kick && !has()) inp.kick = null;
-    const near = hands() && cfg.slow && W.phase === 'live' && ((W.pass && W.pass.to === W.user.i && W.ball.owner < 0) || (has() && W.ctrl && W.t - W.ctrl.t0 < 1)); tempo += ((near ? 0.65 : 1) - tempo) * (1 - Math.exp(-dt * 6));       // 판단이 몰리는 순간만 느리게
+    const cl = W.ck && CK.mineIn(W), near = W.ck ? cfg.slow && cl != null && cl < 0.8 && cl > -0.2 : hands() && cfg.slow && W.phase === 'live' && ((W.pass && W.pass.to === W.user.i && W.ball.owner < 0) || (has() && W.ctrl && W.t - W.ctrl.t0 < 1)); tempo += ((near ? 0.65 : 1) - tempo) * (1 - Math.exp(-dt * 6));       // 판단이 몰리는 순간만 느리게
     const g = dt * cfg.speed * tempo, n = Math.max(1, Math.ceil(g / 0.0168)); for (let i = 0; i < n && W.phase !== 'done'; i++) BU.step(W, g / n, inp);
     if (oneKick && !inp.kick) { if (oneKick.hold) press = null; oneKick = null; }
     if (hands() && !inp.kick && W.pass && W.pass.byUser && (hold || armed) && W.lastUser === W.pass.t0) hold = armed = null;       // 논스톱이 나갔다
     /* 몸이 끌려온 만큼 시선은 그대로 둔다 */
     events();
     spotV = spotNow(dt);
-    V.draw(dt * cfg.speed * tempo, { look: eye.yaw, pitch: eye.p }, { target: has() || (W.pass && W.pass.to === W.user.i) || oneKick || lockT >= 0 || hold || armed ? aim.target : -1, calls: raise, spot: spotV, arrow: hands() && pointing() ? { yaw: aim.yaw, long: aim.long } : null });
+    V.draw(dt * cfg.speed * tempo, { look: eye.yaw, pitch: eye.p }, { target: has() || (W.pass && W.pass.to === W.user.i) || oneKick || lockT >= 0 || hold || armed ? aim.target : -1, calls: raise, spot: spotV, ball: !!W.ck && W.ck.st === 'air', arrow: hands() && pointing() ? { yaw: aim.yaw, long: aim.long } : null });
     hud(ts, dt);
     if (drill) drillTick(dt); else if (W.phase === 'done') openReview();
   }
@@ -558,15 +595,15 @@
   /* ------------------------------------------------ 리뷰 */
   const bars = (id, sc, some) => { $(id).innerHTML = Object.keys(BU.CATS).filter(k => !some || sc[k] != null).map(k => sc[k] == null ? `<div><span>${BU.CATS[k]}<em>기록 없음</em></span><i></i></div>` : `<div><span>${BU.CATS[k]}<b>${sc[k]}</b></span><i><b style="width:${sc[k]}%"></b></i></div>`).join(''); };
   function openReview() {
-    rev = BU.review(W); set.list.push(rev); snd.amb(false); $('coach').hidden = true; show('review'); $('review').scrollTop = 0;
-    $('rNum').textContent = set.scene ? `${set.scene.name} · ${W.user.lab} · ${set.guide ? '익히기' : '시험'}` : `시퀀스 ${set.n} / ${set.len}`; if (!set.scene) keep(rev); if (TC) TC.reset(); $('rTitle').textContent = rev.title; $('rLine').textContent = rev.line;
+    rev = W.ck ? CK.review(W) : BU.review(W); set.list.push(rev); snd.amb(false); $('coach').hidden = true; show('review'); $('review').scrollTop = 0;
+    $('rNum').textContent = W.ck ? `코너킥 · ${CK.ko(W.user.k)} · ${set.ck.guide ? '익히기' : '시험'}` : set.scene ? `${set.scene.name} · ${W.user.lab} · ${set.guide ? '익히기' : '시험'}` : `시퀀스 ${set.n} / ${set.len}`; if (!set.scene && !W.ck) keep(rev); if (TC) TC.reset(); $('rTitle').textContent = rev.title; $('rLine').textContent = rev.line;
     const li = (x, i, g) => `<li><button type="button" data-g="${g}" data-i="${i}">${esc(x.title)}</button><p>${esc(x.text)}</p>${x.fix ? `<p>${esc(x.fix)}</p>` : ''}</li>`;
     $('rGood').innerHTML = rev.good.map((x, i) => li(x, i, 'good')).join('') || `<li class="none">${rev.stats.inv ? '이번 시퀀스에서 뚜렷하게 잘된 장면은 없었습니다.' : '공을 받기 전에 끝나 평가할 플레이가 없습니다.'}</li>`;
     $('rBad').innerHTML = rev.bad.map((x, i) => li(x, i, 'bad')).join('') || '<li class="none">크게 고칠 점은 보이지 않았습니다.</li>';
     const Z = rev.scene; $('rScene').hidden = !Z; $('review').classList.toggle('off', !!Z && !rev.stats.inv); if (Z) $('rSteps').innerHTML = Z.map((x, i) => `<li class="${x.ok ? '' : 'no'}"><button type="button" data-g="sc" data-i="${i}">${esc(x.title)}</button><p>${esc(x.text)}</p></li>`).join('');
     const df = rev.def; $('rDef').hidden = !df;
     if (df) { $('rDefLine').textContent = `${df.title}. ${df.line}`; $('rDefGood').innerHTML = df.good.map((x, i) => li(x, i, 'dg')).join(''); $('rDefBad').innerHTML = df.bad.map((x, i) => li(x, i, 'db')).join(''); }
-    bars('rBars', rev.scores, Z); $('next').textContent = set.n >= set.len ? '세트 정리 보기' : '다음 시퀀스'; $('again').textContent = '같은 장면 다시'; $('rMenu').textContent = '메뉴로'; $('rNote').textContent = ''; if (Z) scored();
+    bars('rBars', rev.scores, Z); $('next').textContent = set.n >= set.len ? '세트 정리 보기' : '다음 시퀀스'; $('again').textContent = '같은 장면 다시'; $('rMenu').textContent = '메뉴로'; $('rNote').textContent = ''; $('rScene').querySelector('h3').textContent = W.ck ? '내 역할을 했나' : '패턴대로 했나'; if (W.ck) scoredCorner(); else if (Z) scored();
     openFilm(); $('next').focus({ preventScroll: true });
   }
   /* 패턴이 끝났을 때: 이 선수의 이 자리 기록에 남기고, 다음에 할 것을 고른다. 익히기 → 시험 → 다음 패턴의 차례다. set.go = [큰 단추, 작은 단추]가 할 일 */
@@ -575,19 +612,26 @@
     const run = guide => () => { set.guide = guide; nextSeq(true); }, nx = !g && all && !set.trial ? coach.following(set.scene) : null, on = () => { cfg.pat = nx.id; save(); coach.drawPat(); play(nx, true, Tm.near(nx.form, coach.as)); };
     const L = g ? (all ? [['시험 보기', run(false)], ['한 번 더 익히기', run(true)]] : [['다시 익히기', run(true)], ['시험 보기', run(false)]]) : all ? (nx ? [['다음 패턴', on], ['한 번 더 시험', run(false)]] : [['한 번 더 시험', run(false)], ['다시 익히기', run(true)]]) : [['다시 시험', run(false)], ['다시 익히기', run(true)]];
     set.go = L.map(q => q[1]); $('next').textContent = L[0][0]; $('again').textContent = L[1][0]; $('rMenu').textContent = set.trial ? '고치러 가기' : '메뉴로';
-    $('rNote').textContent = (rev.stats.inv ? '' : '공을 만지지 않은 자리라, 단계마다 제때 자리에 있었는지만 봅니다. ') + (c ? `${me().name === '나' ? '' : me().name + ' · '}${W.user.lab} 기록: 익히기 ${c[0]}번, ${c[2] ? `시험 ${c[2]}번 가운데 ${c[1]}번 성공` : '시험은 아직'}` : '코치가 해 본 것은 기록에 남기지 않습니다.') + (!g && all && !nx && !set.trial ? '. 이 자리의 패턴을 모두 해냈습니다' : '');
+    $('rNote').textContent = (rev.stats.inv ? '' : '공을 만지지 않은 자리라, 단계마다 제때 자리에 있었는지만 봅니다. ') + (c ? `${me().name === '나' ? '' : me().name + ' · '}${W.user.lab} 기록: 익히기 ${c[0]}번, ${c[2] ? `시험 ${c[2]}번 가운데 ${c[1]}번 성공` : '시험은 아직'}` : '감독/코치 메뉴에서 해 본 것은 기록에 남지 않습니다.') + (!g && all && !nx && !set.trial ? '. 이 자리의 패턴을 모두 해냈습니다' : '');
+  }
+  function scoredCorner() {
+    const q = set.ck, t = q.t, all = rev.kind === 'success', g = q.guide, c = q.trial ? null : Tm.mark(rec, me().id, coach.corner.key(t), q.role, g, all); if (c) { saveRec(); coach.corner.draw(); coach.drawRoster(); }
+    const run = guide => () => { q.guide = guide; nextSeq(true); }, nx = !g && all && !q.trial && !q.mix ? coach.corner.following(t) : null, on = () => { cfg.ckPat = nx.id; save(); playCk(nx, { role: q.role, side: cfg.ckSide, guide: true }); };
+    const L = q.mix ? [['다음 신호', run(false)], ['이 전술 익히기', () => { q.mix = null; run(true)(); }]] : g ? (all ? [['시험 보기', run(false)], ['한 번 더 익히기', run(true)]] : [['다시 익히기', run(true)], ['시험 보기', run(false)]]) : all ? (nx ? [['다음 전술', on], ['한 번 더 시험', run(false)]] : [['한 번 더 시험', run(false)], ['다시 익히기', run(true)]]) : [['다시 시험', run(false)], ['다시 익히기', run(true)]];
+    set.go = L.map(q => q[1]); $('next').textContent = L[0][0]; $('again').textContent = L[1][0]; $('rMenu').textContent = q.trial ? '고치러 가기' : '메뉴로';
+    $('rNote').textContent = '골이 들어갔는지가 아니라 내 역할을 했는지를 기록합니다. ' + (c ? `${me().name === '나' ? '' : me().name + ' · '}${CK.ko(q.role)} 기록: 익히기 ${c[0]}번, ${c[2] ? `시험 ${c[2]}번 가운데 ${c[1]}번 성공` : '시험은 아직'}` : '감독/코치 메뉴에서 해 본 것은 기록에 남지 않습니다.');
   }
   $('review').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; const g = b.dataset.g, x = (g === 'sc' ? rev.scene : g === 'dg' ? rev.def.good : g === 'db' ? rev.def.bad : rev[g])[+b.dataset.i]; film.to(x.t, `${x.title}. ${x.text}`); if (innerWidth <= 820) $('review').scrollTo({ top: 0, behavior: 'smooth' }); });
   function openFilm() {
-    const F = W.frames, P = W.P, cv = $('tactic'), x = cv.getContext('2d'), end = F[F.length - 1].t, topX = clamp(Math.max(W.bestX, W.result ? W.result.x : -20) + 16, 10, 52.5);
+    const F = W.frames, P = W.P, cv = $('tactic'), x = cv.getContext('2d'), end = F[F.length - 1].t, box = W.ck ? { x0: 28, x1: 55, z0: W.ck.m > 0 ? 9.5 : -9.5, w: 52 } : null, topX = box ? box.x1 : clamp(Math.max(W.bestX, W.result ? W.result.x : -20) + 16, 10, 52.5);       // 코너킥은 박스와 코너만 크게
     let t = 0, on = false, prev = 0;
     $('chips').innerHTML = rev.moments.map((m, i) => `<button type="button" data-m="${i}">${esc(m.label)}</button>`).join('');
     const draw = () => {
       const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); if (!r.width) return; const w = cv.width = r.width * d, h = cv.height = r.height * d;
-      const s = Math.min(w / 72, h / (topX + 55.5)), ox = w / 2, oy = h - 2 * s, X = z => ox + z * s, Y = a => oy - (a + 52.5) * s;
-      x.clearRect(0, 0, w, h); x.save(); x.beginPath(); x.rect(X(-34), Y(topX), 68 * s, (topX + 55.5) * s); x.clip();
+      const s = box ? Math.min(w / box.w, h / (box.x1 - box.x0)) : Math.min(w / 72, h / (topX + 55.5)), ox = box ? w / 2 - box.z0 * s : w / 2, oy = box ? (h + (box.x1 - box.x0) * s) / 2 + (box.x0 + 52.5) * s : h - 2 * s, X = z => ox + z * s, Y = a => oy - (a + 52.5) * s;
+      x.clearRect(0, 0, w, h); x.save(); x.beginPath(); if (box) x.rect(X(box.z0 - box.w / 2), Y(box.x1), box.w * s, (box.x1 - box.x0) * s); else x.rect(X(-34), Y(topX), 68 * s, (topX + 55.5) * s); x.clip(); if (box) { x.fillStyle = '#47803a'; x.fillRect(0, 0, w, h); }
       for (let i = 0; i < 18; i++) { x.fillStyle = i % 2 ? '#4f8f3d' : '#589945'; x.fillRect(X(-34), Y(-52.5 + (i + 1) * 105 / 18), 68 * s, 105 / 18 * s + 1); }
-      x.strokeStyle = 'rgba(255,255,255,.7)'; x.lineWidth = 1.4 * d; const rc = (a, b, c, e) => x.strokeRect(X(a), Y(b), (c - a) * s, (b - e) * s); rc(-34, 52.5, 34, -52.5); rc(-20.15, -36, 20.15, -52.5); rc(-9.15, -47, 9.15, -52.5); x.beginPath(); x.moveTo(X(-34), Y(0)); x.lineTo(X(34), Y(0)); x.stroke(); x.beginPath(); x.arc(X(0), Y(0), 9.15 * s, 0, 7); x.stroke();
+      x.strokeStyle = 'rgba(255,255,255,.7)'; x.lineWidth = 1.4 * d; const rc = (a, b, c, e) => x.strokeRect(X(a), Y(b), (c - a) * s, (b - e) * s); rc(-34, 52.5, 34, -52.5); rc(-20.15, -36, 20.15, -52.5); rc(-9.15, -47, 9.15, -52.5); if (box) { rc(-20.15, 52.5, 20.15, 36); rc(-9.15, 52.5, 9.15, 47); x.fillStyle = 'rgba(255,255,255,.35)'; x.fillRect(X(-3.66), Y(54.3), 7.32 * s, 1.8 * s); } x.beginPath(); x.moveTo(X(-34), Y(0)); x.lineTo(X(34), Y(0)); x.stroke(); x.beginPath(); x.arc(X(0), Y(0), 9.15 * s, 0, 7); x.stroke();
       let i = 0; while (i < F.length - 2 && F[i + 1].t < t) i++; const A = F[i], B = F[Math.min(i + 1, F.length - 1)], q = clamp((t - A.t) / ((B.t - A.t) || 1), 0, 1);
       const at = (n, o) => lerp(A.a[n * 3 + o], B.a[n * 3 + o], q), bx = lerp(A.b[0], B.b[0], q), bz = lerp(A.b[1], B.b[1], q), me = W.user.i, mx = at(me, 0), mz = at(me, 1);
       /* 내 시야 */
@@ -599,23 +643,23 @@
       if (rev.def && t >= rev.def.t0 - 0.02) { x.strokeStyle = '#ffe27a'; x.lineWidth = 2.5 * d; x.setLineDash([5 * d, 6 * d]); x.beginPath(); x.moveTo(X(bz), Y(bx)); x.lineTo(X(0), Y(-52.5)); x.stroke(); x.setLineDash([]); }
       x.textAlign = 'center'; x.textBaseline = 'middle';
       P.forEach((p, n) => {
-        const a = at(n, 0), z = at(n, 1), yaw = A.a[n * 3 + 2], rr = (p.user ? 2.1 : 1.65) * s, cx = X(z), cy = Y(a);
+        const a = at(n, 0), z = at(n, 1), yaw = A.a[n * 3 + 2], rr = (p.user ? 2.1 : 1.65) * s * (box ? 0.62 : 1), cx = X(z), cy = Y(a);
         x.fillStyle = p.team ? KITS[W.opt.kit || 'red'][1] : p.user ? C.me : shirt(p)[0]; if (p.team && p.g === 'GK') x.fillStyle = '#2fa58a';
         x.beginPath(); x.arc(cx, cy, rr, 0, 7); x.fill(); x.strokeStyle = (p.team ? W.opt.kit === 'white' : !p.user && C.line !== '#ffffff') ? '#17181b' : 'rgba(255,255,255,.8)'; x.lineWidth = 1.2 * d; x.stroke();
         x.strokeStyle = (p.team ? W.opt.kit === 'white' : !p.user && C.line !== '#ffffff') && p.g !== 'GK' ? '#17181b' : '#fff'; x.lineWidth = 2 * d; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.sin(yaw) * rr * 1.45, cy - Math.cos(yaw) * rr * 1.45); x.stroke();
-        if (!p.team) { x.font = `800 ${Math.max(9 * d, 2.1 * s)}px Archivo,Arial`; x.lineWidth = 3 * d; x.strokeStyle = 'rgba(30,70,25,.85)'; x.strokeText(p.lab, cx, cy + rr + 1.5 * s); x.fillStyle = '#fff'; x.fillText(p.lab, cx, cy + rr + 1.5 * s); }
+        if (!p.team) { if (box && p.k[0] === 'R') return; x.font = `800 ${Math.max(9 * d, (box ? 1.25 : 2.1) * s)}px Archivo,Arial`; x.lineWidth = 3 * d; x.strokeStyle = 'rgba(30,70,25,.85)'; x.strokeText(p.lab, cx, cy + rr + 1.5 * s); x.fillStyle = '#fff'; x.fillText(p.lab, cx, cy + rr + 1.5 * s); }
       });
-      x.fillStyle = '#fff'; x.strokeStyle = '#111'; x.lineWidth = 1.4 * d; x.beginPath(); x.arc(X(bz), Y(bx), 0.95 * s * (1 + A.b[2] * 0.06), 0, 7); x.fill(); x.stroke(); x.restore();
+      x.fillStyle = '#fff'; x.strokeStyle = '#111'; x.lineWidth = 1.4 * d; x.beginPath(); x.arc(X(bz), Y(bx), (box ? 0.55 : 0.95) * s * (1 + A.b[2] * (box ? 0.16 : 0.06)), 0, 7); x.fill(); x.stroke(); x.restore();
       $('scrub').value = Math.round(t / end * 1000);
       let cur = -1; rev.moments.forEach((m, i) => { if (m.t <= t + 0.06) cur = i; }); $('chips').querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', i === cur));
     };
     const tick = ts => { if (!on || state !== 'review' || film !== me2) return; t += Math.min(0.05, (ts - prev) / 1000); prev = ts; if (t >= end) { t = end; stop(); } draw(); if (on) requestAnimationFrame(tick); };
     const stop = () => { on = false; $('play').textContent = '재생'; }, go = () => { if (t >= end) t = 0; on = true; prev = performance.now(); $('play').textContent = '멈춤'; requestAnimationFrame(tick); };
     const me2 = film = { to: (tt, n) => { stop(); t = clamp(tt, 0, end); $('note').textContent = n || ''; draw(); }, draw };
-    $('play').onclick = () => { if (on) stop(); else { $('note').textContent = '큰 점이 나, 밝은 부채꼴이 보고 있던 쪽입니다. 실선은 내 패스' + (W.scene ? '입니다.' : ', 흰 점선은 더 좋았던 길입니다.') + (rev.def ? ' 뺏긴 뒤의 노란 점선은 공과 우리 골문을 잇는 선입니다.' : ''); go(); } };
+    $('play').onclick = () => { if (on) stop(); else { $('note').textContent = W.ck ? '큰 점이 나입니다. 공이 클수록 높이 떠 있습니다.' : '큰 점이 나, 밝은 부채꼴이 보고 있던 쪽입니다. 실선은 내 패스' + (W.scene ? '입니다.' : ', 흰 점선은 더 좋았던 길입니다.') + (rev.def ? ' 뺏긴 뒤의 노란 점선은 공과 우리 골문을 잇는 선입니다.' : ''); go(); } };
     $('scrub').oninput = e => { stop(); t = e.target.value / 1000 * end; draw(); };
     $('chips').onclick = e => { const b = e.target.closest('button'); if (b) { const m = rev.moments[+b.dataset.m]; film.to(m.t, ''); } };
-    const f0 = rev.bad[0] || rev.good[0]; requestAnimationFrame(() => { if (f0) film.to(f0.t, `${f0.title}. ${f0.text}`); else { $('note').textContent = ''; draw(); } });
+    const f0 = W.ck ? rev.scene.find(x => !x.ok) || rev.scene[rev.scene.length - 1] : rev.bad[0] || rev.good[0]; requestAnimationFrame(() => { if (f0) film.to(f0.t, `${f0.title}. ${f0.text}`); else { $('note').textContent = ''; draw(); } });
   }
 
   /* 최근 기록: 이 브라우저에만 남는다 */
@@ -645,12 +689,13 @@
   /* ------------------------------------------------ 선수 메뉴와 코치 메뉴 (coach.js) */
   let editing = null;                                                 // 코치가 그리다가 해 보는 패턴. 끝나면 그리기로 돌아간다
   function play(scene, guide, as, trial) { editing = trial ? scene : null; const run = () => { set = { scene, guide, as, trial, opp: scene.opp, kit: pickKit(), len: 1, n: 0, list: [] }; big(); nextSeq(); }; if (hands() && TC && !cfg.drill) startDrill(run); else run(); }
+  function playCk(t, o) { editing = o.trial ? { ck: t } : null; set = { ck: Object.assign({}, o, { t }), kit: pickKit(), len: 1, n: 0, list: [] }; big(); nextSeq(); }
   coach = BU.Coach({
     cfg, team, rec, esc, names: NAMES, me, save: () => { save(); saveTeam(); }, saveRec, show, dress, look: () => C,
-    go: (role, tab) => { cfg.role = role; cfg[role === 'coach' ? 'ctab' : 'tab'] = tab; save(); seg('fRole', [['player', '선수'], ['coach', '코치']], 'role', roles); roles(); },
+    go: (role, tab) => { cfg.role = role; cfg[role === 'coach' ? 'ctab' : 'tab'] = tab; save(); seg('fRole', [['player', '선수'], ['coach', '감독/코치']], 'role', roles); roles(); },
     form: f => { if (cfg.form === f) return; cfg.form = f; fixSide(); save(); forms(); sides(); refresh(); },
     pick: p => { Tm.be(team, rec, p); cfg.side = p.pos; fixSide(); save(); saveTeam(); saveRec(); sides(); refresh(); },
-    play
+    play, playCk
   });
 
   /* ------------------------------------------------ 켜기 */

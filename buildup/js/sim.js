@@ -286,7 +286,7 @@
     if (Math.abs(over) > lim) turn += over - Math.sign(over) * lim;
     let mx = inp.mv.x, mz = inp.mv.z; const ml = hyp(mx, mz); if (ml > 1) { mx /= ml; mz /= ml; }
     const mvYaw = ml > 0.2 ? Math.atan2(mz, mx) : null, rel = mvYaw == null ? 0 : Math.abs(wrap(mvYaw - p.yaw)) / DEG;
-    let vmax = has ? 4.7 : rel < 60 ? (inp.run ? 7 : 5.4) : rel < 120 ? 4.1 : 3.5;
+    let vmax = has ? 4.7 : rel < 60 ? (inp.run === true ? 7 : inp.run || 5.4) : rel < 120 ? 4.1 : 3.5;
 
     if (W.phase === 'def') {                                          // 전력 질주는 몸을 돌려 뛴다. 발을 뻗어 빗나가면 잠시 묶인다
       if (inp.run && mvYaw != null) turn = clamp(wrap(mvYaw - p.yaw), -430 * DEG * dt, 430 * DEG * dt);
@@ -517,6 +517,7 @@
   const calm = W => !!W.opt.calm && !!W.scene, drawn = W => W.scene && (calm(W) || !W.scene.s.auto);       // calm: 익히기. 상대는 서 있기만 한다
   function step(W, dt, inp) {
     if (W.phase === 'done') return;
+    if (W.ck) { BU.CK.step(W, dt, inp, { stepUser, stepAI, snap }); return; }         // 코너킥 (corner.js)
     if (W.phase === 'def' || (W.def && W.phase === 'ended')) { BU.TR.step(W, dt, inp, { stepUser, stepAI, snap }); return; }
     W.t += dt;
     const b = W.ball, ps = W.pass;

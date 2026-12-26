@@ -158,7 +158,7 @@
     const scene = W.scene ? reviewScene(W) : null;
     if (scene) {
       for (const L of [good, bad]) for (let q = L.length - 1; q >= 0; q--) if (L[q].cat === 'choice' || L[q].cat === 'after') L.splice(q, 1);       // 누구에게 줄지, 어디로 갈지는 코치가 정했다
-      const ok = scene.filter(x => x.ok).length; tone = res.kind === 'success' ? 'good' : 'bad'; title = res.kind === 'success' ? (ok === scene.length ? '패턴 완성' : '끝까지 갔지만 어긋난 곳이 있습니다') : '패턴이 끊겼습니다'; line = `확인한 ${scene.length}가지 가운데 ${ok}가지를 코치가 그린 대로 했습니다.`; }
+      const ok = scene.filter(x => x.ok).length; tone = res.kind === 'success' ? 'good' : 'bad'; title = res.kind === 'success' ? (ok === scene.length ? '패턴 완성' : '끝까지 갔지만 어긋난 곳이 있습니다') : '패턴이 끊겼습니다'; line = `확인한 ${scene.length}가지 가운데 ${ok}가지를 감독/코치가 그린 대로 했습니다.`; }
     const pick = (L, n) => { const seen = {}, out = []; L.sort((a, b) => b.w - a.w); for (const x of L) { const key = x.title; if (seen[key] || (seen['c' + x.cat] || 0) >= 2) continue; seen[key] = 1; seen['c' + x.cat] = (seen['c' + x.cat] || 0) + 1; out.push(x); if (out.length === n) break; } return out; };
     const scores = {}; for (const k in S) scores[k] = S[k].length ? Math.round(avg(S[k])) : null;
     const foot = { L: { trap: 0, pass: 0, ok: 0, out: 0 }, R: { trap: 0, pass: 0, ok: 0, out: 0 } };
@@ -223,7 +223,7 @@
     const Z = W.scene, L = W.scene.log, K = Z.s, lab = k => BU.Scene.label(K, k), out = [];
     for (const e of L) {
       const n = e.i + '단계: ';
-      if (e.kind === 'place') { const ok = e.d < BU.Scene.IN, tip = BU.Scene.say(K, e.i, W.user.k); out.push({ ok, t: e.t, title: n + (ok ? '제때 자리에 있었습니다' : '자리에 늦었습니다'), text: `공이 떠나는 순간 코치가 정한 자리에서 ${f1(e.d)}m 떨어져 있었습니다.` + (tip ? ` “${tip}”` : '') }); }
+      if (e.kind === 'place') { const ok = e.d < BU.Scene.IN, tip = BU.Scene.say(K, e.i, W.user.k); out.push({ ok, t: e.t, title: n + (ok ? '제때 자리에 있었습니다' : '자리에 늦었습니다'), text: `공이 떠나는 순간 감독/코치가 정한 자리에서 ${f1(e.d)}m 떨어져 있었습니다.` + (tip ? ` “${tip}”` : '') }); }
       else if (e.kind === 'pass') out.push({ ok: e.ok, t: e.t, title: n + (e.ok ? `${lab(e.to)}에게 연결했습니다` : `${lab(e.want)} 대신 ${lab(e.to)}에게 갔습니다`), text: e.ok ? '약속한 동료가 공을 잡았습니다.' : `이 패턴에서는 ${lab(e.want)}에게 주기로 했습니다.` });
       else out.push({ ok: true, t: e.t, title: n + '공을 몰고 자리까지 갔습니다', text: '약속한 자리까지 공을 가지고 갔습니다.' });
     }

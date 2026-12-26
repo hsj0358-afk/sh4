@@ -60,7 +60,8 @@
         add(s * 47, 0, W, 18.3); add(s * 49.75, -9.15, 5.5, W); add(s * 49.75, 9.15, 5.5, W); add(s * 41.5, 0, 0.24, 0.24);
         const t = Math.acos(5.5 / 9.15); arc(s * 41.5, 0, 9.15, s < 0 ? -t : Math.PI - t, 2 * t);
       }
-      arc(0, 0, 9.15, 0, Math.PI * 2); add(0, 0, 0.26, 0.26);
+      arc(0, 0, 9.15, 0, Math.PI * 2); for (const a of [-1, 1]) for (const b of [-1, 1]) arc(a * 52.5, b * 34, 1, a > 0 ? (b > 0 ? Math.PI / 2 : Math.PI) : b > 0 ? 0 : Math.PI * 1.5, Math.PI / 2);       // 코너 아크
+      add(0, 0, 0.26, 0.26);
       const lines = new THREE.Mesh(merge(L), new THREE.MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); scene.add(lines);
       /* 골대 */
       const net = canvasTex(64, 64, (x) => { x.clearRect(0, 0, 64, 64); x.strokeStyle = 'rgba(255,255,255,.75)'; x.lineWidth = 2; x.strokeRect(0, 0, 64, 64); }); net.wrapS = net.wrapT = THREE.RepeatWrapping;
@@ -177,7 +178,7 @@
       const v = hyp(p.vx, p.vz), run = clamp(v / 6.5, 0, 1), fw = Math.cos(Math.atan2(p.vz, p.vx) - yaw);
       A.ph += dt * (v > 0.25 ? 4.2 + v * 1.55 : 0) * (fw < -0.3 ? -1 : 1);
       const s = Math.sin(A.ph), amp = v < 0.25 ? 0 : 0.25 + run * 0.72;
-      A.g.position.set(x, Math.abs(Math.cos(A.ph)) * 0.045 * run, z); A.g.rotation.y = -yaw;
+      A.g.position.set(x, Math.abs(Math.cos(A.ph)) * 0.045 * run + (p.hop || 0), z); A.g.rotation.y = -yaw;
       A.hip.rotation.z = -run * 0.13 * Math.max(0, fw); A.hip.position.y = 0.95 - (v < 0.25 && p.team ? 0.03 : 0.012);
       const kick = A.kick > 0 ? A.kick : 0; A.kick = Math.max(0, (A.kick || 0) - dt * 3.2);
       A.legs.forEach((L, i) => {
@@ -188,7 +189,7 @@
       });
       A.arms.forEach((L, i) => {
         const q = i ? -s : s; L.u.rotation.z = q * amp * 0.85 + 0.05; L.u.rotation.x = (i ? -1 : 1) * (0.16 + run * 0.08); L.f.rotation.z = 0.35 + run * 1.05;
-        if (A.call > 0 && i === 1) { L.u.rotation.z = 2.5; L.f.rotation.z = 0.3; }
+        if (A.call > 0 && i === 1 || p.sign) { L.u.rotation.z = 2.5; L.f.rotation.z = 0.3; }
       });
       A.torso.rotation.y = s * 0.12 * run;
       A.head.rotation.y = -clamp(wrap((p.head == null ? yaw : p.head) - yaw), -1.25, 1.25);
@@ -198,6 +199,8 @@
     /* ------------------------------------------------ 공 */
     const ballM = new THREE.Mesh(new THREE.SphereGeometry(0.125, 22, 16), new THREE.MeshLambertMaterial({ map: canvasTex(256, 128, (x) => { x.fillStyle = '#fbfbf7'; x.fillRect(0, 0, 256, 128); x.fillStyle = '#23272d'; for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) { const a = c * 43 + (r % 2) * 21, b = 12 + r * 34; x.beginPath(); for (let k = 0; k < 5; k++) { const t = k / 5 * 6.283 - 1.57; x.lineTo(a + Math.cos(t) * 9, b + Math.sin(t) * 9); } x.fill(); } }) })); scene.add(ballM);
     const ballS = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), blob); ballS.rotation.x = -Math.PI / 2; scene.add(ballS);
+    /* 뜬 공의 테두리: 앞사람 머리에 가려도 공이 어디 있는지 보인다 (코너킥) */
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTex(128, 128, (x) => { x.strokeStyle = '#ffe27a'; x.lineWidth = 9; x.beginPath(); x.arc(64, 64, 54, 0, 7); x.stroke(); }), depthTest: false, transparent: true, fog: false })); halo.renderOrder = 40; halo.visible = false; scene.add(halo);
     /* 위치 안내 고리 */
     const ring = new THREE.Mesh(new THREE.RingGeometry(0.75, 0.9, 40), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.03; ring.visible = false; scene.add(ring);
     /* 줄 동료의 방향: 내 발에서 뻗는 바닥 화살표. 숏은 이어진 흰 선, 롱은 끊어진 노란 선 */
@@ -228,19 +231,20 @@
       const amp = clamp(v / 6, 0, 1) * (ui.bob === false ? 0 : 0.028);
       const bk = clamp((-eye.pitch - 0.35) / 0.35, 0, 1) * 0.24;                     // 발밑을 볼 때는 눈을 조금 뒤로 빼 두 발과 공이 함께 보이게
       const ex = u.x + Math.cos(u.yaw) * 0.05 + Math.cos(eye.look) * (0.07 - bk), ez = u.z + Math.sin(u.yaw) * 0.05 + Math.sin(eye.look) * (0.07 - bk);
-      cam.position.set(ex, 1.72 + Math.abs(Math.sin(bob)) * amp - amp * 0.5, ez); cam.rotation.set(eye.pitch, -eye.look - Math.PI / 2, Math.sin(bob) * amp * 0.12);
+      cam.position.set(ex, 1.72 + (u.hop || 0) + Math.abs(Math.sin(bob)) * amp - amp * 0.5, ez); cam.rotation.set(eye.pitch, -eye.look - Math.PI / 2, Math.sin(bob) * amp * 0.12);
       W.P.forEach((p, i) => {
         const A = actors[i]; A.call = ui.calls && ui.calls.has(i) ? 1 : 0; pose(A, p, W, dt, p.x, p.z, p.yaw);
         /* 발밑을 볼 때: 내 바지와 허벅지가 두 발을 가리지 않게 빼고, 발은 조금 앞에 그린다 */
         if (p.user) { A.belt.visible = bk < 0.05; A.legs.forEach(L => { L.th.material = bk < 0.05 ? skinMat : ghost; }); A.g.position.x += Math.cos(p.yaw) * bk * 0.7; A.g.position.z += Math.sin(p.yaw) * bk * 0.7; }
         if (A.lab) {
-          const d = hyp(p.x - ex, p.z - ez), k = 0.56 * Math.max(0.66, d / 11.5); A.lab.scale.set(k * 2.28 * 0.5, k * 0.5, 1); A.lab.position.set(p.x, 1.98 * A.tall + k * 0.17, p.z);
+          const d = hyp(p.x - ex, p.z - ez), k = 0.56 * Math.max(0.66, d / 11.5); A.lab.scale.set(k * 2.28 * 0.5, k * 0.5, 1); A.lab.position.set(p.x, 1.98 * A.tall + k * 0.17 + (p.hop || 0), p.z);
           A.lab.material.map = A.tex[ui.target === i ? 1 : 0]; A.lab.material.opacity = d < 1.2 ? 0.2 : 1; A.lab.renderOrder = ui.target === i ? 30 : 20 - d * 0.01;
         }
       });
       const b = W.ball, y = 0.125 + b.y; const mx = b.x - ballM.position.x, mz = b.z - ballM.position.z, m = hyp(mx, mz);
       if (m > 0.0005 && m < 2) ballM.rotateOnWorldAxis(tmp.set(mz / m, 0, -mx / m), m / 0.125);
       ballM.position.set(b.x, y, b.z); const ss = 0.42 + b.y * 0.05; ballS.position.set(b.x + SH.x * (0.08 + b.y), 0.022, b.z + SH.z * (0.08 + b.y)); ballS.scale.set(ss, ss, 1);
+      halo.visible = !!ui.ball; if (ui.ball) { const d = hyp(b.x - ex, b.z - ez), k = Math.max(0.42, d * 0.045); halo.position.set(b.x, y, b.z); halo.scale.set(k, k, 1); }
       ring.visible = !!ui.spot; if (ui.spot) { ring.position.set(ui.spot.x, 0.03, ui.spot.z); ring.scale.setScalar(clamp(hyp(ui.spot.x - ex, ui.spot.z - ez) / 6, 1, 2)); }
       arrows.forEach((m, i) => { m.visible = !!ui.arrow && !!ui.arrow.long === !!i; if (m.visible) { m.position.x = u.x; m.position.z = u.z; m.rotation.y = -ui.arrow.yaw; } });
       R.render(scene, cam);

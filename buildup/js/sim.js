@@ -274,7 +274,7 @@
     p.head = inp.look;
     /* 주변 확인(스캔): 공에서 50도 넘게 눈을 떼고, 1.2초 넘게 못 본 선수가 실제로 눈에 들어왔을 때만 한 번으로 센다 */
     const away = Math.abs(wrap(yawTo(p, b) - p.head)) > 50 * DEG, half = inp.fov || 46 * DEG, far = inp.sight || 999; let fresh = false;
-    for (const q of W.P) if (q !== p && dist(p, q) < far && Math.abs(wrap(yawTo(p, q) - p.head)) < half) { if (W.t - q.seen > 1.2) fresh = true; q.seen = W.t; }
+    for (const q of W.P) if (q !== p && dist(p, q) < far && Math.abs(wrap(yawTo(p, q) - p.head)) < half) { if (W.t - q.seen > 1.2) fresh = true; q.seen = W.t; q.sx = q.x; q.sz = q.z; }
     if (!away) W.away = false;
     else if (!W.away && fresh) { W.away = true; W.scans.push({ t: W.t, yaw: p.head }); }
 

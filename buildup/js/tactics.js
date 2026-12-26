@@ -16,8 +16,8 @@
   const BACK = [
     { k: 'GK', lab: 'GK', no: 1, g: 'GK', d: [-49, 0], m: [-36, 0], kz: 0.14, R: 2 },
     { k: 'LB', lab: 'LB', no: 3, g: 'FB', d: [-30, -29], m: [1, -29], kz: 0.05, R: 4.5 },
-    { k: 'LCB', lab: 'LCB', no: 5, g: 'CB', d: [-37.5, -10.5], m: [-14, -9], kz: 0.2, R: 3 },
-    { k: 'RCB', lab: 'RCB', no: 5, g: 'CB', d: [-37.5, 10.5], m: [-14, 9], kz: 0.2, R: 3 },
+    { k: 'LCB', lab: 'LCB', no: 5, g: 'CB', d: [-37.5, -8], m: [-14, -7], kz: 0.2, R: 3 },
+    { k: 'RCB', lab: 'RCB', no: 5, g: 'CB', d: [-37.5, 8], m: [-14, 7], kz: 0.2, R: 3 },
     { k: 'RB', lab: 'RB', no: 2, g: 'FB', d: [-30, 29], m: [1, 29], kz: 0.05, R: 4.5 }
   ];
   const ATTACK = {
@@ -448,6 +448,8 @@
     return P;
   }
 
-  BU.T = { ATTACK, DEFEND, PRESS_COST, PRESS, DENY, buildTeams, passOption, optionValue, optionScore, laneOpen, attackBase, attackThink, userSpot, scheduleRuns, rollPlan, defendThink, lines, offsideLine, FORMS: ['4231', '4141', '442'] };
+  /* 후방 빌드업을 연습할 자리: 포백과 중앙 미드필더. 골키퍼와 앞쪽 자리는 코치 장면에서만 다룬다 */
+  const REAR = f => ATTACK[f].filter(s => ['CB', 'FB', 'PIV', 'IM'].includes(s.g));
+  BU.T = { REAR, ATTACK, DEFEND, PRESS_COST, PRESS, DENY, buildTeams, passOption, optionValue, optionScore, laneOpen, attackBase, attackThink, userSpot, scheduleRuns, rollPlan, defendThink, lines, offsideLine, FORMS: ['4231', '4141', '442'] };
   if (typeof module !== 'undefined') module.exports = BU;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

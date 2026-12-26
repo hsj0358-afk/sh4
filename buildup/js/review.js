@@ -158,7 +158,7 @@
     const scene = W.scene ? reviewScene(W) : null;
     if (scene) {
       for (const L of [good, bad]) for (let q = L.length - 1; q >= 0; q--) if (L[q].cat === 'choice' || L[q].cat === 'after') L.splice(q, 1);       // 누구에게 줄지, 어디로 갈지는 코치가 정했다
-      const ok = scene.filter(x => x.ok).length; tone = res.kind === 'success' ? 'good' : 'bad'; title = res.kind === 'success' ? '장면 완성' : '장면이 끊겼습니다'; line = `확인한 ${scene.length}가지 가운데 ${ok}가지를 코치가 그린 대로 했습니다.`; }
+      const ok = scene.filter(x => x.ok).length; tone = res.kind === 'success' ? 'good' : 'bad'; title = res.kind === 'success' ? (ok === scene.length ? '패턴 완성' : '끝까지 갔지만 어긋난 곳이 있습니다') : '패턴이 끊겼습니다'; line = `확인한 ${scene.length}가지 가운데 ${ok}가지를 코치가 그린 대로 했습니다.`; }
     const pick = (L, n) => { const seen = {}, out = []; L.sort((a, b) => b.w - a.w); for (const x of L) { const key = x.title; if (seen[key] || (seen['c' + x.cat] || 0) >= 2) continue; seen[key] = 1; seen['c' + x.cat] = (seen['c' + x.cat] || 0) + 1; out.push(x); if (out.length === n) break; } return out; };
     const scores = {}; for (const k in S) scores[k] = S[k].length ? Math.round(avg(S[k])) : null;
     const foot = { L: { trap: 0, pass: 0, ok: 0, out: 0 }, R: { trap: 0, pass: 0, ok: 0, out: 0 } };
@@ -218,16 +218,16 @@
     return { title: T[0], line: T[1] + (mine ? ' 내가 가장 가까운 수비수였습니다.' : ' 동료가 먼저 막아서는 상황이었습니다.'), kind: o.kind, mine, good: top(good, 2), bad: top(bad, 2), score: Math.round(clamp(sc, 5, 100)), t0: D.t0, t1: o.t, lunges: D.lunges };
   }
 
-  /* 코치 장면: 그림마다 자리를 지켰나, 약속한 동료에게 줬나 */
+  /* 코치 패턴: 그림마다 자리를 지켰나, 약속한 동료에게 줬나 */
   function reviewScene(W) {
     const Z = W.scene, L = W.scene.log, K = Z.s, lab = k => BU.Scene.label(K, k), out = [];
     for (const e of L) {
-      const n = e.i + 1;
-      if (e.kind === 'place') { const ok = e.d < BU.Scene.IN, q = K.steps[e.i]; out.push({ ok, t: e.t, title: `그림 ${n}: ` + (ok ? '제때 자리에 있었습니다' : '자리에 늦었습니다'), text: `공이 떠나는 순간 코치가 정한 자리에서 ${f1(e.d)}m 떨어져 있었습니다.` + (q.say ? ` “${q.say}”` : '') }); }
-      else if (e.kind === 'pass') out.push({ ok: e.ok, t: e.t, title: `그림 ${n}: ` + (e.ok ? `${lab(e.to)}에게 연결했습니다` : `${lab(e.want)} 대신 ${lab(e.to)}에게 갔습니다`), text: e.ok ? '약속한 동료가 공을 잡았습니다.' : `이 장면에서는 ${lab(e.want)}에게 주기로 했습니다.` });
-      else out.push({ ok: true, t: e.t, title: `그림 ${n}: 공을 몰고 자리까지 갔습니다`, text: '약속한 자리까지 공을 가지고 갔습니다.' });
+      const n = e.i + '단계: ';
+      if (e.kind === 'place') { const ok = e.d < BU.Scene.IN, tip = BU.Scene.say(K, e.i, W.user.k); out.push({ ok, t: e.t, title: n + (ok ? '제때 자리에 있었습니다' : '자리에 늦었습니다'), text: `공이 떠나는 순간 코치가 정한 자리에서 ${f1(e.d)}m 떨어져 있었습니다.` + (tip ? ` “${tip}”` : '') }); }
+      else if (e.kind === 'pass') out.push({ ok: e.ok, t: e.t, title: n + (e.ok ? `${lab(e.to)}에게 연결했습니다` : `${lab(e.want)} 대신 ${lab(e.to)}에게 갔습니다`), text: e.ok ? '약속한 동료가 공을 잡았습니다.' : `이 패턴에서는 ${lab(e.want)}에게 주기로 했습니다.` });
+      else out.push({ ok: true, t: e.t, title: n + '공을 몰고 자리까지 갔습니다', text: '약속한 자리까지 공을 가지고 갔습니다.' });
     }
-    if (W.result && W.result.kind !== 'success' && !Z.fail) { const n = BU.Scene.next(Z); if (n) out.push({ ok: false, t: W.result.t, title: `그림 ${Z.i + 2}: 여기서 끊겼습니다`, text: `${lab(n.b)}에게 공이 닿지 못했습니다.` }); }
+    if (W.result && W.result.kind !== 'success' && !Z.fail) { const n = BU.Scene.next(Z); if (n) out.push({ ok: false, t: W.result.t, title: `${Z.i + 1}단계: 여기서 끊겼습니다`, text: `${lab(n.b)}에게 공이 닿지 못했습니다.` }); }
     return out;
   }
   function what0(k) { return k.kind === 'long' ? '롱킥' : k.kind === 'out' ? '아웃사이드' : '패스'; }

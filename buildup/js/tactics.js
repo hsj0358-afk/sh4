@@ -438,8 +438,11 @@
     const P = [];
     ATTACK[W.form].forEach(s => {
       const u = s.k === userSide, cb = userSide === 'LCB' || userSide === 'RCB';                 // 4번은 센터백인 나. 내가 다른 자리면 왼쪽 센터백이 4번이다
-      P.push({ team: 0, k: s.k, lab: s.lab, no: u ? W.opt.no || (cb ? 4 : s.no) : !cb && s.k === 'LCB' ? 4 : s.no, g: s.g, slot: s, user: u });
+      const own = W.opt.nos && W.opt.nos[s.k];       // 명단에 그 자리의 선수가 있으면 그 번호
+      P.push({ team: 0, k: s.k, lab: s.lab, no: u ? W.opt.no || (cb ? 4 : s.no) : own || (!cb && s.k === 'LCB' ? 4 : s.no), g: s.g, slot: s, user: u });
     });
+    /* 명단의 번호와 겹치는 기본 번호는 비어 있는 번호로 */
+    const taken = new Set(P.filter(p => p.user || (W.opt.nos && W.opt.nos[p.k])).map(p => p.no)); if (W.opt.nos) for (const p of P) if (!p.user && !W.opt.nos[p.k]) { let n = p.no; while (taken.has(n) || (n !== p.no && P.some(q => q.no === n))) n = n < 11 ? 12 : n + 1; taken.add(p.no = n); }
     DEFEND[W.oppForm].forEach(s => P.push({ team: 1, k: s.k, lab: '', no: s.no, g: s.g, slot: s, user: false }));
     P.forEach((p, i) => Object.assign(p, {
       i, x: 0, z: 0, vx: 0, vz: 0, yaw: p.team ? Math.PI : 0, head: p.team ? Math.PI : 0, vmax: 7.4, acc: 5.6,

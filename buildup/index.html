@@ -38,30 +38,38 @@
 
 <section id="menu" class="panel" aria-label="설정">
   <h1>축구 후방빌드업 <span>시뮬레이터</span></h1>
-  <p class="lead">내 눈높이에서 22명이 움직이는 경기를 보고, 받고, 전개합니다.</p>
+  <p id="club"></p>
+  <div class="seg role" id="fRole" role="group" aria-label="누구인가요"></div>
+  <div class="tabs" id="fTab" role="group"></div>
+  <div id="tabPat"></div>
+  <div id="tabPlay" hidden>
+  <p class="lead">정해진 패턴 없이, 움직이는 22명 사이에서 받고 전개합니다.</p>
   <p id="hist"></p>
-  <div class="seg" id="fTab"></div>
-  <div id="tabPlay">
   <div id="board" aria-hidden="true"></div>
-  <fieldset class="t"><legend>조작 방식</legend><div class="seg" id="fCtl"></div><p id="ctlSay" class="say"></p><button id="goDrill" type="button">조작 연습 (1분)</button></fieldset>
   <fieldset><legend>우리 팀 포메이션</legend><div class="seg" id="fForm"></div></fieldset>
   <fieldset><legend>내 자리</legend><div class="seg" id="fSide"></div></fieldset>
   <fieldset><legend>상대 압박</legend><div class="seg" id="fPress"></div></fieldset>
-  <fieldset><legend>경기 속도</legend><div class="seg" id="fSpeed"></div></fieldset>
   <fieldset><legend>한 세트의 시퀀스 수</legend><div class="seg" id="fLen"></div></fieldset>
-  <fieldset class="t" id="tiltBox"><legend>폰 기울기로 위아래 보기</legend><div class="seg" id="fTilt"></div><p id="tiltSay" class="say" role="status"></p></fieldset>
   <p class="secret"><b>상대 포메이션은 비공개입니다.</b> 4-2-3-1, 4-1-4-1, 4-4-2 가운데 하나가 정해져 한 세트 동안 유지됩니다. 압박하러 나오는 사람과 비는 자리를 보고 알아내세요.</p>
   <p class="secret"><b>성공 기준</b> 상대 여섯 명(앞줄과 중간 줄)을 공 뒤에 남기거나, 앞줄을 지나 상대 진영 14m 안쪽까지 공을 가지고 나아가면 성공입니다. 공을 뺏기면 바로 끝나지 않고 3~4초 동안 수비까지 이어집니다.</p>
   <button id="go" class="main" type="button">경기장으로</button>
+  </div>
+  <div id="tabMe" hidden></div>
+  <div id="tabSet" hidden>
+  <fieldset class="t"><legend>조작 방식</legend><div class="seg" id="fCtl"></div><p id="ctlSay" class="say"></p><button id="goDrill" type="button">조작 연습 (1분)</button></fieldset>
+  <fieldset><legend>경기 속도</legend><div class="seg" id="fSpeed"></div></fieldset>
+  <fieldset class="t" id="tiltBox"><legend>폰 기울기로 위아래 보기</legend><div class="seg" id="fTilt"></div><p id="tiltSay" class="say" role="status"></p></fieldset>
   <details id="help" open><summary>조작법</summary><div id="keys"></div></details>
   <details><summary>도움 표시와 화면</summary><fieldset class="t" id="gazeBox"><legend>공을 받은 뒤의 시야</legend><div class="seg" id="fGaze"></div></fieldset><fieldset class="t"><legend>버튼 높이</legend><div class="seg" id="fHand"></div></fieldset><div class="checks" id="fAid"></div></details>
   </div>
-  <div id="tabScene" hidden></div>
-  <div id="tabMe" hidden></div>
+  <div id="tabPlan" hidden></div>
+  <div id="tabTeam" hidden></div>
+  <div id="tabRoster" hidden></div>
+  <div id="tabShare" hidden></div>
 </section>
 
-<section id="edit" hidden aria-label="장면 그리기">
-  <div class="draw"><canvas id="plan" aria-label="장면 그림판: 선수를 끌어 옮깁니다"></canvas></div>
+<section id="edit" hidden aria-label="패턴 그리기">
+  <div class="draw"><canvas id="plan" aria-label="패턴 그림판: 선수를 끌어 옮깁니다"></canvas></div>
   <div class="tools" id="tools"></div>
 </section>
 
@@ -74,7 +82,7 @@
 
 <section id="pause" class="card" hidden aria-label="일시정지">
   <h2>일시정지</h2><p id="pauseText">화면을 누르면 이어집니다.</p>
-  <div class="row"><button id="resume" class="main" type="button">이어서 하기</button><button id="toMenu" type="button">설정으로</button></div>
+  <div class="row"><button id="resume" class="main" type="button">이어서 하기</button><button id="toMenu" type="button">메뉴로</button></div>
 </section>
 
 <section id="review" class="sheet" hidden aria-label="리뷰">
@@ -86,12 +94,12 @@
   </div>
   <div class="notes">
     <p id="rNum"></p><h2 id="rTitle"></h2><p id="rLine"></p>
-    <div id="rScene" hidden><h3>장면대로 했나</h3><ul id="rSteps" class="find good"></ul></div>
-    <h3>잘된 점</h3><ul id="rGood" class="find good"></ul>
-    <h3>아쉬운 점</h3><ul id="rBad" class="find bad"></ul>
+    <div id="rScene" hidden><h3>패턴대로 했나</h3><p id="rNote" class="say"></p><ul id="rSteps" class="find good"></ul></div>
+    <div class="ball"><h3>잘된 점</h3><ul id="rGood" class="find good"></ul>
+    <h3>아쉬운 점</h3><ul id="rBad" class="find bad"></ul></div>
     <div id="rDef" hidden><h3>뺏긴 뒤 수비</h3><p id="rDefLine"></p><ul id="rDefGood" class="find good"></ul><ul id="rDefBad" class="find bad"></ul></div>
-    <h3>항목별</h3><div id="rBars" class="bars"></div>
-    <div class="row sticky"><button id="next" class="main" type="button">다음 시퀀스</button><button id="again" type="button">같은 장면 다시</button><button id="rMenu" type="button">설정으로</button></div>
+    <div class="ball"><h3>항목별</h3><div id="rBars" class="bars"></div></div>
+    <div class="row sticky"><button id="next" class="main" type="button">다음 시퀀스</button><button id="again" type="button">같은 장면 다시</button><button id="rMenu" type="button">메뉴로</button></div>
   </div>
 </section>
 
@@ -103,7 +111,7 @@
     <p id="sTip" class="tip"></p>
     <h3>상대는 어떤 포메이션이었나요?</h3>
     <p class="hint">고르면 정답이 공개됩니다. 끝까지 모르고 싶으면 건너뛰세요. 다음 세트의 상대는 새로 정해집니다.</p><div class="seg" id="quiz"></div><p id="quizOut" role="status"></p>
-    <div class="row sticky"><button id="newSet" class="main" type="button">새 상대와 시작</button><button id="sMenu" type="button">설정으로</button></div>
+    <div class="row sticky"><button id="newSet" class="main" type="button">새 상대와 시작</button><button id="sMenu" type="button">메뉴로</button></div>
   </div>
 </section>
 
@@ -115,6 +123,7 @@
 <script src="js/trans.js"></script>
 <script src="js/sim.js"></script>
 <script src="js/scene.js"></script>
+<script src="js/team.js"></script>
 <script src="js/review.js"></script>
 <script src="js/render.js"></script>
 <script src="js/touch.js"></script>

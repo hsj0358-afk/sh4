@@ -36,6 +36,7 @@
     const mat = (x, y, z, sx, sy, sz, rx, rz) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx || 0, 0, rz || 0)), new THREE.Vector3(sx == null ? 1 : sx, sy == null ? 1 : sy, sz == null ? 1 : sz));
     const cyl = (a, b, h, s) => new THREE.CylinderGeometry(a, b, h, s || 10), ball = (r, s) => new THREE.SphereGeometry(r, s || 12, 9);
     const skinMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    let club = '', worn = '', sign = () => {};
     function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
 
     /* ------------------------------------------------ 경기장 */
@@ -91,10 +92,11 @@
       };
       make(120, 0, -43, 0, true); make(120, 0, 43, Math.PI, true); make(86, -63, 0, Math.PI / 2, false); make(86, 63, 0, -Math.PI / 2, false);
       /* A 보드 */
-      const words = ['BUILD UP', '스캔 · 오픈 · 패스', '먼 발로 받기', 'PLAY FORWARD'], bg = ['#f3f5f1', '#c9382c', '#f3f5f1', '#1f3f63'], fg = ['#1f3f63', '#fff', '#c9382c', '#fff'];
-      const tx = canvasTex(2048, 64, (x) => { words.forEach((t, i) => { x.fillStyle = bg[i]; x.fillRect(i * 512, 0, 512, 64); x.fillStyle = fg[i]; x.font = '800 40px "Gothic A1","Noto Sans KR",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, i * 512 + 256, 34); }); });
-      tx.wrapS = THREE.RepeatWrapping;
-      const bd = (len, x, z, ry) => { const t = tx.clone(); t.repeat.set(len / 40, 1); t.needsUpdate = true; const m = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.95), new THREE.MeshBasicMaterial({ map: t })); m.position.set(x, 0.48, z); m.rotation.y = ry; scene.add(m); };
+      const words = [club || 'BUILD UP', '스캔 · 오픈 · 패스', '먼 발로 받기', 'PLAY FORWARD'], bg = ['#f3f5f1', '#c9382c', '#f3f5f1', '#1f3f63'], fg = ['#1f3f63', '#fff', '#c9382c', '#fff'];
+      const paint = (x) => { words.forEach((t, i) => { x.fillStyle = bg[i]; x.fillRect(i * 512, 0, 512, 64); x.fillStyle = fg[i]; x.font = '800 40px "Gothic A1","Noto Sans KR",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, i * 512 + 256, 34, 480); }); };
+      const tx = canvasTex(2048, 64, paint), boards = []; tx.wrapS = THREE.RepeatWrapping;
+      sign = name => { words[0] = name || 'BUILD UP'; paint(tx.image.getContext('2d')); boards.forEach(t => { t.needsUpdate = true; }); };       // 광고판에 우리 팀 이름
+      const bd = (len, x, z, ry) => { const t = tx.clone(); t.repeat.set(len / 40, 1); t.needsUpdate = true; boards.push(t); const m = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.95), new THREE.MeshBasicMaterial({ map: t })); m.position.set(x, 0.48, z); m.rotation.y = ry; scene.add(m); };
       bd(108, 0, -38, 0); bd(108, 0, 38, Math.PI); bd(74, -57, 0, Math.PI / 2); bd(74, 57, 0, -Math.PI / 2);
       /* 하늘 */
       const sky = new THREE.Mesh(new THREE.SphereGeometry(380, 20, 12), new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false, map: canvasTex(16, 256, (x) => { const g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, '#4d93c9'); g.addColorStop(0.42, '#a9d0e8'); g.addColorStop(0.52, '#e6eee8'); g.addColorStop(1, '#dfe8dc'); x.fillStyle = g; x.fillRect(0, 0, 16, 256); }) })); scene.add(sky);
@@ -111,7 +113,13 @@
       gkop: { shirt: 0x2fa58a, trim: 0x1c6f5d, shorts: 0x1d3f3a, sock: 0x2fa58a, num: '#ffffff' }
     };
     const SKIN = [0xe7b48d, 0xc98d63, 0x8a5636, 0xf0c5a2, 0x6d4329], HAIR = [0x1d1713, 0x3a2719, 0x17120f, 0x6d4a26, 0x0f0c0b];
-    const geoCache = {};
+    const geoCache = {}, hexOf = h => parseInt(h.slice(1), 16), dim = h => { const v = hexOf(h), f = c => Math.round(c * 0.72); return f(v >> 16) << 16 | f(v >> 8 & 255) << 8 | f(v & 255); };
+    /* 우리 유니폼과 팀 이름. 다음에 불러오는 경기부터 입는다 */
+    V.team = (k, name) => {
+      const key = [k.shirt, k.shorts, k.sock, k.gk].join(); if (key !== worn) { worn = key; for (const g in geoCache) if (/^(us|gkus)/.test(g)) { for (const p in geoCache[g]) if (geoCache[g][p].dispose) geoCache[g][p].dispose(); delete geoCache[g]; } }
+      Object.assign(KIT.us, { shirt: hexOf(k.shirt), trim: dim(k.shirt), shorts: hexOf(k.shorts), sock: hexOf(k.sock), num: k.ink }); Object.assign(KIT.gkus, { shirt: hexOf(k.gk), trim: dim(k.gk), sock: hexOf(k.gk), num: k.gkInk });
+      if (name !== club) { club = name; sign(name); }
+    };
     function bodyGeo(kit, s) {
       const key = kit + s; if (geoCache[key]) return geoCache[key];
       const K = KIT[kit], sk = SKIN[s % 5], hr = HAIR[s % 5], G = {};
@@ -161,7 +169,7 @@
         A.tex = [labelTex(p.lab, 'rgba(24,62,122,.93)', '#fff'), labelTex(p.lab, '#f0792a', '#fff')];
         A.lab = new THREE.Sprite(new THREE.SpriteMaterial({ map: A.tex[0], depthTest: false, transparent: true, fog: false })); A.lab.renderOrder = 20; scene.add(A.lab);
       }
-      if (p.user) { A.torso.visible = false; A.arms.forEach(a => { a.u.visible = false; }); const belt = new THREE.Mesh(once('belt', () => merge([part(cyl(0.165, 0.18, 0.2, 14), K.shorts, mat(0, -0.05, 0, 0.78, 1, 1.02))])), skinMat); A.hip.add(belt); A.belt = belt; }
+      if (p.user) { A.torso.visible = false; A.arms.forEach(a => { a.u.visible = false; }); const belt = new THREE.Mesh(once('belt' + K.shorts, () => merge([part(cyl(0.165, 0.18, 0.2, 14), K.shorts, mat(0, -0.05, 0, 0.78, 1, 1.02))])), skinMat); A.hip.add(belt); A.belt = belt; }
       return A;
     }
     /* 한 명의 자세: 달리기 주기 · 차기 · 팔 들기 */

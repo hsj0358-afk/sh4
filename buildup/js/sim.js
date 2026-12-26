@@ -19,7 +19,7 @@
   const emptyInput = () => ({ mv: { x: 0, z: 0 }, face: null, hips: false, sight: 0, fov: 0, look: 0, turn: 0, align: false, trap: null, kick: null, run: false, tackle: null, stop: false });       // run·tackle 은 뺏긴 뒤 수비에서만 쓴다
 
   function create(o) {
-    if (o.scene) o = Object.assign({}, o, { form: o.scene.form, oppForm: o.scene.opp, side: o.scene.me, def: false });
+    if (o.scene) o = Object.assign({}, o, { form: o.scene.form, oppForm: o.scene.opp, side: BU.Scene.keys(o.scene.form).includes(o.as) ? o.as : o.scene.me, def: false });
     const rng = RNG(o.seed);
     const W = {
       opt: o, seed: o.seed, rng, t: 0, form: o.form, side: o.side, oppForm: o.oppForm, press: o.press == null ? 2 : o.press,

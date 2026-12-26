@@ -1,0 +1,397 @@
+{
+  "made_on": "2026-12-26",
+  "source": "manual",
+  "guide": "type: injury|suspension|rotation|expert_pick|fan_sentiment|other. 결장 impact 는 -3~0 (핵심 1명 확실 결장 ≈ -1~-1.5), 팬 여론 impact 는 -1~+1 (홈 유리 +). expert_pick 은 pick 에 H/D/A. 모든 항목에 source(URL) 필수.",
+  "matches": [
+    {
+      "date": "2026-12-26",
+      "home": "Hull",
+      "away": "Liverpool",
+      "items": [
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Opta: 리버풀 승 43.0% (검색 요약, 원문 미확인)",
+          "source": "https://theanalyst.com/articles/hull-city-liverpool-prediction-premier-league-preview-12-2026"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "DAZN: 1-2 (검색 요약, 원문 미확인)",
+          "source": "https://www.dazn.com/en-US/news/soccer/hull-city-vs-liverpool-prediction-date-venue-and-how-to-watch-premier-league-match/1eatju5j15sdw1u862hh1qmg35"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "D",
+          "note": "TNT Sports: 1-1 (검색 요약, 원문 미확인)",
+          "source": "https://www.tntsports.co.uk/betting/tips/hull-city-vs-liverpool-prediction-tips-and-odds-premier-league-26-12-26/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "D",
+          "note": "Compare.bet: 1-1 (검색 요약, 원문 미확인)",
+          "source": "https://www.compare.bet/news/hull-city-vs-liverpool"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Sportskeeda: 1-2 (검색 요약, 원문 미확인)",
+          "source": "https://www.sportskeeda.com/football/hull-city-vs-liverpool-prediction-betting-tips-december-26th-2026"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Football Talk: 1-2 (검색 요약, 원문 미확인)",
+          "source": "https://football-talk.co.uk/241299/hull-city-vs-liverpool-preview-team-news-h2h-score-prediction"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "BJ Sports: 1-2 (검색 요약, 원문 미확인)",
+          "source": "https://www.bjsports.live/premier-league/hull-city-vs-liverpool-prediction-premier-league-2026-27-dec-26-will-liverpools-quality-silence-the-mkm-stadium"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "D",
+          "note": "Sports Illustrated: 1-1 (검색 요약, 원문 미확인)",
+          "source": "https://www.si.com/soccer/premier-league-predictions-gameweek-17-2026-27"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "D",
+          "note": "ChaseYourSport: 1-1 (검색 요약, 원문 미확인)",
+          "source": "https://www.chaseyoursport.com/football/premier-league-gameweek-17-predictions-2026-27/14224"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "home": "Newcastle",
+      "away": "Man City",
+      "items": [
+        {
+          "type": "expert_pick",
+          "pick": "D",
+          "note": "Sports Illustrated: 3-3 (검색 요약, 원문 미확인)",
+          "source": "https://www.si.com/soccer/premier-league-predictions-gameweek-17-2026-27"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Sportskeeda: 1-2 (검색 요약, 원문 미확인)",
+          "source": "https://www.sportskeeda.com/football/newcastle-united-vs-manchester-city-prediction-betting-tips-december-26th-2026"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "D",
+          "note": "ATS.io: 1-1 (검색 요약, 원문 미확인)",
+          "source": "https://ats.io/soccer/epl/newcastle-vs-manchester-city-boxing-day-expert-prediction-2026/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "D",
+          "note": "FootballPredictions: 2-2 (검색 요약, 원문 미확인)",
+          "source": "https://footballpredictions.com/footballpredictions/premierleaguepredictions/newcastle-vs-man-city-prediction-26-12-2026/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "WinDrawWin: 맨시티 승 (검색 요약, 원문 미확인)",
+          "source": "https://www.windrawwin.com/us/picks/england-premier-league/newcastle-v-man-city/875825/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Scores24: 1-2 (검색 요약, 원문 미확인)",
+          "source": "https://scores24.live/en/soccer/m-26-12-2026-newcastle-united-manchester-city-prediction"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "home": "Tottenham",
+      "away": "Bournemouth",
+      "items": [
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Opta: 토트넘 승 44.7% (검색 요약, 원문 미확인)",
+          "source": "https://theanalyst.com/articles/premier-league-match-predictions"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "ChaseYourSport: 1-0 (검색 요약, 원문 미확인)",
+          "source": "https://www.chaseyoursport.com/football/premier-league-gameweek-17-predictions-2026-27/14224"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "D",
+          "note": "DAZN: 1-1 (검색 요약, 원문 미확인)",
+          "source": "https://www.dazn.com/en-GB/news/football/tottenham-vs-bournemouth-prediction-date-venue-and-how-to-watch-premier-league-match/e8rqxaen5jiz17p069fbnpnlq"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "WhoScored: 2-1 (검색 요약, 원문 미확인)",
+          "source": "https://www.whoscored.com/articles/htdaaTkGr0WEfj8G8uMzkQ/show/cng111-20261226-tottenham-vs-bournemouth-prediction-1798268712"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Football Whispers: 1-2 (검색 요약, 원문 미확인)",
+          "source": "https://footballwhispers.com/blog/tottenham-vs-bournemouth-prediction-preview-26-12-2026/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Sportskeeda: 2-1 (검색 요약, 원문 미확인)",
+          "source": "https://www.sportskeeda.com/football/tottenham-hotspur-vs-bournemouth-prediction-betting-tips-december-26th-2026"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Football.com: 1-0 (검색 요약, 원문 미확인)",
+          "source": "https://www.football.com/gh/news/186006"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "D",
+          "note": "ATS.io: 1-1 (검색 요약, 원문 미확인)",
+          "source": "https://ats.io/soccer/epl/tottenham-vs-bournemouth-boxing-day-prediction-12-26-2026/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "D",
+          "note": "WinDrawWin: 무승부 (검색 요약, 원문 미확인)",
+          "source": "https://www.windrawwin.com/tips/england-premier-league/tottenham-v-bournemouth/875826/"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-27",
+      "home": "Coventry",
+      "away": "Chelsea",
+      "items": [
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Sports Illustrated: 2-3 (검색 요약, 원문 미확인)",
+          "source": "https://www.si.com/soccer/premier-league-predictions-gameweek-17-2026-27"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "ChaseYourSport: 1-2 (검색 요약, 원문 미확인)",
+          "source": "https://www.chaseyoursport.com/football/premier-league-gameweek-17-predictions-2026-27/14224"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-27",
+      "home": "Crystal Palace",
+      "away": "Arsenal",
+      "items": [
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Sports Illustrated: 0-1 (검색 요약, 원문 미확인)",
+          "source": "https://www.si.com/soccer/premier-league-predictions-gameweek-17-2026-27"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-27",
+      "home": "Man United",
+      "away": "Nott'm Forest",
+      "items": []
+    },
+    {
+      "date": "2026-12-29",
+      "home": "Everton",
+      "away": "Man City",
+      "items": [
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Dimers 모델: 맨시티 승 59.0% (검색 요약, 원문 미확인)",
+          "source": "https://www.dimers.com/epl/predictions/2026_18_eve_mnc"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Footyntel 모델: 맨시티 승 56% (검색 요약, 원문 미확인)",
+          "source": "https://footyntel.com/premier-league/everton-vs-man-city/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Statz 모델: 맨시티 승 55% (검색 요약, 원문 미확인)",
+          "source": "https://statz.ai/h2h/everton-vs-man-city/19722030"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "ATS.io 모델: 맨시티 승 57.32% (검색 요약, 원문 미확인)",
+          "source": "https://ats.io/matchup/premier-league/manchester-city-vs-everton-prediction-29-12-2026/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Daily Star Lebanon 모델: 에버턴 승 47% (검색 요약, 원문 미확인)",
+          "source": "https://dailystar.com.lb/everton-vs-manchester-city-prediction-29-12-2026"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Bet-Experts: 맨시티 승 58% (검색 요약, 원문 미확인)",
+          "source": "https://www.bet-experts.com/picks/football/everton-vs-manchester-city-prediction-betting-tips-29-12-2026"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-29",
+      "home": "Tottenham",
+      "away": "Brighton",
+      "items": [
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Onside 모델: 1-2, 브라이턴 승 54~55% (검색 요약, 원문 미확인)",
+          "source": "https://onsidearena.com/predictions/tottenham-vs-brighton"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Dimers 모델: 토트넘 승 41.2% (검색 요약, 원문 미확인)",
+          "source": "https://www.dimers.com/epl/predictions/2026_18_tot_bha"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-30",
+      "home": "Aston Villa",
+      "away": "Liverpool",
+      "items": [
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Dimers 모델: 리버풀 승 48.9% (검색 요약, 원문 미확인)",
+          "source": "https://www.dimers.com/epl/predictions/2026_18_vil_lfc"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Footyntel 모델: 리버풀 승 40% (검색 요약, 원문 미확인)",
+          "source": "https://footyntel.com/premier-league/aston-villa-vs-liverpool/"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-30",
+      "home": "Fulham",
+      "away": "Arsenal",
+      "items": [
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Dimers 모델: 아스널 승 61.7% (검색 요약, 원문 미확인)",
+          "source": "https://www.dimers.com/epl/predictions/2026_18_ful_ars"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Onside 모델: 0-1, 아스널 승 46~47% (검색 요약, 원문 미확인)",
+          "source": "https://onsidearena.com/predictions/fulham-vs-arsenal"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Statz 모델: 아스널 승 59% (검색 요약, 원문 미확인)",
+          "source": "https://statz.ai/h2h/fulham-vs-arsenal/19722029"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Footyntel 모델: 아스널 승 57% (검색 요약, 원문 미확인)",
+          "source": "https://footyntel.com/premier-league/fulham-vs-arsenal/"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-30",
+      "home": "Ipswich",
+      "away": "Chelsea",
+      "items": [
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Onside 모델: 1-2, 첼시 승 51~52% (검색 요약, 원문 미확인)",
+          "source": "https://onsidearena.com/predictions/ipswich-vs-chelsea"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Dimers 모델: 첼시 승 57.8% (검색 요약, 원문 미확인)",
+          "source": "https://www.dimers.com/epl/predictions/2026_18_ips_cfc"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-30",
+      "home": "Man United",
+      "away": "Sunderland",
+      "items": [
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Dimers 모델: 맨유 승 53.5% (검색 요약, 원문 미확인)",
+          "source": "https://www.dimers.com/epl/predictions/2026_18_mnu_sun"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Onside 모델: 2-1, 맨유 승 49% (검색 요약, 원문 미확인)",
+          "source": "https://onsidearena.com/predictions/man-united-vs-sunderland"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "FootyPulse 모델: 2-1, 맨유 승 58% (검색 요약, 원문 미확인)",
+          "source": "https://footypulse.co.uk/match/manchester-united-vs-sunderland-premier-league-2026-27"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "MyGameOdds 모델: 맨유 승 56% (검색 요약, 원문 미확인)",
+          "source": "https://mygameodds.com/predictions/premier-league-england/150560/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Bet-Experts: 맨유 승 59% (검색 요약, 원문 미확인)",
+          "source": "https://www.bet-experts.com/picks/football/manchester-united-vs-sunderland-prediction-betting-tips-30-12-2026"
+        }
+      ]
+    },
+    {
+      "date": "2027-01-02",
+      "home": "Arsenal",
+      "away": "Ipswich",
+      "items": []
+    },
+    {
+      "date": "2027-01-02",
+      "home": "Brighton",
+      "away": "Man United",
+      "items": []
+    },
+    {
+      "date": "2027-01-02",
+      "home": "Liverpool",
+      "away": "Coventry",
+      "items": []
+    }
+  ],
+  "collected_by": "웹 검색 요약만 확인, 원문 미확인"
+}

@@ -7,10 +7,11 @@
  * 진행: 모두 다음 그림의 자리로 움직이고, 내가 가야 할 자리는 흰 원이다. 다음 그림의 주인이 공을 잡으면 한 장 넘어간다.
  *   동료 차례면 내가 원 안에 들어왔을 때(늦어도 4.5초 뒤) 동료가 차고, 내 차례면 내가 그 동료에게 줘야 한다.
  *   auto:false 면 상대는 그린 자리로만 움직이고 내 패스만 끊는다. true 면 평소처럼 스스로 압박한다.
+ *   W.opt.calm(익히기) 이면 상대는 그린 자리에 서 있기만 하고, 동료는 내가 자리에 와서 몸을 열 때까지 기다린다. 순서와 자리부터 외우는 단계다
  */
 (function (root) {
   'use strict';
-  const BU = root.BU, { clamp, dist, yawTo } = BU, T = BU.T, MAX = 8, WAIT = 4.5, IN = 2.2;
+  const BU = root.BU, { clamp, dist, yawTo } = BU, T = BU.T, MAX = 8, WAIT = 4.5, SLOW = 14, IN = 2.2;
   const h5 = v => Math.round(v * 2) / 2, pt = (p, d) => { const x = p && +p[0], z = p && +p[1]; return isFinite(x) && isFinite(z) ? [h5(clamp(x, -52, 52)), h5(clamp(z, -34, 34))] : d; };
   const keys = f => T.ATTACK[f].map(s => s.k), at = (sc, i, k) => { const q = sc.steps[i].us[keys(sc.form).indexOf(k)]; return { x: q[0], z: q[1] }; };
   const label = (sc, k) => (T.ATTACK[sc.form].find(s => s.k === k) || { lab: k }).lab;
@@ -25,6 +26,7 @@
   function layout(form, opp, k, x, z) {
     const W = BU.create({ form, oppForm: opp, side: 'LCB', press: 2, seed: 11, source: 'GK' }), h = W.usList.find(p => p.k === k); W.plan = {}; W.script = null; W.pass = null; W.focus = { x, z }; Object.assign(W.ball, { x, z, owner: h.i }); W.ctrl = { p: h.i, t0: 0, settle: 0 };
     for (const p of W.usList) { const b = p === h ? { x, z } : T.attackBase(W, p); p.x = p.tx = b.x; p.z = p.tz = b.z; }
+    const L = W.usList.filter(p => p !== h && p.g !== 'GK').sort((a, b) => dist(a, h) - dist(b, h)); for (let n = 0; n < 3; n++) L.forEach((p, i) => { for (const q of [h].concat(L.slice(0, i))) push(p, q, q, 6); p.tx = p.x = clamp(p.x, -50, 48); p.tz = p.z = clamp(p.z, -32.5, 32.5); });       // 동료끼리 겹쳐 서지 않게
     for (let n = 0; n < 8; n++) { T.defendThink(W); for (const q of W.oppList) { q.x = q.tx; q.z = q.tz; } }
     for (const q of W.oppList) push(q, { x, z }, { x, z }, 4.5);               // 압박하러 온 상대가 공 위에 겹쳐 서지 않게
     return { b: k, us: W.usList.map(p => [h5(p.x), h5(p.z)]), op: W.oppList.map(p => [h5(p.x), h5(p.z)]), says: {} };
@@ -46,33 +48,73 @@
     return clean(Object.assign({}, s, { me: flipK(s.me), steps: s.steps.map(q => ({ b: flipK(q.b), us: f(q.us, K), op: f(q.op, D), says: Object.fromEntries(Object.entries(q.says).map(([k, t]) => [flipK(k), t.replace(/왼쪽|오른쪽|왼발|오른발|\b[LR](?:C?B|W)\b/g, w => ({ 왼쪽: '오른쪽', 오른쪽: '왼쪽', 왼발: '오른발', 오른발: '왼발' }[w] || flipK(w)))])) })) }));
   }
 
-  /* 처음부터 들어 있는 본보기 넷 (왼쪽 센터백 기준) */
+  /* 처음부터 들어 있는 기본 패턴. 우리 포메이션에 맞춰 그때 만든다. 왼쪽으로 푸는 것과 그 거울 */
+  /* 약속한 패스길은 열려 있어야 한다: 공이 떠날 때와 닿을 때 그 길목의 상대를 비켜 세운다 (먼 패스일수록 넓게) */
+  function clear(s, i, list) {
+    const w = lane(s, i), K = keys(s.form), two = w && [s.steps[i].b, s.steps[i + 1].b]; if (!w) return;
+    for (const st of list) st.us = st.us.map((o, j) => { const p = { x: o[0], z: o[1] }; if (j && !two.includes(K[j])) push(p, w.a, w.b, 3); return [h5(p.x), h5(p.z)]; });       // 우리 동료도 길을 비킨다
+    for (const st of list) st.op = st.op.map((o, j) => { const p = { x: o[0], z: o[1] }; if (j) push(p, w.a, w.b, clamp(w.D * 0.36, 4, 9)); return [h5(p.x), h5(p.z)]; });
+  }
+  /* 그리기: 마지막 그림에서 k 에게 패스를 잇는다. k 는 서 있던 자리에서 받고(24m 넘게 멀면 10m 까지 내려와서), 나머지 21명은 공의 자리에 맞춰 옮긴다. 공 가진 선수 자신이면 8m 몰고 나간다 */
+  function extend(s, k, keep) {
+    const i = s.steps.length - 1, b = s.steps[i].b, p = at(s, i, k), c = at(s, i, b), D = dist(p, c), t = D > 24 ? Math.max(22, D - 10) / D : 1, go = k === b ? { x: clamp(p.x + 8, -52, 28), z: p.z } : { x: h5(c.x + (p.x - c.x) * t), z: h5(c.z + (p.z - c.z) * t) }; s.steps.push(layout(s.form, s.opp, k, go.x, go.z)); clear(s, i, keep ? [s.steps[i + 1]] : [s.steps[i], s.steps[i + 1]]); return s;
+  }
+  /* 상대 포메이션을 바꾸면 그림마다 상대만 다시 세운다 */
+  function against(s, opp) { s.opp = opp; s.steps.forEach((q, i) => { const p = at(s, i, q.b); q.op = layout(s.form, opp, q.b, p.x, p.z).op; }); s.steps.forEach((q, i) => clear(s, i, [q, s.steps[i + 1]])); return s; }
   function make(id, name, form, opp, list) {
     const K = keys(form);
-    const s = { v: 2, id, name, form, opp, me: 'LCB', auto: false, steps: list.map(([b, x, z, say, set]) => { const q = layout(form, opp, b, x, z); q.says = typeof say === 'string' ? { LCB: say } : say; for (const k in set || {}) q.us[K.indexOf(k)] = set[k]; return q; }) };
-    /* 본보기의 정답 길은 열려 있어야 한다: 공이 떠날 때와 닿을 때 그 길목의 상대를 비켜 세운다 (먼 패스일수록 넓게) */
-    s.steps.forEach((q, i) => { const w = lane(s, i); if (w) for (const st of [q, s.steps[i + 1]]) st.op = st.op.map((o, j) => { const p = { x: o[0], z: o[1] }; if (j) push(p, w.a, w.b, clamp(w.D * 0.36, 4, 9)); return [h5(p.x), h5(p.z)]; }); }); return clean(s);
+    const s = { v: 2, id, name, form, opp, me: 'LCB', auto: false, steps: list.map(([b, x, z, say, set]) => { const q = layout(form, opp, b, x, z); q.says = typeof say === 'string' ? { LCB: say } : say; for (const k in set || {}) if (k[0] === 'o') q.op[+k.slice(1)] = set[k]; else q.us[K.indexOf(k)] = set[k]; return q; }) };
+    s.steps.forEach((q, i) => clear(s, i, [q, s.steps[i + 1]])); return clean(s);
   }
-  const samples = () => [
-    make('s1', '골키퍼에게 받아 옆으로 풀기', '4231', '442', [
+  /* 포메이션마다 같은 일을 하는 자리: 뒤에서 받는 6번 · 줄 사이의 동료 · 최전방 · 반대편 안쪽 */
+  const WHO = { 4231: ['DM', 'AM', 'ST', 'CM'], 4141: ['DM', 'CML', 'ST', 'CMR'], 442: ['CML', 'STL', 'STR', 'CMR'] };
+  const base = form => { const [six, mid, top, far] = WHO[form]; return [
+    make('s1', '골키퍼에게 받아 옆으로', form, '442', [
       ['GK', -47, 0, { '*': '골키퍼가 잡으면 바로 벌린다' }, { LCB: [-38, -10] }],
-      ['LCB', -39.5, -19, { LCB: '박스 모서리 밖, 몸을 열고 받는다', GK: '압박이 오기 전에 옆으로 정확하게', LB: '옆줄까지 벌려 다음 패스를 기다린다', RCB: '골문 쪽에서 뒤를 받친다', DM: '상대 앞줄 사이로 얼굴을 보여 준다' }, { LB: [-28, -30.5] }],
-      ['LB', -25, -30.5, { LCB: '주고 나서 안쪽 뒤에서 받쳐 준다', LB: '옆줄을 등지고 앞을 보며 받는다', DM: 'LB 가 줄 수 있는 안쪽에 선다', LW: '높이 올라가 상대 풀백을 묶는다' }, { LCB: [-36, -15] }]]),
-    make('s2', '반대쪽이 막히면 받쳐서 방향 바꾸기', '4231', '442', [
+      ['LCB', -39.5, -19, { LCB: '박스 모서리 밖, 몸을 열고 받는다', GK: '압박이 오기 전에 옆으로 정확하게', LB: '옆줄까지 벌려 다음 패스를 기다린다', RCB: '골문 쪽에서 뒤를 받친다', [six]: '상대 앞줄 사이로 얼굴을 보여 준다' }, { LB: [-28, -30.5] }],
+      ['LB', -25, -30.5, { LCB: '주고 나서 안쪽 뒤에서 받쳐 준다', LB: '옆줄을 등지고 앞을 보며 받는다', [six]: 'LB 가 줄 수 있는 안쪽에 선다', LW: '높이 올라가 상대 풀백을 묶는다' }, { LCB: [-36, -15] }]]),
+    make('s2', '막히면 돌려 방향 바꾸기', form, '442', [
       ['RB', -26, 29, { '*': '공이 반대쪽이면 가운데로 좁힌다' }, { LCB: [-37, -2] }],
       ['RCB', -36, 13, { LCB: '옆 센터백보다 두세 걸음 뒤로', RCB: 'RB 뒤에서 받아 고개를 반대로', RB: '앞이 막히면 서두르지 말고 뒤로', LB: '아직 좁게, 다음에 벌릴 준비' }, { LCB: [-39, -8] }],
       ['LCB', -39, -11, { LCB: '뒤에서 받아 몸을 왼쪽으로 연다', RCB: '한 박자에 옆으로, 약하지 않게', LB: '공이 넘어오는 동안 옆줄로 벌린다', GK: '막히면 받을 수 있게 가운데 뒤에' }, { LB: [-31, -29] }],
       ['LB', -30, -29.5, { LCB: '한 박자에 반대쪽으로', LB: '앞을 보며 받아 비어 있는 앞으로', LW: '안쪽으로 들어가 LB 의 앞을 비운다' }, { LCB: [-37, -15] }]]),
-    make('s3', '미드필더가 내려오면 더 넓게 올라가기', '4141', '442', [
+    make('s3', '6번이 내려오면 넓게 전진', form, '442', [
       ['GK', -47, 0, { '*': '6번이 두 센터백 사이로 내려온다' }, { LCB: [-38, -10] }],
-      ['DM', -39, 0, { LCB: '6번이 받으면 옆줄 쪽으로 넓게', RCB: '6번이 받으면 옆줄 쪽으로 넓게', DM: '두 센터백 사이로 내려와 몸을 반쯤 열고', LB: '센터백이 벌리면 더 높이 올라간다', RB: '센터백이 벌리면 더 높이 올라간다' }, { LCB: [-34, -20], RCB: [-34, 20] }],
-      ['LCB', -32, -21, { LCB: '앞으로 한 걸음 나가며 받는다', DM: '벌린 쪽으로 주고 그 자리에서 받쳐 준다', CML: '상대 미드필더 사이로 움직여 몸을 연다' }, { RCB: [-34, 18] }],
-      ['CML', -12, -13, { LCB: '줄 사이의 동료에게 찔러 준다', CML: '돌아설 수 있게 반쯤 연 몸으로', LW: '상대 풀백을 끌고 안쪽이나 뒤로' }, { LCB: [-28, -17] }]]),
-    make('s4', '끌어낸 뒤 골키퍼로 돌려 반대로', '442', '4231', [
+      [six, -39, 0, { LCB: '6번이 받으면 옆줄 쪽으로 넓게', RCB: '6번이 받으면 옆줄 쪽으로 넓게', [six]: '두 센터백 사이로 내려와 몸을 반쯤 열고', LB: '센터백이 벌리면 더 높이 올라간다', RB: '센터백이 벌리면 더 높이 올라간다' }, { LCB: [-34, -20], RCB: [-34, 20], [mid]: [-10, -11] }],
+      ['LCB', -32, -21, { LCB: '앞으로 한 걸음 나가며 받는다', [six]: '벌린 쪽으로 주고 그 자리에서 받쳐 준다', [mid]: '상대 미드필더 사이로 움직여 몸을 연다' }, { RCB: [-34, 18], [mid]: [-11, -12] }],
+      [mid, -12, -13, { LCB: '줄 사이의 동료에게 강하게 찔러 준다', [mid]: '돌아설 수 있게 반쯤 연 몸으로', LW: '상대 풀백을 끌고 안쪽이나 뒤로' }, { LCB: [-28, -17] }]]),
+    make('s4', '골키퍼로 돌려 반대로', form, '4231', [
       ['LCB', -34, -13, { LCB: '내가 공을 갖고 상대를 끌어낸다' }],
       ['GK', -48, -2, { LCB: '붙으면 골키퍼에게 주고 옆으로 빠진다', GK: '골문 옆으로 비켜서서 반대발 쪽으로 받는다', RCB: '반대쪽으로 넓게 벌린다', RB: '옆줄에서 다음을 준비한다' }, { LCB: [-40, -17] }],
-      ['RCB', -38, 17, { LCB: '반대쪽으로 풀린다. 나는 가운데 뒤를 채운다', GK: '한 번에 반대쪽으로', RCB: '앞을 보며 받는다', RB: 'RCB 가 받으면 앞으로 올라간다' }, { LCB: [-41, -6] }]])
-  ];
+      ['RCB', -38, 17, { LCB: '반대쪽으로 풀린다. 나는 가운데 뒤를 채운다', GK: '한 번에 반대쪽으로', RCB: '앞을 보며 받는다', RB: 'RCB 가 받으면 앞으로 올라간다', [far]: '상대 앞줄 뒤에서 받을 자리로' }, { LCB: [-41, -6], [far]: [-22, 9] }],
+      [far, -20, 9, { RCB: '안쪽의 동료에게 바로 찔러 준다', [far]: '반쯤 연 몸으로 받아 앞을 본다', RB: '옆줄로 높이 올라간다' }, { RCB: [-35, 15] }]]),
+    make('s5', '옆줄 따라 전진해 안으로', form, '4231', [
+      ['LCB', -36, -14, { '*': 'LCB 가 앞을 보면 LB 가 벌린다' }, { LB: [-27, -29] }],
+      ['LB', -25, -30, { LCB: 'LB 의 앞발에 준다', LB: '앞을 보며 받는다', LW: '내려오는 척하다 옆줄에서 기다린다', [mid]: 'LW 가 안쪽으로 줄 자리에 선다' }, { LW: [-7, -29], [mid]: [-6, -14] }],
+      ['LW', -7, -29, { LB: '옆줄을 따라 LW 의 앞발에', LW: '상대를 등지지 말고 옆으로 서서 받는다', [mid]: '상대 줄 사이로 들어간다', LCB: 'LB 뒤를 받친다' }, { LB: [-22, -28], [mid]: [-5, -13] }],
+      [mid, -4, -13, { LW: '안쪽의 동료에게 한 박자에', [mid]: '받으면 앞을 본다', LB: '바깥으로 뛰어 올라간다', [top]: '상대 센터백을 뒤로 끌고 간다' }, { LB: [-12, -30] }]]),
+    make('s6', '최전방에 찌르고 되받기', form, '442', [
+      ['LCB', -34, -12, { '*': '앞줄 사이가 열리면 최전방을 본다' }, { [top]: [-7, -3], [far]: [-20, 6], [six]: [-29, 4] }],
+      [top, -12, -5, { LCB: '강하고 낮게, 최전방의 발밑으로', [top]: '상대를 등지고 내려와 받는다', [far]: '최전방이 받을 때 그 앞으로 뛴다', [six]: '공을 잃을 때를 대비해 뒤에 남는다' }, { [far]: [-19, 6], [six]: [-28, 3], o9: [-25, -15], o10: [-26, 2] }],       // o9·o10: 한 번에 지나친 상대 앞줄 둘
+     
+      [far, -17, 6, { [top]: '원터치로 앞을 보는 동료에게', [far]: '앞을 보며 받는다', LW: '뒷공간으로 뛴다', RW: '뒷공간으로 뛴다', [six]: '뒤에서 가운데를 지킨다' }, { [top]: [-9, -5], [six]: [-26, -3], o9: [-24, -11], o10: [-23, 1] }]]),
+    make('s7', '6번을 거쳐 반대로', form, '442', [
+      ['LCB', -37, -14, { '*': '한쪽에 몰리면 6번을 거쳐 반대로' }, { [six]: [-26, -4], RCB: [-36, 8] }],
+      [six, -26, -3, { LCB: '6번의 먼 발로 준다', [six]: '상대 앞줄 뒤에서 옆으로 선 몸으로', RCB: '6번이 받으면 옆으로 벌려 받을 준비', RB: '옆줄에서 높이를 맞춘다' }, { RCB: [-36, 14], RB: [-27, 29] }],
+      ['RCB', -36, 15, { [six]: '한두 번 터치로 반대쪽 센터백에게', RCB: '앞으로 나가며 받는다', LCB: '가운데로 좁혀 뒤를 받친다', RB: '더 높이 벌린다' }, { RB: [-24, 30] }],
+      ['RB', -23, 30.5, { RCB: '비어 있는 옆줄로', RB: '앞을 보며 받아 몰고 나간다', RW: '안쪽으로 들어가 앞을 비운다' }, { RCB: [-33, 13] }]])
+  ]; };
+  /* 기본 패턴 열넷: 일곱 가지와 그 거울. 거울의 id 는 뒤에 m */
+  const shelf = {}; function library(form) {
+    if (!shelf[form]) shelf[form] = base(form).flatMap(s => { const m = mirror(s); m.id = s.id + 'm'; const side = q => { const p = q.steps[q.steps.length - 1], z = at(q, q.steps.length - 1, p.b).z; return z < 0 ? '왼쪽' : '오른쪽'; }; const L = [s, m], w = L.map(side), nm = s.name; L.forEach((q, i) => { q.name = `${nm} · ${w[i]}`; }); return L; });
+    return shelf[form].map(s => JSON.parse(JSON.stringify(s)));
+  }
+  /* 코치가 정한 것이 없을 때: 그 자리에서 공을 많이 만지는 것부터 넷. 같은 패턴의 좌우가 겹치지 않게 고르고, 모자라면 거울로 채운다 */
+  function auto(form, k, n) {
+    const L = library(form).map((s, i) => { const c = s.steps.filter(q => q.b === k).length; return { s, i, kind: s.id.replace('m', ''), w: c ? 1 : 0, c }; }).sort((a, b) => b.c - a.c || a.i - b.i), out = [];
+    for (const w of [1, 0]) for (const same of [false, true]) for (const q of L) if (out.length < (n || 4) && q.w === w && !out.includes(q) && (same || !out.some(o => o.kind === q.kind))) out.push(q);
+    return out.sort((a, b) => b.c - a.c || a.i - b.i).map(q => q.s);
+  }
 
   /* ------------------------------------------------ 이 자리는 무엇을 하나 */
   /* 코치가 적은 말. 그 자리에게 한 말이 먼저고, 없으면 모두에게 한 말 */
@@ -101,7 +143,7 @@
   }
   function pace(W) {
     const S = W.scene, q = next(S) || cur(S);
-    W.usList.forEach((p, i) => { p.tx = q.us[i][0]; p.tz = q.us[i][1]; p.sv = clamp(dist(p, { x: p.tx, z: p.tz }) / 2.4, 1.6, 6.6); }); W.oppList.forEach((p, i) => { if (S.s.auto) return; p.tx = q.op[i][0]; p.tz = q.op[i][1]; p.sv = clamp(dist(p, { x: p.tx, z: p.tz }) / 2.4, 1.6, 6.6); });
+    W.usList.forEach((p, i) => { p.tx = q.us[i][0]; p.tz = q.us[i][1]; p.sv = clamp(dist(p, { x: p.tx, z: p.tz }) / 2.4, 1.6, 6.6); }); W.oppList.forEach((p, i) => { if (S.s.auto && !W.opt.calm) return; p.tx = q.op[i][0]; p.tz = q.op[i][1]; p.sv = clamp(dist(p, { x: p.tx, z: p.tz }) / 2.4, 1.6, 6.6); });
   }
   const goTo = (p, a) => { p.tx = a[0]; p.tz = a[1]; p.spd = p.sv || 3; p.run = null; };
   function mate(W, p) { const S = W.scene; goTo(p, (next(S) || cur(S)).us[W.usList.indexOf(p)]); }
@@ -109,15 +151,23 @@
   /* 내가 가야 할 자리. 내가 공을 갖고 있으면, 다음 그림에서도 내가 공 주인일 때(몰고 가기)만 */
   function spot(W) { const S = W.scene, n = next(S), q = n || cur(S); if (W.ball.owner === W.user.i && (!n || n.b !== W.user.k)) return null; const p = q.us[W.usList.indexOf(W.user)]; return { x: p[0], z: p[1] }; }
   const want = W => { const n = next(W.scene); return n ? W.usList.find(p => p.k === n.b) : null; };
-  function advance(W) { const S = W.scene; S.i++; S.t0 = W.t; if (!next(S)) S.endAt = W.t + 0.9; pace(W); W.note('scene', { i: S.i }); }
+  /* 받기 전에 서 있으면 좋은 몸의 방향: 공과 다음에 줄 동료의 가운데. 둘 다 보인다. 내가 받을 차례가 아니면 null */
+  function face(W) {
+    const S = W.scene, n = next(S), nn = S.s.steps[S.i + 2], me = W.user; if (!n || n.b !== me.k || !nn || nn.b === me.k) return null;
+    const p = at(S.s, S.i + 1, me.k), q = at(S.s, S.i + 2, nn.b), a = yawTo(p, W.ball); return a + BU.wrap(yawTo(p, q) - a) / 2;
+  }
+  function advance(W) { const S = W.scene; S.i++; S.t0 = W.t; S.inAt = 0; if (!next(S)) S.endAt = W.t + 0.9; pace(W); W.note('scene', { i: S.i }); }
   /* 동료가 공을 가졌을 때 */
   function carry(W, p, kick) {
-    const S = W.scene, n = next(S), me = W.user, i = W.usList.indexOf(p); p.wantYaw = null; p.run = null; if (!n) { p.tx = p.x; p.tz = p.z; return; }
+    const S = W.scene, n = next(S), me = W.user, i = W.usList.indexOf(p), calm = !!W.opt.calm, wait = calm ? SLOW : WAIT; p.wantYaw = null; p.run = null; if (!n) { p.tx = p.x; p.tz = p.z; return; }
     const held = W.t - Math.max(W.ctrl.settle, S.t0);
-    if (n.b === p.k) { goTo(p, n.us[i]); if (dist(p, { x: p.tx, z: p.tz }) < 1 || held > 5) { const a = spot(W), d = dist(me, a); if (d >= IN && held < WAIT + 0.5) return; S.log.push({ i: S.i + 1, kind: 'place', d, t: W.t, late: d >= IN }); advance(W); } return; }
+    if (n.b === p.k) { goTo(p, n.us[i]); if (dist(p, { x: p.tx, z: p.tz }) < 1 || held > 5) { const a = spot(W), d = dist(me, a); if (d >= IN && held < wait + 0.5) return; S.log.push({ i: S.i + 1, kind: 'place', d, t: W.t, late: d >= IN }); advance(W); } return; }
     p.tx = p.x; p.tz = p.z; p.spd = 1.5; const m = want(W), a = spot(W), d = dist(me, a), j = W.usList.indexOf(m); p.wantYaw = yawTo(p, m);
     const nd = BU.nearest(W.oppList, p).d, set = d < IN && (m === me || dist(m, { x: n.us[j][0], z: n.us[j][1] }) < 3);
-    if ((set && held > (nd < 3.5 ? 0.25 : 1)) || held > WAIT || (S.s.auto && nd < 3 && held > 0.25)) { S.log.push({ i: S.i + 1, kind: 'place', d, t: W.t, late: d >= IN }); kick(W, p, m, dist(p, m) > 32 ? 'long' : 'short'); }
+    if (d < IN) S.inAt = S.inAt || W.t; else S.inAt = 0;
+    /* 익히기: 자리에 온 뒤 읽을 시간을 주고, 받을 차례면 몸을 열 때까지(길어도 5초) 기다린다 */
+    const f = calm && m === me ? face(W) : null, open = f == null || Math.abs(BU.wrap(f - me.yaw)) < 0.75, rest = W.t - (S.inAt || W.t), ready = calm ? set && held > 1 && (open ? rest > 1.3 : rest > 5) : set && held > (nd < 3.5 ? 0.25 : 1);
+    if (ready || held > wait || (S.s.auto && !calm && nd < 3 && held > 0.25)) { S.log.push({ i: S.i + 1, kind: 'place', d, t: W.t, late: d >= IN }); kick(W, p, m, dist(p, m) > 32 ? 'long' : 'short'); }
   }
   /* 한 장 넘어갔나, 끊겼나. 끝났으면 { kind, by } */
   function judge(W) {
@@ -130,6 +180,6 @@
     S.fail = { i: S.i + 1, kind: mine ? 'pass' : 'stray', to: p.k, want: n.b }; if (mine) S.log.push({ i: S.i + 1, kind: 'pass', to: p.k, want: n.b, ok: false, t: W.t }); return { kind: 'hold', by: o };
   }
 
-  BU.Scene = { MAX, IN, keys, at, label, layout, clean, mirror, samples, say, move, role, jobs, busy, start, mate, opp, carry, judge, spot, want, next, cur, lane };
+  BU.Scene = { MAX, IN, keys, at, label, layout, extend, against, clean, mirror, library, auto, face, say, move, role, jobs, busy, start, mate, opp, carry, judge, spot, want, next, cur, lane };
   if (typeof module !== 'undefined') module.exports = BU;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

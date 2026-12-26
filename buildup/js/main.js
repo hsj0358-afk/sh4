@@ -7,8 +7,9 @@
   const NAMES = { '4231': '4-2-3-1', '4141': '4-1-4-1', '442': '4-4-2' }, KITS = { red: ['빨간색', '#c7262d'], white: ['흰색', '#f5f6f2'], black: ['검은색', '#1c1d21'] }, Tm = BU.Team;
 
   /* ------------------------------------------------ 설정 (이 브라우저에만 남는다) */
-  const cfg = { form: '4231', side: 'LCB', press: 1, speed: coarse ? 0.6 : 0.8, len: 5, fit: true, calls: true, spot: true, map: true, def: true, sound: true, buzz: true, full: true, sens: 1, tilt: null, ctl: 'hands', gaze: 'feet', slow: true, drill: false, role: 'player', tab: 'pat', ctab: 'plan', pat: '', as: '', seeOpp: true, seeUs: true, hand: 'auto', tips: 0, tipDef: 0, hist: [] };
+  const cfg = { form: '4231', side: 'LCB', press: 1, speed: coarse ? 0.6 : 0.8, len: 5, fit: true, calls: true, spot: true, map: true, def: true, sound: true, buzz: true, full: true, sens: 1, tilt: null, ctl: 'hands', gaze: 'feet', slow: true, drill: false, role: 'player', tab: 'pat', ctab: 'team', pat: '', as: '', ready: false, seeOpp: true, seeUs: true, hand: 'auto', tips: 0, tipDef: 0, hist: [] };
   try { Object.assign(cfg, JSON.parse(localStorage.getItem('bu4') || '{}')); } catch (e) { /* 저장소를 못 쓰면 기본값 */ }
+  try { if (localStorage.getItem('bu4t') && !/"ready"/.test(localStorage.getItem('bu4') || '')) cfg.ready = true; } catch (e) { /* 무시 */ }       // 전부터 쓰던 사람에게는 자리를 다시 묻지 않는다
   if (!T.ATTACK[cfg.form]) cfg.form = '4231'; if (cfg.ctl === 'easy') { cfg.ctl = 'hands'; cfg.drill = false; cfg.tips = 0; }       // 예전의 쉬운 조작은 양손 조작이 됐다
   const save = () => { try { localStorage.setItem('bu4', JSON.stringify(cfg)); } catch (e) { /* 무시 */ } };
   /* 우리 팀(team.js): 이름 · 유니폼 · 선수 · 패턴, 그리고 패턴 기록. 이것도 이 브라우저에만 남고, 팀 코드로 옮긴다 */
@@ -16,8 +17,8 @@
   if (!team.players.length) team.players = [S.clean({ name: '나', no: 4, pos: cfg.side })];
   const store = (k, o) => { try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) { toast('이 브라우저에 저장하지 못했습니다', 2500); } }, saveTeam = () => store('bu4t', team), saveRec = () => store('bu4r', rec), me = () => team.players.find(p => p.id === team.me) || team.players[0];
   const fixSide = () => { if (!T.REAR(cfg.form).some(s => s.k === cfg.side)) cfg.side = 'LCB'; }; fixSide();       // 앞쪽 자리는 코치 패턴에서만
-  let coach = null, C = Tm.look(team.kit);                                          // 우리 유니폼에서 정한 색: 점 · 나 · 골키퍼 · 상대로 나올 수 있는 색
-  const pickKit = () => C.rivals[Math.floor(Math.random() * C.rivals.length)], shirt = p => p.g === 'GK' ? [C.gk, C.gkInk] : [C.shirt, C.ink];       // 상대 유니폼은 포메이션과 따로 뽑는다
+  let coach = null, C = Tm.look(team.color);                                          // 우리 유니폼에서 정한 색: 점 · 나 · 골키퍼 · 상대로 나올 수 있는 색
+  const pickKit = () => C.rivals[Math.floor(Math.random() * C.rivals.length)], shirt = p => p.g === 'GK' ? [C.gk, C.gkInk] : [C.kit, C.ink];       // 상대 유니폼은 포메이션과 따로 뽑는다
 
   /* ------------------------------------------------ 상태 */
   let state = 'menu', W = null, V = null, set = null, seed = 1, last = 0, logAt = 0, rev = null, film = null;
@@ -27,7 +28,10 @@
   let hip = null, hold = null, armed = null, up = 0, lockT = -1, dside = 0, spotV = null, spotS = null;
   const inp = BU.emptyInput(), key = {};
   let trap = null, press = null, oneKick = null, aim = { target: -1, point: { x: 0, z: 0 }, d: 20 }, stick = { x: 0, y: 0 }, callT = 0, raise = new Set(), raiseAt = 0, menuT = 0;
-  const show = s => { state = s; body.dataset.state = s; for (const id of ['menu', 'edit', 'review', 'summary', 'pause']) $(id).hidden = id !== s; $('hud').hidden = !(s === 'play' || s === 'pause'); if (s !== 'play' && document.pointerLockElement) document.exitPointerLock(); };
+  /* 휴대폰의 '뒤로': 앱을 나가지 않고 한 칸씩 물러난다. 경기 → 일시정지 → 메뉴, 리뷰 → 메뉴, 그리기 → 저장하고 메뉴 */
+  let held = false; const hook = () => { if (held) return; try { history.pushState({ bu: 1 }, ''); held = true; } catch (e) { /* 막힌 곳에서는 그대로 */ } };
+  addEventListener('popstate', () => { if (!held) return; held = false; if (state === 'menu') return; if (state === 'edit') coach.back(); else if (state === 'play') pause(); else toMenu(); if (state !== 'menu') hook(); });
+  const show = s => { if (s !== 'menu') hook(); state = s; body.dataset.state = s; for (const id of ['menu', 'edit', 'review', 'summary', 'pause']) $(id).hidden = id !== s; $('hud').hidden = !(s === 'play' || s === 'pause'); if (s !== 'play' && document.pointerLockElement) document.exitPointerLock(); };
 
   /* ------------------------------------------------ 소리 */
   const snd = (() => {
@@ -58,13 +62,13 @@
   }
   const refresh = () => { board(); demo(); };
   /* 첫 화면: 선수 메뉴와 코치 메뉴를 나눈다. 잠그는 것은 아니다 — 이 폰 안의 자료뿐이라 비밀번호는 뜻이 없다 */
-  const TABS = { player: [['pat', '패턴', 'tabPat'], ['play', '자유 연습', 'tabPlay'], ['me', '내 정보', 'tabMe'], ['set', '설정', 'tabSet']], coach: [['plan', '패턴', 'tabPlan'], ['team', '팀', 'tabTeam'], ['roster', '선수단', 'tabRoster'], ['share', '보내기', 'tabShare']] };
+  const TABS = { player: [['pat', '패턴', 'tabPat'], ['play', '자유 연습', 'tabPlay'], ['me', '내 정보', 'tabMe'], ['set', '설정', 'tabSet']], coach: [['team', '1 팀', 'tabTeam'], ['roster', '2 선수단', 'tabRoster'], ['plan', '3 패턴', 'tabPlan'], ['share', '4 보내기', 'tabShare']] };
   const tabs = () => { const now = cfg.role === 'coach' ? cfg.ctab : cfg.tab; for (const r in TABS) for (const [k, , id] of TABS[r]) $(id).hidden = r !== cfg.role || k !== now; $('menu').scrollTop = 0; if (state === 'menu' && now === 'play') board(); if (coach) coach.drawAll(); };
   const roles = () => { const c = cfg.role === 'coach', L = TABS[c ? 'coach' : 'player'], k = c ? 'ctab' : 'tab'; if (!L.some(t => t[0] === cfg[k])) cfg[k] = L[0][0]; seg('fTab', L, k, tabs); $('fTab').setAttribute('aria-label', c ? '코치 메뉴' : '선수 메뉴'); tabs(); };
   if (!TABS[cfg.role]) cfg.role = 'player';
   const sides = () => seg('fSide', T.REAR(cfg.form).map(s => [s.k, /^(CM|ST)[LR]$/.test(s.k) ? (s.k.endsWith('L') ? '왼쪽 ' : '오른쪽 ') + s.lab : s.lab]), 'side', refresh);
   seg('fRole', [['player', '선수'], ['coach', '코치']], 'role', roles); roles();
-  seg('fForm', T.FORMS.map(f => [f, NAMES[f]]), 'form', () => { fixSide(); sides(); refresh(); }); sides();
+  const forms = () => seg('fForm', T.FORMS.map(f => [f, NAMES[f]]), 'form', () => { fixSide(); sides(); refresh(); }); forms(); sides();
   seg('fPress', [[0, '없음'], [1, '낮음'], [2, '보통'], [3, '높음']], 'press');
   seg('fSpeed', [[0.6, '60%'], [0.8, '80%'], [1, '100%']], 'speed');
   seg('fLen', [[1, '1'], [3, '3'], [5, '5'], [8, '8']], 'len');
@@ -78,7 +82,7 @@
   const HANDHELP = [
     ['원 밀기', '왼쪽 원은 왼쪽 반원 안에서, 오른쪽 원은 오른쪽 반원 안에서 움직입니다. 똑바로 위로 밀면 어느 쪽이든 앞으로 갑니다. 공이 닿는 순간 밀고 있던 쪽으로 첫 터치가 나갑니다'],
     ['원 톡', '몸을 그쪽으로 45도 돌립니다. 패스할 동료는 내 몸 정면에 가장 가까운 사람입니다. 패스 버튼을 누르고 있을 때 톡 해도 동료가 따라 바뀝니다'], ['원 쓸기', '짧게 휙 쓸면 그쪽 어깨 너머를 보고 돌아옵니다. 위로 쓸면 고개만 듭니다'],
-    ['받기', '공이 오기 전에 누르면 그 발로 받습니다. 누르지 않으면 공에서 가까운 발로 받습니다'],
+    ['받기 (원 바로 아래)', '공이 오기 전에 누르면 그 발로 받습니다. 거기서 끌면 원처럼 움직입니다. 누르지 않으면 공에서 가까운 발로 받습니다'],
     ['숏패스 · 롱패스', '누르고 있는 시간이 세기입니다. 초록 칸에서 떼면 동료 발밑까지 갑니다. 버튼에서 엄지를 떼지 말고 왼쪽이나 오른쪽으로 조금(6mm쯤) 밀면 눈금 아래에 적힌 옆 동료로 바뀝니다. 위나 아래로 멀리 밀었다 떼면 취소입니다'],
     ['논스톱', '① 원을 톡 해서 줄 쪽으로 몸을 엽니다. 화면에 “다음 LB 16m”처럼 받을 동료가 나옵니다 ② 공이 오기 전에 그 발의 패스를 눌렀다 뗍니다 ③ 공이 닿는 순간 몸이 향한 그 동료에게 바로 찹니다. [받기]를 누르면 취소됩니다'],
     ['버튼의 숫자', '지금 몸 방향과 거리, 압박에서 그 발로 성공할 가능성입니다. 선수 능력표에서 나옵니다'],
@@ -104,7 +108,7 @@
   ]).map(([a, b]) => `<b>${a}</b><span>${b}</span>`).join(''); };
 
   /* 설정 화면 뒤에서 실제 경기를 돌린다: 내 자리의 눈높이 */
-  function dress() { C = Tm.look(team.kit); if (V) V.team(C, team.name); $('club').textContent = team.name; board(); demo(); }       // 유니폼이나 팀 이름이 바뀌었을 때
+  function dress() { C = Tm.look(team.color); if (V) V.team(C, team.name); $('club').textContent = team.name; board(); demo(); }       // 유니폼이나 팀 이름이 바뀌었을 때
   function demo() {
     if (!V || state !== 'menu') return; seed = (Math.random() * 1e9) | 0;
     W = BU.create({ form: cfg.form, side: cfg.side, oppForm: T.FORMS[seed % 3], press: 1, kit: pickKit(), no: me().no, nos: Tm.numbers(team, me().no), seed }); V.load(W); logAt = 0; menuT = 0; eye.look = 0; eye.pitch = -0.05;
@@ -120,13 +124,13 @@
   function nextSeq(again) {
     if (!again) { set.n++; seed = (Math.random() * 1e9) | 0; }
     const sc = set.scene, base = { press: cfg.press, kit: set.kit, easy: hands(), skill: me(), no: me().no, nos: Tm.numbers(team, me().no), seed };
-    W = BU.create(sc ? Object.assign(base, { scene: sc, as: set.as }) : Object.assign(base, { form: cfg.form, side: cfg.side, oppForm: set.opp, def: !!cfg.def })); V.load(W); logAt = 0; reset();
+    W = BU.create(sc ? Object.assign(base, { scene: sc, as: set.as, calm: set.guide }) : Object.assign(base, { form: cfg.form, side: cfg.side, oppForm: set.opp, def: !!cfg.def })); V.load(W); logAt = 0; reset();
     $('seq').textContent = sc ? (set.guide ? '익히기' : '시험') + ` · ${W.user.lab}` : `시퀀스 ${set.n} / ${set.len}`; show('play'); lock(); snd.start(); snd.amb(true); $('coach').hidden = !(sc && set.guide); $('skip').hidden = true;
-    const src = W.P[W.ball.owner]; if (sc) { toast(set.guide ? '흰 원을 따라가고, 말풍선대로 해 보세요' : '표시 없이 해 봅니다. 외운 자리로 움직이세요', 2600); return; }
+    const src = W.P[W.ball.owner]; if (sc) { $('toast').style.opacity = 0; if (!set.guide) toast('시험입니다. 표시가 없고, 상대가 실제로 끊습니다', 2600); return; }
     const L = hands() ? HTIPS : TIPS, tip = coarse && cfg.tips < L.length ? L[cfg.tips++] : ''; if (tip) save();
     toast(`${BU.josaI(src.lab)} 공을 갖고 있습니다. ` + (tip || (set.n === 1 ? `상대는 ${KITS[set.kit][0]} 유니폼입니다` : '받기 전에 주변을 보고 몸을 여세요')), tip ? 4200 : 3200);
   }
-  const HTIPS = ['공이 오기 전에 원을 휙 쓸어 어깨 너머를 보세요', '받을 발의 [받기]를 누르고, 원을 톡 눌러 몸을 열어 두세요', '패스 버튼은 초록 칸에서 떼면 됩니다', '공이 오기 전에 패스를 누르면 논스톱입니다'];
+  const HTIPS = ['공이 오기 전에 원을 휙 쓸어 어깨 너머를 보세요', '원 아래 [받기]로 받을 발을 고르고, 원을 톡 눌러 몸을 열어 두세요', '패스 버튼은 초록 칸에서 떼면 됩니다', '공이 오기 전에 패스를 누르면 논스톱입니다'];
   const TIPS = ['공이 오기 전에 화면을 옆으로 쓸어 어깨 너머를 보세요', '왼손 스틱을 살짝만 밀면 몸만 돌아갑니다. 앞쪽으로 반쯤 여세요', '받을 발을 톡 눌러 두고, 받은 뒤 발 버튼을 떼면 찹니다', '발 버튼을 누른 채 옆으로 끌면 겨냥, 위로 밀면 강한 패스입니다'];
   /* 휴대폰에서는 전체 화면으로. 접은 폴드(좁은 화면)는 가로가 훨씬 넓게 보여 가로로 고정을 시도한다. 막혀 있으면 그대로 한다 */
   let wasFull = false, calm = 0;                                     // calm: 이때까지의 크기 변화는 전체 화면·가로 고정 때문이다
@@ -202,6 +206,7 @@
       power: p => { if (press && press.power !== p) { press.power = p; buzz(p ? 10 : 5); if (p === 'cancel' && oneKick && oneKick.hold) { oneKick = null; inp.kick = null; press.off = true; } } },
       /* 양손 조작 */
       turn: d => { if (W.phase === 'def') { dside = d; return; } if (W.phase !== 'live') return; hip = wrap((hip != null ? hip : W.user.yaw) + d * 45 * DEG); lockT = -1; retarget(); buzz(6); if (drill) drill.turned = d; },
+      canTrap: () => W.phase === 'live' && !has(),
       headUp: () => { up = 0.9; glance = null; },
       press: (foot, act) => {
         if (W.phase === 'def') { if (act === 'short') inp.tackle = foot; return; } if (W.phase !== 'live') return;
@@ -217,7 +222,7 @@
     });
     aids(); keysHelp(); $('help').open = false;
     const ctl = () => {
-      Object.assign(BU.HINT, hands() ? { scan: '원을 휙 쓸기', turn: '원을 톡 눌러', trap: '그 발의 [받기]를 눌러', one: '공이 오기 전에 패스 버튼을 눌러', power: '패스 버튼을 조금 더 오래 눌러' } : { scan: '빈 화면을 옆으로 쓸기', turn: '왼손 스틱을 살짝 밀어', trap: '왼발·오른발 버튼을 톡 눌러', one: '발 버튼을 누른 채 기다렸다가', power: '발 버튼을 위로 밀어' });
+      Object.assign(BU.HINT, hands() ? { scan: '원을 휙 쓸기', turn: '원을 톡 눌러', trap: '원 아래 [받기]를 눌러', one: '공이 오기 전에 패스 버튼을 눌러', power: '패스 버튼을 조금 더 오래 눌러' } : { scan: '빈 화면을 옆으로 쓸기', turn: '왼손 스틱을 살짝 밀어', trap: '왼발·오른발 버튼을 톡 눌러', one: '발 버튼을 누른 채 기다렸다가', power: '발 버튼을 위로 밀어' });
       $('ctlSay').textContent = hands() ? '왼손 엄지는 왼쪽 일만, 오른손 엄지는 오른쪽 일만 합니다.' : '왼손은 이동과 몸, 오른손은 시선과 발. 바깥발 패스와 기울기 시야를 쓸 수 있습니다.'; $('goDrill').hidden = !hands(); $('tiltBox').hidden = hands(); $('gazeBox').hidden = !hands(); body.classList.toggle('hands', hands()); if (TC) TC.tilt.listen(!hands() && !!cfg.tilt); keysHelp();
     };
     seg('fCtl', [['hands', '양손 조작'], ['full', '전체 조작']], 'ctl', ctl); ctl(); seg('fGaze', [['feet', '발밑으로 내려감'], ['front', '앞을 봄']], 'gaze');
@@ -235,9 +240,9 @@
   }
   $('askOn').onclick = () => { cfg.tilt = true; save(); tiltTry('askSay').then(ok => { if (ok) { $('ask').hidden = true; newSet(); } }); };
   $('askOff').onclick = () => { cfg.tilt = false; save(); drawTilt(); $('ask').hidden = true; newSet(); };
-  $('go').onclick = newSet; $('toMenu').onclick = $('rMenu').onclick = $('sMenu').onclick = () => { if (drill) stopDrill(); $('coach').hidden = true; snd.amb(false); if (document.fullscreenElement) { wasFull = false; document.exitFullscreen().catch(() => {}); } show('menu'); hist(); demo(); };
-  $('next').onclick = () => { if (set.scene) { set.guide = set.go[0]; nextSeq(true); } else if (set.n >= set.len) summary(); else nextSeq(); };
-  $('again').onclick = () => { set.list.pop(); if (set.scene) set.guide = set.go[1]; nextSeq(true); }; $('newSet').onclick = newSet;
+  $('go').onclick = newSet; $('toMenu').onclick = $('rMenu').onclick = $('sMenu').onclick = toMenu; function toMenu() { if (drill) stopDrill(); $('coach').hidden = true; snd.amb(false); if (document.fullscreenElement) { wasFull = false; document.exitFullscreen().catch(() => {}); } const t = editing; editing = null; if (t) { coach.open(t); return; } show('menu'); hist(); demo(); }
+  $('next').onclick = () => { if (set.scene) set.go[0](); else if (set.n >= set.len) summary(); else nextSeq(); };
+  $('again').onclick = () => { if (set.scene) return set.go[1](); set.list.pop(); nextSeq(true); }; $('newSet').onclick = newSet;
 
   /* ------------------------------------------------ 겨냥 */
   /* 양손 조작: 내 몸 정면에 가장 가까운 동료. 시야 가운데와 같지만, 공이 올 때처럼 눈이 공을 따라가는 동안에도 흔들리지 않게 골반 방향으로 잰다.
@@ -355,7 +360,7 @@
   const coming = () => W.phase === 'live' && !!W.pass && W.pass.to === W.user.i;
   const pointing = () => W.phase === 'live' && (has() || !!hold || !!armed || (!!W.pass && W.pass.to === W.user.i && dist(W.ball, W.user) < 7));       // 바닥 화살표를 보일 때
   function handsHud(act, arrow) {
-    const u = W.user, on = has(), D = W.phase === 'def' ? W.def : null, t = aim.target >= 0 ? W.P[aim.target] : null, sk = me(), pi = act ? BU.pressInfo(W, u) : null, phi = wrap(aim.yaw - (hip != null ? hip : u.yaw)); body.classList.toggle('mine', arrow);
+    const u = W.user, on = has(), D = W.phase === 'def' ? W.def : null, t = aim.target >= 0 ? W.P[aim.target] : null, sk = me(), pi = act ? BU.pressInfo(W, u) : null, phi = wrap(aim.yaw - (hip != null ? hip : u.yaw)); body.classList.toggle('mine', arrow); body.classList.toggle('got', on);
     for (const [b, f, a] of KEYS) {
       if (a === 'trap') { b.classList.toggle('sel', !on && trap === f); continue; }
       if (D) { word(b, a === 'short' ? FOOT[f].ko + '<br>뻗기' : FOOT[f].ko); b.classList.toggle('good', a === 'short' && cfg.fit && BU.TR.canReach(W, f)); b.classList.toggle('dim', D.slow > W.t); b.classList.remove('sel'); continue; }
@@ -378,18 +383,22 @@
       for (const [id, d] of [['gL', -1], ['gR', 1]]) { const n = beside(d), s = n < 0 || hold.off ? '' : d < 0 ? '◀ ' + W.P[n].lab : W.P[n].lab + ' ▶'; if ($(id).textContent !== s) $(id).textContent = s; }       // 옆으로 밀면 바뀔 동료
     }
   }
-  /* 코치 패턴의 말풍선: 지금 이 자리가 할 일. 코치가 적은 말이 없으면 그림에서 읽은 움직임을 보여 준다 */
+  /* 코치 패턴의 말풍선. 굵은 줄은 지금 할 일 하나, 작은 줄은 코치의 말. 가기 → 몸 열기 → 받기 → 돌기 → 주기를 한 번에 하나씩 */
   function caption() {
-    const Z = W.scene, n = BU.Scene.next(Z), m = BU.Scene.want(W), on = has(), taps = a => { const k = Math.round(wrap(a - front()) / (45 * DEG)), d = k < 0 ? '왼쪽' : '오른쪽'; return !k ? '' : hands() ? `${d} 원 톡 ${Math.abs(k)}번` : `몸을 ${d}으로 ${Math.abs(k) * 45}도`; };
-    let t = '패턴을 끝까지 해냈습니다';
+    const Z = W.scene, Q = BU.Scene, n = Q.next(Z), m = Q.want(W), u = W.user, on = has(), taps = a => { const k = Math.round(wrap(a - front()) / (45 * DEG)), d = k < 0 ? '왼쪽' : '오른쪽'; return !k ? '' : hands() ? `${d} 원 톡 ${Math.abs(k)}번` : `몸을 ${d}으로 ${Math.abs(k) * 45}도`; };
+    let b = '끝까지 해냈습니다', t = '';
     if (n) {
-      const nn = Z.s.steps[Z.i + 2], K = W.user.k, i = Z.i + 1, role = BU.Scene.role(Z.s, i, K), mv = BU.Scene.move(Z.s, i, K), told = BU.Scene.say(Z.s, i, K) || (mv === '제자리에서' ? '그 자리에서 기다리세요' : `${mv} 움직이세요`); t = `${i} / ${Z.s.steps.length - 1} · `;
-      if (on && m && !m.user) { const k = taps(yawTo(W.user, m)); t += `${m.lab}에게 주세요${k ? ` (${k})` : ''}. ` + (BU.Scene.say(Z.s, i, K) || ''); }
-      else if (!on && m && m.user && nn && nn.b !== W.user.k) {                     // 받기 전에: 공과 다음에 줄 동료의 가운데를 보고 서면 둘 다 보인다
-        const s = BU.Scene.at(Z.s, Z.i + 1, W.user.k), q = BU.Scene.at(Z.s, Z.i + 2, nn.b), a = yawTo(s, W.ball), k = taps(a + wrap(yawTo(s, q) - a) / 2); t += told + ` · 다음은 ${BU.Scene.label(Z.s, nn.b)}에게${k ? `. 받기 전에 ${k}` : ''}`;
-      } else t += (role === 'run' && n.b !== Z.s.steps[Z.i].b ? `${BU.Scene.label(Z.s, Z.s.steps[Z.i].b)} → ${BU.Scene.label(Z.s, n.b)}. ` : '') + told;
-    } if ($('coachSay').textContent !== t) $('coachSay').textContent = t; $('coach').classList.toggle('ok', !n);
+      const i = Z.i + 1, p = Z.s.steps[Z.i].b, sp = Q.spot(W), far = sp && dist(sp, u) > (sayFar ? 1 : 1.8), lab = k => Q.label(Z.s, k); sayFar = !!far; t = Q.say(Z.s, i, u.k);
+      if (on && m && !m.user) { const k = taps(yawTo(u, m)); b = k ? `${k} — ${m.lab} 쪽 보기` : `${m.lab}에게 ${dist(u, m) > 27 ? '롱패스' : dist(u, m) > 18 ? '숏패스, 강하게' : '숏패스'}`; }
+      else if (on) b = '공을 몰고 흰 원까지';
+      else if (far) b = m && m.user ? `흰 원으로 — ${lab(p)}에게 받을 차례` : `흰 원으로 — ${lab(p)} → ${lab(n.b)}`;
+      else if (m && m.user) { const f = Q.face(W), k = f == null ? '' : taps(f); b = W.pass && W.pass.to === u.i ? '공이 옵니다. 받으세요' : k ? `${k} — 몸을 엽니다` : `좋습니다. ${lab(p)}의 패스를 기다리세요`; if (Z.s.steps[Z.i + 2]) t = [t, `다음은 ${lab(Z.s.steps[Z.i + 2].b)}`].filter(Boolean).join(' · '); }
+      else b = `좋습니다. ${lab(p)} → ${lab(n.b)}를 지켜보세요`;
+      b = `${i}/${Z.s.steps.length - 1} ${b}`;
+    }
+    const s = `<b>${esc(b)}</b>${t ? `<span>${esc(t)}</span>` : ''}`; if (s !== said) { said = s; $('coachSay').innerHTML = s; } $('coach').classList.toggle('ok', !n);
   }
+  let said = '', sayFar = false;
   function hud(now, dt) {
     const u = W.user, on = has(), inc = W.pass && W.pass.to === u.i, act = on || inc || oneKick || hold || armed;
     if (hands()) handsHud(act && W.phase === 'live', pointing()); if (W.scene && set.guide) caption();
@@ -470,13 +479,13 @@
   }
 
   /* ------------------------------------------------ 조작 연습: 손짓 하나씩, 해낼 때까지 기다린다 */
-  const STEPS = ['왼쪽 원을 밀어 흰 원까지 가세요', '이번에는 오른쪽 원을 밀어 흰 원까지 가세요', '오른쪽 원을 톡 누르세요. 몸이 45도 돕니다', '왼쪽 원을 짧게 휙 쓸어 보세요. 왼쪽 어깨 너머를 봅니다', '받을 발의 [받기]를 누르세요. 누르면 공이 옵니다', '시야가 발밑으로 내려왔습니다. 숏패스를 누르고 있다가 초록 칸에서 떼세요', '받을 동료를 바꿔 봅니다. 공이 오면 숏패스를 누른 채 엄지를 옆으로 조금 밀고 떼세요', '논스톱입니다. 공이 오기 전에 숏패스를 눌렀다 떼세요. 공이 닿으면 바로 찹니다'];
+  const STEPS = ['왼쪽 원을 밀어 흰 원까지 가세요', '이번에는 오른쪽 원을 밀어 흰 원까지 가세요', '오른쪽 원을 톡 누르세요. 몸이 45도 돕니다', '왼쪽 원을 짧게 휙 쓸어 보세요. 왼쪽 어깨 너머를 봅니다', '원 아래 [받기]를 누르세요. 누르면 공이 옵니다', '시야가 발밑으로 내려왔습니다. 숏패스를 누르고 있다가 초록 칸에서 떼세요', '받을 동료를 바꿔 봅니다. 공이 오면 숏패스를 누른 채 엄지를 옆으로 조금 밀고 떼세요', '논스톱입니다. 공이 오기 전에 숏패스를 눌렀다 떼세요. 공이 닿으면 바로 찹니다'];
   const drillRing = () => { const u = W.user, d = drill; if (d.i > 1) { d.ring = null; return; } const a = eye.look + (d.i ? 1 : -1) * 30 * DEG; d.ring = { x: clamp(u.x + Math.cos(a) * 5.5, -50, 30), z: clamp(u.z + Math.sin(a) * 5.5, -32, 32) }; };       // 화면 안에 보이게
   function drillWorld() {
     seed = (Math.random() * 1e9) | 0; W = BU.create({ form: cfg.form, side: cfg.side, oppForm: set.opp, press: 0, kit: set.kit, def: false, easy: true, skill: me(), no: me().no, nos: Tm.numbers(team, me().no), seed }); V.load(W); logAt = 0; reset();
     drill.sent = false; drillRing(); show('play'); snd.start(); snd.amb(true);
   }
-  function drillSay(ok) { const i = Math.min(drill.i, STEPS.length - 1); $('coachSay').textContent = ok ? '좋습니다!' : STEPS[i]; $('coach').classList.toggle('ok', !!ok); body.dataset.drill = ok ? '' : i; $('seq').textContent = `연습 ${i + 1} / ${STEPS.length}`; }
+  function drillSay(ok) { said = ''; const i = Math.min(drill.i, STEPS.length - 1); $('coachSay').innerHTML = `<b>${ok ? '좋습니다!' : STEPS[i]}</b>${!ok && !i && after ? '<span>먼저 조작부터 1분. 끝나면 하려던 연습으로 이어집니다</span>' : ''}`; $('coach').classList.toggle('ok', !!ok); body.dataset.drill = ok ? '' : i; $('seq').textContent = `연습 ${i + 1} / ${STEPS.length}`; }
   let after = null;                                                   // 처음 하는 선수는 조작 연습부터. 끝나면 하려던 것으로 이어진다
   function startDrill(next) { after = typeof next === 'function' ? next : null; set = { opp: T.FORMS[Math.floor(Math.random() * 3)], kit: pickKit(), len: 1, n: 0, list: [] }; drill = { i: 0, ok: 0 }; big(); drillWorld(); $('coach').hidden = false; $('skip').hidden = false; $('toast').style.opacity = 0; drillSay(); }
   function stopDrill() { drill = null; $('coach').hidden = true; delete body.dataset.drill; }
@@ -547,7 +556,7 @@
   }
 
   /* ------------------------------------------------ 리뷰 */
-  const bars = (id, sc) => { $(id).innerHTML = Object.keys(BU.CATS).map(k => sc[k] == null ? `<div><span>${BU.CATS[k]}<em>기록 없음</em></span><i></i></div>` : `<div><span>${BU.CATS[k]}<b>${sc[k]}</b></span><i><b style="width:${sc[k]}%"></b></i></div>`).join(''); };
+  const bars = (id, sc, some) => { $(id).innerHTML = Object.keys(BU.CATS).filter(k => !some || sc[k] != null).map(k => sc[k] == null ? `<div><span>${BU.CATS[k]}<em>기록 없음</em></span><i></i></div>` : `<div><span>${BU.CATS[k]}<b>${sc[k]}</b></span><i><b style="width:${sc[k]}%"></b></i></div>`).join(''); };
   function openReview() {
     rev = BU.review(W); set.list.push(rev); snd.amb(false); $('coach').hidden = true; show('review'); $('review').scrollTop = 0;
     $('rNum').textContent = set.scene ? `${set.scene.name} · ${W.user.lab} · ${set.guide ? '익히기' : '시험'}` : `시퀀스 ${set.n} / ${set.len}`; if (!set.scene) keep(rev); if (TC) TC.reset(); $('rTitle').textContent = rev.title; $('rLine').textContent = rev.line;
@@ -557,14 +566,16 @@
     const Z = rev.scene; $('rScene').hidden = !Z; $('review').classList.toggle('off', !!Z && !rev.stats.inv); if (Z) $('rSteps').innerHTML = Z.map((x, i) => `<li class="${x.ok ? '' : 'no'}"><button type="button" data-g="sc" data-i="${i}">${esc(x.title)}</button><p>${esc(x.text)}</p></li>`).join('');
     const df = rev.def; $('rDef').hidden = !df;
     if (df) { $('rDefLine').textContent = `${df.title}. ${df.line}`; $('rDefGood').innerHTML = df.good.map((x, i) => li(x, i, 'dg')).join(''); $('rDefBad').innerHTML = df.bad.map((x, i) => li(x, i, 'db')).join(''); }
-    bars('rBars', rev.scores); $('next').textContent = set.n >= set.len ? '세트 정리 보기' : '다음 시퀀스'; $('again').textContent = '같은 장면 다시'; $('rNote').textContent = ''; if (Z) scored();
+    bars('rBars', rev.scores, Z); $('next').textContent = set.n >= set.len ? '세트 정리 보기' : '다음 시퀀스'; $('again').textContent = '같은 장면 다시'; $('rMenu').textContent = '메뉴로'; $('rNote').textContent = ''; if (Z) scored();
     openFilm(); $('next').focus({ preventScroll: true });
   }
-  /* 패턴이 끝났을 때: 이 선수의 이 자리 기록에 남기고, 다음에 할 것을 고른다. set.go = [큰 단추, 작은 단추]가 익히기인가 */
+  /* 패턴이 끝났을 때: 이 선수의 이 자리 기록에 남기고, 다음에 할 것을 고른다. 익히기 → 시험 → 다음 패턴의 차례다. set.go = [큰 단추, 작은 단추]가 할 일 */
   function scored() {
-    const all = rev.kind === 'success' && rev.scene.every(x => x.ok), g = set.guide, c = set.trial ? null : Tm.mark(rec, me().id, set.scene, W.user.k, g, all); if (c) { saveRec(); coach.drawPat(); coach.drawRoster(); }
-    set.go = g ? [!all, all] : [false, true]; $('next').textContent = g ? (all ? '시험 보기' : '다시 익히기') : all ? '한 번 더 시험' : '다시 시험'; $('again').textContent = g ? (all ? '한 번 더 익히기' : '시험 보기') : '익히기로';
-    $('rNote').textContent = (rev.stats.inv ? '' : '공을 만지지 않은 자리라, 단계마다 제때 자리에 있었는지만 봅니다. ') + (c ? `${me().name} · ${W.user.lab} 기록: 익히기 ${c[0]}번, ${c[2] ? `시험 ${c[2]}번 가운데 ${c[1]}번 성공` : '시험은 아직'}` : '코치가 해 본 것은 기록에 남기지 않습니다.');
+    const all = rev.kind === 'success' && rev.scene.every(x => x.ok), g = set.guide, k = W.user.k, c = set.trial ? null : Tm.mark(rec, me().id, set.scene, k, g, all); if (c) { saveRec(); coach.drawPat(); coach.drawRoster(); }
+    const run = guide => () => { set.guide = guide; nextSeq(true); }, nx = !g && all && !set.trial ? coach.following(set.scene) : null, on = () => { cfg.pat = nx.id; save(); coach.drawPat(); play(nx, true, Tm.near(nx.form, coach.as)); };
+    const L = g ? (all ? [['시험 보기', run(false)], ['한 번 더 익히기', run(true)]] : [['다시 익히기', run(true)], ['시험 보기', run(false)]]) : all ? (nx ? [['다음 패턴', on], ['한 번 더 시험', run(false)]] : [['한 번 더 시험', run(false)], ['다시 익히기', run(true)]]) : [['다시 시험', run(false)], ['다시 익히기', run(true)]];
+    set.go = L.map(q => q[1]); $('next').textContent = L[0][0]; $('again').textContent = L[1][0]; $('rMenu').textContent = set.trial ? '고치러 가기' : '메뉴로';
+    $('rNote').textContent = (rev.stats.inv ? '' : '공을 만지지 않은 자리라, 단계마다 제때 자리에 있었는지만 봅니다. ') + (c ? `${me().name === '나' ? '' : me().name + ' · '}${W.user.lab} 기록: 익히기 ${c[0]}번, ${c[2] ? `시험 ${c[2]}번 가운데 ${c[1]}번 성공` : '시험은 아직'}` : '코치가 해 본 것은 기록에 남기지 않습니다.') + (!g && all && !nx && !set.trial ? '. 이 자리의 패턴을 모두 해냈습니다' : '');
   }
   $('review').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; const g = b.dataset.g, x = (g === 'sc' ? rev.scene : g === 'dg' ? rev.def.good : g === 'db' ? rev.def.bad : rev[g])[+b.dataset.i]; film.to(x.t, `${x.title}. ${x.text}`); if (innerWidth <= 820) $('review').scrollTo({ top: 0, behavior: 'smooth' }); });
   function openFilm() {
@@ -632,11 +643,14 @@
   }
 
   /* ------------------------------------------------ 선수 메뉴와 코치 메뉴 (coach.js) */
+  let editing = null;                                                 // 코치가 그리다가 해 보는 패턴. 끝나면 그리기로 돌아간다
+  function play(scene, guide, as, trial) { editing = trial ? scene : null; const run = () => { set = { scene, guide, as, trial, opp: scene.opp, kit: pickKit(), len: 1, n: 0, list: [] }; big(); nextSeq(); }; if (hands() && TC && !cfg.drill) startDrill(run); else run(); }
   coach = BU.Coach({
     cfg, team, rec, esc, names: NAMES, me, save: () => { save(); saveTeam(); }, saveRec, show, dress, look: () => C,
     go: (role, tab) => { cfg.role = role; cfg[role === 'coach' ? 'ctab' : 'tab'] = tab; save(); seg('fRole', [['player', '선수'], ['coach', '코치']], 'role', roles); roles(); },
+    form: f => { if (cfg.form === f) return; cfg.form = f; fixSide(); save(); forms(); sides(); refresh(); },
     pick: p => { Tm.be(team, rec, p); cfg.side = p.pos; fixSide(); save(); saveTeam(); saveRec(); sides(); refresh(); },
-    play: (scene, guide, as, trial) => { const run = () => { set = { scene, guide, as, trial, opp: scene.opp, kit: pickKit(), len: 1, n: 0, list: [] }; big(); nextSeq(); }; if (hands() && TC && !cfg.drill) startDrill(run); else run(); }
+    play
   });
 
   /* ------------------------------------------------ 켜기 */

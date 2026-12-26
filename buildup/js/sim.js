@@ -131,7 +131,7 @@
     const L = [], lag = ps ? Math.max(0, ps.tell + react - W.t) : 0, mt = ps && ps.meet && !W.P[ps.to].user ? ps.meet.t : 9;
     for (const q of W.oppList) {
       q.icpt = null;
-      if (q.g === 'GK' || (ps && !ps.byUser && drawn(W))) continue;
+      if (q.g === 'GK' || calm(W) || (ps && !ps.byUser && drawn(W))) continue;
       for (const pt of tr) {
         if (pt.y > 1.5 || pt.t > mt + 0.15) continue;
         if (timeToReach(q, pt, 0.55, 7.3) + lag <= pt.t) { L.push({ q, pt }); break; }
@@ -140,7 +140,7 @@
     L.sort((a, c) => a.pt.t - c.pt.t);
     L.slice(0, 2).forEach(k => { k.q.icpt = k.pt; });
     if (!ps) {                                                       // 주인 없는 공: 양 팀에서 둘씩 달려든다
-      for (const team of [W.usList, W.oppList]) {
+      for (const team of calm(W) ? [W.usList] : [W.usList, W.oppList]) {
         const c = team.filter(q => q.g !== 'GK' || dist(q, b) < 10).map(q => {
           for (const pt of tr) if (pt.y < 1.3 && timeToReach(q, pt, 0.4, 7.4) <= pt.t) return { q, pt, t: pt.t };
           const e = tr[tr.length - 1]; return { q, pt: e, t: timeToReach(q, e, 0.4, 7.4) };
@@ -441,7 +441,7 @@
       const reach = p.user ? 0.9 : isRec ? 0.85 : 0.72;
       if (d > (b.y > 0.9 ? 1.1 : reach)) continue;
       if (p.user && b.y > 1.0 && !falling) continue;
-      if (p.team === 1 && ps && !ps.byUser && drawn(W)) continue;
+      if (p.team === 1 && (calm(W) || (ps && !ps.byUser && drawn(W)))) continue;
       if (p.team === 1 && ps) {
         if (p.tried === ps.id) continue;
         if (W.t < ps.tell + react * 0.8 && d > 0.42) continue;       // 아직 반응하지 못했다
@@ -514,7 +514,7 @@
 
   /* ------------------------------------------------------------ 한 걸음 */
   /* 코치가 그린 대로 움직이는 상대인가. 이때 상대는 내 공과 내 패스만 건드린다 */
-  const drawn = W => W.scene && !W.scene.s.auto;
+  const calm = W => !!W.opt.calm && !!W.scene, drawn = W => W.scene && (calm(W) || !W.scene.s.auto);       // calm: 익히기. 상대는 서 있기만 한다
   function step(W, dt, inp) {
     if (W.phase === 'done') return;
     if (W.phase === 'def' || (W.def && W.phase === 'ended')) { BU.TR.step(W, dt, inp, { stepUser, stepAI, snap }); return; }
@@ -551,7 +551,7 @@
         const gx = p.x + Math.cos(y) * lead - Math.sin(y) * side, gz = p.z + Math.sin(y) * lead + Math.cos(y) * side, r = 1 - Math.exp(-dt * 14);
         b.x += (gx - b.x) * r; b.z += (gz - b.z) * r; b.y = 0; b.vx = p.vx; b.vz = p.vz;
       }
-      if (W.phase === 'live' && !W.script && !(drawn(W) && !p.user)) tackles(W, dt);
+      if (W.phase === 'live' && !W.script && !calm(W) && !(drawn(W) && !p.user)) tackles(W, dt);
     } else {
       stepBall(b, dt);
       if (W.phase !== 'pre') contest(W, inp);

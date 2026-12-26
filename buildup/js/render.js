@@ -104,7 +104,7 @@
 
     /* ------------------------------------------------ 선수 */
     const KIT = {
-      /* 우리 팀은 상의·하의·양말 모두 파랑. 상대는 세트마다 한 벌을 무작위로 입는다 (포메이션과 무관하게 뽑는다) */
+      /* 우리 팀은 상의·하의·양말이 한 가지 색(처음에는 파랑, V.team 이 바꾼다). 상대는 세트마다 한 벌을 무작위로 입는다 (포메이션과 무관하게 뽑는다) */
       us: { shirt: 0x1f57c8, trim: 0x163f95, shorts: 0x1f57c8, sock: 0x1f57c8, num: '#ffffff' },
       red: { shirt: 0xc7262d, trim: 0x8c171c, shorts: 0xc7262d, sock: 0xc7262d, num: '#ffffff' },
       white: { shirt: 0xf5f6f2, trim: 0xb9beb8, shorts: 0xf5f6f2, sock: 0xf5f6f2, num: '#17181b' },
@@ -116,8 +116,8 @@
     const geoCache = {}, hexOf = h => parseInt(h.slice(1), 16), dim = h => { const v = hexOf(h), f = c => Math.round(c * 0.72); return f(v >> 16) << 16 | f(v >> 8 & 255) << 8 | f(v & 255); };
     /* 우리 유니폼과 팀 이름. 다음에 불러오는 경기부터 입는다 */
     V.team = (k, name) => {
-      const key = [k.shirt, k.shorts, k.sock, k.gk].join(); if (key !== worn) { worn = key; for (const g in geoCache) if (/^(us|gkus)/.test(g)) { for (const p in geoCache[g]) if (geoCache[g][p].dispose) geoCache[g][p].dispose(); delete geoCache[g]; } }
-      Object.assign(KIT.us, { shirt: hexOf(k.shirt), trim: dim(k.shirt), shorts: hexOf(k.shorts), sock: hexOf(k.sock), num: k.ink }); Object.assign(KIT.gkus, { shirt: hexOf(k.gk), trim: dim(k.gk), sock: hexOf(k.gk), num: k.gkInk });
+      const key = k.kit + k.gk; if (key !== worn) { worn = key; for (const g in geoCache) if (/^(us|gkus)/.test(g)) { for (const p in geoCache[g]) if (geoCache[g][p].dispose) geoCache[g][p].dispose(); delete geoCache[g]; } }
+      Object.assign(KIT.us, { shirt: hexOf(k.kit), trim: dim(k.kit), shorts: hexOf(k.kit), sock: hexOf(k.kit), num: k.ink }); Object.assign(KIT.gkus, { shirt: hexOf(k.gk), trim: dim(k.gk), sock: hexOf(k.gk), num: k.gkInk });
       if (name !== club) { club = name; sign(name); }
     };
     function bodyGeo(kit, s) {

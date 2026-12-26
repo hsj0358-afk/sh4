@@ -12,7 +12,7 @@ h1,h2{font-family:"Black Han Sans","Gothic A1","Malgun Gothic",sans-serif;font-w
 h1{font-size:34px}h1 span{display:inline-block}h2{font-size:32px}h3{font-size:16px;font-weight:800;margin:22px 0 8px}
 p{margin:0}button,input,summary{font:inherit}
 button{min-height:44px;padding:8px 16px;border:1.5px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font-weight:700;cursor:pointer}
-button:hover{border-color:var(--ink)}button.main{background:var(--kit);border-color:var(--kit);color:var(--onkit)}
+button:hover{border-color:var(--ink)}[hidden]{display:none!important}button.main{background:var(--kit);border-color:var(--kit);color:var(--onkit)}
 :focus-visible{outline:3px solid var(--right);outline-offset:2px}
 #view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
 #shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(12,30,18,.28),transparent 60%);opacity:0;transition:opacity .3s}
@@ -115,20 +115,21 @@ body.touch #map{--mw:184px}body.touch.map #toast{top:max(17%,calc(env(safe-area-
 @media(max-height:559px){body.touch #map{--mw:158px}body.touch.map #toast{top:calc(env(safe-area-inset-top,0px) + 104px)}}
 @media(max-width:599px) and (min-height:560px){body.touch #map{--mw:min(164px,40vw)}body.touch.map #body{top:106px}body.touch.map #state{top:228px}body.touch.map #toast{top:108px;left:14px;transform:none;width:auto;max-width:calc(100vw - 156px);text-align:left;font-size:15px}body.touch.map .call{top:236px}}
 /* 안내 상자: 조작 연습과 코치 장면이 함께 쓴다. 연습에서는 지금 쓸 것만 밝게 둔다 */
-#coach{position:absolute;left:50%;top:17%;transform:translateX(-50%);width:min(430px,92vw);display:flex;gap:10px;align-items:center;background:#fffdf4;color:#15241b;text-shadow:none;padding:10px 10px 10px 16px;border-radius:12px;font-weight:700}#coach[hidden]{display:none}#coach p{flex:1}#coach.ok{background:#d9f2c4}#coach button{pointer-events:auto;font-size:14px;padding:8px 12px}
+#coach{position:absolute;z-index:2;left:50%;top:17%;transform:translateX(-50%);width:min(430px,92vw);display:flex;gap:10px;align-items:center;background:#fffdf4;color:#15241b;text-shadow:none;padding:10px 10px 10px 16px;border-radius:12px;font-weight:700}#coach[hidden]{display:none}#coach p{flex:1}#coach.ok{background:#d9f2c4}#coach button{pointer-events:auto;font-size:14px;padding:8px 12px}
 body.map #coach{top:max(17%,calc(env(safe-area-inset-top,0px) + 118px))}
 .ring b{display:none;position:absolute;left:50%;top:50%;width:36%;height:36%;margin:-18%;border-radius:50%;background:#ffe27a;box-shadow:0 0 0 8px rgba(255,226,122,.35)}
 body[data-drill="0"] .pad[data-side=L] b{display:block;animation:pushL 1.6s ease-in-out infinite}body[data-drill="1"] .pad[data-side=R] b{display:block;animation:pushR 1.6s ease-in-out infinite}
 body[data-drill="2"] .pad[data-side=R] b{display:block;animation:tap 1.2s ease-in-out infinite}body[data-drill="3"] .pad[data-side=L] b{display:block;animation:flick 1.4s ease-out infinite}
 .ring.on b{visibility:hidden}
 @keyframes pushL{0%,15%{transform:none}60%,85%{transform:translate(-70%,-70%)}}@keyframes pushR{0%,15%{transform:none}60%,85%{transform:translate(70%,-70%)}}@keyframes tap{0%,40%,100%{transform:scale(1.25);opacity:.35}55%,75%{transform:scale(.8);opacity:1}}@keyframes flick{0%,45%{transform:none;opacity:1}60%{transform:translateX(-120%);opacity:1}61%,100%{transform:translateX(-120%);opacity:0}}
-body[data-drill="0"] .keys,body[data-drill="1"] .keys,body[data-drill="2"] .keys,body[data-drill="3"] .keys,body[data-drill="4"] [data-act=long],body[data-drill="4"] [data-act=short],body[data-drill="5"] [data-act=long],body[data-drill="0"] .pad[data-side=R],body[data-drill="1"] .pad[data-side=L],body[data-drill="2"] .pad[data-side=L],body[data-drill="3"] .pad[data-side=R]{opacity:.28}
+body[data-drill="0"] .recv,body[data-drill="1"] .recv,body[data-drill="2"] .recv,body[data-drill="3"] .recv,body[data-drill="0"] .keys,body[data-drill="1"] .keys,body[data-drill="2"] .keys,body[data-drill="3"] .keys,body[data-drill="4"] [data-act=long],body[data-drill="4"] [data-act=short],body[data-drill="5"] [data-act=long],body[data-drill="0"] .pad[data-side=R],body[data-drill="1"] .pad[data-side=L],body[data-drill="2"] .pad[data-side=L],body[data-drill="3"] .pad[data-side=R]{opacity:.28}
 body[data-drill="4"] [data-act=trap],body[data-drill="5"] [data-act=short]{box-shadow:0 0 0 5px rgba(255,226,122,.8)}
 #goDrill{margin-top:10px}#goDrill[hidden]{display:none}
 @media(max-height:559px){#coach,body.map #coach{top:calc(env(safe-area-inset-top,0px) + 50px);left:max(16px,env(safe-area-inset-left,0px));transform:none;width:min(340px,calc(50vw - 100px))}}
 @media(max-width:599px) and (min-height:560px){#coach,body.touch.map #coach{top:108px;left:14px;transform:none;width:calc(100vw - 156px);flex-wrap:wrap;gap:6px}#coach p{flex:1 1 100%}}
-/* 양손 조작: 가운데 양옆의 둥근 패드와 바깥 가장자리의 발 버튼. --pd 패드 지름, --kw 버튼 폭, --kc 버튼 묶음과 패드의 세로 가운데(아래에서) */
-#hands{display:none;--pd:172px;--kw:86px;--kc:23vh;--px:31%;--ph:33%}
+/* 양손 조작: 가운데 양옆의 둥근 패드와 바깥 가장자리의 발 버튼. --pd 패드 지름, --kw 버튼 폭, --kc 버튼 묶음과 패드의 세로 가운데(아래에서).
+   받기는 패드 바로 아래, 발 버튼 쪽으로 조금 치우친 곳: --rw 폭, --rh 높이, --rg 패드와의 틈, --rs 치우친 정도(지름의 몇 배). 패스 버튼과 떨어져 있어 빗나가도 패스가 나가지 않는다 */
+#hands{display:none;--pd:172px;--kw:86px;--rh:52px;--rg:10px;--rs:.26;--rw:calc(var(--pd)*.62);--min:calc(var(--pd)/2 + var(--rh) + var(--rg) + 10px + env(safe-area-inset-bottom,0px));--kc:max(24.5vh,var(--min));--px:31%;--ph:33%;--kl:max(20px,env(safe-area-inset-left,0px),calc(11% - var(--kw)/2));--kr:max(20px,env(safe-area-inset-right,0px),calc(11% - var(--kw)/2))}
 body.touch.hands #hands{display:block}body.hands #touch,body.hands #cross{display:none!important}
 .pad{position:absolute;bottom:0;height:calc(var(--kc)*2 + var(--pd)*.35);width:var(--ph);pointer-events:auto;touch-action:none}
 .pad[data-side=L]{left:calc(var(--px) - var(--ph)/2)}.pad[data-side=R]{right:calc(var(--px) - var(--ph)/2)}
@@ -138,24 +139,27 @@ body.touch.hands #hands{display:block}body.hands #touch,body.hands #cross{displa
 /* 화살표 한 쌍: 이 패드가 맡는 쪽 */
 .ring::before{content:"";position:absolute;top:50%;width:16%;height:16%;border:solid rgba(255,255,255,.8);border-width:4px 0 0 4px;margin-top:-8%}
 .pad[data-side=L] .ring::before{left:9%;transform:rotate(-45deg)}.pad[data-side=R] .ring::before{right:9%;transform:rotate(135deg)}
-.keys{position:absolute;bottom:var(--kc);transform:translateY(50%);width:var(--kw);display:flex;flex-direction:column;gap:8px}
-.keys[data-side=L]{left:max(20px,env(safe-area-inset-left,0px),calc(11% - var(--kw)/2))}.keys[data-side=R]{right:max(20px,env(safe-area-inset-right,0px),calc(11% - var(--kw)/2))}
+.keys{position:absolute;bottom:var(--kc);transform:translateY(50%);width:var(--kw);display:flex;flex-direction:column;gap:14px}
+.keys[data-side=L]{left:var(--kl)}.keys[data-side=R]{right:var(--kr)}
 .keys button{pointer-events:auto;touch-action:none;padding:0;min-height:0;border-radius:18px;border:3px solid transparent;font-size:15px;font-weight:800;line-height:1.2;transition:opacity .12s}
-.keys [data-act=long]{height:70px}.keys [data-act=trap]{height:52px}.keys [data-act=short]{height:78px}
+.keys [data-act=long]{height:84px}.keys [data-act=short]{height:104px}
+/* 받기: 누르는 일은 패드가 맡는다(touch.js). 패드 아래쪽을 톡 하면 받기, 끌면 그대로 이동이다. 공을 가진 동안에는 쓸 일이 없어 흐려진다 */
+.recv{position:absolute;bottom:calc(var(--kc) - var(--pd)/2 - var(--rg) - var(--rh));width:var(--rw);height:var(--rh);min-height:0;padding:0;border-radius:18px;border:3px solid;font-size:15px;font-weight:800;color:#fff;background:rgba(12,34,20,.72);pointer-events:none;transition:opacity .12s}
+.recv[data-side=L]{left:max(calc(var(--px) - var(--pd)*var(--rs) - var(--rw)/2),calc(var(--kl) + var(--kw) + 22px));border-color:rgba(69,200,245,.85)}.recv[data-side=R]{right:max(calc(var(--px) - var(--pd)*var(--rs) - var(--rw)/2),calc(var(--kr) + var(--kw) + 22px));border-color:rgba(250,140,62,.9)}
+.recv.sel[data-side=L]{background:#45c8f5;color:#04222e;border-color:#fff}.recv.sel[data-side=R]{background:#f0792a;color:#231104;border-color:#fff}.recv.down{filter:brightness(1.3)}body.got .recv{opacity:.22}
 .keys [data-foot=L]{background:rgba(69,200,245,.94);color:#04222e}.keys [data-foot=R]{background:rgba(240,121,42,.94);color:#231104}
 .keys [data-foot=L][data-act=long]{background:rgba(5,52,72,.8);color:#bfeeff;border-color:rgba(69,200,245,.85)}.keys [data-foot=R][data-act=long]{background:rgba(66,30,10,.8);color:#ffc79b;border-color:rgba(250,140,62,.85)}
-.keys [data-act=trap]{background:rgba(12,34,20,.66);color:#fff;border-color:rgba(255,255,255,.55)}.keys [data-act=trap].sel{background:#fff;color:#15241b;border-color:#fff}
 .keys .good{border-color:#fff}.keys .dim{opacity:.55}.keys .sel{border-color:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.45)}.keys .down{opacity:1;filter:brightness(1.18)}.keys small{display:block;font-size:13px;font-weight:800}
-body.defend .keys [data-act=long],body.defend .keys [data-act=trap]{visibility:hidden}
+body.defend .keys [data-act=long],body.defend .recv{visibility:hidden}
 /* 바닥 화살표 끝의 이름표와 세기 눈금 */
 #tag{position:absolute;left:0;top:0;transform:translate(-50%,-120%);white-space:nowrap;background:rgba(12,34,20,.78);padding:5px 11px;border-radius:9px;font-weight:800;font-size:15px;text-shadow:none}#tag:empty{display:none}
 #gauge{position:absolute;left:50%;bottom:calc(var(--gb,46%));transform:translateX(-50%);width:min(280px,60vw);text-align:center;text-shadow:none;background:rgba(12,34,20,.8);padding:8px 12px 12px;border-radius:12px;font-weight:800}
 #gauge .sl{display:flex;justify-content:space-between;font-size:13px;line-height:1;margin-top:7px;min-height:13px;opacity:.85}#gauge div{position:relative;height:16px;border-radius:8px;background:rgba(255,255,255,.22);margin-top:6px;overflow:hidden}#gFill{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.62);border-right:5px solid #fff}#gZone{position:absolute;z-index:1;top:0;bottom:0;background:#38b34a;opacity:.8}#gauge.now #gZone{background:#8dff7a}#gauge.now{background:rgba(20,74,34,.92)}#gauge.off #gFill{background:#f0827f}
 body.touch.hands #body{transition:opacity .2s}body.hands.mine #body,body.hands.mine #state{opacity:0}
 @media(min-width:600px) and (min-height:560px){#hands{--pd:clamp(150px,23vw,204px);--kw:92px}}
-@media(max-width:599px) and (min-height:560px){#hands{--pd:112px;--kw:68px;--kc:150px;--px:36%;--ph:28%}.keys[data-side=L]{left:max(10px,env(safe-area-inset-left,0px))}.keys[data-side=R]{right:max(10px,env(safe-area-inset-right,0px))}.keys button{font-size:14px}#gauge{--gb:300px}}
-@media(max-height:559px){#hands{--pd:132px;--kw:80px;--kc:100px;--px:28%;--ph:24%}.keys{gap:6px}.keys button{font-size:13px;line-height:1.12;border-radius:14px}.keys small{font-size:12px}.keys [data-act=long]{height:60px}.keys [data-act=trap]{height:42px}.keys [data-act=short]{height:66px}#gauge{--gb:48%}}
-body[data-hand=low] #hands{--kc:calc(var(--pd)*.62)}body[data-hand=high] #hands{--kc:36vh}
+@media(max-width:599px) and (min-height:560px){#hands{--pd:112px;--kw:68px;--rh:50px;--rs:.08;--rw:90px;--kc:max(150px,var(--min));--px:36%;--ph:28%;--kl:max(10px,env(safe-area-inset-left,0px));--kr:max(10px,env(safe-area-inset-right,0px))}.keys{gap:12px}.keys [data-act=long]{height:80px}.keys [data-act=short]{height:98px}.recv{font-size:14px}.keys button{font-size:14px}#gauge{--gb:300px}}
+@media(max-height:559px){#hands{--pd:128px;--kw:80px;--rh:42px;--rg:6px;--rw:88px;--kc:var(--min);--px:28%;--ph:24%}.pad{height:calc(var(--kc) + var(--pd)*.62)}.keys{gap:12px}.recv{font-size:13px;border-radius:14px}.keys button{font-size:13px;line-height:1.12;border-radius:14px}.keys small{font-size:12px}.keys [data-act=long]{height:70px}.keys [data-act=short]{height:86px}#gauge{--gb:48%;width:256px}}
+body[data-hand=low] #hands{--rh:42px;--rg:6px;--kc:var(--min)}body[data-hand=high] #hands{--kc:36vh}
 /* 첫 화면: 선수 | 코치, 그 아래 메뉴 */
 #club{font-weight:800;margin:4px 0 0}#club:empty{display:none}.role{margin:14px 0 0}.role button{font-size:17px}
 .tabs{display:flex;gap:2px;margin:8px 0 16px;border-bottom:1.5px solid var(--line)}.tabs button{flex:1 1 0;border:0;border-radius:0;padding:6px 2px;white-space:nowrap;color:var(--soft);border-bottom:4px solid transparent}.tabs button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--kit)}
@@ -166,12 +170,20 @@ body[data-hand=low] #hands{--kc:calc(var(--pd)*.62)}body[data-hand=high] #hands{
 .who1{margin-top:10px}.who1 b{font-size:18px;margin-right:8px}.who1 span{font-size:14px;color:var(--soft)}
 .jobs{list-style:none;margin:8px 0 0;padding:0}.jobs li{display:flex;gap:10px;padding:9px 0;border-top:1.5px solid var(--line)}.jobs li>b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--field);display:grid;place-items:center;font-size:14px}.jobs li.give>b,.jobs li.take>b,.jobs li.carry>b{background:#ffe27a;color:#15241b}.jobs strong,.jobs span{display:block}.jobs span{font-size:15px;color:var(--soft)}
 .gorow{display:flex;gap:10px;position:sticky;bottom:calc(-1*var(--pb,30px));background:var(--paper);padding:12px 0 max(12px,env(safe-area-inset-bottom,0px));z-index:2}.gorow button{flex:1;min-height:54px;font-size:18px}.gorow .main{flex:1.6}
-/* 접은 채 가로(높이 359px 쯤): 그림과 할 일을 나란히 */
-@media(max-height:559px) and (min-width:700px){.panel{width:min(680px,100%);padding-top:max(12px,env(safe-area-inset-top,0px));display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.4fr);column-gap:16px;align-content:start}.panel>*{grid-column:1/-1}.panel h1{grid-column:1/-1;font-size:20px}#club{display:none}.panel .role{grid-column:1;margin:8px 0 10px}.panel .tabs{grid-column:2;margin:8px 0 10px}.role button{font-size:15px}.pats{grid-template-columns:repeat(4,1fr)}.pats button{font-size:13px;padding:7px 8px}.gorow{padding:8px 0}.gorow button{min-height:46px}.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}.pitch{margin-top:10px}.pitch svg{max-height:none}}
+/* 접은 채 가로(높이 359px 쯤): 왼쪽에 그림 전체, 오른쪽에 패턴·단추·할 일. 스크롤하지 않고 시작할 수 있게 */
+@media(max-height:559px) and (min-width:700px){.panel{width:min(680px,100%);padding-top:max(10px,env(safe-area-inset-top,0px));display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.4fr);column-gap:16px;align-content:start}.panel>*{grid-column:1/-1}.panel h1{grid-column:1/-1;font-size:18px}#club{display:none}.panel .role{grid-column:1;margin:6px 0 8px}.panel .tabs{grid-column:2;margin:6px 0 8px}.role button{font-size:15px}
+#tabPat:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);column-gap:14px;align-items:start}#tabPat>*{grid-column:2}#tabPat>.pitch{grid-column:1;grid-row:1/9;margin:0;position:sticky;top:0}#tabPat>.pitch svg{height:auto;max-height:250px}#tabPat>.src{display:none}#tabPat>.note,#tabPat>details{grid-column:1/-1}.pats button{font-size:13px;padding:5px 8px;min-height:44px}.who1{margin-top:8px}
+body.touch #go{position:static;box-shadow:none}.gorow{position:static;grid-row:4;padding:8px 0;margin:0}.gorow button{min-height:46px}#tabPat>.pats{grid-row:2}#tabPat>.who1{grid-row:3}#tabPat>.jobs{grid-row:5}#tabPat>.rec{grid-row:6}#board svg{max-height:210px}}
 /* 팀 · 선수단 */
 .field{display:block;font-weight:700;font-size:15px}.kit{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center}.kit svg{width:96px;background:#4f8f3d;border-radius:12px;padding:8px}.kit text{font:800 14px Archivo,Arial,sans-serif}
-.sw{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;margin-bottom:8px}.sw b{grid-column:1/-1;font-size:14px}.sw button{border:0;padding:0;min-height:44px;background:none;display:grid;place-items:center}.sw button::before{content:"";width:32px;height:32px;border-radius:50%;background:var(--s);border:1.5px solid var(--soft)}.sw button[aria-pressed=true]::before{outline:3px solid var(--ink);outline-offset:2px}
-.squad{list-style:none;margin:0 0 12px;padding:0}.squad button{width:100%;display:flex;gap:12px;align-items:center;text-align:left;border:0;border-bottom:1.5px solid var(--line);border-radius:0;padding:10px 6px;font-weight:600}.squad button>b{flex:none;width:34px;font-size:20px;text-align:center}.squad em{display:block;font-style:normal;font-size:14px;color:var(--soft)}.squad button[aria-pressed=true]{background:var(--field);border-radius:10px}
+.sw{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px 2px}.sw button{border:0;padding:0;min-height:48px;background:none;display:grid;place-items:center}.sw button::before{content:"";width:36px;height:36px;border-radius:50%;background:var(--s);border:1.5px solid var(--soft)}.sw button[aria-pressed=true]::before{outline:3px solid var(--ink);outline-offset:2px}
+.src{margin:0 0 8px}.note p{margin:8px 0 6px}.who1 button{min-height:40px;padding:4px 12px;font-size:14px}
+.basic{list-style:none;margin:0;padding:0}.basic li{display:flex;gap:6px;align-items:center;border-top:1.5px solid var(--line);padding:6px 0}.basic li span{flex:1;font-weight:700;font-size:15px}.basic button{padding:6px 12px;font-size:15px}.basic button[aria-pressed=true]{background:var(--kit);border-color:var(--kit);color:var(--onkit)}
+.pack{color:var(--ink);font-size:15px}.how{margin:12px 0;padding-left:1.4em;font-size:15px}.how li{margin:4px 0}
+.one{padding:0 0 14px}.squad .one button{width:auto;display:inline-block;border:1.5px solid var(--line);border-radius:10px;padding:8px 16px}.squad .one .lv button{border:0;padding:0}.pats small{font-size:.86em;font-weight:600;opacity:.75;white-space:nowrap}.squad i{font-style:normal;font-size:13px;padding:1px 7px;border-radius:8px;background:var(--field)}.squad button[aria-expanded=true]{background:var(--field);border-radius:10px}.squad+.row button{flex:1}
+.ask{font-weight:800;font-size:16px;margin:0}.chain{margin:0;font-weight:800;color:var(--kit)}.tools .pick span{font-size:14px;color:var(--soft)}.tools details{margin:0}.tools details>*{margin-bottom:10px}
+#coachSay b,#coachSay span{display:block}#coachSay b{font-size:17px;line-height:1.3}#coachSay span{font-size:14px;font-weight:600;opacity:.75;margin-top:2px}
+.squad{list-style:none;margin:0 0 12px;padding:0}.squad button{width:100%;display:flex;gap:12px;align-items:center;text-align:left;border:0;border-bottom:1.5px solid var(--line);border-radius:0;padding:10px 6px;font-weight:600}.squad button>b{flex:none;width:34px;font-size:20px;text-align:center}.squad em{display:block;font-style:normal;font-size:14px;color:var(--soft)}
 .code textarea{margin:8px 0}details.code{margin-top:14px}
 #review.off .ball{display:none}
 body:has(#coach:not([hidden])) #toast{top:200px}@media(max-height:559px){body:has(#coach:not([hidden])) #toast{top:138px}}

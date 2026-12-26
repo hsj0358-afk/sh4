@@ -1,0 +1,25 @@
+/* 기본 패턴 검증: node buildup/tests/patterns.js [4231|4141|442]   (포메이션을 주지 않으면 셋 다)
+ * 코치가 정하지 않았을 때 자동으로 나가는 패턴이 세 포메이션 · 열한 자리 모두에서 굴러가는가 · 익히기에서는 상대가 뺏지 않는가 */
+'use strict';
+const BU = require('./load.js'), act = require('./follow.js'), T = BU.T, Z = BU.Scene; let pass = 0, fail = 0;
+const t = (n, ok, info) => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + n + (info != null ? '  — ' + info : '')); };
+
+for (const f of process.argv[2] ? [process.argv[2]] : T.FORMS) {
+  const L = Z.library(f), base = L.filter(s => !s.id.endsWith('m')), K = Z.keys(f), bad = [], row = [], odd = [], N = 8;
+  t(`${f}: 기본 패턴은 일곱 가지와 그 거울이고, 이름과 그림이 모두 다르다`, L.length === 14 && new Set(L.map(s => s.name)).size === 14 && L.every(s => { const c = Z.clean(s); return c && JSON.stringify(c.steps) === JSON.stringify(s.steps) && (s.name.match(/ · /g) || []).length === 1; }), L.map(s => s.name).slice(0, 2).join(' / '));
+  const pick = K.map(k => { const A = Z.auto(f, k); if (A.length !== 4 || new Set(A.map(s => s.id)).size !== 4) bad.push(k + ' 넷이 아니다'); if (new Set(A.map(s => s.id.replace('m', ''))).size < 2) bad.push(k + ' 같은 패턴의 좌우뿐'); return [k, A.filter(s => s.steps.some(q => q.b === k)).length]; });
+  t(`${f}: 어느 자리든 네 개를 자동으로 고르고, 그 자리가 공을 만지는 것부터 고른다`, !bad.length && pick.every(q => q[1] >= (/^(LW|RW|ST|STL|STR|AM|CM|CML|CMR|RB|LB)$/.test(q[0]) ? 1 : 3)), pick.map(q => q.join(' ')).join(', ') + (bad[0] ? ' · ' + bad.join(', ') : ''));
+  let calm = 0, all = 0; for (const s of base) for (const k of K) {
+    const touch = s.steps.some(q => q.b === k); let ok = 0; if (Z.jobs(s, k).length !== s.steps.length - 1 || Z.jobs(s, k).some(j => !j.head || !j.text || /undefined|NaN/.test(j.head + j.text))) odd.push('할 일 ' + s.id + k);
+    for (let i = 0; i < (touch ? N : 2); i++) { const W = act(s, i * 13 + 3, { as: k }), v = BU.review(W); if (W.user.k !== k || W.phase !== 'done' || !v.scene.length || /undefined|NaN|null/.test(JSON.stringify([v.title, v.line, v.scene]))) odd.push(s.id + k); if (W.result && W.result.kind === 'success') ok++; } if (touch) row.push([s.id + ' ' + k, ok]); else if (!ok) odd.push('공 없는 자리 ' + s.id + k);
+    if (touch) { all++; const W = act(s, 7, { as: k, calm: true }); if (W.result && W.result.kind === 'success' && !W.log.some(e => e.type === 'intercept' && W.P[e.p].team)) calm++; else odd.push('익히기 ' + s.id + k); }
+  }
+  const mean = row.reduce((a, q) => a + q[1], 0) / row.length; t(`${f}: 시험. 공을 만지는 모든 자리에서 약속대로 하면 끝까지 갈 수 있다`, !odd.filter(x => !/익히기/.test(x)).length && row.every(q => q[1] >= N / 2) && mean > N * 0.85, `자리 ${row.length}곳 · 여덟 번 가운데 평균 ${mean.toFixed(1)}번 · 어려운 곳 ${row.sort((a, b) => a[1] - b[1]).slice(0, 3).map(q => q.join(' ')).join(', ')} ${odd.slice(0, 3).join(', ')}`);
+  t(`${f}: 익히기. 상대가 공을 뺏지 않아 모든 자리에서 끝까지 간다`, calm === all, `${calm}/${all}`);
+}
+{
+  const s = Z.library('4231')[0], slow = (calm, wait) => { const W = BU.create({ scene: s, as: 'LCB', press: 2, seed: 3, calm }), inp = BU.emptyInput(); let n = 0; while (W.phase !== 'done' && n++ < wait * 60) BU.step(W, 1 / 60, inp); return W; };
+  const a = slow(true, 9), b = slow(false, 9), first = W => (W.log.find(e => e.type === 'pass') || { t: 99 }).t; t('익히기는 내가 자리에 갈 때까지 동료가 기다려 준다. 시험은 기다리지 않는다', first(a) > 8 && first(b) < 5, `가만히 있을 때 첫 패스: 익히기 ${first(a) > 8 ? '9초 안에 없음' : first(a).toFixed(1) + '초'}, 시험 ${first(b).toFixed(1)}초`);
+  const W = slow(true, 30); t('익히기에서 끝까지 가지 않아도 장면이 멈춰 있지는 않는다', first(W) < 20, first(W).toFixed(1) + '초에 줌');
+}
+console.log(`\n${pass} 통과 · ${fail} 실패`); process.exit(fail ? 1 : 0);

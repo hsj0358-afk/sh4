@@ -3,7 +3,7 @@
  * 양손 조작 (h.hands): 화면 아래 좌우의 둥근 패드와 그 바깥의 발 버튼. 왼손 엄지는 왼쪽 일만, 오른손 엄지는 오른쪽 일만 한다.
  *   패드 끌기 = 그쪽 반원 안에서 이동 (0.11초 넘게 누르고 끌 때부터. 두 패드를 함께 끌면 방향이 더해진다)
  *   패드 쓸기 = 그쪽 어깨 너머 확인 (0.23초 안에 42px 넘게. 위로 쓸면 고개만 든다) · 패드 톡 = 몸을 그쪽으로 45도 (0.21초 · 12px 안)
- *   받기 = 그 발로 받는다 · 숏·롱 = 누르고 있는 시간이 세기, 떼면 찬다. 공이 오기 전에 누르면 논스톱
+ *   패드 바로 아래 [받기] 톡 = 그 발로 받는다 (끌면 이동). 공을 가진 동안에는 거기도 패드다 · 숏·롱 = 누르고 있는 시간이 세기, 떼면 찬다. 공이 오기 전에 누르면 논스톱
  *   누른 채 옆으로 밀기 = 그쪽 다음 동료로 바꾸기 · 멀리 밀었다 떼기 = 취소
  *
  * 전체 조작:
@@ -78,30 +78,32 @@
       b.addEventListener('contextmenu', e => e.preventDefault());
     });
 
-    /* ---------------------------------------------- 양손 조작: 패드 둘과 발 버튼 여섯 */
+    /* ---------------------------------------------- 양손 조작: 패드 둘(아래쪽은 받기)과 발 버튼 넷 */
     S.pads = {};
     document.querySelectorAll('#hands .pad').forEach(z => {
-      const dir = z.dataset.side === 'L' ? -1 : 1, ring = z.querySelector('.ring'), kn = ring.firstElementChild, P = S.pads[z.dataset.side] = { on: false, x: 0, y: 0, t0: 0 }; let pid = null, ox = 0, oy = 0, x0 = 0, y0 = 0, R = 60;
-      const off = () => { pid = null; P.on = false; P.x = P.y = 0; ring.classList.remove('on', 'run'); kn.style.transform = ''; }; free.push(off);
+      const dir = z.dataset.side === 'L' ? -1 : 1, ring = z.querySelector('.ring'), kn = ring.firstElementChild, P = S.pads[z.dataset.side] = { on: false, x: 0, y: 0, t0: 0 }, rb = document.querySelector(`#hands .recv[data-side=${z.dataset.side}]`); let pid = null, ox = 0, oy = 0, x0 = 0, y0 = 0, R = 60, low = false;
+      const off = () => { pid = null; P.on = false; P.x = P.y = 0; ring.classList.remove('on', 'run'); rb.classList.remove('down'); kn.style.transform = ''; };
+      /* 원 밖 아래쪽이면 받기 자리. 단추보다 조금 넓게 잡아, 보지 않고 눌러도 빗나가지 않게 한다 */
+      const under = e => { const q = ring.getBoundingClientRect(), b = rb.getBoundingClientRect(); return h.canTrap() && e.clientY > b.top - 8 && hyp(e.clientX - q.left - R, e.clientY - q.top - R) > R; }; free.push(off);
       const mv = e => {
         let dx = e.clientX - ox, dy = e.clientY - oy; const l = hyp(dx, dy); if (l > R * 1.25) { const k = (l - R * 1.25) / l; ox += dx * k; oy += dy * k; dx -= dx * k; dy -= dy * k; }
         const x = dir * Math.max(0, dir * dx), n = Math.max(1, hyp(x, dy) / R); P.x = x / R / n; P.y = -dy / R / n;       // 그쪽 반원만: 반대쪽으로 끈 만큼은 버린다
         kn.style.transform = `translate(${P.x * R * 0.72}px,${-P.y * R * 0.72}px)`; ring.classList.toggle('run', hyp(P.x, P.y) > DEAD);
       };
-      z.addEventListener('pointerdown', e => { e.preventDefault(); if (pid != null || !h.playing()) return; pid = e.pointerId; z.setPointerCapture(pid); R = ring.offsetWidth / 2; ox = x0 = e.clientX; oy = y0 = e.clientY; P.t0 = performance.now(); P.on = true; ring.classList.add('on'); h.stickStart(); });
-      z.addEventListener('pointermove', e => { if (e.pointerId === pid) mv(e); });
+      z.addEventListener('pointerdown', e => { e.preventDefault(); if (pid != null || !h.playing()) return; pid = e.pointerId; z.setPointerCapture(pid); R = ring.offsetWidth / 2; ox = x0 = e.clientX; oy = y0 = e.clientY; P.t0 = performance.now(); P.on = true; low = under(e); if (low) rb.classList.add('down'); else ring.classList.add('on'); h.stickStart(); });
+      z.addEventListener('pointermove', e => { if (e.pointerId !== pid) return; if (low) { if (hyp(e.clientX - x0, e.clientY - y0) < 14) return; low = false; rb.classList.remove('down'); ring.classList.add('on'); } mv(e); });
       for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) z.addEventListener(n, e => {
-        if (e.pointerId !== pid) return; const ms = performance.now() - P.t0, dx = e.clientX - x0, dy = e.clientY - y0, d = hyp(dx, dy); off(); if (n !== 'pointerup') return;
+        if (e.pointerId !== pid) return; const ms = performance.now() - P.t0, dx = e.clientX - x0, dy = e.clientY - y0, d = hyp(dx, dy), trap = low; off(); if (n !== 'pointerup') return; if (trap) { h.press(rb.dataset.foot, 'trap'); return; }
         if (ms < 210 && d < 12) h.turn(dir); else if (ms < 230 && d > 42) { if (-dy > Math.abs(dx) * 1.3) h.headUp(); else h.glance(dir); }
       });
       z.addEventListener('contextmenu', e => e.preventDefault());
     });
     /* 두 패드를 더한 이동. 쓸기와 톡이 이동으로 새지 않게 0.11초 뒤부터 */
     S.move = () => { let x = 0, y = 0; const t = performance.now(); for (const k in S.pads) { const P = S.pads[k]; if (P.on && t - P.t0 > 110 && hyp(P.x, P.y) > DEAD) { x += P.x; y += P.y; } } const n = Math.max(1, hyp(x, y)); return { x: x / n, y: y / n, r: Math.min(1, hyp(x, y)) }; };
-    document.querySelectorAll('#hands button').forEach(b => {
+    document.querySelectorAll('#hands .keys button').forEach(b => {
       const foot = b.dataset.foot, act = b.dataset.act; let bid = null, x0 = 0, y0 = 0, step = 0, far = false; const off = () => { bid = null; b.classList.remove('down'); }; free.push(off);
       b.addEventListener('pointerdown', e => { e.preventDefault(); if (bid != null || !h.playing()) return; bid = e.pointerId; b.setPointerCapture(bid); x0 = e.clientX; y0 = e.clientY; step = 0; far = false; b.classList.add('down'); h.press(foot, act); });
-      b.addEventListener('pointermove', e => { if (e.pointerId !== bid || act === 'trap') return; const dx = e.clientX - x0, n = Math.trunc(dx / 38); if (n !== step) { h.slide(Math.sign(n - step)); step = n; } const f = Math.abs(e.clientY - y0) > (far ? 70 : 95); if (f !== far) { far = f; h.cancel(far); } });
+      b.addEventListener('pointermove', e => { if (e.pointerId !== bid) return; const dx = e.clientX - x0, n = Math.trunc(dx / 38); if (n !== step) { h.slide(Math.sign(n - step)); step = n; } const f = Math.abs(e.clientY - y0) > (far ? 70 : 95); if (f !== far) { far = f; h.cancel(far); } });
       for (const n of ['pointerup', 'pointercancel']) b.addEventListener(n, e => { if (e.pointerId !== bid) return; off(); h.release(foot, act, far || n !== 'pointerup'); });
       b.addEventListener('contextmenu', e => e.preventDefault());
     });

@@ -158,7 +158,7 @@ table.t.c th,table.t.c td{padding:10px 4px}
  </div>
 </header>
 <main class="wrap">
- <section id="v-predict"><div id="list"></div><p class="foot">기대 회수 = 우리 확률 × 베트맨 배당. 100% 미만이면 길게 보면 손해입니다. 승무패 확률은 해외 배당(피나클이 있으면 피나클, 없으면 평균)에서 마진을 뺀 값입니다. 핸디캡·언더오버는 그 승무패 확률과 해외 2.5골 배당에 맞춘 스코어 분포(Dixon-Coles)에서 계산하고, 포아송 분포가 큰 점수 차 승을 과대 추정하는 만큼 보정했습니다. 부상·전문가 정보는 배당에 이미 반영된 것으로 보고 근거로만 보여 줍니다(배당이 없는 경기에만 확률에 반영). 결과를 보장하지 않습니다.</p></section>
+ <section id="v-predict"><div id="list"></div><p class="foot">기대 회수 = 우리 확률 × 베트맨 배당. 100% 미만이면 길게 보면 손해입니다. 승무패 확률은 해외 배당(피나클이 있으면 피나클, 없으면 평균)에서 마진을 뺀 값입니다. 핸디캡은 그 승무패 확률과 해외 2.5골 배당에 맞춘 스코어 분포(Dixon-Coles)에서 계산하고, 포아송 분포가 큰 점수 차 승을 과대 추정하는 만큼 보정했습니다. 부상·전문가 정보는 배당에 이미 반영된 것으로 보고 근거로만 보여 줍니다(배당이 없는 경기에만 확률에 반영). 결과를 보장하지 않습니다.</p></section>
  <section id="v-bets" hidden><div id="bets"></div></section>
  <section id="v-graded" hidden><div id="betgr"></div><details class="leg" style="margin-top:18px"><summary><b>프로그램 예측 성적</b> · 승무패 적중·과거 검증</summary><div id="gr"></div></details></section>
  <section id="v-sim" hidden>
@@ -260,11 +260,9 @@ function payBox(m){
   <tr><td>기대 회수</td>${m.p.map((q,i)=>`<td class="num">${Math.round(q*po[i]*100)}%</td>`).join('')}</tr></tbody></table></div>`:'';
  const mk=m.markets;
  const fo=q=>q>0.005?(1/q).toFixed(2):'–';
- const ex=mk?`<details><summary>부가 유형 확률 (핸디캡 · 언더오버 · SUM)</summary><div class="scroll"><table class="t"><thead><tr><th>유형 (승/무/패 · 언더/오버 · 홀/짝)</th><th>확률</th><th>공정 배당</th></tr></thead><tbody>
-  ${Object.entries(mk.handicap).map(([h,v])=>`<tr><td>핸디캡 ${esc(h)}</td><td class="num">${v.map(pct).join(' / ')}%</td><td class="num">${v.map(fo).join(' / ')}</td></tr>`).join('')}
-  ${Object.entries(mk.total).map(([t,v])=>`<tr><td>언더/오버 ${esc(t)}</td><td class="num">${v.map(pct).join(' / ')}%</td><td class="num">${v.map(fo).join(' / ')}</td></tr>`).join('')}
-  <tr><td>SUM 홀/짝</td><td class="num">${mk.sum.map(pct).join(' / ')}%</td><td class="num">${mk.sum.map(fo).join(' / ')}</td></tr></tbody></table></div>
-  <p class="hint">핸디캡은 홈팀 득점에 더한 값(승/무/패), 언더오버는 언더/오버 순서입니다. 베트맨 배당이 공정 배당보다 높아야 이득입니다.</p></details>`:'';
+ const ex=mk?`<details><summary>핸디캡 확률</summary><div class="scroll"><table class="t"><thead><tr><th>유형 (승/무/패)</th><th>확률</th><th>공정 배당</th></tr></thead><tbody>
+  ${Object.entries(mk.handicap).map(([h,v])=>{const half=Math.abs(h%1)===.5,w=half?[v[0],v[2]]:v;return `<tr><td>${half?'소수핸디캡':'핸디캡'} ${esc(h)}${half?' (승/패)':''}</td><td class="num">${w.map(pct).join(' / ')}%</td><td class="num">${w.map(fo).join(' / ')}</td></tr>`}).join('')}</tbody></table></div>
+  <p class="hint">핸디캡은 홈팀 득점에 더하는 값입니다. 소수핸디캡(-3.5 등)은 무승부가 없습니다. 베트맨 배당이 공정 배당보다 높아야 이득입니다.</p></details>`:'';
  return ev+ex;
 }
 

@@ -7,11 +7,11 @@
 
   function View(canvas, o) {
     const THREE = root.THREE, V = {}, mobile = !!(o && o.mobile);
-    const R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    const R = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
     R.setPixelRatio(Math.min(root.devicePixelRatio || 1, mobile ? 1.6 : 2));
     R.outputColorSpace = THREE.SRGBColorSpace;
     const scene = new THREE.Scene(); scene.background = new THREE.Color(0xb9d7ea); scene.fog = new THREE.Fog(0xc4dcea, 90, 230);
-    const cam = new THREE.PerspectiveCamera(64, 1, 0.06, 420); cam.rotation.order = 'YXZ';
+    const cam = new THREE.PerspectiveCamera(); cam.rotation.order = 'YXZ';
     scene.add(new THREE.HemisphereLight(0xe9f4ff, 0x5d7a45, 1.9));
     const sun = new THREE.DirectionalLight(0xfff0d2, 2.3); sun.position.set(-60, 70, -45); scene.add(sun);
     const SH = { x: 0.62, z: 0.46 };                                 // 그림자가 눕는 쪽
@@ -215,21 +215,38 @@
       world = W; actors = W.P.map(makePlayer);
     };
     V.kick = (i, foot) => { const A = actors[i]; if (A) { A.kick = 1; A.kf = foot === 'L' ? 0 : 1; } };
+    /* ------------------------------------------------ 사람의 시야
+     * 두 눈으로 함께 보는 좌우 120도를 한 화면에 담는다. 보통의 원근 투영은 이만큼 넓히면 가장자리 사람이 네 배로 늘어나므로,
+     * 왼쪽 절반과 오른쪽 절반을 따로 그린 뒤 파니니 투영으로 편다. 세로선은 곧게 남고 사람은 제 비율로 보인다.
+     * 위아래도 같은 이유로 끝으로 갈수록 좁혀 담는다(발밑의 공이 길쭉해지지 않는다). 얼마나 보이는지는 화면 모양이 정하고, 눈높이에서 위와 아래로 보이는 각도는 실제 눈처럼 60 대 75 로 나눈다. */
+    const eyes = [1, -1].map(s => { const c = new THREE.PerspectiveCamera(60, 1, 0.06, 420); c.userData.s = s; cam.add(c); return c; });
+    const half = eyes.map(() => { const t = new THREE.WebGLRenderTarget(4, 4, { samples: 4 }); t.isXRRenderTarget = true; t.texture.colorSpace = THREE.SRGBColorSpace; t.texture.internalFormat = 'RGBA8'; return t; });       // 화면에 바로 그릴 때와 같은 색으로 담는다
+    { const c = scene.fog.color.getHex(); scene.fog.color.setRGB((c >> 16) / 255, (c >> 8 & 255) / 255, (c & 255) / 255); }                    // 담아 그릴 때 안개색은 따로 바꿔 주지 않으므로 화면 색 그대로 넣는다
+    const flat = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { L: { value: half[0].texture }, R: { value: half[1].texture }, box: { value: [1, 1, 1, 1] }, k: { value: [1, 1, 1] }, s: { value: 0 } },
+      vertexShader: 'uniform vec4 box; varying vec2 p; void main() { p = vec2(position.x * box.x, mix(box.y, box.z, uv.y)); gl_Position = vec4(position.xy, 0., 1.); }',
+      fragmentShader: `uniform sampler2D L, R; uniform vec4 box; uniform vec3 k; uniform float s; varying vec2 p;
+        void main() { float a = 2. * atan(p.x * .5), v = sinh(p.y) / mix(2. / (1. + cos(a)), 1. / cos(a), s), b = a < 0. ? a + box.w : a - box.w; vec2 q = vec2(tan(b) * k.x + .5, (v / cos(b) - k.y) * k.z); gl_FragColor = vec4((a < 0. ? texture2D(L, q) : texture2D(R, q)).rgb, 1.); }` });
+    const sheet = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), flat), page = new THREE.Scene(); sheet.frustumCulled = false; page.add(sheet);
+    let F = 300, H = 1, bend = 0;                                       // 화면 가운데에서 1라디안이 차지하는 픽셀 · 화면 높이
     V.resize = () => {
-      const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1; R.setSize(w, h, false); const a = w / h; cam.aspect = a;
-      /* 가로는 넓게, 거의 정사각형(펼친 폴드)과 세로는 위아래를 넓혀 좌우 74도 안팎을 지킨다 */
-      cam.fov = a > 1.2 ? clamp(2 * Math.atan(Math.tan(43.5 * DEG) / a) / DEG, 46, 68) : clamp(2 * Math.atan(Math.tan(38 * DEG) / a) / DEG, 72, 84); cam.updateProjectionMatrix();
-      /* 세로로 긴 화면에서는 지평선을 위로 올려 하늘 대신 잔디를 더 보여 준다 */
-      V.lift = a > 1.2 ? 0 : a > 0.75 ? 0.12 : 0.15; if (V.lift) cam.setViewOffset(w, h, 0, V.lift * h, w, h); else cam.clearViewOffset();
-      V.half = Math.atan(Math.tan(cam.fov * DEG / 2) * a);
-      V.at = q => Math.atan((q - 0.5 + V.lift) * 2 * Math.tan(cam.fov * DEG / 2));                    // 화면 위에서 q(0~1) 되는 높이가 눈높이 가운데보다 몇 라디안 아래인가
+      const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1, a = w / h; R.setSize(w, h, false); H = h;
+      V.half = lerp(42, 60, clamp((a - 0.55) / 0.35, 0, 1)) * DEG;                                    // 화면에 보이는 좌우 폭의 절반. 세로로 긴 화면은 너무 작아져서 84도까지만
+      F = w / 4 / Math.tan(V.half / 2);
+      let lo = 0, hi = 80 * DEG; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (Math.asinh(Math.tan(m)) + Math.asinh(Math.tan(m * 0.8)) < h / F) lo = m; else hi = m; }
+      const dn = Math.tan(lo), up = Math.tan(lo * 0.8); V.lift = 0.5 - Math.asinh(up) * F / h; V.view = [V.half * 2 / DEG, lo * 0.8 / DEG, lo / DEG];
+      V.foot = a > 2 ? 0.9 : lerp(0.89, 0.95, clamp((a - 1) * 4, 0, 1));                              // 발밑의 공을 화면 높이의 어디에 둘까
+      /* 절반 화면 둘. 이음매에서 끊기지 않게 조금 넉넉히 그린다 */
+      const m = V.half / 2, x = Math.tan(m + 0.012), c = 1 / Math.cos(m + 0.012), n = 0.06, q0 = R.getPixelRatio() * F * 1.08, q = q0 * Math.min(1, Math.sqrt(8e6 / (4 * x * (up + dn) * c * q0 * q0)));       // 큰 모니터에서도 둘을 합쳐 800만 화소까지만
+      eyes.forEach((e, i) => { e.rotation.y = e.userData.s * m; e.projectionMatrix.makePerspective(-x * n, x * n, up * c * n, -dn * c * n, n, 420); e.projectionMatrixInverse.copy(e.projectionMatrix).invert(); half[i].setSize(Math.ceil(2 * x * q), Math.ceil((up + dn) * c * q)); });
+      flat.uniforms.box.value = [w / 2 / F, -Math.asinh(dn), Math.asinh(up), m]; flat.uniforms.k.value = [0.5 / x, -dn * c, 1 / ((up + dn) * c)];
     };
+    V.at = q => Math.atan(Math.sinh((q - 0.5 + V.lift) * H / F));              // 화면 위에서 q(0~1) 되는 높이가 눈높이 가운데보다 몇 라디안 아래인가
     /* pose: {look, pitch} — 1인칭 눈의 방향 */
     V.draw = (dt, eye, ui) => {
       const W = world; if (!W) return;
       const u = W.user, v = hyp(u.vx, u.vz); bob += dt * (4.2 + v * 1.55);
       const amp = clamp(v / 6, 0, 1) * (ui.bob === false ? 0 : 0.028);
-      const bk = clamp((-eye.pitch - 0.35) / 0.35, 0, 1) * 0.24;                     // 발밑을 볼 때는 눈을 조금 뒤로 빼 두 발과 공이 함께 보이게
+      const bk = clamp((-eye.pitch - 0.14) / 0.18, 0, 1) * 0.12;                     // 발밑을 볼 때는 눈을 조금 뒤로 빼 두 발과 공이 함께 보이게
       const ex = u.x + Math.cos(u.yaw) * 0.05 + Math.cos(eye.look) * (0.07 - bk), ez = u.z + Math.sin(u.yaw) * 0.05 + Math.sin(eye.look) * (0.07 - bk);
       cam.position.set(ex, 1.72 + (u.hop || 0) + Math.abs(Math.sin(bob)) * amp - amp * 0.5, ez); cam.rotation.set(eye.pitch, -eye.look - Math.PI / 2, Math.sin(bob) * amp * 0.12);
       W.P.forEach((p, i) => {
@@ -237,20 +254,21 @@
         /* 발밑을 볼 때: 내 바지와 허벅지가 두 발을 가리지 않게 빼고, 발은 조금 앞에 그린다 */
         if (p.user) { A.belt.visible = bk < 0.05; A.legs.forEach(L => { L.th.material = bk < 0.05 ? skinMat : ghost; }); A.g.position.x += Math.cos(p.yaw) * bk * 0.7; A.g.position.z += Math.sin(p.yaw) * bk * 0.7; }
         if (A.lab) {
-          const d = hyp(p.x - ex, p.z - ez), k = 0.56 * Math.max(0.66, d / 11.5); A.lab.scale.set(k * 2.28 * 0.5, k * 0.5, 1); A.lab.position.set(p.x, 1.98 * A.tall + k * 0.17 + (p.hop || 0), p.z);
+          const d = hyp(p.x - ex, p.z - ez), k = 2 * clamp(canvas.clientWidth / 60, 12, 17) * Math.max(7.6, d) / F; A.lab.scale.set(k * 2.28 * 0.5, k * 0.5, 1); A.lab.position.set(p.x, 1.98 * A.tall + k * 0.17 + (p.hop || 0), p.z);
           A.lab.material.map = A.tex[ui.target === i ? 1 : 0]; A.lab.material.opacity = d < 1.2 ? 0.2 : 1; A.lab.renderOrder = ui.target === i ? 30 : 20 - d * 0.01;
         }
       });
       const b = W.ball, y = 0.125 + b.y; const mx = b.x - ballM.position.x, mz = b.z - ballM.position.z, m = hyp(mx, mz);
       if (m > 0.0005 && m < 2) ballM.rotateOnWorldAxis(tmp.set(mz / m, 0, -mx / m), m / 0.125);
       ballM.position.set(b.x, y, b.z); const ss = 0.42 + b.y * 0.05; ballS.position.set(b.x + SH.x * (0.08 + b.y), 0.022, b.z + SH.z * (0.08 + b.y)); ballS.scale.set(ss, ss, 1);
-      halo.visible = !!ui.ball; if (ui.ball) { const d = hyp(b.x - ex, b.z - ez), k = Math.max(0.42, d * 0.045); halo.position.set(b.x, y, b.z); halo.scale.set(k, k, 1); }
+      halo.visible = !!ui.ball; if (ui.ball) { const d = hyp(b.x - ex, b.z - ez), k = Math.max(0.42, d * 20 / F); halo.position.set(b.x, y, b.z); halo.scale.set(k, k, 1); }
       ring.visible = !!ui.spot; if (ui.spot) { ring.position.set(ui.spot.x, 0.03, ui.spot.z); ring.scale.setScalar(clamp(hyp(ui.spot.x - ex, ui.spot.z - ez) / 6, 1, 2)); }
       arrows.forEach((m, i) => { m.visible = !!ui.arrow && !!ui.arrow.long === !!i; if (m.visible) { m.position.x = u.x; m.position.z = u.z; m.rotation.y = -ui.arrow.yaw; } });
-      R.render(scene, cam);
+      flat.uniforms.s.value = bend = clamp(-eye.pitch / 0.6, 0, 1) * 0.6;            // 고개를 숙이면 지평선과 가로줄이 둥글게 휘므로 그만큼 편다
+      cam.updateMatrixWorld(true); half.forEach((t, i) => { R.setRenderTarget(t); R.render(scene, eyes[i]); }); R.setRenderTarget(null); R.render(page, eyes[0]);
     };
     /* 화면 좌표 (바닥 화살표 끝의 이름표용) */
-    V.project = (x, y, z) => { tmp.set(x, y, z).project(cam); return { x: (tmp.x + 1) / 2, y: (1 - tmp.y) / 2, in: tmp.z < 1 && Math.abs(tmp.x) < 1.05 && Math.abs(tmp.y) < 1.05 }; };
+    V.project = (x, y, z) => { tmp.set(x, y, z); cam.worldToLocal(tmp); const a = Math.atan2(tmp.x, -tmp.z), px = 0.5 + 2 * Math.tan(a / 2) * F / (canvas.clientWidth || 1), py = 0.5 - V.lift - Math.asinh(tmp.y / Math.max(0.01, hyp(tmp.x, tmp.z)) * lerp(2 / (1 + Math.cos(a)), 1 / Math.max(0.2, Math.cos(a)), bend)) * F / H; return { x: px, y: py, in: Math.abs(a) < 1.6 && px > -0.025 && px < 1.025 && py > -0.025 && py < 1.025 }; };
     /* 느린 기기에서는 해상도를 낮춘다 (1 = 기본) */
     const ratio = Math.min(root.devicePixelRatio || 1, mobile ? 1.6 : 2); V.quality = q => { R.setPixelRatio(Math.max(0.75, ratio * q)); V.resize(); };
     V.cam = cam; V.renderer = R; V.dispose = () => R.dispose();

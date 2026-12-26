@@ -73,8 +73,7 @@
   const forms = () => seg('fForm', T.FORMS.map(f => [f, NAMES[f]]), 'form', () => { fixSide(); sides(); refresh(); }); forms(); sides();
   seg('fPress', [[0, '없음'], [1, '낮음'], [2, '보통'], [3, '높음']], 'press');
   seg('fSpeed', [[0.6, '천천히 60%'], [0.8, '80%'], [1, '실제 100%']], 'speed');
-  /* 조작 연습과 코너킥(뜬 공에 맞추는 때가 짧다)은 늘 천천히 */
-  const rate = () => drill || W.ck ? 0.6 : cfg.speed;
+  const rate = () => drill ? 0.6 : cfg.speed;                         // 조작 연습은 늘 천천히
   seg('fLen', [[1, '1'], [3, '3'], [5, '5'], [8, '8']], 'len');
   const applyHand = () => { body.dataset.hand = cfg.hand; };
   seg('fHand', [['auto', '자동'], ['low', '아래'], ['mid', '가운데'], ['high', '위']], 'hand', applyHand); applyHand();
@@ -84,7 +83,7 @@
   /* 조작법. 컴퓨터에서는 같은 일을 하는 글쇠를 먼저 보여 준다 */
   const HELP = [
     ['원 밀기', '왼쪽 원은 왼쪽 반원 안에서, 오른쪽 원은 오른쪽 반원 안에서 움직입니다. 똑바로 위로 밀면 어느 쪽이든 앞으로 갑니다. 공이 닿는 순간 밀고 있던 쪽으로 첫 터치가 나갑니다'],
-    ['원 톡', '몸을 그쪽으로 45도 돌립니다. 패스할 동료는 내 몸 정면에 가장 가까운 사람입니다. 패스 버튼을 누르고 있을 때 톡 해도 동료가 따라 바뀝니다'], ['원 쓸기', '짧게 휙 쓸면 그쪽 어깨 너머를 보고 돌아옵니다. 위로 쓸면 고개만 듭니다'],
+    ['원 톡', '몸을 그쪽으로 45도 돌립니다. 패스할 동료는 내 몸 정면에 가장 가까운 사람입니다. 패스 버튼을 누르고 있을 때 톡 해도 동료가 따라 바뀝니다. 공을 받기 전에 몸을 열면 연 쪽이 더 넓게 보이고, 공이 화면 밖이면 가장자리에 “공 ▶”이 뜹니다'], ['원 쓸기', '짧게 휙 쓸면 그쪽 어깨 너머를 보고 돌아옵니다. 위로 쓸면 고개만 듭니다'],
     ['받기 (원 바로 아래)', '공이 오기 전에 누르면 그 발로 받습니다. 거기서 끌면 원처럼 움직입니다. 누르지 않으면 공에서 가까운 발로 받습니다'],
     ['공 줘!', '동료가 공을 가진 동안 두 원 사이에 나옵니다. 누르면 나에게 다시 달라고 부릅니다. 패스길이 열려 있고 상대가 붙어 있지 않으면 바로 줍니다. 못 주면 까닭을 알려 주고, 3초 안에 비켜서면 그때 줍니다. 패턴 연습에서는 내가 받을 차례에만 나옵니다'],
     ['숏패스 · 롱패스', '누르고 있는 시간이 세기입니다. 초록 칸에서 떼면 동료 발밑까지 갑니다. 버튼에서 엄지를 떼지 말고 왼쪽이나 오른쪽으로 조금(6mm쯤) 밀면 눈금 아래에 적힌 옆 동료로 바뀝니다. 위나 아래로 멀리 밀었다 떼면 취소입니다'],
@@ -158,7 +157,7 @@
   const TC = BU.Touch({
     playing: () => state === 'play', canTrap: () => W.phase === 'live' && !has(),
     turn: d => { if (W.ck) return; if (W.phase === 'def') { dside = d; return; } if (W.phase !== 'live') return; hip = wrap((hip != null ? hip : W.user.yaw) + d * 45 * DEG); retarget(); buzz(6); if (drill) drill.turned = d; },
-    glance: d => { glance = { d, t: 0.7, y: W.user.yaw }; if (drill) drill.glance = true; },
+    glance: d => { glance = { d, t: 0, y: W.user.yaw }; if (drill) drill.glance = true; },
     headUp: () => { up = 0.9; glance = null; },
     call: () => { if (!asking()) return; inp.call = true; buzz(12); },
     press: (foot, act) => {
@@ -221,7 +220,7 @@
     x.fillStyle = 'rgba(12,34,20,.5)'; x.beginPath(); x.arc(0, 0, 164, 0, 7); x.fill();
     const up = a => a - Math.PI / 2;
     if (cfg.fit && W.phase !== 'def' && !W.ck) for (const [f, kd, r, w] of aim.long ? [['L', 'long', 150, 9], ['R', 'long', 138, 9]] : [['L', 'short', 150, 9], ['R', 'short', 138, 9]]) { const k = FOOT[f][kd]; x.lineWidth = w; x.lineCap = 'butt'; x.strokeStyle = f === 'L' ? 'rgba(88,208,248,.95)' : 'rgba(250,140,62,.95)'; x.beginPath(); x.arc(0, 0, r, up(k.lo * DEG), up(k.hi * DEG)); x.stroke(); }
-    const h = wrap(eye.yaw - u.yaw); x.fillStyle = 'rgba(255,255,255,.2)'; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, 128, up(h - 0.55), up(h + 0.55)); x.fill();
+    const h = wrap(eye.yaw - u.yaw); x.fillStyle = 'rgba(255,255,255,.2)'; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, 128, up(h - V.half), up(h + V.half)); x.fill();
     const foot = (sx, col, act) => { x.save(); x.translate(sx, -16); x.fillStyle = col; x.globalAlpha = act ? 1 : 0.55; x.beginPath(); x.ellipse(0, 0, 13, 30, 0, 0, 7); x.fill(); if (act) { x.lineWidth = 5; x.strokeStyle = '#fff'; x.stroke(); } x.restore(); };
     const D = W.phase === 'def' ? W.def : null, rc = f => D && cfg.fit && BU.TR.canReach(W, f), cur = on ? W.ctrl && W.ctrl.foot : D ? (rc('L') ? 'L' : rc('R') ? 'R' : null) : trap;
     if (D) {                                                          // 우리 골문이 있는 쪽. 공 화살표와 반대편에 두는 것이 막는 자리다
@@ -269,7 +268,7 @@
     const edge = v => clamp(v, r + d, h - r - d);
     x.strokeStyle = 'rgba(143,208,255,.8)'; x.lineWidth = 2 * d; x.lineJoin = 'round'; x.beginPath(); F.forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](X(p.z), edge(Y(p.x)))); x.stroke();       // 포백 라인
     const sp = spotV; if (sp) { x.strokeStyle = '#fff'; x.lineWidth = 2 * d; x.setLineDash([3 * d, 3 * d]); x.beginPath(); x.arc(X(sp.z), edge(Y(sp.x)), r, 0, 7); x.stroke(); x.setLineDash([]); }
-    const a = eye.yaw; x.fillStyle = 'rgba(255,255,255,.28)'; x.beginPath(); x.moveTo(X(u.z), Y(u.x)); x.arc(X(u.z), Y(u.x), 13 * s, a - Math.PI / 2 - 0.55, a - Math.PI / 2 + 0.55); x.fill();       // 내가 보는 쪽
+    const a = eye.yaw; x.fillStyle = 'rgba(255,255,255,.28)'; x.beginPath(); x.moveTo(X(u.z), Y(u.x)); x.arc(X(u.z), Y(u.x), 13 * s, a - Math.PI / 2 - V.half, a - Math.PI / 2 + V.half); x.fill();       // 내가 보는 쪽
     x.textAlign = 'center'; x.textBaseline = 'middle'; mapPts = [];
     const put = (p, rr, fill, line, txt, ink, al, at) => { const px = X(at ? at.sz : p.z), y0 = Y(at ? at.sx : p.x), out = y0 < 0 || y0 > h, py = out || F.includes(p) ? edge(y0) : y0; if (out && !F.includes(p)) return; if (al == null) al = 1; mapPts.push({ team: p.team, lab: p.lab, n: p.no, out, al, x: px / w, y: py / h }); x.globalAlpha = al * (out ? 0.6 : 1); x.fillStyle = fill; x.beginPath(); x.arc(px, py, rr, 0, 7); x.fill(); x.lineWidth = 1.4 * d; x.strokeStyle = line; x.stroke(); if (txt) { x.font = `800 ${rr * 1.3}px Archivo,Arial`; x.fillStyle = ink; x.fillText(txt, px, py + 0.5 * d); } x.globalAlpha = 1; };
     if ((coming() || pointing()) && aim.target >= 0) { const m = W.P[aim.target]; x.strokeStyle = '#fff'; x.lineWidth = 1.6 * d; x.setLineDash([4 * d, 3 * d]); x.beginPath(); x.moveTo(X(u.z), Y(u.x)); x.lineTo(X(m.z), Y(m.x)); x.stroke(); x.setLineDash([]); }       // 지금 패스할 동료
@@ -294,6 +293,8 @@
       word(b, `${FOOT[f].ko}<br>${a === 'long' ? '롱패스' : '숏패스'}` + (cfg.fit && act && t ? `<small>${p == null ? '–' : Math.min(95, Math.round(p * 20) * 5) + '%'}</small>` : ''));
       b.classList.toggle('good', cfg.fit && p != null && p >= 0.6); b.classList.toggle('dim', cfg.fit && !!act && !!t && !(p >= 0.25)); b.classList.toggle('sel', !!armed && armed.foot === f && armed.kind === a);
     }
+    /* 공이 화면 밖이면 어느 쪽에 있는지 가장자리에 알린다 */
+    { const q = $('ballAt'), e = wrap(yawTo(u, W.ball) - eye.yaw), out = W.phase === 'live' && !on && !glance && Math.abs(e) > (V.half || 0.8) * 0.97; if (q.hidden === out) q.hidden = !out; if (out) { word(q, e < 0 ? '◀ 공' : '공 ▶'); q.classList.toggle('r', e > 0); } }
     /* 화살표 끝의 이름표 */
     /* 공이 오는 동안에도 '지금 차면 누구에게 가는지'를 알 수 있게, 패스가 떠난 순간부터 보여 준다 (논스톱의 방향) */
     const tag = $('tag'); if ((arrow || coming()) && !hold) {
@@ -335,7 +336,7 @@
       $('gZone').style.left = at(need - s) + '%'; $('gZone').style.width = Math.max(5, at(need + s) - at(need - s)) + '%'; $('gFill').style.width = at(p) + '%'; g.classList.toggle('off', hold.off); g.classList.toggle('now', ok && !hold.off); $('gText').textContent = hold.off ? '떼면 취소' : need - s >= hi ? `${Math.round(need)}m · 이 발로는 힘껏 차도 ${Math.round(hi)}m 입니다` : `${CK.zone(D)} ${Math.round(need)}m` + (ok ? ' · 지금 떼세요!' : ''); $('gL').textContent = $('gR').textContent = '';
     }
     if (guide) { const [b, t] = CK.say(W), h = `<b>${esc(b)}</b>${t ? `<span>${esc(t)}</span>` : ''}`; if (h !== said) { said = h; $('coachSay').innerHTML = h; } $('coach').classList.toggle('ok', Q.st === 'end' && Q.out.kind === 'goal'); }
-    $('tag').textContent = ''; $('callL').style.opacity = $('callR').style.opacity = 0; body.classList.remove('mine', 'defend', 'got', 'ask'); $('state').textContent = guide ? '' : Q.st === 'set' ? (u.k === 'K' ? '누르고 있다가 알맞은 세기에서 떼기' : '시작 자리로') : ''; if (now > toastT) $('toast').style.opacity = 0;
+    $('tag').textContent = ''; $('ballAt').hidden = true; $('callL').style.opacity = $('callR').style.opacity = 0; body.classList.remove('mine', 'defend', 'got', 'ask'); $('state').textContent = guide ? '' : Q.st === 'set' ? (u.k === 'K' ? '누르고 있다가 알맞은 세기에서 떼기' : '시작 자리로') : ''; if (now > toastT) $('toast').style.opacity = 0;
     raise.clear(); paint(dt);
   }
   function hud(now, dt) {
@@ -374,11 +375,13 @@
     }
     if (D) inp.face = wrap(yb + (dside || Math.sign(wrap(yawTo(u, BU.TR.GOAL) - yb)) || 1) * (db < 1.9 ? 25 : 38) * DEG); else if (hip != null) inp.face = hip; else if (!on && Math.abs(wrap(yb - u.yaw)) > 18 * DEG) inp.face = yb;
     let want = D ? yb : hip != null ? hip : on ? u.yaw : yb;
-    if (!D && !on) { const e = wrap(yb - want), lim = half * (inc ? 0.5 : 0.8); if (Math.abs(e) > lim) want = wrap(yb - Math.sign(e) * lim); }       // 몸을 돌려도 공은 화면 안에 남긴다
+    /* 몸을 열고 받을 때의 시야. 공이 떠나기 전에는 몸이 향한 쪽을 본다. 시선은 공에서 72도까지라 연 쪽은 공에서 132도까지 보이고, 공이 화면을 벗어나면 가장자리에 '공'이라고 알린다.
+       공이 오는 동안은 공을 화면 가장자리에 두어 연 쪽을 112도까지 보고, 발밑에 가까워질수록 공을 가운데로 옮긴다 */
+    if (!D && !on) { const e = wrap(yb - want), lim = inc ? half * lerp(0.5, 0.87, clamp((db - 3) / 6, 0, 1)) : 72 * DEG; if (Math.abs(e) > lim) want = wrap(yb - Math.sign(e) * lim); }
     eye.look = wrap(eye.look + wrap(want - eye.look) * ease(D ? 7 : 6));
-    const feet = cfg.gaze === 'feet'; let p = up > 0 ? -0.07 : glance ? -0.06 : on ? (feet ? V.at(0.7) - 64 * DEG : -0.13) : -0.07;
-    if (up <= 0 && !glance && !on && b.owner < 0 && (inc || db < 14) && b.y < 2) p = clamp(V.at(lerp(0.7, 0.6, clamp(db / 9, 0, 1))) - Math.atan2(1.6, Math.max(0.5, db)), feet ? -1.2 : -0.3, -0.06);
-    eye.pitch += (p - eye.pitch) * ease(glance || up > 0 ? 14 : on ? 7 : 5);
+    const feet = cfg.gaze === 'feet'; let p = up > 0 ? -0.07 : glance ? -0.06 : on ? (feet ? V.at(V.foot) - 72 * DEG : -0.13) : -0.07;
+    if (up <= 0 && !glance && !on && b.owner < 0 && (inc || db < 14) && b.y < 2) p = clamp(V.at(lerp(V.foot, 0.62, clamp(db / 6, 0, 1))) - Math.atan2(1.6, Math.max(0.52, db)), feet ? -1.2 : -0.3, -0.06);
+    eye.pitch += (p - eye.pitch) * ease(glance ? 30 : up > 0 ? 14 : on ? 7 : 5);
     if (armed && W.t - armed.t > 4 && !inc) armed = null;
   }
   /* 뺏긴 뒤: 막을 자리가 멀고 그쪽으로 끝까지 밀고 있으면 몸을 돌려 전력으로 뛴다. 가까워지면 저절로 공을 보며 옆걸음으로 막는다 */
@@ -427,6 +430,8 @@
       else if (e.type === 'end') { snd.whistle(); toast({ success: '빌드업 성공', turnover: '공을 잃었습니다', out: '아웃', offside: '오프사이드', hold: '점유 유지' }[e.kind], 1600); }
     }
   }
+  /* 어깨 너머 확인: 0.12초에 돌아보고, 0.18초 보고, 0.14초에 돌아온다. 프로 미드필더의 확인 한 번이 평균 0.4초라는 자료에 맞췄다 */
+  const PEEK = [0.12, 0.3, 0.44], soft = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
   let slow = 1 / 60, qual = 1, qualAt = 0;
   function frame(ts) {
     requestAnimationFrame(frame); if (coarse && ts - last < 10) return;                  // 120Hz 화면에서도 60번만 그린다 (발열)
@@ -439,9 +444,9 @@
     if (state !== 'play') return;
     thumbs(dt);
     /* 시선 */
-    if (glance && (glance.t -= dt) <= 0) glance = null;
-    const want = glance ? wrap(glance.y + glance.d * 112 * DEG - eye.look) : 0;
-    eye.off += (want - eye.off) * (1 - Math.exp(-dt * 13)); if (!glance && Math.abs(eye.off) < 0.002) eye.off = 0; eye.yaw = wrap(eye.look + eye.off); eye.p = clamp(eye.pitch, -1.3, 0.6); inp.fov = Math.max(30 * DEG, V.half || 0.8); { const top = -eye.p + V.at(0); inp.sight = top > 0.03 ? 1.72 / Math.tan(top) : 0; }       // 발밑을 보면 화면 위 끝까지의 바닥만 보인다
+    if (glance && (glance.t += dt) >= PEEK[2]) glance = null;
+    if (glance) { const k = soft(glance.t / PEEK[0]) * (1 - soft((glance.t - PEEK[1]) / (PEEK[2] - PEEK[1]))); let q = wrap(glance.y + glance.d * 112 * DEG - eye.look); if (q * glance.d < 0) q += glance.d * 2 * Math.PI; eye.off = q * k; }       // 언제나 쓸어 본 쪽으로 돈다
+    else { eye.off *= Math.exp(-dt * 13); if (Math.abs(eye.off) < 0.002) eye.off = 0; } eye.yaw = wrap(eye.look + eye.off); eye.p = clamp(eye.pitch, -1.3, 0.6); inp.fov = Math.max(30 * DEG, V.half || 0.8); { const top = -eye.p + V.at(0); inp.sight = top > 0.03 ? 1.72 / Math.tan(top) : 0; }       // 발밑을 보면 화면 위 끝까지의 바닥만 보인다
     /* 움직임은 시선 기준 */
     const a = eye.look; inp.mv.x = Math.cos(a) * push.y - Math.sin(a) * push.x; inp.mv.z = Math.sin(a) * push.y + Math.cos(a) * push.x; inp.look = eye.yaw; inp.trap = trap;
     takeAim();
@@ -500,7 +505,7 @@
       let i = 0; while (i < F.length - 2 && F[i + 1].t < t) i++; const A = F[i], B = F[Math.min(i + 1, F.length - 1)], q = clamp((t - A.t) / ((B.t - A.t) || 1), 0, 1);
       const at = (n, o) => lerp(A.a[n * 3 + o], B.a[n * 3 + o], q), bx = lerp(A.b[0], B.b[0], q), bz = lerp(A.b[1], B.b[1], q), me = W.user.i, mx = at(me, 0), mz = at(me, 1);
       /* 내 시야 */
-      const cone = (ang, wd, len, c) => { x.fillStyle = c; x.beginPath(); x.moveTo(X(mz), Y(mx)); x.arc(X(mz), Y(mx), len * s, ang - Math.PI / 2 - wd, ang - Math.PI / 2 + wd); x.fill(); }; cone(A.h, 0.78, 20, 'rgba(255,255,255,.17)');
+      const cone = (ang, wd, len, c) => { x.fillStyle = c; x.beginPath(); x.moveTo(X(mz), Y(mx)); x.arc(X(mz), Y(mx), len * s, ang - Math.PI / 2 - wd, ang - Math.PI / 2 + wd); x.fill(); }; cone(A.h, V ? V.half : 1, 20, 'rgba(255,255,255,.17)');
       /* 차는 순간: 내가 고른 길과 가장 좋았던 길 */
       const v = W.inv.find(v => v.kick && Math.abs(v.kick.t - t) < 0.45);
       if (v) { const K = v.kick, ln = (o, c, dash) => { x.strokeStyle = c; x.lineWidth = 3 * d; x.setLineDash(dash ? [7 * d, 6 * d] : []); x.beginPath(); x.moveTo(X(K.z), Y(K.x)); x.lineTo(X(o.z), Y(o.x)); x.stroke(); x.setLineDash([]); }; const b = K.opts[0]; if (b && b.rec !== K.target && !W.scene) ln(b.to, '#fff', true); ln(K.mine ? K.mine.to : K.aim, K.foot === 'L' ? '#6fd6fa' : '#ffae6b'); }

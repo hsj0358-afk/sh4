@@ -100,8 +100,8 @@
 
   /* 서 있는 선수가 p 까지 가는 데 걸리는 시간 (지금 속도를 반영한 근사) */
   /* 달리기(m/s): 조기축구 선수 수준. 최고 시속 24km, 압박하러 갈 때 시속 13~21km. 근거는 README '속도'
-   * top 최고 · plan 남이 몇 초에 닿을지 어림할 때 · acc 가속(m/s²) · press 압박 세기 0~1 · me 나: [앞, 전력 질주, 옆, 뒤, 공 몰기] · ck 코너킥에서 문전으로 뛰어드는 나 */
-  const RUN = { top: 6.6, plan: 6.3, acc: 4.6, press: [3.7, 5.7], me: [5, 6.4, 3.8, 3.3, 4.4], ck: [5.4, 6.4, 4.1, 3.5, 4.7] };
+   * top 최고 · plan 남이 몇 초에 닿을지 어림할 때 · acc 가속(m/s²) · press 압박 세기 0~1 · me 나: [앞, 전력 질주, 옆, 뒤, 공 몰기] */
+  const RUN = { top: 6.6, plan: 6.3, acc: 4.6, press: [3.7, 5.7], me: [5, 6.4, 3.8, 3.3, 4.4] };
   function timeToReach(pl, p, reach, vmax) {
     const dx = p.x - pl.x, dz = p.z - pl.z, d = hyp(dx, dz) - (reach || 0);
     if (d <= 0) return 0;

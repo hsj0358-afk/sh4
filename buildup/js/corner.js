@@ -13,7 +13,7 @@
  */
 (function (root) {
   'use strict';
-  const BU = root.BU, S = BU.Skill, { DEG, clamp, lerp, wrap, dist, hyp, yawTo, RNG } = BU, G = 9.8, MAX = 4;
+  const BU = root.BU, S = BU.Skill, { DEG, clamp, lerp, wrap, dist, hyp, yawTo, RNG, RUN } = BU, G = 9.8, MAX = 4;
 
   /* ------------------------------------------------ 역할 */
   const ROLES = {
@@ -76,15 +76,15 @@
   function stamp(c, t) { const s = JSON.stringify([t.seq.map(q => [q.w, q.a, q.at]), ALL.map(r => path(c, t, r))]); let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return `ck-${t.id}~${h.toString(36)}`; }
 
   /* ------------------------------------------------ 시간표: 공이 닿을 시각에서 거꾸로 센다 */
-  const HEAD = 1.72, LOW = 0.25, fly = D => 0.35 + D / 26, HOP = { back: 0.85, flick: 0.8, cross: 1.4, clear: 1.3 };
+  const HEAD = 1.72, LOW = 0.25, fly = D => 0.45 + D / 22.5, HOP = { back: 0.85, flick: 0.8, cross: 1.4, clear: 1.3 };
   const hi = (t, i) => i && t.seq[i - 1].a === 'clear' ? LOW : i && t.seq[i - 1].a === 'back' ? 1.15 : HEAD;                       // 공이 닿을 높이
   /* 뛰는 데 걸리는 시간. 꺾이는 곳에서는 멈췄다 다시 나가야 한다 */
   const bend = (a, b, c) => { const p = Math.atan2(b[1] - a[1], b[0] - a[0]), q = Math.atan2(c[1] - b[1], c[0] - b[0]); return 0.28 * (1 - Math.cos(q - p)); };
-  const need = L => { const d = len(L); return d < 0.6 ? 0 : 0.65 + d / 5.7 + L.slice(2).reduce((s, p, i) => s + bend(L[i], L[i + 1], p), 0); };
+  const need = L => { const d = len(L); return d < 0.6 ? 0 : 0.7 + d / 4.7 + L.slice(2).reduce((s, p, i) => s + bend(L[i], L[i + 1], p), 0); };
   /* 킥을 0초로 둔 시각들: at[i] = i 번째 접촉, go[역할] = 출발, by[역할] = 도착 */
   function plan(c, t) {
     const K = start(c, t, 'K'), at = [fly(hyp(t.seq[0].at[0] - K[0], t.seq[0].at[1] - K[1]))]; for (let i = 1; i < t.seq.length; i++) at.push(at[i - 1] + HOP[t.seq[i - 1].a] + (t.seq[i].a === 'cross' ? 0.1 : 0));
-    const go = {}, by = {}; for (const r of ALL) { const i = t.seq.findIndex(q => q.w === r), L = path(c, t, r), last = L.length > 2 && t.seq.length > 1 && t.seq[0].w === '-' && i !== 0 && BOX.includes(r) ? at[at.length - 1] : at[0]; by[r] = i >= 0 ? at[i] : last - (r === 'V' ? 0.35 : 0.1); go[r] = r === 'K' ? 0 : Math.max(-1.7, by[r] - need(L)); if (t.seq[0].w === '-' && go[r] > at[0] - 0.1 && len(L) > 0.6) go[r] = at[0] + 0.15; }       // 걷어내면 곧바로
+    const go = {}, by = {}; for (const r of ALL) { const i = t.seq.findIndex(q => q.w === r), L = path(c, t, r), last = L.length > 2 && t.seq.length > 1 && t.seq[0].w === '-' && i !== 0 && BOX.includes(r) ? at[at.length - 1] : at[0]; by[r] = i >= 0 ? at[i] : last - (r === 'V' ? 0.35 : 0.1); go[r] = r === 'K' ? 0 : Math.max(-1.95, by[r] - need(L)); if (t.seq[0].w === '-' && go[r] > at[0] - 0.1 && len(L) > 0.6) go[r] = at[0] + 0.15; }       // 걷어내면 곧바로
     return { at, go, by };
   }
 
@@ -129,7 +129,7 @@
       log: [], frames: [], inv: [], cur: null, result: null, endAt: 0, scans: [], away: false, lastUser: -9, frameAt: 0, passId: 0, liveT: 0, bestX: 40, nextDef: 0
     };
     W.note = (type, d) => W.log.push(Object.assign({ t: W.t, type }, d));
-    const mk = (team, k, lab, no, g, p) => ({ team, k, lab, no, g, slot: null, user: false, i: 0, x: p[0], z: p[1] * m, vx: 0, vz: 0, yaw: 0, head: 0, vmax: 7.4, acc: 6, tx: p[0], tz: p[1] * m, spd: 0, run: null, phase: rng() * 6, think: 0, job: null, busy: 0, tk: 0, seen: -99, hop: 0, hopT: -9 });
+    const mk = (team, k, lab, no, g, p) => ({ team, k, lab, no, g, slot: null, user: false, i: 0, x: p[0], z: p[1] * m, vx: 0, vz: 0, yaw: 0, head: 0, vmax: RUN.top, acc: RUN.acc, tx: p[0], tz: p[1] * m, spd: 0, run: null, phase: rng() * 6, think: 0, job: null, busy: 0, tk: 0, seen: -99, hop: 0, hopT: -9 });
     const n = numbers(o.who, o.role, o.no), us = [mk(0, 'GK', 'GK', 1, 'GK', [-44, 0])].concat(ALL.map(r => mk(0, r, ROLES[r][1], n[r], 'CK', start(c, t, r))));
     const nos = [1, 2, 4, 5, 15, 6, 8, 10, 7, 3, 9], foe = FOE.map(([k, x, z], j) => mk(1, k, k, nos[j], k === 'GK' ? 'GK' : 'CK', MAN[k] ? [0, 0] : [x + rng.range(-0.3, 0.3), z + rng.range(-0.3, 0.3)]));
     W.P = us.concat(foe); W.P.forEach((p, i) => { p.i = i; }); W.usList = us; W.oppList = foe; const u = W.user = us.find(p => p.k === o.role); u.user = true;
@@ -166,14 +166,14 @@
     const C = W.ck, u = W.user, b = W.ball; W.t += dt; const t = W.t;
     if (C.st === 'set') {
       const d = u.k === 'K' ? 0 : dist(u, home(W, u)); C.near = d < 1.3 && hyp(u.vx, u.vz) < 2 ? C.near + dt : 0;
-      if (u.k !== 'K' && (calm(W) ? C.near > 0.5 || t > 45 : (C.near > 0.9 && t > 2.4) || t > 7.5)) { C.J.d0 = d; sign(W, t + 2); }
+      if (u.k !== 'K' && (calm(W) ? C.near > 0.5 || t > 45 : (C.near > 0.9 && t > 2.4) || t > 7.5)) { C.J.d0 = d; sign(W, t + 2.2); }
     }
     if (u.k === 'K' && C.st === 'set' && inp.kick) { const k = inp.kick; inp.kick = null; C.J.d0 = 0; C.kick = k; sign(W, t + 0.75); }
     if (C.st === 'sign' && t >= C.T0) kick(W);
     if (inp.act) { C.act = { t, side: inp.act.side }; inp.act = null; if (C.st === 'air' && b.y > 1.2 && dist(u, b) < 9) u.hopT = t; }
 
     /* 나: 뛰면 몸이 뛰는 쪽으로, 서면 공 쪽으로 돈다 */
-    const mv = hyp(inp.mv.x, inp.mv.z), mine = Object.assign({}, inp, { run: mv > 0.8 ? 6.3 : false, face: mv > 0.35 ? Math.atan2(inp.mv.z, inp.mv.x) : C.st === 'set' && u.k === 'K' ? null : yawTo(u, b), kick: null });
+    const mv = hyp(inp.mv.x, inp.mv.z), mine = Object.assign({}, inp, { run: mv > 0.6 ? 6 : false, face: mv > 0.35 ? Math.atan2(inp.mv.z, inp.mv.x) : C.st === 'set' && u.k === 'K' ? null : yawTo(u, b), kick: null });
     lib.stepUser(W, dt, mine); if (mv < 0.2) { const k = Math.exp(-dt * 7); u.vx *= k; u.vz *= k; }
     if (calm(W) && C.meet && !C.shot && cur(W) && cur(W).w === u.k && C.meet.t - t < 0.7 && t < C.meet.t && dist(u, C.meet) < 1.8) { const k = 1 - Math.exp(-dt * 2.5); u.x += (C.meet.x - u.x) * k; u.z += (C.meet.z - u.z) * k; }       // 익히기: 마지막 한 걸음은 맞춰 준다
     if (u.k === 'K' && C.st !== 'air' && C.st !== 'end') runup(W, u, dt);
@@ -207,15 +207,15 @@
   function along(L, f) { let d = len(L) * clamp(f, 0, 1); for (let i = 1; i < L.length; i++) { const s = hyp(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]); if (d <= s || i === L.length - 1) { const k = s ? Math.min(1, d / s) : 1; return [lerp(L[i - 1][0], L[i][0], k), lerp(L[i - 1][1], L[i][1], k)]; } d -= s; } return L[0]; }
   /* 약속된 길을 뛰는 동료는 늦지 않게 그 길에 바짝 붙어 간다 */
   function glide(W, p, dt) {
-    const dx = p.tx - p.x, dz = p.tz - p.z, v = Math.min(7.4, hyp(dx, dz) / 0.2), d = hyp(dx, dz) || 1, ax = dx / d * v - p.vx, az = dz / d * v - p.vz, a = hyp(ax, az), k = Math.min(1, 16 * dt / (a || 1)); p.vx += ax * k; p.vz += az * k; p.x += p.vx * dt; p.z += p.vz * dt;
+    const dx = p.tx - p.x, dz = p.tz - p.z, v = Math.min(RUN.top, hyp(dx, dz) / 0.2), d = hyp(dx, dz) || 1, ax = dx / d * v - p.vx, az = dz / d * v - p.vz, a = hyp(ax, az), k = Math.min(1, 10 * dt / (a || 1)); p.vx += ax * k; p.vz += az * k; p.x += p.vx * dt; p.z += p.vz * dt;
     const sp = hyp(p.vx, p.vz), want = sp > 2.6 ? Math.atan2(p.vz, p.vx) : yawTo(p, W.ball); p.yaw = wrap(p.yaw + clamp(wrap(want - p.yaw), -480 * DEG * dt, 480 * DEG * dt)); p.head = wrap(p.yaw + clamp(wrap(yawTo(p, W.ball) - p.yaw), -1.2, 1.2));
   }
   function mate(W, p) {
     const C = W.ck, t = W.t; p.spd = 3.5; p.fast = false; if (p.k === 'GK') { p.tx = -30; p.tz = 0; return; }
     const L = path(C.c, C.t, p.k); let q = L[0]; if (p.k === 'K' && C.st === 'air') q = [46, 27]; else if (C.T0 != null) { const go = C.T0 + C.P.go[p.k], by = C.T0 + C.P.by[p.k]; if (t > go) { q = along(L, Math.pow((t + 0.2 - go) / Math.max(0.3, by - go), 1.15)); p.fast = true; } }
     let g = w(W, q); const c = cur(W); if (p.k === 'V' && (q === L[0] || C.T0 != null && t > C.T0 + C.P.by.V - 0.15)) g = home(W, p);
-    if (C.st === 'air' && c && c.w === p.k && C.meet && !C.shot && C.meet.d < 3.4 && t > C.meet.t - 0.75) { const f = clamp((t - C.meet.t + 0.75) / 0.6, 0, 1); g = { x: lerp(g.x, C.meet.x, f), z: lerp(g.z, C.meet.z, f) }; p.fast = true; if (C.meet.y > 1.3 && t > C.meet.t - 0.22 && t - p.hopT > 1) p.hopT = t - 0.08; }
-    if (p.k === 'V' && leave(C)) { g = w(W, OUT); p.spd = 5.5; p.fast = false; } else if (p.k === 'V' && C.shot) { g = { x: 50.4, z: (C.shot.z0 > 0 ? -1 : 1) * 2.6 }; p.spd = 5; p.fast = false; }       // 슛하는 순간 골키퍼의 눈앞에서 비킨다
+    if (C.st === 'air' && c && c.w === p.k && C.meet && !C.shot && C.meet.d < 3.4 && t > C.meet.t - (C.i ? 1.15 : 0.75)) { const f = clamp((t - C.meet.t + (C.i ? 1.15 : 0.75)) / (C.i ? 0.75 : 0.6), 0, 1); g = { x: lerp(g.x, C.meet.x, f), z: lerp(g.z, C.meet.z, f) }; p.fast = true; if (C.meet.y > 1.3 && t > C.meet.t - 0.22 && t - p.hopT > 1) p.hopT = t - 0.08; }
+    if (p.k === 'V' && leave(C)) { g = w(W, OUT); p.spd = 5; p.fast = false; } else if (p.k === 'V' && C.shot) { g = { x: 50.4, z: (C.shot.z0 > 0 ? -1 : 1) * 2.6 }; p.spd = 4.6; p.fast = false; }       // 슛하는 순간 골키퍼의 눈앞에서 비킨다
     p.tx = g.x; p.tz = g.z;
   }
 
@@ -225,10 +225,10 @@
   function defend(W) {
     const C = W.ck, t = W.t, M = C.st === 'air' && !C.shot ? C.meet : null, g = gk(W);
     for (const q of W.oppList) {
-      if (q === g) { const bz = W.ball.z, z = clamp(C.shot ? C.shot.zc : Math.abs(bz) > 12 ? bz * 0.02 : bz * 0.3, -3, 3); q.tx = 51.7; q.tz = z; q.spd = C.shot ? 5 : 2.5; if (M && central(W, M) && !screened(W, q, M) && t > C.log.kick + 0.5) { q.tx = M.x; q.tz = M.z; q.spd = calm(W) ? 1 : 5; } continue; }
-      const man = MAN[q.k] && at(W, MAN[q.k]); if (man) { const a = mark(W, man); q.tx = a.tx; q.tz = a.tz; q.spd = calm(W) ? 5 : 6; } else { const f = FOE.find(f => f[0] === q.k); q.tx = f[1]; q.tz = f[2] * C.m; q.spd = 3; }
+      if (q === g) { const bz = W.ball.z, z = clamp(C.shot ? C.shot.zc : Math.abs(bz) > 12 ? bz * 0.02 : bz * 0.3, -3, 3); q.tx = 51.7; q.tz = z; q.spd = C.shot ? 4.6 : 2.3; if (M && central(W, M) && !screened(W, q, M) && t > C.log.kick + 0.5) { q.tx = M.x; q.tz = M.z; q.spd = calm(W) ? 1 : 4.6; } continue; }
+      const man = MAN[q.k] && at(W, MAN[q.k]); if (man) { const a = mark(W, man); q.tx = a.tx; q.tz = a.tz; q.spd = calm(W) ? 4.8 : 5.4; } else { const f = FOE.find(f => f[0] === q.k); q.tx = f[1]; q.tz = f[2] * C.m; q.spd = 3; }
       if (q.k === 'E' && C.st !== 'air') { q.tx = 38.6; }
-      if (M && !calm(W) && t > (C.meet.from || C.log.kick) + 0.4 && dist(q, M) < 3.4) { q.tx = M.x + 0.3; q.tz = M.z; q.spd = screened(W, q, M) ? 1.6 : 5; if (M.y > 1.3 && t > M.t - 0.2 && dist(q, M) < 1.4 && t - q.hopT > 1) q.hopT = t - 0.05; }
+      if (M && !calm(W) && t > (C.meet.from || C.log.kick) + 0.4 && dist(q, M) < 3.4) { q.tx = M.x + 0.3; q.tz = M.z; q.spd = screened(W, q, M) ? 1.5 : 4.6; if (M.y > 1.3 && t > M.t - 0.2 && dist(q, M) < 1.4 && t - q.hopT > 1) q.hopT = t - 0.05; }
       if (C.st === 'air' && C.i && C.t.seq[0].w === '-' && !man && q.x > 44) q.tx = Math.min(q.tx, 46.5);        // 걷어낸 뒤에는 줄을 올린다
     }
   }
@@ -256,7 +256,7 @@
   }
   /* 누가 먼저 닿나. 가까이 있는 수비마다 따로 겨룬다. 스크린에 걸렸거나 우리가 달려 들어오면 불리하다 */
   function duel(W, p, ql, side) {
-    const C = W.ck, b = W.ball, q = cur(W), easy = calm(W), M = { x: b.x, z: b.z, y: b.y }, run = hyp(p.vx, p.vz) > 2 ? 0.6 : 1; C.log.touch = C.log.touch || W.t; if (C.J.block == null) C.J.block = blockers(W); if (C.J.arr == null && !lateBy(W)) arrive(W);
+    const C = W.ck, b = W.ball, q = cur(W), easy = calm(W), M = { x: b.x, z: b.z, y: b.y }, run = hyp(p.vx, p.vz) > 1.6 ? 0.6 : 1; C.log.touch = C.log.touch || W.t; if (C.J.block == null) C.J.block = blockers(W); if (C.J.arr == null && !lateBy(W)) arrive(W);
     if (easy && me(W) === 'B' && !C.lost && C.t.seq[C.i].w !== 'B' && !C.t.seq.some(s => s.w === 'B')) return clear(W);          // 세컨볼 역할의 익히기: 첫 볼은 늘 걷어낸다
     if (!easy) {
       const g = gk(W); if (C.i === 0 && central(W, M) && dist(g, M) < 2.2 && W.rng() < (screened(W, g, M) ? 0.1 : 0.6)) { C.held = g; return finish(W, 'caught', g); }
@@ -277,9 +277,9 @@
   }
   /* 슛: 사람은 누른 쪽으로, 컴퓨터는 골키퍼 반대쪽으로. 공이 닿을 때의 정확도가 방향 오차가 된다 */
   function shoot(W, p, ql, side) {
-    const C = W.ck, b = W.ball, r = W.rng, g = gk(W), head = b.y > 1.2, D = dist(b, { x: 52.5, z: 0 }), v = head ? 13.5 : D > 9 ? 21 : 15, s = side ? (side === 'L' ? -1 : 1) : g.z > b.z * 0.1 ? -1 : 1, aim = p.user && !head ? (g.z >= 0 ? -1 : 1) : s, sg = (head ? 5 : 3.6) * DEG * (1 + 2.2 * (1 - ql)) * (calm(W) ? 0.6 : 1.4), a = yawTo(b, { x: 52.5, z: aim * (D > 9 ? 1.9 : 2.3) }) + r.gauss() * sg, T = (52.5 - b.x) / Math.max(0.25, Math.cos(a)) / v, y1 = Math.max(0.15, (head ? 0.9 : 0.8) + r.gauss() * (0.35 + 0.7 * (1 - ql)));
+    const C = W.ck, b = W.ball, r = W.rng, g = gk(W), head = b.y > 1.2, D = dist(b, { x: 52.5, z: 0 }), v = head ? 12.3 : D > 9 ? 19 : 14, s = side ? (side === 'L' ? -1 : 1) : g.z > b.z * 0.1 ? -1 : 1, aim = p.user && !head ? (g.z >= 0 ? -1 : 1) : s, sg = (head ? 5 : 3.6) * DEG * (1 + 2.2 * (1 - ql)) * (calm(W) ? 0.6 : 1.4), a = yawTo(b, { x: 52.5, z: aim * (D > 9 ? 1.9 : 2.3) }) + r.gauss() * sg, T = (52.5 - b.x) / Math.max(0.25, Math.cos(a)) / v, y1 = Math.max(0.15, (head ? 0.9 : 0.8) + r.gauss() * (0.35 + 0.7 * (1 - ql)));
     const zc = b.z + Math.tan(a) * (52.5 - b.x), dg = Math.abs(zc - g.z), on = Math.abs(zc) < 3.55 && y1 < 2.35, V = at(W, 'V'), sight = !!V && offline(V, b, g) < 0.9 && dist(V, g) < 4; C.J.aimed = Math.sign(zc - g.z);
-    const cover = 0.75 + Math.max(0, T - (calm(W) ? 0.42 : 0.26) - (sight ? 0.1 : 0)) * (calm(W) ? 4.4 : 5.4); let how = !on ? 'wide' : dg < cover ? 'saved' : 'goal', by = null;
+    const cover = 0.75 + Math.max(0, T - (calm(W) ? 0.42 : 0.29) - (sight ? 0.1 : 0)) * (calm(W) ? 4 : 4.9); let how = !on ? 'wide' : dg < cover ? 'saved' : 'goal', by = null;
     if (!calm(W)) for (const o of W.oppList) if (o !== g && dist(o, b) < 7 && o.x > b.x - 0.2 && offline(o, b, { x: 52.5, z: zc }) < 0.5 && r() < 0.4) { how = 'blocked'; by = o; break; }
     b.y = Math.max(0.08, b.y); send(b, { x: 52.5, z: zc }, y1, T, 0); C.shot = { how, by, zc, z0: b.z, t: W.t, user: p.user, p: p.i, head }; C.log.shot = W.t;
   }

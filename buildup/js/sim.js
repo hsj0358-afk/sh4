@@ -24,7 +24,7 @@
       opt: o, seed: o.seed, rng, t: 0, form: o.form, side: o.side, oppForm: o.oppForm, press: o.press == null ? 2 : o.press,
       phase: 'pre', ball: { x: 0, z: 0, y: 0, vx: 0, vz: 0, vy: 0, owner: -1 }, focus: { x: -40, z: 0 },
       pass: null, ctrl: null, kick: null, plan: {}, nextRun: 1.5, nextDef: 0, pi: null, trigger: [], presser: -1,
-      log: [], frames: [], inv: [], cur: null, result: null, endAt: 0, scans: [], away: false, lastUser: -9, frameAt: 0, passId: 0, liveT: 0, bestX: -99
+      log: [], frames: [], inv: [], cur: null, result: null, endAt: 0, scans: [], away: null, newAt: -9, lastUser: -9, frameAt: 0, passId: 0, liveT: 0, bestX: -99
     };
     W.note = (type, d) => { if (W.phase !== 'pre') W.log.push(Object.assign({ t: W.t, type }, d)); };
     W.P = T.buildTeams(W, o.side);
@@ -55,7 +55,7 @@
     for (let i = 0; i < 150; i++) step(W, 1 / 60, idle);
     W.user.x = clamp(W.user.x, -46, cb ? 20 : 34);
     W.user.yaw = W.user.head = yawTo(W.user, W.ball);
-    W.phase = 'live'; W.t = 0; W.log.length = 0; W.frames.length = 0; W.scans.length = 0; W.frameAt = 0; W.nextDef = 0; W.nextRun = 2.5;
+    W.phase = 'live'; W.t = 0; W.log.length = 0; W.frames.length = 0; W.scans.length = 0; W.newAt = -9; W.frameAt = 0; W.nextDef = 0; W.nextRun = 2.5;
     for (const p of W.P) { p.think = rng() * 0.28; p.seen = -99; p.run = null; p.tk = 0; }
     W.ctrl = { p: src.i, foot: 'R', t0: 0, settle: 0, state: 'feet', heavy: false };
     W.script = { at: rng.range(2.4, 3.6), dead: 0 }; W.script.dead = W.script.at + (cb ? 0.9 : 4);        // 앞자리일수록 길이 자주 막히니 더 기다려 준다
@@ -270,11 +270,13 @@
   function stepUser(W, dt, inp) {
     const p = W.user, b = W.ball, has = b.owner === p.i;
     p.head = inp.look;
-    /* 주변 확인(스캔): 공에서 50도 넘게 눈을 떼고, 1.2초 넘게 못 본 선수가 실제로 눈에 들어왔을 때만 한 번으로 센다 */
+    /* 주변 확인(스캔): 공에서 50도 넘게 눈을 떼고, 1.2초 넘게 못 본 선수가 실제로 눈에 들어왔을 때만 한 번으로 센다.
+     * 몸을 열어 이미 공에서 눈을 뗀 채로도, 고개를 50도 넘게 다시 돌려 새 선수를 보면 또 한 번이다 */
     const away = Math.abs(wrap(yawTo(p, b) - p.head)) > 50 * DEG, half = inp.fov || 46 * DEG, far = inp.sight || 999; let fresh = false;
     for (const q of W.P) if (q !== p && dist(p, q) < far && Math.abs(wrap(yawTo(p, q) - p.head)) < half) { if (W.t - q.seen > 1.2) fresh = true; q.seen = W.t; q.sx = q.x; q.sz = q.z; }
-    if (!away) W.away = false;
-    else if (!W.away && fresh) { W.away = true; W.scans.push({ t: W.t, yaw: p.head }); }
+    const swing = W.scans.length && W.t - W.scans[W.scans.length - 1].t < 0.5;       // 한 번 돌아보고 오는 동안은 한 번으로만 센다
+    if (fresh) W.newAt = W.t; if (!away) W.away = null; else if (W.away != null && swing) W.away = p.head;
+    else if ((W.away == null || Math.abs(wrap(p.head - W.away)) > 50 * DEG) && W.t - W.newAt < 0.25) { W.away = p.head; W.scans.push({ t: W.t, yaw: p.head }); }
 
     /* 몸 돌리기 · 목이 돌아가는 한계(115도)를 넘으면 몸이 끌려간다 */
     let turn = inp.face == null ? 0 : clamp(wrap(inp.face - p.yaw), -260 * DEG * dt, 260 * DEG * dt);
@@ -282,7 +284,7 @@
     if (Math.abs(over) > lim) turn += over - Math.sign(over) * lim;
     let mx = inp.mv.x, mz = inp.mv.z; const ml = hyp(mx, mz); if (ml > 1) { mx /= ml; mz /= ml; }
     const mvYaw = ml > 0.2 ? Math.atan2(mz, mx) : null, rel = mvYaw == null ? 0 : Math.abs(wrap(mvYaw - p.yaw)) / DEG;
-    const V = W.ck ? RUN.ck : RUN.me; let vmax = has ? V[4] : rel < 60 ? (inp.run === true ? V[1] : inp.run || V[0]) : rel < 120 ? V[2] : V[3];
+    const V = RUN.me; let vmax = has ? V[4] : rel < 60 ? (inp.run === true ? V[1] : inp.run || V[0]) : rel < 120 ? V[2] : V[3];
 
     if (W.phase === 'def') {                                          // 전력 질주는 몸을 돌려 뛴다. 발을 뻗어 빗나가면 잠시 묶인다
       if (inp.run && mvYaw != null) turn = clamp(wrap(mvYaw - p.yaw), -430 * DEG * dt, 430 * DEG * dt);
@@ -321,7 +323,7 @@
       }
     }
     p.yaw = wrap(p.yaw + turn);
-    drive(p, mx * vmax, mz * vmax, W.ck ? 7.5 : has ? 5.8 : 6.4, dt);
+    drive(p, mx * vmax, mz * vmax, has ? 5.8 : 6.4, dt);
     p.x = clamp(p.x, -52, 52); p.z = clamp(p.z, -34, 34);
   }
 

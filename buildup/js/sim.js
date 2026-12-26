@@ -253,9 +253,9 @@
     const oppX = {}; for (const q of W.oppList) oppX[q.i] = q.x;
     /* 선수의 능력을 적어 두었으면 오차와 힘이 거기서 나온다. 자세·압박에 따라 커지는 비율은 kickPlan 의 것을 그대로 곱한다 */
     const S = W.opt.skill, D0 = dist(b, tgt); let slip = 0, cap = null;
-    if (S) { const F = FOOT[k.foot][k.kind]; k.plan.sigma = Math.min(40, BU.Skill.sigma(S, k.foot, k.kind, D0) / DEG * k.plan.sigma / F.sigma); slip = (1 - (S[k.foot][k.kind === 'long' ? 'long' : 'short'].a) / 100) * 0.16; cap = BU.Skill.reach(S, k.foot, k.kind); }
+    if (S) { const F = FOOT[k.foot][k.kind]; k.plan.sigma = Math.min(40, BU.Skill.sigma(S, k.foot, k.kind, D0) / DEG * k.plan.sigma / F.sigma); slip = (1 - BU.Skill.pct(S, k.foot, k.kind, D0)) * 0.16; cap = BU.Skill.reach(S, k.foot, k.kind); }
     let power = k.power == null ? null : BU.Skill.matched(k.power, D0) ? null : k.power, mis = false;
-    if (S && W.rng() < BU.Skill.mishit(S, k.foot, k.kind)) { mis = true; power = D0 * W.rng.range(0.25, 0.6); k.plan.sigma = Math.max(k.plan.sigma, 18); }       // 빗맞았다
+    if (S && W.rng() < BU.Skill.mishit(S, k.foot, k.kind, D0)) { mis = true; power = D0 * W.rng.range(0.25, 0.6); k.plan.sigma = Math.max(k.plan.sigma, 18); }       // 빗맞았다
     const opts = optionsNow(W, b, true);
     const at = pw => T.passOption(W, b, W.P[k.target], k.kind === 'long' ? 'long' : 'short', k.plan.vmax, { vEnd: BU.arrive(pw), pace: k.plan.pace });
     const mine = k.target >= 0 ? at(k.firm) : null, pows = mine && k.kind !== 'long' ? { '-1': at(-1).p, 0: at(0).p, 1: at(1).p } : null;       // 같은 패스를 다른 강도로 찼다면

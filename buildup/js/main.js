@@ -12,7 +12,7 @@
   try { Object.assign(cfg, JSON.parse(localStorage.getItem('bu4') || '{}')); } catch (e) { /* 저장소를 못 쓰면 기본값 */ }
   if (!T.ATTACK[cfg.form]) cfg.form = '4231'; if (cfg.ctl === 'easy') { cfg.ctl = 'hands'; cfg.drill = false; cfg.tips = 0; }       // 예전의 쉬운 조작은 양손 조작이 됐다
   const save = () => { try { localStorage.setItem('bu4', JSON.stringify(cfg)); } catch (e) { /* 무시 */ } };
-  /* 우리 팀: 선수별 패스 능력과 코치가 만든 장면. 이것도 이 브라우저에만 남고, 팀 코드로 옮긴다 */
+  /* 우리 팀: 선수별 패스 기술과 코치가 만든 장면. 이것도 이 브라우저에만 남고, 팀 코드로 옮긴다 */
   const S = BU.Skill, team = { players: [], scenes: [], me: '' };
   try { const o = JSON.parse(localStorage.getItem('bu4t') || '{}'); team.players = (o.players || []).map(S.clean); team.scenes = (o.scenes || []).map(BU.Scene.clean).filter(Boolean); team.me = String(o.me || ''); if (!o.scenes) team.scenes = BU.Scene.samples(); } catch (e) { team.scenes = BU.Scene.samples(); }
   if (!team.players.length) team.players = [S.clean({ name: '나', no: 4, pos: cfg.side })];
@@ -621,7 +621,7 @@
     $('quiz').onclick = e => { const b = e.target.closest('button'); if (!b || $('quizOut').textContent) return; b.setAttribute('aria-pressed', 'true'); $('quizOut').textContent = (b.dataset.v === set.opp ? '맞았습니다. ' : `정답은 ${NAMES[set.opp]}입니다. `) + WHY[set.opp]; };
   }
 
-  /* ------------------------------------------------ 선수 능력표와 코치 장면 (coach.js) */
+  /* ------------------------------------------------ 선수의 패스 기술과 코치 장면 (coach.js) */
   const coach = BU.Coach({
     cfg, team, esc, names: NAMES, me, save: saveTeam, show,
     pick: p => { cfg.side = p.pos; fixSide(); save(); saveTeam(); sides(); refresh(); },

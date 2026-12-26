@@ -1,9 +1,9 @@
-/* 빌드업 시뮬레이터 — 선수 능력표 · 코치 장면 만들기 · 팀 코드 (설정 화면의 '선수'와 '코치 장면' 칸)
+/* 빌드업 시뮬레이터 — 선수의 패스 기술 · 코치 장면 만들기 · 팀 코드 (설정 화면의 '선수'와 '코치 장면' 칸)
  * h: { cfg, team, esc, names, kits, me, pick(player), save, play(scene, guide), show(state), coarse } — main.js 가 넘겨준다 */
 (function (root) {
   'use strict';
   const BU = root.BU, S = BU.Skill, Z = BU.Scene, T = BU.T, { clamp, dist } = BU, $ = id => document.getElementById(id);
-  const ROW = [['R', 'short', '오른발 숏패스'], ['R', 'long', '오른발 롱패스'], ['L', 'short', '왼발 숏패스'], ['L', 'long', '왼발 롱패스']], FAR = [[16, '옆 센터백'], [23, '가까운 풀백'], [30, '앞선 미드필더'], [38, '반대쪽 풀백'], [45, '최전방']];
+  const ROW = [['R', 'short', '오른발 숏패스'], ['R', 'long', '오른발 롱패스'], ['L', 'short', '왼발 숏패스'], ['L', 'long', '왼발 롱패스']];
   const POS = [...new Set(Object.values(T.ATTACK).flatMap(L => L.map(s => s.k)))].filter(k => k !== 'GK');
   const fore = k => !T.FORMS.some(f => T.REAR(f).some(s => s.k === k));
   const pko = k => ({ CML: '왼쪽 CM', CMR: '오른쪽 CM', STL: '왼쪽 ST', STR: '오른쪽 ST' }[k] || k);
@@ -12,31 +12,29 @@
     const { team, esc } = h;
 
     /* ------------------------------------------------ 선수 */
-    const pct = p => `<td class="${p >= 0.6 ? 'hi' : p < 0.25 ? 'lo' : ''}">${p <= 0 ? '–' : Math.round(p * 100) + '%'}</td>`;
-    const table = p => `<table><thead><tr><th></th>${FAR.map(([d, n]) => `<th>${n.replace(' ', '<br>')}<br>${d}m</th>`).join('')}</tr></thead><tbody>${ROW.map(([f, k, t]) => `<tr><th>${t}</th>${FAR.map(([d]) => k === 'long' && d < 20 ? '<td class="lo">–</td>' : pct(S.chance(p, f, k, d))).join('')}</tr>`).join('')}</tbody></table>`;
-    const who = (f, k, v) => { const L = S.WHO[k].some(o => o[0] === v) ? S.WHO[k] : [[v, '']].concat(S.WHO[k]).sort((a, b) => a[0] - b[0]); return `<select data-k="${f}.${k}.d" aria-label="누구에게">${L.map(([d, n]) => `<option value="${d}"${d === v ? ' selected' : ''}>${n ? n + ' ' : ''}${d}m</option>`).join('')}</select>`; };
-    const step = (f, k, w, v, u) => `<span class="step"><button type="button" data-s="${f}.${k}.${w}.-1" aria-label="줄이기">−</button><input type="number" inputmode="numeric" data-k="${f}.${k}.${w}" value="${v}" aria-label="정확도(퍼센트)"><em>${u}</em><button type="button" data-s="${f}.${k}.${w}.1" aria-label="늘리기">＋</button></span>`;
+    /* 거리마다 왼발은 왼쪽, 오른발은 오른쪽에. 칸 하나가 '열 번 중 몇 번'이고, 채워진 만큼이 확률이다 */
+    const ko = { short: '숏패스', long: '롱패스' }, cell = (p, f, k, i) => { const v = p[f][k][i], n = `${f === 'L' ? '왼발' : '오른발'} ${ko[k]} ${S.DIST[k][i]}m`; return `<span class="lv ${f}" style="--v:${v}%"><button type="button" data-s="${f}.${k}.${i}.-1" aria-label="${n} 낮추기">−</button><output data-k="${f}.${k}.${i}" aria-label="${n}">${v}%</output><button type="button" data-s="${f}.${k}.${i}.1" aria-label="${n} 높이기">＋</button></span>`; };
+    const grid = (p, k) => `<h4>${ko[k]} <small>${k === 'long' ? '좌우 2.5m' : '좌우 1m'} 안이면 성공</small></h4><div class="lvs"><b class="L">왼발</b><i></i><b class="R">오른발</b>${S.DIST[k].map((d, i) => cell(p, 'L', k, i) + `<i>${d}m</i>` + cell(p, 'R', k, i)).join('')}</div>`;
     function drawMe() {
       const p = h.me();
       $('tabMe').innerHTML = `<div class="seg wrap">${team.players.map(q => `<button type="button" data-p="${esc(q.id)}" aria-pressed="${q === p}">${esc(q.name)}</button>`).join('')}<button type="button" data-a="add">＋ 선수</button></div>
         <div class="who"><label>이름<input data-w="name" maxlength="12" value="${esc(p.name)}"></label><label>등번호<input data-w="no" type="number" inputmode="numeric" value="${p.no}"></label><label>포지션<select data-w="pos">${POS.map(k => `<option value="${k}"${k === p.pos ? ' selected' : ''}>${pko(k)}</option>`).join('')}</select></label></div>${fore(p.pos) ? '<p class="say">앞쪽 자리는 코치 장면에서 연습합니다. 자유 연습은 센터백 자리에서 시작합니다.</p>' : ''}
-        <h3>패스 능력</h3><p class="say">압박 없이 편한 자세일 때, 누구에게 차면 몇 %나 제대로 가는지 적습니다. 열 번 가운데 아홉 번이면 90%입니다.</p>${p.old ? '<p class="say note">예전에 5m처럼 짧게 적은 값은 실제 경기에서 가장 가까운 동료 거리로 바꿔 두었습니다. 맞는지 한 번 봐 주세요. <button type="button" data-a="seen">확인했습니다</button></p>' : ''}
-        <div class="abil"><b></b><b>누구에게</b><b>정확도</b>${ROW.map(([f, k, t]) => `<b class="${f}">${t}</b>${who(f, k, p[f][k].d)}${step(f, k, 'a', p[f][k].a, '%')}`).join('')}</div>
-        <h3>경기에서는 이렇게 나옵니다</h3><div class="tab" id="pTab">${table(p)}</div>
-        <p class="say">이 게임에서 공을 잡았을 때 그 동료까지의 보통 거리입니다. 적은 거리보다 멀면 힘보다 방향이 먼저 흔들립니다. 몸의 각도가 나쁘거나 압박이 붙거나 논스톱이면 더 낮아집니다. 상대가 끊는 것은 빼고 센 값입니다.</p>
+        <h3>패스 기술</h3><p class="say">압박 없이 편한 자세로 열 번 차면 몇 번 제대로 가는지, 거리마다 적습니다. 훈련장에서 콘을 세우고 열 번씩 차 본 결과를 그대로 적으면 됩니다.</p>${p.old ? '<p class="say note">전에 적은 값을 거리별 확률로 옮겨 두었습니다. 맞는지 한 번 봐 주세요. <button type="button" data-a="seen">확인했습니다</button></p>' : ''}
+        ${grid(p, 'short')}${grid(p, 'long')}
+        <p class="say">먼 거리가 가까운 거리보다 쉬울 수는 없어서, 한 칸을 바꾸면 나머지도 맞춰집니다. 몸의 각도가 나쁘거나 압박이 붙거나 논스톱이면 게임이 여기서 더 낮춥니다.</p>
+        <p class="say">참고: 이 게임에서 공을 잡았을 때 ${Object.entries(S.REF).map(([n, d]) => `${n}은 ${d}m`).join(', ')}쯤 떨어져 있습니다.</p>
         ${team.players.length > 1 ? '<button type="button" data-a="del">이 선수 지우기</button>' : ''}`;
     }
-    const setNum = (key, v) => { const [f, k, w] = key.split('.'), p = h.me(), o = JSON.parse(JSON.stringify(p)); o[f][k][w] = v; const c = S.clean(o); p[f][k][w] = c[f][k][w]; h.save(); const el = $('tabMe').querySelector(`[data-k="${key}"]`); if (el && document.activeElement !== el) el.value = p[f][k][w]; $('pTab').innerHTML = table(p); };
+    const bump = (f, k, i, d) => { const p = h.me(); p[f][k] = S.put(p[f][k], i, clamp(p[f][k][i] + d * 10, 0, 100)); h.save(); p[f][k].forEach((v, j) => { const o = $('tabMe').querySelector(`[data-k="${f}.${k}.${j}"]`); o.textContent = v + '%'; o.parentNode.style.setProperty('--v', v + '%'); }); };
     $('tabMe').addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.p) { team.me = b.dataset.p; h.pick(h.me()); drawMe(); }
-      else if (b.dataset.s) { const [f, k, w, d] = b.dataset.s.split('.'); setNum(`${f}.${k}.${w}`, h.me()[f][k][w] + d * (w === 'a' ? 5 : k === 'long' ? 5 : 1)); }
+      else if (b.dataset.s) { const [f, k, i, d] = b.dataset.s.split('.'); bump(f, k, +i, +d); }
       else if (b.dataset.a === 'add') { const p = S.clean({ name: '선수 ' + (team.players.length + 1), no: 4, pos: h.cfg.side }); team.players.push(p); team.me = p.id; h.pick(p); drawMe(); const i = $('tabMe').querySelector('[data-w=name]'); i.focus(); i.select(); }
       else if (b.dataset.a === 'seen') { delete h.me().old; h.save(); drawMe(); }
       else if (b.dataset.a === 'del') { if (b.dataset.sure) { team.players = team.players.filter(q => q !== h.me()); team.me = team.players[0].id; h.pick(h.me()); drawMe(); } else { b.dataset.sure = 1; b.textContent = '한 번 더 누르면 지웁니다'; } }
     });
-    $('tabMe').addEventListener('input', e => { const t = e.target, p = h.me(); if (t.dataset.k) { if (t.value !== '') setNum(t.dataset.k, +t.value); } else if (t.dataset.w === 'name') { p.name = t.value.slice(0, 12) || '선수'; h.save(); const b = $('tabMe').querySelector(`[data-p="${CSS.escape(p.id)}"]`); if (b) b.textContent = p.name; } else if (t.dataset.w === 'no') { p.no = clamp(Math.round(+t.value) || 4, 1, 99); h.pick(p); } else if (t.dataset.w === 'pos') { p.pos = t.value; h.pick(p); drawMe(); } });
-    $('tabMe').addEventListener('change', e => { const k = e.target.dataset.k; if (k) { const [f, kd, w] = k.split('.'); e.target.value = h.me()[f][kd][w]; } });       // 범위를 벗어난 값은 칸을 떠날 때 고쳐 보여 준다
+    $('tabMe').addEventListener('input', e => { const t = e.target, p = h.me(); if (t.dataset.w === 'name') { p.name = t.value.slice(0, 12) || '선수'; h.save(); const b = $('tabMe').querySelector(`[data-p="${CSS.escape(p.id)}"]`); if (b) b.textContent = p.name; } else if (t.dataset.w === 'no') { p.no = clamp(Math.round(+t.value) || 4, 1, 99); h.pick(p); } else if (t.dataset.w === 'pos') { p.pos = t.value; h.pick(p); drawMe(); } });
 
     /* ------------------------------------------------ 장면 목록 */
     let made = { form: h.cfg.form, opp: '442' };
@@ -45,7 +43,7 @@
       $('tabScene').innerHTML = `<p class="say">코치가 그린 상황을 그대로 해 봅니다. 익히기는 갈 자리를 흰 원으로 보여 주고, 시험은 표시 없이 합니다.</p>
         <ul class="scenes">${team.scenes.map((s, i) => `<li><b>${esc(s.name)}</b><span>${h.names[s.form]} · 나는 ${pko(s.me)} · 그림 ${s.steps.length}장${s.auto ? ' · 상대가 스스로 압박' : ''}</span><div class="row"><button type="button" class="main" data-go="${i}">익히기</button><button type="button" data-test="${i}">시험</button><button type="button" data-edit="${i}">고치기</button></div></li>`).join('') || '<li><span>아직 장면이 없습니다.</span></li>'}</ul>
         <h3>새 장면</h3><div class="who two"><label>우리 포메이션${sel('form', forms, made.form)}</label><label>상대 포메이션${sel('opp', forms, made.opp)}</label></div><button type="button" class="main wide" data-a="new">새 장면 그리기</button>
-        <h3>팀원과 나누기</h3><p class="say">장면과 선수 능력표를 한 줄 코드로 만들어 단체방에 보내고, 받은 사람은 여기에 붙여 넣습니다. 같은 장면은 새 것으로 바뀝니다.</p>
+        <h3>팀원과 나누기</h3><p class="say">장면과 선수의 패스 기술을 한 줄 코드로 만들어 단체방에 보내고, 받은 사람은 여기에 붙여 넣습니다. 같은 장면은 새 것으로 바뀝니다.</p>
         <textarea id="code" rows="3" aria-label="팀 코드" placeholder="받은 팀 코드를 여기에 붙여 넣으세요"></textarea><div class="row"><button type="button" data-a="out">우리 팀 코드 만들기</button><button type="button" data-a="in">코드 가져오기</button></div><p id="codeSay" class="say" role="status">${note || ''}</p>`;
     }
     const merge = (L, add) => { for (const x of add) { const i = L.findIndex(q => q.id === x.id); if (i < 0) L.push(x); else L[i] = x; } };

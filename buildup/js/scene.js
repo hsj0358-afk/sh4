@@ -63,7 +63,7 @@
   const un64 = s => new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
   const flat = L => L.flat().map(v => Math.round(v * 2)), pairs = L => { const o = []; for (let i = 0; i + 1 < L.length; i += 2) o.push([L[i] / 2, L[i + 1] / 2]); return o; };
   function encode(d) {
-    const body = b64(JSON.stringify({ v: 2, p: (d.players || []).map(p => [p.id, p.name, p.no, p.pos].concat(BU.Skill.KINDS.flatMap(([f, k]) => [p[f][k].d, p[f][k].a]))), s: (d.scenes || []).map(s => [s.id, s.name, s.form, s.opp, s.me, s.auto ? 1 : 0, s.steps.map(q => [q.b, q.say, flat(q.us), flat(q.op)])]) }));
+    const body = b64(JSON.stringify({ v: 3, p: (d.players || []).map(p => [p.id, p.name, p.no, p.pos].concat(BU.Skill.KINDS.map(([f, k]) => p[f][k].map(v => v / 10)))), s: (d.scenes || []).map(s => [s.id, s.name, s.form, s.opp, s.me, s.auto ? 1 : 0, s.steps.map(q => [q.b, q.say, flat(q.us), flat(q.op)])]) }));
     return `BU1.${body.length}.${body}`;
   }
   /* 돌려주는 값: { players, scenes } 또는 { err } */
@@ -73,7 +73,7 @@
     if (m[2].length < +m[1]) return { err: '코드가 중간에서 잘렸습니다. 처음부터 끝까지 다시 복사해 주세요.' };
     try {
       const o = JSON.parse(un64(m[2].slice(0, +m[1]))), arr = v => Array.isArray(v) ? v : [];
-      const players = arr(o.p).slice(0, 40).map(a => { const q = { id: a[0], name: a[1], no: a[2], pos: a[3], R: {}, L: {}, v: o.v }; BU.Skill.KINDS.forEach(([f, k], i) => { q[f][k] = { d: a[4 + i * 2], a: a[5 + i * 2] }; }); return BU.Skill.clean(q); });
+      const players = arr(o.p).slice(0, 40).map(a => { const q = { id: a[0], name: a[1], no: a[2], pos: a[3], R: {}, L: {}, v: o.v }; BU.Skill.KINDS.forEach(([f, k], i) => { q[f][k] = Array.isArray(a[4]) ? arr(a[4 + i]).map(v => v * 10) : { d: a[4 + i * 2], a: a[5 + i * 2] }; }); return BU.Skill.clean(q); });
       const scenes = arr(o.s).slice(0, 60).map(a => clean({ id: a[0], name: a[1], form: a[2], opp: a[3], me: a[4], auto: a[5], steps: arr(a[6]).map(q => ({ b: q[0], say: q[1], us: pairs(arr(q[2])), op: pairs(arr(q[3])) })) })).filter(Boolean);
       return players.length + scenes.length ? { players, scenes } : { err: '코드 안에 선수도 장면도 없습니다.' };
     } catch (e) { return { err: '코드를 읽지 못했습니다. 다시 복사해 주세요.' }; }

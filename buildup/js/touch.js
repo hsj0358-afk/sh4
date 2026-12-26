@@ -4,10 +4,11 @@
  *   패드 끌기 = 그쪽 반원 안에서 이동 (0.11초 넘게 누르고 끌 때부터. 두 패드를 함께 끌면 방향이 더해진다)
  *   패드 쓸기 = 그쪽 어깨 너머 확인 (0.23초 안에 42px 넘게. 위로 쓸면 고개만 든다) · 패드 톡 = 몸을 그쪽으로 45도 (0.21초 · 12px 안)
  *   패드 바로 아래 [받기] 톡 = 그 발로 받는다 (끌면 이동). 공을 가진 동안에는 거기도 패드다
+ *   [공 줘!] = 동료에게 공을 다시 달라고 부르기. 동료가 공을 가진 동안에만 보인다
  *   숏·롱 = 누르고 있는 시간이 세기, 떼면 찬다. 공이 오기 전에 누르면 논스톱 · 누른 채 옆으로 밀기 = 그쪽 다음 동료 · 멀리 밀었다 떼기 = 취소
  * 컴퓨터에서는 같은 일을 자판으로 하고, 화면의 패드와 버튼을 마우스로 눌러도 된다.
  *
- * h: 손짓이 뜻하는 일 { playing, turn, glance, headUp, canTrap, press, release, slide, cancel } — main.js 가 넘겨준다 */
+ * h: 손짓이 뜻하는 일 { playing, turn, glance, headUp, canTrap, call, press, release, slide, cancel } — main.js 가 넘겨준다 */
 (function (root) {
   'use strict';
   const BU = root.BU, { hyp } = BU, DEAD = 0.16;                    // DEAD: 패드의 이 안쪽은 멈춤
@@ -47,9 +48,12 @@
       b.addEventListener('contextmenu', e => e.preventDefault());
     });
 
+    /* ---------------------------------------------- 공 달라고 부르기: 두 패드 사이 위. 어느 엄지로든 톡 */
+    { const b = document.getElementById('ask'); b.addEventListener('pointerdown', e => { e.preventDefault(); if (h.playing()) h.call(); }); b.addEventListener('contextmenu', e => e.preventDefault()); }
+
     /* ---------------------------------------------- 자판: 같은 손짓을 글쇠로. U·J·N 과 I·K·M 은 화면의 왼쪽·오른쪽 세로줄과 같은 순서다 */
     const GO = { KeyW: [0, 1], KeyS: [0, -1], KeyA: [-1, 0], KeyD: [1, 0] }, FEET = { KeyU: ['L', 'long'], KeyJ: ['L', 'short'], KeyN: ['L', 'trap'], KeyI: ['R', 'long'], KeyK: ['R', 'short'], KeyM: ['R', 'trap'] }, held = new Set();
-    const ONCE = { KeyQ: () => h.turn(-1), KeyE: () => h.turn(1), KeyZ: () => h.glance(-1), KeyC: () => h.glance(1), ArrowUp: () => h.headUp(), ArrowLeft: () => h.slide(-1), ArrowRight: () => h.slide(1), ArrowDown: () => h.cancel(true) };
+    const ONCE = { KeyQ: () => h.turn(-1), KeyE: () => h.turn(1), KeyZ: () => h.glance(-1), KeyC: () => h.glance(1), ArrowUp: () => h.headUp(), ArrowLeft: () => h.slide(-1), ArrowRight: () => h.slide(1), ArrowDown: () => h.cancel(true), Space: () => h.call() };
     const lift = c => { held.delete(c); const f = FEET[c]; if (f) btn(...f).classList.remove('down'); return f; }; free.push(() => held.forEach(lift));
     addEventListener('keydown', e => {
       const c = e.code, f = FEET[c]; if (!h.playing() || e.ctrlKey || e.metaKey || e.altKey || !(f || GO[c] || ONCE[c])) return; e.preventDefault(); if (e.repeat || held.has(c)) return; held.add(c);

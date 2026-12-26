@@ -99,11 +99,14 @@
   }
 
   /* 서 있는 선수가 p 까지 가는 데 걸리는 시간 (지금 속도를 반영한 근사) */
+  /* 달리기(m/s): 조기축구 선수 수준. 최고 시속 24km, 압박하러 갈 때 시속 13~21km. 근거는 README '속도'
+   * top 최고 · plan 남이 몇 초에 닿을지 어림할 때 · acc 가속(m/s²) · press 압박 세기 0~1 · me 나: [앞, 전력 질주, 옆, 뒤, 공 몰기] · ck 코너킥에서 문전으로 뛰어드는 나 */
+  const RUN = { top: 6.6, plan: 6.3, acc: 4.6, press: [3.7, 5.7], me: [5, 6.4, 3.8, 3.3, 4.4], ck: [5.4, 6.4, 4.1, 3.5, 4.7] };
   function timeToReach(pl, p, reach, vmax) {
     const dx = p.x - pl.x, dz = p.z - pl.z, d = hyp(dx, dz) - (reach || 0);
     if (d <= 0) return 0;
     const ux = dx / (d + (reach || 0)), uz = dz / (d + (reach || 0));
-    const v0 = clamp(pl.vx * ux + pl.vz * uz, -3, vmax || pl.vmax), V = vmax || pl.vmax, A = pl.acc || 5.5;
+    const v0 = clamp(pl.vx * ux + pl.vz * uz, -3, vmax || pl.vmax), V = vmax || pl.vmax, A = pl.acc || RUN.acc;
     const tA = Math.max(0, (V - v0) / A), dA = v0 * tA + A * tA * tA / 2;
     if (dA >= d) return (-v0 + Math.sqrt(v0 * v0 + 2 * A * d)) / A;
     return tA + (d - dA) / V;
@@ -118,19 +121,19 @@
   const FOOT = {
     R: {
       side: 1, ko: '오른발',
-      short: { lo: -65, hi: 18, LO: -100, HI: 52, vmax: 20.5, sigma: 1.1, wind: 0.17, range: 34 },
+      short: { lo: -65, hi: 18, LO: -100, HI: 52, vmax: 22, sigma: 1.1, wind: 0.17, range: 34 },
       long: { lo: -48, hi: 14, LO: -72, HI: 34, sigma: 2.1, wind: 0.46, min: 20, range: 62 },
     },
     L: {
       side: -1, ko: '왼발',
-      short: { lo: -18, hi: 65, LO: -52, HI: 100, vmax: 16.5, sigma: 1.8, wind: 0.21, range: 24 },
+      short: { lo: -18, hi: 65, LO: -52, HI: 100, vmax: 18.5, sigma: 1.8, wind: 0.21, range: 24 },
       long: { lo: -14, hi: 48, LO: -34, HI: 72, sigma: 4.2, wind: 0.5, min: 12, range: 40 }
     }
   };
 
   /* 패스 강도: 약 −1 · 보통 0 · 강 1. 값은 받는 사람에게 닿을 때의 공 빠르기(m/s)다.
    * 강하면 길목의 상대보다 먼저 지나가지만 덜 정확하고, 받는 동료가 잡기 어렵다. 약하면 그 반대다. */
-  const POWER = { '-1': 5.2, 0: 7.5, 1: 10.5 }, arrive = pw => POWER[Math.sign(+pw || 0)];
+  const POWER = { '-1': 7, 0: 9, 1: 11.5 }, arrive = pw => POWER[Math.sign(+pw || 0)];
 
   /* 0(불가)~1(편함) 과, 차기 전에 더 돌아야 하는 각도(도, 부호 있음) */
   function footFit(foot, kind, phi) {
@@ -181,7 +184,7 @@
     }
     if (back) { q -= 0.12; settle += 0.12; sigma += 5; }
     if (foot === 'L') { q -= 0.06; sigma += 2; }
-    const hot = clamp((speed - 9) / 9, 0, 1);
+    const hot = clamp((speed - 10.5) / 9, 0, 1);
     q -= hot * 0.22; sigma += hot * 8; settle += hot * 0.08;
     return { far, away, settle, sigma, turnRate, q: clamp(q, 0.1, 1) };
   }
@@ -189,7 +192,7 @@
   Object.assign(BU, {
     PITCH, DEG, clamp, lerp, hyp, wrap, dist, yawTo, smooth, RNG, G,
     rollAt, groundSpeed, timeForRoll, lofted, stepBall, trajectory, timeToReach,
-    FOOT, POWER, arrive, footFit, kickPlan, touchPlan
+    FOOT, POWER, RUN, arrive, footFit, kickPlan, touchPlan
   });
   if (typeof module !== 'undefined') module.exports = BU;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

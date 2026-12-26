@@ -10,7 +10,7 @@
  */
 (function (root) {
   'use strict';
-  const BU = root.BU, { clamp, lerp, hyp, wrap, dist, yawTo, DEG, FOOT, groundSpeed, timeToReach, stepBall } = BU, T = BU.T;
+  const BU = root.BU, { clamp, lerp, hyp, wrap, dist, yawTo, DEG, FOOT, groundSpeed, timeToReach, RUN, stepBall } = BU, T = BU.T;
   const GOAL = { x: -52.5, z: 0 }, LIMIT = 3.8, PACE = [0.8, 0.88, 0.95, 1];       // 상대가 몰고 오는 빠르기는 압박 단계를 따라간다
   const REACH = { fwd: 0.85, side: 0.26, r: 0.6, hit: 0.13, slow: 0.65 };          // 발 뻗기: 앞으로·옆으로·닿는 반지름(m), 닿기까지·빗나간 뒤(초)
 
@@ -20,7 +20,7 @@
   /* 돌아가는 길목: 공과 골문을 잇는 선 위에서, 공이 오기 전에 내가 먼저 닿을 수 있는 가장 앞쪽.
      멀리 있을수록 공이 아니라 골문 쪽으로 먼저 뛰게 된다 */
   function recover(p, b, g, v, min) {
-    const max = Math.max(min, g.d - 8); for (let m = min; m < max; m += 1) { const q = along(b, g, m); if (timeToReach(p, q, 0.6, 7) < (m - 1) / v) return q; }
+    const max = Math.max(min, g.d - 8); for (let m = min; m < max; m += 1) { const q = along(b, g, m); if (timeToReach(p, q, 0.6, RUN.plan) < (m - 1) / v) return q; }
     return along(b, g, max);
   }
   /* 공과 골문을 잇는 선에서 얼마나 벗어나 있나, 그리고 공보다 골문에 가까운가 */
@@ -51,7 +51,7 @@
   function think(W) {
     const D = W.def, b = W.ball, u = W.user, c = b.owner >= 0 ? W.P[b.owner] : null, k = PACE[W.press], g = toGoal(b), t = W.t - D.t0;
     const lead = { x: b.x + (c ? c.vx : b.vx) * 0.35, z: b.z + (c ? c.vz : b.vz) * 0.35 };
-    const F = W.usList.filter(p => p.g !== 'GK'); for (const p of F) p.tt = timeToReach(p, lead, 0.9, 7.2);
+    const F = W.usList.filter(p => p.g !== 'GK'); for (const p of F) p.tt = timeToReach(p, lead, 0.9, RUN.top);
     const mates = F.filter(p => !p.user).sort((a, q) => a.tt - q.tt), du = dist(u, b);
     const beaten = (D.slow > W.t && t > 0.35) || (dist(u, GOAL) > g.d + 1.5 && du > 2.5), idle = t > 1.4 && du > 5;
     const mine = !beaten && !idle && u.tt < mates[0].tt + 0.12 && du < 11;
@@ -62,18 +62,18 @@
     const free = new Set(mates), go = (p, q, spd) => { p.tx = q.x; p.tz = clamp(q.z, -33, 33); p.spd = spd; free.delete(p); };
     const pr = mine ? null : mates[0]; D.presser = pr ? pr.i : -1;
     if (pr) {                                                        // 동료도 달려들지 않는다: 다가오면 물러서고, 느려지면 붙는다
-      const d = dist(pr, b), v = hyp(b.vx, b.vz), at = along(b, g, v > 3 ? 1.9 : 0.75); at.x += b.vx * 0.3; at.z += b.vz * 0.3; go(pr, at, d > 4 ? 7.2 : 4.7);
+      const d = dist(pr, b), v = hyp(b.vx, b.vz), at = along(b, g, v > 3 ? 1.9 : 0.75); at.x += b.vx * 0.3; at.z += b.vz * 0.3; go(pr, at, d > 4 ? RUN.top : 4.4);
     }
     const cov = along(b, g, clamp(g.d * 0.45, 5.5, 12)), helped = !mine && dist(u, cov) < 5;
-    if (!helped) { let q = null, bt = 9; for (const p of free) { if (p.g !== 'CB' && p.g !== 'PIV' && p.g !== 'FB') continue; const s = timeToReach(p, cov, 0.5, 7) - (p.g === 'CB' ? 0.5 : 0); if (s < bt) { bt = s; q = p; } } if (q) go(q, cov, 6.8); }
+    if (!helped) { let q = null, bt = 9; for (const p of free) { if (p.g !== 'CB' && p.g !== 'PIV' && p.g !== 'FB') continue; const s = timeToReach(p, cov, 0.5, RUN.plan) - (p.g === 'CB' ? 0.5 : 0); if (s < bt) { bt = s; q = p; } } if (q) go(q, cov, 6.2); }
     const runners = W.oppList.filter(q => q.g !== 'GK' && q.i !== b.owner && q.g !== 'CB').sort((a, q) => dist(a, GOAL) - dist(q, GOAL)).slice(0, 5);
     for (const r of runners) {
       const gr = toGoal(r), at = along(r, gr, 1.6); let q = null, bt = 3.2;
-      for (const p of free) { const s = timeToReach(p, at, 0.4, 7); if (s < bt) { bt = s; q = p; } }
+      for (const p of free) { const s = timeToReach(p, at, 0.4, RUN.plan); if (s < bt) { bt = s; q = p; } }
       if (q) go(q, at, 6.8);
     }
     for (const p of free) { p.tx = Math.max(p.x - 7, b.x - 6); p.tz = p.z * 0.85; p.spd = 5; }
-    for (const p of W.usList) if (p.g === 'GK') { p.tx = -50.2 + clamp((30 - g.d) / 30, 0, 1) * 1.5; p.tz = clamp(D.shot ? D.shot.cz : b.z * 0.2, -3.4, 3.4); p.spd = D.shot ? 7 : 4.5; }
+    for (const p of W.usList) if (p.g === 'GK') { p.tx = -50.2 + clamp((30 - g.d) / 30, 0, 1) * 1.5; p.tz = clamp(D.shot ? D.shot.cz : b.z * 0.2, -3.4, 3.4); p.spd = D.shot ? RUN.top : 4.2; }
 
     /* 상대: 앞선 몇 명은 뒷줄에 맞춰 뛰어든다 (오프사이드가 되지 않게) */
     const xs = W.usList.map(p => p.x).sort((a, q) => a - q), line = Math.min(xs[1], b.x, 0); D.line = line;
@@ -82,9 +82,9 @@
       if (q.g === 'GK') { q.tx = Math.max(q.x - 3, 38); q.tz = q.z * 0.9; q.spd = 2; return; }
       if (n < 0 || n > 3) { q.tx = Math.max(q.x - 6, b.x + 6); q.tz = q.z; q.spd = 3.6; return; }
       const wide = Math.abs(q.z) > 11;
-      q.tx = Math.max(line + 0.7, b.x - 13 - n, -46); q.tz = wide ? Math.sign(q.z) * clamp(Math.abs(q.z) * 0.8, 10, 20) : clamp(q.z, -7, 7); q.spd = 6 * k;
+      q.tx = Math.max(line + 0.7, b.x - 13 - n, -46); q.tz = wide ? Math.sign(q.z) * clamp(Math.abs(q.z) * 0.8, 10, 20) : clamp(q.z, -7, 7); q.spd = 5.5 * k;
     });
-    if (D.pass) { const r = W.P[D.pass.to]; const e = { x: b.x + b.vx * 0.45, z: b.z + b.vz * 0.45 }; const far = dist(r, b); r.tx = far < 5 ? b.x + b.vx * 0.2 : lerp(r.x, e.x, 0.7); r.tz = far < 5 ? b.z + b.vz * 0.2 : lerp(r.z, e.z, 0.7); r.spd = 6.6; }
+    if (D.pass) { const r = W.P[D.pass.to]; const e = { x: b.x + b.vx * 0.45, z: b.z + b.vz * 0.45 }; const far = dist(r, b); r.tx = far < 5 ? b.x + b.vx * 0.2 : lerp(r.x, e.x, 0.7); r.tz = far < 5 ? b.z + b.vz * 0.2 : lerp(r.z, e.z, 0.7); r.spd = 6.1; }
   }
 
   /* ------------------------------------------------ 공 가진 상대 */
@@ -99,7 +99,7 @@
       const p = near.q, y = yawTo(p, b), rush = (p.vx - c.vx) * Math.cos(y) + (p.vz - c.vz) * Math.sin(y), own = p.vx * Math.cos(y) + p.vz * Math.sin(y);
       if (rush > 4.4 && own > 3.2) {
         let by = 0, sc = -9; for (const a of [-100, -72, 72, 100]) { const q = y + a * DEG, t = { x: c.x + Math.cos(q) * 3, z: c.z + Math.sin(q) * 3 }; if (Math.abs(t.z) > 32.5 || Math.abs(t.x) > 51.5) continue; const v = Math.cos(wrap(q - yawTo(c, GOAL))) * 0.7 + Math.abs(wrap(q - p.yaw)) * 0.25 + clamp(nearOf(ours.filter(o => o !== p), t).d / 5, 0, 1) * 0.8; if (v > sc) { sc = v; by = q; } }
-        c.go = by; c.pace = 6.4 * k; c.cutAt = W.t + 1.1; c.decide = W.t + 0.42; if (p.user) { D.cuts++; D.cutT = W.t - D.t0; } b.x += Math.cos(by) * 0.5; b.z += Math.sin(by) * 0.5; c.yaw = by;
+        c.go = by; c.pace = 5.8 * k; c.cutAt = W.t + 1.1; c.decide = W.t + 0.42; if (p.user) { D.cuts++; D.cutT = W.t - D.t0; } b.x += Math.cos(by) * 0.5; b.z += Math.sin(by) * 0.5; c.yaw = by;
       }
     }
     if (W.t >= (c.decide || 0)) {
@@ -125,13 +125,13 @@
         const s = Math.cos(a * DEG) * 0.9 + clamp(cl / 4, 0, 1) * 1.35 - Math.abs(wrap(y - c.yaw)) * 0.12; if (s > sc) { sc = s; by = y; }
       }
       c.go = by; let f = 9; for (const p of ours) if (Math.abs(wrap(yawTo(c, p) - by)) < 50 * DEG) f = Math.min(f, dist(p, c));
-      c.pace = lerp(2.4, 5.7, clamp((f - 1.4) / 5.6, 0, 1)) * k;
-      if (near.d < 3.4 && sideOf(near.q, b).ahead > 0) c.pace = Math.min(c.pace, lerp(2.6, 4.4, clamp((near.d - 1.2) / 2.2, 0, 1)) * k);       // 앞을 막아선 사람이 있으면 공을 다루느라 느려진다
+      c.pace = lerp(2.3, 5.2, clamp((f - 1.4) / 5.6, 0, 1)) * k;
+      if (near.d < 3.4 && sideOf(near.q, b).ahead > 0) c.pace = Math.min(c.pace, lerp(2.4, 4, clamp((near.d - 1.2) / 2.2, 0, 1)) * k);       // 앞을 막아선 사람이 있으면 공을 다루느라 느려진다
     }
     c.tx = c.x + Math.cos(c.go) * 4; c.tz = c.z + Math.sin(c.go) * 4; c.spd = c.pace;
   }
   function give(W, c, m) {
-    const D = W.def, b = W.ball, to = { x: clamp(m.x + m.vx * 0.55, -50, 50), z: clamp(m.z + m.vz * 0.55, -33, 33) }, d = dist(b, to), y = yawTo(b, to) + W.rng.gauss() * 1.6 * DEG, v = Math.min(groundSpeed(d, 7), 18);
+    const D = W.def, b = W.ball, to = { x: clamp(m.x + m.vx * 0.55, -50, 50), z: clamp(m.z + m.vz * 0.55, -33, 33) }, d = dist(b, to), y = yawTo(b, to) + W.rng.gauss() * 1.6 * DEG, v = Math.min(groundSpeed(d, 8), 19);
     c.yaw = y; b.vx = Math.cos(y) * v; b.vz = Math.sin(y) * v; b.vy = 0; b.y = 0; b.owner = -1; D.pass = { to: m.i, t0: W.t }; c.busy = W.t + 0.4;
     W.note('pass', { from: c.i, to: m.i, kind: 'short', foot: 'R', user: false });
   }

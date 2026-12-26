@@ -27,7 +27,7 @@
     W.inv.forEach((v, n) => {
       const r = v.rec, k = v.kick, e = v.res;
       if (r) {
-        moments.push({ t: r.t, kind: 'rec', n, label: (n + 1) + '번째 받기' });
+        moments.push({ t: r.t, kind: 'rec', n, label: (n + 1) + '번째 받기' + (v.called ? ' (불러서)' : '') });
         const pr = r.press, near = pr.d < 11, up = Math.abs(wrap(r.yaw)) / DEG;
         /* 1. 받기 전 확인 */
         S.scan.push(clamp(v.scans * 32 + (pr.seen < 2 ? 25 : near ? -10 : 15), 5, 100));

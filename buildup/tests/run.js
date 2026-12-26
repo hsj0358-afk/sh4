@@ -92,6 +92,30 @@ const LABELS = ['ST', 'LW', 'RW', 'AM', 'CM', 'DM', 'LB', 'LCB', 'RCB', 'RB', 'G
     t('6  오른발 롱킥은 공이 뜬다', W.ball.owner < 0 && W.pass && W.pass.kind === 'long' && W.ball.vy > 3);
   }
 
+  /* 공 속도: 숏패스는 받는 발에 초속 9m 안팎으로 닿는다 */
+  { const D = [10, 16, 22], q = D.map(d => { const v = BU.groundSpeed(d, BU.arrive(0)); return [v, BU.timeForRoll(v, d)]; }); t('숏패스는 굴러서 10m 를 1초 안에, 16m 를 1.5초 안에 간다', q[0][1] < 1 && q[1][1] < 1.5 && q.every(v => v[0] < BU.FOOT.R.short.vmax), D.map((d, i) => `${d}m ${(q[i][0] * 3.6).toFixed(0)}km/h ${q[i][1].toFixed(2)}초`).join(' · ')); }
+  /* 달리기: 조기축구 수준. 누구도 시속 24.5km 를 넘지 않고, 상대가 압박하러 갈 때는 시속 17~22km 를 낸다 */
+  { let mx = 0; const pk = []; for (let s2 = 0; s2 < 12; s2++) { let cur = -1, p = 0; play({ form: T.FORMS[s2 % 3], oppForm: T.FORMS[(s2 / 3 | 0) % 3], side: 'LCB', press: 2, seed: s2 * 977 + 13 }, bot.GOOD, X => { for (const q of X.P) if (!q.user) mx = Math.max(mx, BU.hyp(q.vx, q.vz)); const q = X.P[X.presser], on = X.phase === 'live' && q && q.go; if (!on || q.i !== cur) { if (p > 3) pk.push(p); p = 0; cur = on ? q.i : -1; } if (on) p = Math.max(p, BU.hyp(q.vx, q.vz)); }); }
+    const mid = pk.sort((a, b) => a - b)[pk.length >> 1] * 3.6; t('상대와 동료의 달리기는 조기축구 수준이다', mx * 3.6 < 24.5 && mid > 17 && mid < 22, `최고 ${(mx * 3.6).toFixed(1)}km/h · 압박 한 번의 최고(가운데 값) ${mid.toFixed(1)}km/h`); }
+  /* 공 달라고 부르기 */
+  {
+    /* 동료 하나가 공을 갖고 있고, 스스로는 아직 줄 생각이 없다(decide). 나는 14m 옆. near = 내게 붙은 상대까지의 거리, block = 길목의 상대 */
+    const ask = ({ call = 1, near = 0, block = 0, after, tap }) => {
+      const W = BU.create({ form: '4231', oppForm: '442', side: 'LCB', press: 2, seed: 5 }), inp = BU.emptyInput(), u = W.user, m = W.usList.find(p => p.k === 'RCB'); W.script = null; W.pass = null; u.x = -32; u.z = -8; m.x = -32; m.z = 6; m.yaw = 0; W.ball.owner = m.i; W.ball.x = m.x + 0.5; W.ball.z = m.z; W.ctrl = { p: m.i, foot: 'R', t0: W.t, settle: W.t, state: 'feet', heavy: false };
+      const hold = () => { for (const p of W.P) if (p !== u && p !== m) { p.x = p.team ? 30 : 34; p.z = -30 + p.i * 2.6; p.vx = p.vz = 0; p.think = 9; } const L = W.oppList; if (near) { L[9].x = u.x + near; L[9].z = u.z + 0.2; } if (block) { L[8].x = -32; L[8].z = -1; } u.x = m.x = -32; u.z = -8; m.z = 6; m.decide = W.t + 9; };
+      hold(); let t0 = null; if (call) inp.call = true; for (let i = 0; i < 260 && !W.pass; i++) { if (tap && i % 6 === 0) inp.call = true; if (after && W.t > 1.2) after(W, () => { near = block = 0; }); W.nextDef = W.t + 9; BU.step(W, 1 / 60, inp); hold(); if (i === 0) t0 = W.t; }
+      return { W, at: W.pass && W.pass.to === u.i ? W.t - t0 : null, to: W.pass && W.P[W.pass.to].k, called: W.pass && W.pass.called, why: W.log.filter(e => e.type === 'deaf').map(e => e.why).join() };
+    };
+    const go = ask({}), quiet = ask({ call: 0 }), lane = ask({ block: 1 }), mark = ask({ near: 1.2 }), later = ask({ block: 1, after: (W, free) => free() }), tapped = ask({ tap: 1 });
+    t('부르기: 길이 열려 있으면 1초 안에 나에게 준다. 부르지 않으면 그대로 들고 있다', go.at != null && go.at < 1 && go.called && !quiet.to && tapped.at != null && tapped.at < 1, `부르면 ${go.at && go.at.toFixed(2)}초`);
+    t('부르기: 길이 막히거나 상대가 붙어 있으면 주지 않고 까닭을 한 번 알린다', lane.at == null && lane.why === 'lane' && mark.at == null && mark.why === 'mark', JSON.stringify([lane.why, mark.why]));
+    t('부르기: 3초 안에 길이 열리면 그때 준다', later.at != null && later.at > 1.1 && later.at < 3 && later.why === 'lane', later.at && later.at.toFixed(2) + '초');
+    const W = go.W, own = BU.create({ form: '4231', oppForm: '442', side: 'LCB', press: 1, seed: 21 }); own.script = null; own.ball.owner = own.user.i; own.ctrl = { p: own.user.i, foot: 'L', t0: 0, settle: 0, state: 'feet', heavy: false }; const mine = BU.canCall(own), i2 = BU.emptyInput(); i2.call = true; BU.step(own, 1 / 60, i2);
+    t('부르기: 공이 이미 내게 오고 있거나 내가 가졌을 때는 부를 수 없다', !BU.canCall(W) && !mine && !own.call && !i2.call);
+    const Z = BU.Scene, sc = Z.library('4231')[0], me = sc.steps[1].b, turn = as => { const X = BU.create({ scene: sc, as, press: 2, seed: 7, skill: BU.Skill.BASE, calm: true }), inp = BU.emptyInput(), r = { can: BU.canCall(X), at: null }; const q = Z.spot(X); X.user.x = q.x; X.user.z = q.z; for (let i = 0; i < 400 && r.at == null; i++) { if (i === 30 && r.can) inp.call = true; X.user.x = q.x; X.user.z = q.z; BU.step(X, 1 / 60, inp); if (X.pass) r.at = X.t; } return r; };
+    const mineT = turn(me), other = turn(sc.steps.find(s => s.b !== me && s.b !== sc.steps[0].b).b); t('부르기: 패턴에서는 내가 받을 차례에만 되고, 흰 원에 있으면 기다리지 않고 바로 준다', mineT.can && mineT.at < 1.1 && !other.can, JSON.stringify([mineT, other]));
+  }
+
   /* 강도 · 몸 방향 */
   {
     const go = (k, seed) => { const W = BU.create({ form: '4231', oppForm: '442', side: 'LCB', press: 1, seed }), inp = BU.emptyInput(); W.script = null; W.ball.owner = W.user.i; W.ctrl = { p: W.user.i, foot: k.foot, t0: 0, settle: 0, state: 'feet', heavy: false }; for (const q of W.oppList) q.x = 40; const m = W.P.find(p => p.k === 'RCB'); inp.look = 0; inp.kick = Object.assign({ kind: 'short', target: m.i, point: { x: 0, z: 0 }, firm: 0 }, k); for (let i = 0; i < 80 && W.ball.owner === W.user.i; i++) BU.step(W, 1 / 60, inp); return W; };
@@ -129,7 +153,7 @@ const LABELS = ['ST', 'LW', 'RW', 'AM', 'CM', 'DM', 'LB', 'LCB', 'RCB', 'RB', 'G
   console.log('     4-4-2   ' + inf(s442) + '\n     4-2-3-1 ' + inf(s4231) + '\n     4-1-4-1 ' + inf(s4141));
   t('1  4-1-4-1 은 미드필더가 튀어나와 압박하고 앞줄이 얇다', (s4141.pr.CM || 0) > 0.15 && (s442.pr.CM || 0) < 0.05 && s4141.front < s442.front - 0.5);
   t('1  4-2-3-1 은 수비형 미드필더를 가장 가까이 붙잡는다', s4231.piv < s442.piv && s4231.piv < s4141.piv);
-  t('1  4-4-2 는 반대쪽 센터백까지 가장 가까이 견제한다', s442.cb < s4231.cb && s442.cb < s4141.cb);
+  t('1  4-4-2 는 앞줄 둘이 함께 나와, 4-1-4-1 보다 반대쪽 센터백을 가까이 견제한다', s442.cb < s4141.cb && s442.front > s4141.front + 0.5);       // 4-2-3-1 은 공격수가 두 센터백 사이 길에 서서 막으므로 거리로는 견줄 수 없다
 
   /* 뺏긴 직후 3~4초 수비 */
   {
@@ -147,7 +171,7 @@ const LABELS = ['ST', 'LW', 'RW', 'AM', 'CM', 'DM', 'LB', 'LCB', 'RCB', 'RB', 'G
       t('수비: 떨어진 공은 닿고, 발밑 공은 정확해야 닿고, 등 뒤에서는 못 건드린다', put(1.3, 0.26, 0.85) && !put(1.3, 0.26, 0.3) && put(1.05, 0.26, 0.3) && !put(1.0, 0.26, -0.7));
     }
     const off = A.reduce((a, r) => a + r.off, 0) / A.reduce((a, r) => a + r.run, 0); t('수비: 몰고 올 때 공이 발에서 떨어지는 때가 실제로 있다 (발을 뻗을 때)', off > 0.35 && off < 0.85, pc(off));
-    t('수비 리뷰: 점수가 한 일을 따라간다', R.Agood.score > R.Achase.score + 15 && R.Achase.score > R.Awatch.score, S.map(s => R['A' + s].score.toFixed(0)).join(' / '));
+    t('수비 리뷰: 막아서면 점수가 높고, 달려들기와 구경은 둘 다 낮다', R.Agood.score > Math.max(R.Achase.score, R.Awatch.score) + 25, S.map(s => R['A' + s].score.toFixed(0)).join(' / '));
     const tx = A.flatMap(r => r.txt); t('수비 리뷰: 빈 값이 없고 포메이션 이름이 없고 각각 2개 이하다', tx.every(x => x[0] <= 2 && x[1] <= 2 && !/undefined|NaN|Infinity|null초|nullm|4-?2-?3-?1|4-?1-?4-?1|4-?4-?2/.test(x[2])));
     let same = true, had = 0; for (let s = 0; s < 14; s++) { const o = { form: T.FORMS[s % 3], oppForm: T.FORMS[(s / 3 | 0) % 3], side: 'LCB', press: 3, seed: s * 977 + 13 }, x = play(o, bot.POOR), y = play(Object.assign({ def: true }, o), bot.POOR); if (JSON.stringify(x.result) !== JSON.stringify(y.result) || x.inv.length !== y.inv.length) same = false; if (y.def) had++; if (x.def) same = false; if (y.result.kind !== 'turnover' && y.def) same = false; }
     t('수비를 켜도 뺏기기 전까지의 빌드업은 그대로고, 뺏겼을 때만 이어진다', same && had > 3, `${had}번 이어짐`);

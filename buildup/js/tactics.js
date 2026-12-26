@@ -8,7 +8,7 @@
 (function (root) {
   'use strict';
   const BU = root.BU = root.BU || {};
-  const { clamp, lerp, hyp, wrap, dist, yawTo, DEG, rollAt, groundSpeed, timeToReach, lofted } = BU;
+  const { clamp, lerp, hyp, wrap, dist, yawTo, DEG, rollAt, groundSpeed, timeToReach, lofted, arrive, RUN } = BU;
 
   /* ------------------------------------------------ 우리 팀 포메이션
    * d = 공이 우리 진영 깊숙이(x≈-40) 있을 때, m = 공이 하프라인(x≈0)에 있을 때의 자리 [x, z]
@@ -131,7 +131,7 @@
       res.T = L.T;
       const tr = timeToReach(rec, to, 0.5);
       let td = 9, by = -1;
-      for (const q of opp) { const t = timeToReach(q, to, 0.7, 7) + react + 0.1; if (t < td) { td = t; by = q.i; } }
+      for (const q of opp) { const t = timeToReach(q, to, 0.7, RUN.plan) + react + 0.1; if (t < td) { td = t; by = q.i; } }
       // 떨어지는 자리에 누가 먼저 자리를 잡나. 상대는 공을 마주 보므로 조금 유리하다.
       res.margin = td - Math.max(tr, L.T * 0.55) - 0.55;
       res.by = by;
@@ -139,7 +139,7 @@
       if (tr > L.T + 0.35) res.p *= 0.35;
       return res;
     }
-    let v0 = Math.min(groundSpeed(D, o.vEnd || 7.5) * (o.pace || 1), vmax || 20);
+    let v0 = Math.min(groundSpeed(D, o.vEnd || arrive(0)) * (o.pace || 1), vmax || 22);
     const total = rollAt(v0, 99);
     if (total.d < D) { res.p = 0.12; res.margin = -1; res.T = 9; return res; }
     for (let t = 0.05; t < 6; t += 0.07) {
@@ -149,8 +149,8 @@
       const pt = { x: a.x + ux * s, z: a.z + uz * s }, left = D - s;
       for (const q of opp) {
         const dq = hyp(q.x - pt.x, q.z - pt.z);
-        if (dq > 7.4 * t + 1.5) continue;       // 이 시간 안에 올 수 없는 거리
-        let m = timeToReach(q, pt, 0.62, 7) + (dq < 0.7 ? 0 : react) - t;
+        if (dq > RUN.top * t + 1.5) continue;       // 이 시간 안에 올 수 없는 거리
+        let m = timeToReach(q, pt, 0.62, RUN.plan) + (dq < 0.7 ? 0 : react) - t;
         if (left < 1.2) m += 0.22;       // 받는 선수가 몸으로 지킬 수 있는 마지막 구간
         if (m < res.margin) { res.margin = m; res.by = q.i; }
       }
@@ -161,7 +161,7 @@
   }
 
   /* 받은 뒤 압박이 닿기까지 남는 시간(초) */
-  function slackAt(opp, to, t, react) { let m = 9; for (const q of opp) if (q.g !== 'GK') m = Math.min(m, timeToReach(q, to, 0.9, 7) + react - t); return m; }
+  function slackAt(opp, to, t, react) { let m = 9; for (const q of opp) if (q.g !== 'GK') m = Math.min(m, timeToReach(q, to, 0.9, RUN.plan) + react - t); return m; }
 
   /* 빠른 근사: a→b 직선에서 가장 가까운 상대가 얼마나 비켜 있나 (0 막힘 ~ 1 열림) */
   function laneOpen(opp, a, b) {
@@ -219,7 +219,7 @@
     const c = seek(W, p, base, rng, [p.tx, p.tz]);
     p.tx = c.x; p.tz = c.z;
     const d = hyp(p.x - c.x, p.z - c.z);
-    p.spd = clamp(1.6 + d * 0.75, 1.6, p.g === 'CB' ? 5.2 : 6.4);
+    p.spd = clamp(1.6 + d * 0.75, 1.6, p.g === 'CB' ? 4.9 : 5.8);
   }
 
   /* 기준 자리 둘레에서 패스길이 열리고 상대와 동료에게서 떨어진 자리를 고른다 */
@@ -268,24 +268,24 @@
     const st = by('ST') || by('STR'), st2 = by('STL'), w = by(side < 0 ? 'LW' : 'RW'), fw = by(side < 0 ? 'RW' : 'LW');
     const fb = by(side < 0 ? 'LB' : 'RB');
     if (free && c.x > -44) {
-      add(st, 1.1, '침투', Math.min(off + 13, 47), clamp(st.z + side * 8, -26, 26), 7.4, 2.6, true);
-      if (w) add(w, F === '4141' ? 0.7 : 1, '침투', Math.min(off + 11, 47), w.z * 0.72, 7.4, 2.4, true);
-      if (fb && c.g === 'CB') add(fb, F === '442' ? 1.1 : 0.7, '오버랩', fb.x + 13, Math.sign(fb.z) * 31, 6.6, 2.4, false);
+      add(st, 1.1, '침투', Math.min(off + 13, 47), clamp(st.z + side * 8, -26, 26), RUN.top, 2.6, true);
+      if (w) add(w, F === '4141' ? 0.7 : 1, '침투', Math.min(off + 11, 47), w.z * 0.72, RUN.top, 2.4, true);
+      if (fb && c.g === 'CB') add(fb, F === '442' ? 1.1 : 0.7, '오버랩', fb.x + 13, Math.sign(fb.z) * 31, 5.9, 2.4, false);
     }
     if (F === '4231') {
       const am = by('AM');
-      add(am, 1.6, '내려받기', clamp(c.x + 17, -30, 20), c.z * 0.45 + side * 4, 5.8, 2, false);
-      add(w, 0.7, '안쪽으로', w.x - 5, w.z * 0.5, 5.6, 2, false);
-      const cm = by('CM'); add(cm, 0.7, '내려받기', clamp(c.x + 9, -36, 10), side * 11, 5.4, 1.8, false);
+      add(am, 1.6, '내려받기', clamp(c.x + 17, -30, 20), c.z * 0.45 + side * 4, 5.2, 2, false);
+      add(w, 0.7, '안쪽으로', w.x - 5, w.z * 0.5, 5, 2, false);
+      const cm = by('CM'); add(cm, 0.7, '내려받기', clamp(c.x + 9, -36, 10), side * 11, 4.8, 1.8, false);
     } else if (F === '4141') {
       const im = by(side < 0 ? 'CML' : 'CMR'), im2 = by(side < 0 ? 'CMR' : 'CML');
-      add(im, 1.8, '내려받기', clamp(c.x + 13, -30, 18), side * 13, 5.8, 2, false);
-      add(im2, 0.8, '침투', Math.min(off + 6, 40), im2.z * 0.7, 6.8, 2.2, true);
-      add(w, 0.7, '내려받기', w.x - 9, w.z, 6, 1.8, false);
+      add(im, 1.8, '내려받기', clamp(c.x + 13, -30, 18), side * 13, 5.2, 2, false);
+      add(im2, 0.8, '침투', Math.min(off + 6, 40), im2.z * 0.7, 6.1, 2.2, true);
+      add(w, 0.7, '내려받기', w.x - 9, w.z, 5.3, 1.8, false);
     } else {
-      add(st2, 1.7, '내려받기', clamp(c.x + 19, -26, 22), c.z * 0.4, 5.8, 2, false);
-      add(w, 1, '안쪽으로', w.x - 4, w.z * 0.48, 5.6, 2, false);
-      add(fw, 0.5, '안쪽으로', fw.x, fw.z * 0.6, 5.4, 2, false);
+      add(st2, 1.7, '내려받기', clamp(c.x + 19, -26, 22), c.z * 0.4, 5.2, 2, false);
+      add(w, 1, '안쪽으로', w.x - 4, w.z * 0.48, 5, 2, false);
+      add(fw, 0.5, '안쪽으로', fw.x, fw.z * 0.6, 4.8, 2, false);
     }
     if (!L.length) return;
     const r = W.rng.weighted(L);
@@ -320,7 +320,7 @@
     if (tgt && tgt.team === 0) {
       if (Math.abs(wrap(tgt.yaw)) > 105 * DEG && tgt.g !== 'GK') { v += 0.3; why.push('등짐'); }
       if (W.pass && o < 0 && W.pass.x1 < W.pass.x0 - 2) { v += 0.16; why.push('백패스'); }
-      if (W.pass && o < 0 && W.pass.kind === 'short' && W.pass.v0 < 10 && hyp(W.pass.x1 - W.pass.x0, W.pass.z1 - W.pass.z0) > 12) { v += 0.12; why.push('느린 패스'); }
+      if (W.pass && o < 0 && W.pass.kind === 'short' && W.pass.v0 < 11 && hyp(W.pass.x1 - W.pass.x0, W.pass.z1 - W.pass.z0) > 12) { v += 0.12; why.push('느린 패스'); }
       if (Math.abs(W.focus.z) > 25) { v += 0.18; why.push('측면'); }
       if (o >= 0 && W.ctrl && W.ctrl.p === o) {
         if (W.ctrl.heavy) { v += 0.4; why.push('긴 터치'); }
@@ -381,8 +381,8 @@
         if (table[q.g] == null) { if (q.g === 'GK' || dist(q, at) > 7) continue; }
         let extra = table[q.g] == null ? 0.8 : table[q.g];
         /* 4-1-4-1 의 최전방은 혼자라 오래 쫓지 않는다. 센터백이 공을 끌거나 몰고 나오면 안쪽 미드필더가 튀어나간다 */
-        if (f === '4141' && c.g === 'CB' && q.g === 'ST' && (at.x > -31 || (W.ctrl && W.ctrl.p === c.i && W.t - W.ctrl.t0 > 1.3))) extra += 1.9;
-        const cost = timeToReach(q, at, 0.8, 7) + extra - (W.presser === q.i ? 0.35 : 0);
+        if (f === '4141' && c.g === 'CB' && q.g === 'ST' && (at.x > -31 || (W.ctrl && W.ctrl.p === c.i && W.t - W.ctrl.t0 > 1.3))) extra += 2.4;
+        const cost = timeToReach(q, at, 0.8, RUN.plan) + extra - (W.presser === q.i ? 0.35 : 0);
         if (cost < bc) { bc = cost; presser = q; }
       }
       if (presser) {
@@ -429,8 +429,8 @@
     W.presser = presser ? presser.i : -1;
     for (const q of opp) {
       const d = hyp(q.x - q.tx, q.z - q.tz);
-      if (q.job === '압박' || q.job === '협공') q.spd = q.go ? lerp(4.6, 7.3, W.pi) : 3.6;
-      else q.spd = clamp(1.4 + d * (0.7 + W.pi * 0.45), 1.4, 6.6);
+      if (q.job === '압박' || q.job === '협공') q.spd = q.go ? lerp(RUN.press[0], RUN.press[1], W.pi) : 3.4;
+      else q.spd = clamp(1.4 + d * (0.7 + W.pi * 0.45), 1.4, 6);
     }
   }
 
@@ -445,7 +445,7 @@
     const taken = new Set(P.filter(p => p.user || (W.opt.nos && W.opt.nos[p.k])).map(p => p.no)); if (W.opt.nos) for (const p of P) if (!p.user && !W.opt.nos[p.k]) { let n = p.no; while (taken.has(n) || (n !== p.no && P.some(q => q.no === n))) n = n < 11 ? 12 : n + 1; taken.add(p.no = n); }
     DEFEND[W.oppForm].forEach(s => P.push({ team: 1, k: s.k, lab: '', no: s.no, g: s.g, slot: s, user: false }));
     P.forEach((p, i) => Object.assign(p, {
-      i, x: 0, z: 0, vx: 0, vz: 0, yaw: p.team ? Math.PI : 0, head: p.team ? Math.PI : 0, vmax: 7.4, acc: 5.6,
+      i, x: 0, z: 0, vx: 0, vz: 0, yaw: p.team ? Math.PI : 0, head: p.team ? Math.PI : 0, vmax: RUN.top, acc: RUN.acc,
       tx: 0, tz: 0, spd: 3, run: null, phase: W.rng() * 6, think: W.rng() * 0.3, job: '', busy: 0, tk: 0, seen: -99
     }));
     return P;

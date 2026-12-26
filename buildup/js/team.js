@@ -81,6 +81,11 @@
     else { const L = team.scenes.filter(s => kind === 'all' || team.pick.includes(s.id)); o.t = [team.name, team.color, team.color, team.color, team.pick, team.form]; o.s = L.map(draw); o.p = team.players.filter(p => p.name !== '나').map(p => person(p, kind === 'all')); o.c = corner(team, kind === 'all'); }       // 기본 패턴은 id 만 보내므로 짧다. 선수에게는 명단만 보낸다. 패스 기술은 본인 것이 옳다
     const body = b64(JSON.stringify(o)); return `BU1.${body.length}.${body}`;
   }
+  /* 붙여 넣은 글에 든 코드를 하나씩 꺼낸다. 단체방에서 여러 사람의 말을 한꺼번에 복사해도 된다 */
+  function split(text) {
+    const s = String(text || '').slice(0, 300000).replace(/\s+/g, ''), re = /BU1\.(\d+)\./g, out = []; let m;
+    while (out.length < 40 && (m = re.exec(s))) { const a = re.lastIndex, b = /^[\w-]*/.exec(s.slice(a, a + +m[1] + 1))[0], n = b.length >= +m[1] ? +m[1] : b.replace(s[a + b.length] === '.' ? /BU1$/ : /$^/, '').length; out.push(s.slice(m.index, a + n)); re.lastIndex = a + n; } return out;
+  }
   /* 돌려주는 값: { kind, name, color, form, pick, players, scenes, ck, rec } 또는 { err } */
   function decode(text) {
     if (String(text || '').length > 300000) return { err: '코드가 너무 깁니다. 패턴 수를 줄여 다시 받아 주세요.' };
@@ -144,6 +149,6 @@
     return { add, fix, bad };
   }
 
-  BU.Team = { MAX, COLORS, RIVALS, look, ink, gap, lum, near, numbers, be, clean, picked, patterns, built, own, enroll, vacant, stamp, got, mark, cleanRec, encode, decode, apply };
+  BU.Team = { MAX, COLORS, RIVALS, look, ink, gap, lum, near, numbers, be, clean, picked, patterns, built, own, enroll, vacant, stamp, got, mark, cleanRec, encode, split, decode, apply };
   if (typeof module !== 'undefined') module.exports = BU;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

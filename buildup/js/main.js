@@ -137,7 +137,7 @@
   function nextCorner(again) {
     const q = set.ck, c = team.ck, who = {}; if (again && !q.guide) seed = (Math.random() * 1e9) | 0; if (q.mix) q.t = q.mix[Math.floor(Math.random() * q.mix.length)]; for (const r of CK.ALL) { const p = team.players.find(p => p.id === c.who[r] && p.name !== '나'); if (p && p.id !== me().id) who[r] = p; }
     W = CK.create({ t: q.t, c, role: q.role, side: q.side, calm: q.guide, who, skill: me(), no: me().no, kit: set.kit, seed }); V.load(W); logAt = 0; reset(); eye.look = W.user.yaw;
-    $('seq').textContent = `코너킥 ${q.guide ? '익히기' : '시험'} · ${CK.ko(q.role)}`; show('play'); lock(); snd.start(); snd.amb(true); $('coach').hidden = !q.guide; $('skip').hidden = true; $('toast').style.opacity = 0;
+    $('seq').textContent = `${q.guide ? '익히기' : '시험'} · ${CK.ko(q.role)}`; show('play'); lock(); snd.start(); snd.amb(true); $('coach').hidden = !q.guide; $('skip').hidden = true; $('toast').style.opacity = 0;
     if (!q.guide) toast(q.role === 'K' ? (q.mix ? `이번에는 ‘${q.t.call}’ ${q.t.name}입니다` : '시험입니다. 누르고 있다가 알맞은 세기에서 떼세요') : q.mix ? '시작 자리로 가서 신호를 들으세요. 어느 전술인지는 신호로만 압니다' : `시험입니다. 시작 자리로 가서 ‘${q.t.call}’ 신호를 기다리세요`, 3000);
   }
   const HTIPS = ['공이 오기 전에 원을 휙 쓸어 어깨 너머를 보세요', '원 아래 [받기]로 받을 발을 고르고, 원을 톡 눌러 몸을 열어 두세요', '패스 버튼은 초록 칸에서 떼면 됩니다', '공이 오기 전에 패스를 누르면 논스톱입니다'];
@@ -609,23 +609,25 @@
     openFilm(); $('next').focus({ preventScroll: true });
   }
   /* 패턴이 끝났을 때: 이 선수의 이 자리 기록에 남기고, 다음에 할 것을 고른다. 익히기 → 시험 → 다음 패턴의 차례다. set.go = [큰 단추, 작은 단추]가 할 일 */
+  const away = trial => trial === 'see' ? '목록으로' : trial ? '고치러 가기' : '메뉴로';       // 'see': 목록에서 해 본 것, true: 그리다가 해 본 것
   function scored() {
     const all = rev.kind === 'success' && rev.scene.every(x => x.ok), g = set.guide, k = W.user.k, c = set.trial ? null : Tm.mark(rec, me().id, set.scene, k, g, all); if (c) { saveRec(); coach.drawPat(); coach.drawRoster(); }
     const run = guide => () => { set.guide = guide; nextSeq(true); }, nx = !g && all && !set.trial ? coach.following(set.scene) : null, on = () => { cfg.pat = nx.id; save(); coach.drawPat(); play(nx, true, Tm.near(nx.form, coach.as)); };
     const L = g ? (all ? [['시험 보기', run(false)], ['한 번 더 익히기', run(true)]] : [['다시 익히기', run(true)], ['시험 보기', run(false)]]) : all ? (nx ? [['다음 패턴', on], ['한 번 더 시험', run(false)]] : [['한 번 더 시험', run(false)], ['다시 익히기', run(true)]]) : [['다시 시험', run(false)], ['다시 익히기', run(true)]];
-    set.go = L.map(q => q[1]); $('next').textContent = L[0][0]; $('again').textContent = L[1][0]; $('rMenu').textContent = set.trial ? '고치러 가기' : '메뉴로';
-    $('rNote').textContent = (rev.stats.inv ? '' : '공을 만지지 않은 자리라, 단계마다 제때 자리에 있었는지만 봅니다. ') + (c ? `${me().name === '나' ? '' : me().name + ' · '}${W.user.lab} 기록: 익히기 ${c[0]}번, ${c[2] ? `시험 ${c[2]}번 가운데 ${c[1]}번 성공` : '시험은 아직'}` : '감독/코치 메뉴에서 해 본 것은 기록에 남지 않습니다.') + (!g && all && !nx && !set.trial ? '. 이 자리의 패턴을 모두 해냈습니다' : '');
+    set.go = L.map(q => q[1]); $('next').textContent = L[0][0]; $('again').textContent = L[1][0]; $('rMenu').textContent = away(set.trial);
+    $('rNote').textContent = (rev.stats.inv ? '' : '공을 만지지 않은 자리라, 단계마다 제때 자리에 있었는지만 봅니다. ') + (c ? `${me().name === '나' ? '' : me().name + ' · '}${W.user.lab} 기록: 익히기 ${c[0]}번, ${c[2] ? `시험 ${c[2]}번 가운데 ${c[1]}번 성공` : '시험은 아직'}` : '감독/코치 메뉴에서 해 본 것은 기록에 남지 않습니다.') + (!g && all && !nx && !set.trial ? '. 이 자리의 패턴을 모두 해냈습니다. [내 정보]에서 감독/코치에게 기록을 보내 보세요' : '');
   }
   function scoredCorner() {
     const q = set.ck, t = q.t, all = rev.kind === 'success', g = q.guide, c = q.trial ? null : Tm.mark(rec, me().id, coach.corner.key(t), q.role, g, all); if (c) { saveRec(); coach.corner.draw(); coach.drawRoster(); }
     const run = guide => () => { q.guide = guide; nextSeq(true); }, nx = !g && all && !q.trial && !q.mix ? coach.corner.following(t) : null, on = () => { cfg.ckPat = nx.id; save(); playCk(nx, { role: q.role, side: cfg.ckSide, guide: true }); };
     const L = q.mix ? [['다음 신호', run(false)], ['이 전술 익히기', () => { q.mix = null; run(true)(); }]] : g ? (all ? [['시험 보기', run(false)], ['한 번 더 익히기', run(true)]] : [['다시 익히기', run(true)], ['시험 보기', run(false)]]) : all ? (nx ? [['다음 전술', on], ['한 번 더 시험', run(false)]] : [['한 번 더 시험', run(false)], ['다시 익히기', run(true)]]) : [['다시 시험', run(false)], ['다시 익히기', run(true)]];
-    set.go = L.map(q => q[1]); $('next').textContent = L[0][0]; $('again').textContent = L[1][0]; $('rMenu').textContent = q.trial ? '고치러 가기' : '메뉴로';
+    set.go = L.map(q => q[1]); $('next').textContent = L[0][0]; $('again').textContent = L[1][0]; $('rMenu').textContent = away(q.trial);
     $('rNote').textContent = '골이 들어갔는지가 아니라 내 역할을 했는지를 기록합니다. ' + (c ? `${me().name === '나' ? '' : me().name + ' · '}${CK.ko(q.role)} 기록: 익히기 ${c[0]}번, ${c[2] ? `시험 ${c[2]}번 가운데 ${c[1]}번 성공` : '시험은 아직'}` : '감독/코치 메뉴에서 해 본 것은 기록에 남지 않습니다.');
   }
   $('review').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; const g = b.dataset.g, x = (g === 'sc' ? rev.scene : g === 'dg' ? rev.def.good : g === 'db' ? rev.def.bad : rev[g])[+b.dataset.i]; film.to(x.t, `${x.title}. ${x.text}`); if (innerWidth <= 820) $('review').scrollTo({ top: 0, behavior: 'smooth' }); });
   function openFilm() {
     const F = W.frames, P = W.P, cv = $('tactic'), x = cv.getContext('2d'), end = F[F.length - 1].t, box = W.ck ? { x0: 28, x1: 55, z0: W.ck.m > 0 ? 9.5 : -9.5, w: 52 } : null, topX = box ? box.x1 : clamp(Math.max(W.bestX, W.result ? W.result.x : -20) + 16, 10, 52.5);       // 코너킥은 박스와 코너만 크게
+    cv.style.setProperty('--ar', (box ? box.w / (box.x1 - box.x0) : 72 / (topX + 58)).toFixed(3));       // 세로 화면에서는 그림 높이를 내용에 맞춰, 결과가 첫 화면에 들어오게 한다
     let t = 0, on = false, prev = 0;
     $('chips').innerHTML = rev.moments.map((m, i) => `<button type="button" data-m="${i}">${esc(m.label)}</button>`).join('');
     const draw = () => {
@@ -690,8 +692,8 @@
 
   /* ------------------------------------------------ 선수 메뉴와 코치 메뉴 (coach.js) */
   let editing = null;                                                 // 코치가 그리다가 해 보는 패턴. 끝나면 그리기로 돌아간다
-  function play(scene, guide, as, trial) { editing = trial ? scene : null; const run = () => { set = { scene, guide, as, trial, opp: scene.opp, kit: pickKit(), len: 1, n: 0, list: [] }; big(); nextSeq(); }; if (hands() && TC && !cfg.drill) startDrill(run); else run(); }
-  function playCk(t, o) { editing = o.trial ? { ck: t } : null; set = { ck: Object.assign({}, o, { t }), kit: pickKit(), len: 1, n: 0, list: [] }; big(); nextSeq(); }
+  function play(scene, guide, as, trial) { editing = trial === true ? scene : null; const run = () => { set = { scene, guide, as, trial, opp: scene.opp, kit: pickKit(), len: 1, n: 0, list: [] }; big(); nextSeq(); }; if (hands() && TC && !cfg.drill) startDrill(run); else run(); }
+  function playCk(t, o) { editing = o.trial === true ? { ck: t } : null; set = { ck: Object.assign({}, o, { t }), kit: pickKit(), len: 1, n: 0, list: [] }; big(); nextSeq(); }
   coach = BU.Coach({
     cfg, team, rec, esc, names: NAMES, me, save: () => { save(); saveTeam(); }, saveRec, show, dress, look: () => C,
     go: (role, tab) => { cfg.role = role; cfg[role === 'coach' ? 'ctab' : 'tab'] = tab; save(); seg('fRole', [['player', '선수'], ['coach', '감독/코치']], 'role', roles); roles(); },

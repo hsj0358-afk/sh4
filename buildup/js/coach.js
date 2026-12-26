@@ -24,10 +24,14 @@
     const codeBox = (a, t, main) => `<div class="code"><textarea rows="3" hidden readonly aria-label="${t}"></textarea><button type="button" class="${main ? 'main ' : ''}wide" data-a="${a}">${t} 만들기</button><button type="button" class="wide" data-a="send" hidden>단체방으로 보내기</button><p class="say" role="status"></p></div>`;
     /* from: 'coach' 면 코치에게 받은 것, 'player' 면 선수에게 받은 것만. 칸을 헷갈려 팀 설정이 통째로 바뀌는 일을 막는다 */
     function take(el, from) {
+      const many = from === 'player' ? Tm.split(el.querySelector('textarea').value) : []; if (many.length > 1) {                       // 단체방에서 여러 사람의 말을 한꺼번에 복사했을 때
+        const R = many.map(Tm.decode), ok = R.filter(r => r.kind === 'me'), bad = R.length - ok.length; if (!ok.length) { el.querySelector('[role=status]').textContent = '선수가 만든 코드가 없습니다. 선수의 [내 정보]에서 만든 코드를 받아 주세요.'; return null; }
+        ok.forEach(r => Tm.apply(team, rec, r)); h.pick(h.me()); drawAll(); return `${ok.length}명의 정보와 연습 기록을 넣었습니다: ${ok.map(r => r.players[0].name).join(', ')}.${bad ? ` 읽지 못한 코드가 ${bad}개 있습니다. 다시 받아 주세요.` : ''}`;
+      }
       const say = el.querySelector('[role=status]'), r = Tm.decode(el.querySelector('textarea').value), mine = r.kind === 'me'; if (r.err) { say.textContent = r.err; return null; }
       if (from === 'coach' && mine) { say.textContent = '이것은 선수가 만든 코드입니다. [감독/코치 → 보내기]에서 만든 팀 코드를 받아 주세요.'; return null; }
-      if (from === 'player' && !mine && r.kind !== 'old') { say.textContent = '이것은 감독/코치가 만든 코드입니다. 선수의 [내 정보] 맨 아래에서 만든 코드를 받아 주세요.'; return null; }
-      const was = h.me().pos, t = Tm.apply(team, rec, r), now = h.me(); if (now.pos !== was) as = h.cfg.as = now.pos; if (!mine && r.kind !== 'ck') { h.form(team.form); h.cfg.ready = true; } h.pick(now); h.dress(); drawAll(); return t;
+      if (from === 'player' && !mine && r.kind !== 'old') { say.textContent = '이것은 감독/코치가 만든 코드입니다. 선수의 [내 정보]에서 만든 코드를 받아 주세요.'; return null; }
+      const was = h.me().pos, t = Tm.apply(team, rec, r), now = h.me(); if (now.pos !== was) as = h.cfg.as = now.pos; if (!mine && r.kind !== 'ck') { h.form(team.form); if (from !== 'coach' || named().length) h.cfg.ready = true; } h.pick(now); h.dress(); drawAll(); return t;
     }
 
     const corner = BU.CornerUI(Object.assign({}, h, { take, inbox, codeBox, copy, sure, named, uid, drawAll: () => drawAll(), be: p => { as = h.cfg.as = p.pos; h.cfg.pat = ''; h.pick(p); drawAll(); } }));       // 코너킥 메뉴 (cornerui.js)
@@ -47,17 +51,16 @@
     let as = h.cfg.as || h.me().pos;
     const list = () => Tm.patterns(team, h.me().pos), chosen = () => { const L = list(); return L.find(s => s.id === h.cfg.pat) || L[0]; }, passed = (s, k) => Tm.got(rec, h.me().id, s, k)[1] > 0;
     /* 처음 한 번: 어느 자리에서 뛰나. 자동으로 고를 패턴이 여기에 달려 있다 */
-    function asker() {
+    function asker(note) {
       const C = h.look(), L = T.ATTACK[team.form], Y = s => (44 - s.m[0] * 0.92).toFixed(1), X = s => (s.m[1] * (s.g === 'CB' ? 1.3 : 1) + 36).toFixed(1);
-      return `<h3>어느 자리에서 뛰나요?</h3><p class="say">내 자리를 누르면, 그 자리에서 공을 많이 만지는 패턴 ${Tm.MAX}개를 골라 드립니다. 나중에 바꿀 수 있습니다.</p>
-        <div class="pitch"><svg viewBox="0 0 72 92" role="group" aria-label="자리 고르기"><g fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".35"><path d="M2 0V90H70V0M15.85 90V73.5H56.15V90M26.85 90V84.5H45.15V90M2 42H70"/><circle cx="36" cy="42" r="9.15"/></g>${L.map(s => `<g data-k="${s.k}" data-x="${X(s)}" data-y="${Y(s)}" role="button" tabindex="0" aria-label="${pko(s.k)} 자리"><circle cx="${X(s)}" cy="${Y(s)}" r="4.4" fill="${s.g === 'GK' ? C.gk : C.kit}" stroke="${C.line}" stroke-width=".5"/><text x="${X(s)}" y="${(+Y(s) + 1).toFixed(1)}" fill="${s.g === 'GK' ? C.gkInk : C.ink}" style="font-size:2.7px">${s.lab}</text></g>`).join('')}</svg></div>
-        ${inbox('감독/코치에게 팀 코드를 받았다면 여기에', '받은 코드를 여기에 붙여 넣으세요')}`;
+      return `<div class="top">${note ? `<div class="say note" role="status">${note}</div>` : ''}</div>${note ? '' : inbox('감독/코치에게 코드를 받았다면 여기에', '받은 코드를 여기에 붙여 넣으세요').replace('class="code"', 'class="code first"')}<h3>어느 자리에서 뛰나요?</h3><p class="say">내 자리를 누르면, 그 자리에서 공을 많이 만지는 패턴 ${Tm.MAX}개를 골라 드립니다. 나중에 바꿀 수 있습니다.</p>
+        <div class="pitch eleven"><svg viewBox="0 5 72 87" role="group" aria-label="자리 고르기"><g fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".35"><path d="M2 0V90H70V0M15.85 90V73.5H56.15V90M26.85 90V84.5H45.15V90M2 42H70"/><circle cx="36" cy="42" r="9.15"/></g>${L.map(s => `<g data-k="${s.k}" data-x="${X(s)}" data-y="${Y(s)}" role="button" tabindex="0" aria-label="${pko(s.k)} 자리"><circle cx="${X(s)}" cy="${Y(s)}" r="4.4" fill="${s.g === 'GK' ? C.gk : C.kit}" stroke="${C.line}" stroke-width=".5"/><text x="${X(s)}" y="${(+Y(s) + 1).toFixed(1)}" fill="${s.g === 'GK' ? C.gkInk : C.ink}" style="font-size:2.7px">${s.lab}</text></g>`).join('')}</svg></div>`;
     }
     const two = s => { const [a, b] = s.name.split(' · '); return Tm.own(s.id) && b ? `${esc(a)} <small>${esc(b)}</small>` : esc(s.name); };       // 기본 패턴의 '왼쪽·오른쪽'은 작게
     function drawPat(note) {
-      if (!h.cfg.ready) { $('tabPat').innerHTML = asker(); return; }
+      if (!h.cfg.ready) { $('tabPat').innerHTML = asker(note); return; }
       const L = list(), sc = chosen(), k = Tm.near(sc.form, as), g = Tm.got(rec, h.me().id, sc, k), own = h.me().pos, mine = Tm.picked(team).length > 0, A = Z.about(sc.id);
-      $('tabPat').innerHTML = `${note ? `<div class="say note" role="status">${note}</div>` : ''}<p class="say src"><b>약속된 순서를 외우는 연습입니다.</b> ${mine ? `감독/코치가 정한 패턴 ${L.length}개입니다.` : `${pko(Tm.near(team.form, own))} 자리에 맞춰 자동으로 고른 패턴입니다. 감독/코치가 정해 주면 그것으로 바뀝니다.`}</p>
+      $('tabPat').innerHTML = `<div class="top">${note ? `<div class="say note" role="status">${note}</div>` : ''}</div><p class="say src"><b>약속된 순서를 외우는 연습입니다.</b> ${mine ? `감독/코치가 정한 패턴 ${L.length}개입니다.` : `${pko(Tm.near(team.form, own))} 자리에 맞춰 자동으로 고른 패턴입니다. 감독/코치가 정해 주면 그것으로 바뀝니다.`}</p>
         <div class="pats">${L.map((s, i) => `<button type="button" data-pat="${esc(s.id)}" aria-pressed="${s.id === sc.id}"><b>${passed(s, Tm.near(s.form, as)) ? '✓' : i + 1}</b><span>${two(s)}</span></button>`).join('')}</div>
         <div class="pitch">${pitch(sc, k)}</div>
         <p class="who1"><b>내 자리 ${pko(k)}</b><span>${as !== own && Tm.near(sc.form, own) !== k ? `<button type="button" data-a="own">앞으로도 ${pko(as)}로</button>` : `다른 자리도 눌러 보세요${pko(k) === pko(as) ? '' : ` (이 패턴에는 ${pko(as)} 자리가 없습니다)`}`}</span></p>
@@ -78,7 +81,8 @@
       if (d.pat) { h.cfg.pat = d.pat; h.save(); drawPat(); }
       else if (d.a === 'own') { iAm(as); drawPat(); }
       else if (d.a === 'learn' || d.a === 'test') h.play(sc, d.a === 'learn', Tm.near(sc.form, as));
-      else if (d.a === 'in') { const t = take(b.parentNode, 'coach'); if (t) { drawPat(esc(t) + (h.me().name === '나' && named().length ? `<p><b>나는 누구인가요?</b></p><div class="row">${named().map(p => `<button type="button" data-me="${esc(p.id)}">${esc(p.name)}</button>`).join('')}</div>` : '')); $('menu').scrollTop = 0; } }
+      else if (d.a === 'in') { const t = take(b.parentNode, 'coach'); if (t) { drawPat(esc(t) + (h.me().name === '나' && named().length ? `<p><b>나는 누구인가요?</b></p><div class="row">${named().map(p => `<button type="button" data-me="${esc(p.id)}">${esc(p.name)}</button>`).join('')}<button type="button" data-a="none">명단에 없어요</button></div>` : '')); $('menu').scrollTop = 0; } }
+      else if (d.a === 'none') { h.cfg.ready = false; h.save(); drawPat('팀 설정은 받아 두었습니다. 자리를 고르고, 이름은 [내 정보]에 적어 주세요.'); $('menu').scrollTop = 0; }
       else if (d.me) { const p = team.players.find(q => q.id === d.me); as = h.cfg.as = p.pos; h.cfg.pat = ''; h.pick(p); drawAll(); drawPat(`${esc(p.name)} 선수로 연습합니다. 자리는 ${pko(p.pos)}입니다.`); $('menu').scrollTop = 0; }
     });
     $('tabPat').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.k) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
@@ -111,13 +115,13 @@
     }
     function drawMe() {
       const p = h.me(), more = team.players.length > 1;
-      $('tabMe').innerHTML = `${more ? `<p class="say">명단에서 내 이름을 고르세요.</p><div class="seg wrap">${team.players.map(q => `<button type="button" data-p="${esc(q.id)}" aria-pressed="${q === p}"><span class="nm">${esc(q.name)}</span></button>`).join('')}</div>` : ''}${ident(p)}${fore(p.pos) || p.pos === 'GK' ? '<p class="say">이 자리는 패턴에서 연습합니다. 자유 연습은 센터백 자리에서 시작합니다.</p>' : ''}
-        <h3>패스 기술</h3>${tech(p)}
-        <h3>감독/코치에게 보내기</h3><p class="say">내 정보와 연습 기록(빌드업·코너킥)을 한 줄 코드로 만듭니다. 단체방이나 문자로 감독/코치에게 보내 주세요.</p>${codeBox('mine', '내 코드')}`;
+      $('tabMe').innerHTML = `${more ? `<p class="say">명단에서 내 이름을 고르세요.</p><div class="seg wrap">${team.players.map(q => `<button type="button" data-p="${esc(q.id)}" aria-pressed="${q === p}"><span class="nm">${esc(q.name)}</span></button>`).join('')}</div>` : ''}${ident(p)}${fore(p.pos) || p.pos === 'GK' ? '<p class="say">이 자리는 [빌드업 → 패턴 연습]에서 연습합니다. 자유 연습은 센터백 자리에서 시작합니다.</p>' : ''}
+        <h3>감독/코치에게 보내기</h3><p class="say">연습 기록(빌드업·코너킥)과 아래의 패스 기술을 한 줄 코드로 만듭니다.</p>${codeBox('mine', '내 코드')}
+        <h3>패스 기술</h3>${tech(p)}`;
     }
     wire($('tabMe'), h.me, drawMe);
     $('tabMe').addEventListener('click', e => {
-      const b = e.target.closest('[data-a=mine],[data-p]'); if (!b) return; if (b.dataset.p) { const p = team.players.find(q => q.id === b.dataset.p); as = h.cfg.as = p.pos; h.cfg.pat = ''; h.pick(p); drawMe(); return; }
+      const b = e.target.closest('[data-a=mine],[data-p]'); if (!b) return; if (b.dataset.p) { const p = team.players.find(q => q.id === b.dataset.p); as = h.cfg.as = p.pos; h.cfg.pat = ''; h.cfg.ready = true; h.pick(p); drawMe(); return; }
       if (h.me().name === '나') { b.parentNode.querySelector('[role=status]').textContent = '먼저 맨 위에 이름을 적어 주세요. 감독/코치가 누구인지 알 수 있어야 합니다.'; return; } copy(b.parentNode, Tm.encode(team, 'me', rec), `${esc(h.me().name)} 선수의 정보와 기록이 들어 있습니다.`);
     });
 
@@ -136,13 +140,15 @@
 
     /* ------------------------------------------------ 코치 2 · 선수단. 누른 선수의 칸이 그 자리에서 펼쳐진다 */
     let who = null; const seen = () => team.players.find(p => p.id === who) || null;
-    const result = p => { const L = Tm.picked(team), all = Tm.patterns(team, p.pos); return all.map((s, i) => { const a = rec[p.id] && rec[p.id][Tm.stamp(s)], M = a ? Object.entries(a).filter(([, v]) => v[0] || v[2]).map(([k, v]) => `${pko(k)} ${v[2] ? `시험 ${v[1]}/${v[2]}` : `익히기 ${v[0]}번`}`) : []; return M.length ? `${L.length ? `패턴 ${i + 1}` : `‘${s.name}’`}: ${M.join(', ')}` : ''; }).filter(Boolean).concat(corner.result(p) || []).join(' · ') || '연습 기록 없음'; };
+    const result = p => { const all = Tm.patterns(team, p.pos); return all.map(s => { const a = rec[p.id] && rec[p.id][Tm.stamp(s)], M = a ? Object.entries(a).filter(([, v]) => v[0] || v[2]).map(([k, v]) => `${k === Tm.near(s.form, p.pos) ? '' : pko(k) + ' '}${v[2] ? `시험 ${v[1]}/${v[2]}` : `익히기 ${v[0]}번`}`) : []; return M.length ? `${s.name}: ${M.join(', ')}` : ''; }).filter(Boolean).concat(corner.result(p) || []); };
+    /* 누가 기록을 보냈고 누가 아직인지 한 줄로 */
+    const heard = () => { const P = named().filter(p => p !== h.me()), L = P.filter(p => result(p).length), no = P.filter(p => !L.includes(p)); return L.length ? `<p class="say">연습 기록이 온 선수 ${L.length} / ${P.length}명${no.length ? ` · 아직: ${no.map(p => esc(p.name)).join(', ')}` : ''}</p>` : ''; };
     function drawRoster(note) {
       const P = team.players, twin = p => p.name !== '나' && P.some(q => q !== p && q.name !== '나' && q.no === p.no);
       $('tabRoster').innerHTML = `${note ? `<p class="say note" role="status">${note}</p>` : ''}${named().length ? '' : '<p class="say">선수를 넣어 두면 팀 코드에 명단이 함께 가고, 선수는 자기 이름만 고르면 됩니다.</p>'}
         <details class="code"${named().length ? '' : ' open'}><summary>여러 명 한꺼번에 넣기</summary><textarea rows="5" data-bulk aria-label="명단" placeholder="한 줄에 한 명씩&#10;민수 23 LB&#10;준호 1 골키퍼&#10;영호 5 센터백"></textarea><button type="button" class="main" data-a="bulk">명단에 넣기</button><p class="say">이름만 적어도 됩니다. 번호와 자리는 비어 있는 것으로 채웁니다.</p></details>
-        ${inbox('선수에게 받은 코드 넣기', '선수가 보낸 코드를 여기에 붙여 넣으세요')}
-        <ul class="squad">${P.map(q => `<li><button type="button" data-p="${esc(q.id)}" aria-expanded="${q.id === who}"><b class="no">${q.no}</b><span><strong class="nm">${esc(q.name)}</strong> ${pko(q.pos)}${q === h.me() ? ' <i>이 폰</i>' : ''}<em>${twin(q) ? '등번호가 겹칩니다 · ' : ''}${esc(result(q))}</em></span></button>${q.id === who ? `<div class="one">${ident(q)}<details><summary>패스 기술</summary>${tech(q)}</details>${P.length > 1 ? '<button type="button" data-a="del">이 선수 지우기</button>' : ''}</div>` : ''}</li>`).join('')}</ul><div class="row"><button type="button" data-a="add">＋ 한 명 더하기</button><button type="button" data-go="plan">다음: 빌드업</button></div>`;
+        ${inbox('선수에게 받은 코드 넣기', '선수가 보낸 코드를 붙여 넣으세요. 여러 명 것을 한꺼번에 넣어도 됩니다')}${heard()}
+        <ul class="squad">${P.map(q => `<li><button type="button" data-p="${esc(q.id)}" aria-expanded="${q.id === who}"><b class="no">${q.no}</b><span><strong class="nm">${esc(q.name)}</strong> ${pko(q.pos)}${q === h.me() ? ' <i>이 폰</i>' : ''}<em>${twin(q) ? '등번호가 겹칩니다 · ' : ''}${result(q).map(esc).join('<br>') || '연습 기록 없음'}</em></span></button>${q.id === who ? `<div class="one">${ident(q)}<details><summary>패스 기술</summary>${tech(q)}</details>${P.length > 1 ? '<button type="button" data-a="del">이 선수 지우기</button>' : ''}</div>` : ''}</li>`).join('')}</ul><div class="row"><button type="button" data-a="add">＋ 한 명 더하기</button><button type="button" data-go="plan">다음: 빌드업</button></div>`;
     }
     wire($('tabRoster'), seen, drawRoster);
     $('tabRoster').addEventListener('click', e => {
@@ -160,9 +166,9 @@
     function drawPlan() {
       const L = Tm.picked(team), full = L.length >= Tm.MAX, mine = team.scenes.filter(s => !team.pick.includes(s.id)), B = Z.library(team.form), info = s => { const c = s.steps.map(q => Z.label(s, q.b)).join(' → '); return h.names[s.form] + (c.startsWith(s.name) ? '' : ' · ' + c); };
       $('tabPlan').innerHTML = `<h3>선수에게 보일 패턴 <small>${L.length ? `${L.length} / ${Tm.MAX}` : '자동'}</small></h3>${L.length ? `<ul class="scenes">${L.map((s, i) => `<li><b>${i + 1}. ${esc(s.name)}</b><span>${info(s)}</span><div class="row"><button type="button" data-edit="${esc(s.id)}">고치기</button>${i ? `<button type="button" data-up="${esc(s.id)}">위로</button>` : ''}<button type="button" data-off="${esc(s.id)}">빼기</button></div></li>`).join('')}</ul><p class="say">모두 빼면 자동으로 돌아갑니다.</p>`
-        : `<p class="say note">정하지 않아도 됩니다. 선수마다 자기 자리에서 공을 많이 만지는 기본 패턴 ${Tm.MAX}개가 자동으로 나갑니다. 아래에서 고르거나 새로 그리면 그것만 보입니다.</p>`}
-        <button type="button" class="main wide" data-a="new">새 패턴 만들기</button>
-        <h3>패턴 목록</h3><p class="say">[왼쪽]이나 [오른쪽]을 누르면 선수에게 보입니다. 이름을 누르면 그림과 설명이 나오고, 그것을 바탕으로 새 패턴을 만들 수도 있습니다.</p><ul class="basic lib">${B.filter(s => !s.id.endsWith('m')).map(s => { const m = B.find(q => q.id === s.id + 'm'), A = Z.about(s.id), F = Z.facts(s), on = look1 === s.id, one = q => { const on = team.pick.includes(q.id), w = q.name.split(' · ')[1]; return `<button type="button" data-tog="${q.id}" aria-label="${esc(q.name)} 보이기" aria-pressed="${on}"${full && !on ? ' disabled' : ''}>${w}</button>`; }, L2 = [s, m].sort((a, b) => (a.name < b.name ? 1 : -1)); return `<li${on ? ' class="on"' : ''}><button type="button" class="nm" data-see="${s.id}" aria-expanded="${on}"><b>${esc(s.name.split(' · ')[0])}</b><small>${A.level} · ${A.when}</small></button>${one(L2[0])}${one(L2[1])}${on ? `<div class="more"><div class="pitch">${pitch(s, '')}</div><p class="chain">${s.steps.map(q => Z.label(s, q.b)).join(' → ')}</p><p class="say">${A.why || A.line + '입니다.'} 패스 ${F.n}번, 가장 긴 패스는 ${F.far}m입니다.</p><button type="button" class="wide" data-copy="${s.id}">이것을 바탕으로 새 패턴 만들기</button></div>` : ''}</li>`; }).join('')}</ul>${full ? `<p class="say">선수에게는 ${Tm.MAX}개까지 보입니다. 하나를 빼면 다른 것을 넣을 수 있습니다.</p>` : ''}
+        : `<p class="say note">정하지 않아도 됩니다. 선수마다 자기 자리에서 공을 많이 만지는 기본 패턴 ${Tm.MAX}개가 자동으로 나갑니다. 아래 목록에서 고르거나 새로 그리면 그것만 보입니다.</p>`}
+        <h3>패턴 목록</h3><p class="say">공을 어느 쪽으로 빼낼지 [왼쪽]이나 [오른쪽]을 누르면 선수에게 보입니다. 이름을 누르면 그림과 설명이 나오고, 직접 해 볼 수도 있습니다.</p><ul class="basic lib">${B.filter(s => !s.id.endsWith('m')).map(s => { const m = B.find(q => q.id === s.id + 'm'), A = Z.about(s.id), F = Z.facts(s), on = look1 === s.id, one = q => { const on = team.pick.includes(q.id), w = q.name.split(' · ')[1]; return `<button type="button" data-tog="${q.id}" aria-label="${esc(q.name)} 보이기" aria-pressed="${on}"${full && !on ? ' disabled' : ''}>${w}</button>`; }, L2 = [s, m].sort((a, b) => (a.name < b.name ? 1 : -1)); return `<li${on ? ' class="on"' : ''}><button type="button" class="nm" data-see="${s.id}" aria-expanded="${on}"><b>${esc(s.name.split(' · ')[0])}</b><small>${A.level} · ${A.when}</small></button>${one(L2[0])}${one(L2[1])}${on ? `<div class="more"><div class="pitch">${pitch(s, '')}</div><p class="chain">${s.steps.map(q => Z.label(s, q.b)).join(' → ')}</p><p class="say">${A.why || A.line + '입니다.'} 패스 ${F.n}번, 가장 긴 패스는 ${F.far}m입니다.</p><div class="row"><button type="button" data-try="${s.id}">직접 해 보기</button><button type="button" data-copy="${s.id}">이것을 바탕으로 새 패턴 만들기</button></div></div>` : ''}</li>`; }).join('')}</ul>${full ? `<p class="say">선수에게는 ${Tm.MAX}개까지 보입니다. 하나를 빼면 다른 것을 넣을 수 있습니다.</p>` : ''}
+        <h3>목록에 없다면</h3><button type="button" class="wide" data-a="new">새 패턴 만들기</button>
         ${mine.length ? `<h3>내가 그린 패턴 <small>선수에게 보이지 않는 것</small></h3><ul class="scenes">${mine.map(s => `<li><b>${esc(s.name)}</b><span>${info(s)}</span><div class="row"><button type="button" data-tog="${esc(s.id)}"${full ? ' disabled' : ''}>선수에게 보이기</button><button type="button" data-edit="${esc(s.id)}">고치기</button></div></li>`).join('')}</ul>` : ''}<button type="button" class="wide" data-go="ckplan">다음: 코너킥</button>`;
     }
     $('tabPlan').addEventListener('click', e => {
@@ -170,19 +176,21 @@
       if (d.edit) { const s = team.scenes.find(q => q.id === d.edit); return s ? open(s) : open(Object.assign(Tm.built(team.form, d.edit), { id: uid() }), { from: d.edit }); }       // 기본 패턴은 베낀 것을 고친다
       if (d.see) { look1 = look1 === d.see ? '' : d.see; const at = b.getBoundingClientRect().top; drawPlan(); const q = $('tabPlan').querySelector(`[data-see="${d.see}"]`); $('menu').scrollTop += q.getBoundingClientRect().top - at; q.focus({ preventScroll: true }); return; }
       if (d.copy) { const s = Tm.built(team.form, d.copy); return open(Object.assign(s, { id: uid(), name: s.name.split(' · ')[0] + ' 변형' }), { copy: true }); }       // 기본 패턴은 그대로 두고 하나 더 만든다
+      if (d.try) { const s = Tm.built(team.form, d.try), k = s.steps[1].b; return h.play(s, true, k === 'GK' ? s.steps[0].b : k, 'see'); }       // 받아서 내주는 첫 번째 사람으로 해 보고, 끝나면 이 목록으로 돌아온다
       if (d.a === 'new') return open({ v: 2, id: uid(), name: '', form: team.form, opp: '442', me: 'LCB', auto: false, steps: [Z.layout(team.form, '442', 'GK', -47, 0)] }, { fresh: true });
       const put = d.tog && !P.includes(d.tog) ? P.length < Tm.MAX && P.push(d.tog) : 0; if (d.up) { const i = P.indexOf(d.up); P.splice(i, 1); P.splice(i - 1, 0, d.up); } else if (d.off || (d.tog && !put)) { const i = P.indexOf(d.off || d.tog); if (i >= 0) P.splice(i, 1); } else if (!put) return;
       const top = $('menu').scrollTop, H = $('tabPlan').offsetHeight; h.save(); drawPlan(); $('menu').scrollTop = d.tog ? top + $('tabPlan').offsetHeight - H : top;       // 위 목록이 늘거나 줄어도 누르던 단추가 손가락 밑에 남게
     });
 
     /* ------------------------------------------------ 코치 4 · 보내기 */
+    const mark = () => { const s = Tm.encode(team, 'team'); let v = 5381; for (let i = 0; i < s.length; i++) v = (v * 33 ^ s.charCodeAt(i)) >>> 0; return v; };       // 보낸 뒤 바뀐 것이 있는지 알아보는 지문
     function drawShare() {
       const n = team.pick.length, m = named().length, L = [`<b>${esc(team.name || '팀 이름 없음')}</b>`, `유니폼 ${Tm.COLORS[team.color][0]}`, h.names[team.form], n ? `빌드업 ${n}개` : '빌드업 자동', team.ck.on.length ? `코너킥 ${team.ck.on.length}개` : '코너킥 자동', m ? `명단 ${m}명` : '명단 없음'];
-      $('tabShare').innerHTML = `<h3>선수에게 보내기</h3><p class="say pack">${L.join(' · ')}</p>${codeBox('team', '팀 코드', true)}
-        <ol class="how"><li>위 코드를 단체방에 붙여 넣습니다.</li><li>선수는 [선수 → 빌드업] 맨 아래의 <b>받은 코드 넣기</b>에 붙여 넣고, 자기 이름을 누릅니다.</li><li>연습한 뒤 [내 정보] 맨 아래에서 만든 코드를 보내 오면, [선수단]에 넣습니다.</li></ol><p class="say">팀 설정을 바꾸면 코드를 다시 보내세요. 선수가 적은 패스 기술과 연습 기록은 코드를 받아도 지워지지 않습니다.</p>
+      $('tabShare').innerHTML = `<h3>선수에게 보내기</h3><p class="say pack">${L.join(' · ')}</p>${h.cfg.sent && h.cfg.sent !== mark() ? '<p class="say note">마지막으로 코드를 만든 뒤에 팀 설정이 바뀌었습니다. 새 코드를 만들어 다시 보내 주세요.</p>' : ''}${codeBox('team', '팀 코드', true)}
+        <ol class="how"><li>위 코드를 단체방에 붙여 넣습니다.</li><li>선수는 첫 화면의 <b>코드를 받았다면 여기에</b> 칸에 붙여 넣고, 자기 이름을 누릅니다. 전에 받은 적이 있으면 [빌드업] 맨 아래에 있습니다.</li><li>선수가 연습한 뒤 [내 정보]에서 만든 코드를 보내 오면, [선수단]에 붙여 넣습니다.</li></ol><p class="say">선수가 적은 패스 기술과 연습 기록은 코드를 받아도 지워지지 않습니다.</p>
         <h3>다른 감독/코치에게 전부 보내기</h3><p class="say">내가 그린 패턴과 선수들의 패스 기술까지 담습니다. 휴대폰을 바꿀 때도 씁니다.</p>${codeBox('all', '전체 코드')}${inbox('받은 전체 코드 넣기', '받은 코드를 여기에 붙여 넣으세요')}`;
     }
-    $('tabShare').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a; if (a === 'in') { const t = take(b.parentNode); if (t) { const d = $('tabShare').querySelector('details'); d.open = true; d.querySelector('[role=status]').textContent = t; } } else if (a === 'team' || a === 'all') copy(b.parentNode, Tm.encode(team, a), '단체방에 붙여 넣으세요.'); });
+    $('tabShare').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a; if (a === 'in') { const t = take(b.parentNode); if (t) { const d = $('tabShare').querySelector('details'); d.open = true; d.querySelector('[role=status]').textContent = t; } } else if (a === 'team' || a === 'all') { if (a === 'team') { h.cfg.sent = mark(); h.save(); const w = $('tabShare').querySelector('.note'); if (w) w.remove(); } copy(b.parentNode, Tm.encode(team, a), '단체방에 붙여 넣으세요.'); } });
 
     const drawAll = () => { drawPat(); corner.draw(); drawMe(); drawTeam(); drawRoster(); drawPlan(); corner.plan(); drawShare(); };
 

@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HR·HRD 주간 브리핑 — 2026.12.28</title>
+<meta name="claude:search" content="HR 조직 내부 강의용 주간 브리핑 슬라이드 덱. 화살표 키로 넘기며 HR 피플, HRD·L&amp;D, HR 테크와 AI, 기업 사례와 정책 소식을 사실과 시사점으로 본다. 큰 숫자와 짧은 불릿, 발표자 노트가 있는 프레젠테이션.">
+<!--
+  고정 템플릿 v2 — 매주 이 파일의 구조·클래스·CSS·스크립트는 그대로 두고 텍스트만 바꾼다.
+  슬라이드 유형: cover / agenda / tldr / fact(①) / implication(②) / actions / refs
+  ① fact: 큰 숫자 1개 + 보조 숫자 1~2개 + 핵심 사실 4~5개 + 배경 박스
+  ② implication: 시사점 3개(관점 라벨 + 1~2문장) + 국내 적용 · 고려할 점 · 기대효과 + 토론 질문
+  규칙: 헤드라인 25자, 불릿 32자(숫자 1개), 시사점 80자, 칸 45자, 굵게 장당 4개,
+        장당 본문 600자(공백 제외, 제목·출처·노트 제외). 근거·인용은 배경 박스나 발표자 노트로.
+  외부 폰트·스크립트·이미지 금지. 키: ←/→ 넘김, N 발표자 노트, T 테마.
+  발행 전: python3 briefing/tools/check_deck.py <파일> 로 "문제 장 수: 0" 확인.
+  아래 내용은 2026.12.21 샘플 예시다. 매주 전부 이번 주 내용으로 바꾼다.
+-->
+<style>
+:root{
+  --bg:#f6f5f1;--surface:#ffffff;--ink:#1a2233;--ink-2:#39404f;--muted:#5c6374;--line:#e4e2da;
+  --accent:#2f6f6a;--num:#215049;--exec:#b0413e;--exec-bg:#f8ecea;--hr:#2f6f6a;--hr-bg:#e4efec;
+  --warn:#a9631f;--warn-bg:#f6ecdf;--banner:#1f3b38;--banner-ink:#ffffff;
+  --t1:#3c6fb6;--t2:#7a5bb5;--t3:#2f8a7d;--t4:#b5623c;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#12161f;--surface:#1c222e;--ink:#e9ebf0;--ink-2:#c3c8d4;--muted:#a3aabb;--line:#2c3342;
+  --accent:#5fbcae;--num:#8fd3c8;--exec:#ec8d89;--exec-bg:#2a1a1a;--hr:#5fbcae;--hr-bg:#17302c;
+  --warn:#d59a5c;--warn-bg:#2b2117;--banner:#244a45;--banner-ink:#ffffff;
+  --t1:#7fa7e6;--t2:#b39ae6;--t3:#6cc5b7;--t4:#e39a76;}}
+:root[data-theme=dark]{
+  --bg:#12161f;--surface:#1c222e;--ink:#e9ebf0;--ink-2:#c3c8d4;--muted:#a3aabb;--line:#2c3342;
+  --accent:#5fbcae;--num:#8fd3c8;--exec:#ec8d89;--exec-bg:#2a1a1a;--hr:#5fbcae;--hr-bg:#17302c;
+  --warn:#d59a5c;--warn-bg:#2b2117;--banner:#244a45;--banner-ink:#ffffff;
+  --t1:#7fa7e6;--t2:#b39ae6;--t3:#6cc5b7;--t4:#e39a76;}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-snap-type:y mandatory;overflow-y:scroll;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  font-size:22px;line-height:1.5;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);overflow-wrap:anywhere}
+.slide{scroll-snap-align:start;height:100vh;min-height:680px;overflow-y:auto;position:relative;
+  padding:56px 64px 64px;display:flex;flex-direction:column;gap:20px;border-bottom:1px solid var(--line)}
+.eyebrow{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:700;color:var(--muted)}
+.topic{display:inline-flex;align-items:center;gap:8px;color:var(--tc,var(--accent))}
+.topic::before{content:"";width:12px;height:12px;border-radius:3px;background:var(--tc,var(--accent))}
+.t1{--tc:var(--t1)}.t2{--tc:var(--t2)}.t3{--tc:var(--t3)}.t4{--tc:var(--t4)}
+h1{font-size:64px;line-height:1.2;font-weight:700;letter-spacing:-0.01em}
+h2{font-size:36px;line-height:1.3;font-weight:700;letter-spacing:-0.01em}
+.sub{font-size:22px;color:var(--ink-2)}
+.chip{display:inline-block;font-size:16px;font-weight:700;padding:2px 10px;border-radius:999px;border:1.5px solid currentColor;line-height:1.5;white-space:nowrap}
+.chip.warn{color:var(--warn);background:var(--warn-bg);border-color:transparent}
+.chip.q{color:var(--accent);background:var(--hr-bg);border-color:transparent}
+.chip.tc{color:var(--tc)}
+.grid{display:grid;grid-template-columns:5fr 7fr;gap:32px;flex:1;min-height:0}
+.stat{display:flex;flex-direction:column;gap:4px;padding-bottom:16px;border-bottom:2px solid var(--line);margin-bottom:16px}
+.stat .n{font-size:80px;line-height:1.05;font-weight:700;color:var(--num);font-variant-numeric:tabular-nums}
+.stat .cap{font-size:20px;color:var(--ink-2)}
+ul.pts{list-style:none;display:flex;flex-direction:column;gap:12px}
+ul.pts li{padding-left:22px;position:relative;color:var(--ink)}
+ul.pts li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--tc,var(--accent))}
+.minis{display:flex;gap:28px;flex-wrap:wrap}
+.mini .n{font-size:40px;font-weight:700;color:var(--num);line-height:1.1;font-variant-numeric:tabular-nums;display:block}
+.mini .cap{font-size:16px;color:var(--muted)}
+ul.pts{gap:10px}ul.pts li{font-size:20px}
+.bg{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 20px;font-size:18px;color:var(--ink-2);margin-top:16px}
+.bg b{color:var(--ink)}
+.imps{display:flex;flex-direction:column;gap:12px}
+.imp{display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:baseline;background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--tc,var(--accent));border-radius:12px;padding:14px 20px}
+.imp h3{font-size:18px;font-weight:700;color:var(--tc,var(--accent))}
+.imp p{font-size:20px}
+.cols .col p{font-size:19px}
+@media (max-width:760px){.imp{grid-template-columns:1fr;gap:4px}}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.col{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px 22px;display:flex;flex-direction:column;gap:8px}
+.col h3{font-size:16px;font-weight:700;color:var(--muted);display:flex;gap:8px;align-items:center}
+.col p{font-size:20px}
+.ask{font-size:20px;color:var(--ink-2);display:flex;gap:12px;align-items:baseline}
+.ask b{color:var(--tc,var(--accent));font-size:16px;white-space:nowrap}
+.src{position:absolute;left:64px;right:64px;bottom:22px;font-size:14px;color:var(--muted);line-height:1.5}
+.cover{justify-content:center;gap:28px}
+.cover .chips{display:flex;gap:10px;flex-wrap:wrap}
+.cover .check{background:var(--warn-bg);color:var(--ink);border-radius:14px;padding:16px 22px;font-size:18px;max-width:900px}
+.cover .check b{color:var(--warn)}
+.agenda{display:grid;grid-template-columns:1fr 1fr;gap:20px;flex:1}
+.agenda .cell{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--tc);border-radius:14px;padding:24px 28px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.agenda .no{font-size:40px;font-weight:700;color:var(--tc);line-height:1}
+.agenda .nm{font-size:26px;font-weight:700}
+.agenda .ln{font-size:20px;color:var(--ink-2)}
+.tldr{display:flex;flex-direction:column;gap:14px;flex:1;justify-content:center}
+.tldr .row{display:grid;grid-template-columns:240px 1fr;gap:24px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.tldr .n{font-size:48px;font-weight:700;color:var(--tc);line-height:1.1;font-variant-numeric:tabular-nums}
+.tldr .hl{font-size:24px;font-weight:700}
+.tldr .aux{font-size:18px;color:var(--muted)}
+table.act{width:100%;border-collapse:collapse;font-size:20px}
+table.act th{font-size:16px;color:var(--muted);text-align:left;padding:10px 12px;border-bottom:2px solid var(--line)}
+table.act td{padding:14px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+table.act td:first-child{font-weight:700;width:30%}
+table.act td:last-child{color:var(--accent);width:36%}
+.refs{columns:2;column-gap:40px;font-size:16px;line-height:1.6}
+.refs li{break-inside:avoid;margin:0 0 10px 18px}
+.notes{display:none;position:absolute;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:var(--surface);
+  border-top:3px solid var(--accent);padding:18px 64px 22px;font-size:18px;line-height:1.55;z-index:5}
+.notes b{color:var(--accent)}
+body.show-notes .notes{display:block}
+.hud{position:fixed;right:20px;bottom:14px;font-size:14px;color:var(--muted);z-index:10;font-variant-numeric:tabular-nums}
+.bar{position:fixed;left:0;top:0;height:4px;background:var(--accent);z-index:10;width:0;transition:width .2s}
+.hint{position:fixed;left:20px;bottom:14px;font-size:14px;color:var(--muted);z-index:10}
+@media (max-width:760px){
+  .slide{height:auto;min-height:100vh;overflow:visible;padding:40px 22px 64px}
+  .grid,.cols,.agenda{grid-template-columns:1fr}
+  .tldr .row{grid-template-columns:1fr}
+  h1{font-size:40px}h2{font-size:28px}.stat .n{font-size:56px}
+  .src{position:static}.hint{display:none}
+  .refs{columns:1}
+}
+@media print{
+  html{scroll-snap-type:none}
+  .slide{height:auto;min-height:0;page-break-after:always;overflow:visible}
+  .notes{display:block;position:static;max-height:none}
+  .hud,.bar,.hint{display:none}
+}
+</style>
+</head>
+<body>
+<div class="bar" id="bar"></div>
+
+<!-- 1. 표지 -->
+<section class="slide cover">
+  <div class="eyebrow"><span>HR·HRD 주간 브리핑</span><span>2026년 53주차 · 시사점 형식</span></div>
+  <h1>HR·HRD 주간 브리핑</h1>
+  <p class="sub">2026.12.28 (월) · 소식 기간 12.21–12.27 · 발표 HR전문가 / 대상 HR 조직</p>
+  <div class="chips">
+    <span class="chip t1 tc">HR 피플</span><span class="chip t2 tc">HRD · L&amp;D</span>
+    <span class="chip t3 tc">HR 테크 &amp; AI</span><span class="chip t4 tc">기업 사례 &amp; 정책</span>
+  </div>
+  <div class="check"><b>발표 전 확인 6건</b> · 이번 주는 원문 사이트 접속이 막혀 네 항목 수치가 모두 검색 요약 기준 · Paylocity 조사는 2026.05 실시(12.23 재배포) · 콜로라도 AI 공개법 보도는 12.15(지난 소식) · 2027 제도 정리 기사는 게재일 미확인</div>
+  <aside class="notes"><b>요지</b> 연말 마지막 주 소식 네 가지를 사실과 시사점으로 정리했습니다. 수치는 모두 검색 요약 기준이라 발표 전 원문 확인을 권합니다. 20분 발표 기준입니다.<br><b>시간</b> 30초</aside>
+</section>
+
+<!-- 2. 아젠다 -->
+<section class="slide">
+  <div class="eyebrow"><span>오늘 다룰 네 가지</span><span class="pg"></span></div>
+  <h2>네 주제, 네 소식, 각각 시사점 세 가지</h2>
+  <div class="agenda">
+    <div class="cell t1"><span class="no">01</span><span class="nm">HR 피플</span><span class="ln">송년회도 근무시간 안에서 원한다</span></div>
+    <div class="cell t2"><span class="no">02</span><span class="nm">HRD · L&amp;D</span><span class="ln">2027 교육 예산은 동결, AI는 1순위</span></div>
+    <div class="cell t3"><span class="no">03</span><span class="nm">HR 테크 &amp; AI</span><span class="ln">채용 AI 91%, 놓친 적격자는 누가 보나</span></div>
+    <div class="cell t4"><span class="no">04</span><span class="nm">기업 사례 &amp; 정책</span><span class="ln">1월 1일부터 바뀌는 인사노무 제도</span></div>
+  </div>
+  <aside class="notes"><b>요지</b> 각 소식은 두 장입니다. 첫 장은 사실과 숫자, 둘째 장은 시사점과 우리 조직 적용입니다.<br><b>시간</b> 30초</aside>
+</section>
+
+<!-- 3. 한눈에 -->
+<section class="slide">
+  <div class="eyebrow"><span>이번 주 한눈에</span><span class="pg"></span></div>
+  <h2>숫자 네 개로 보는 이번 주</h2>
+  <div class="tldr">
+    <div class="row t1"><span class="n">67.0%</span><div><div class="hl">송년회는 근무시간 안에 해야</div><div class="aux">참석 예정자 41.1%는 '내키지 않지만', 회식 의무감 24.4%</div></div></div>
+    <div class="row t2"><span class="n">56.2%</span><div><div class="hl">2027 교육 예산 '올해 수준 유지'</div><div class="aux">최우선 과제는 AI 역량 강화 50.4%, 스킬 체계 전환 34.0%</div></div></div>
+    <div class="row t3"><span class="n">91%</span><div><div class="hl">미국 HR 리더, 채용에 AI 사용</div><div class="aux">공정 평가 자신 85%, 그러나 적격자 누락이 최대 과제 26%</div></div></div>
+    <div class="row t4"><span class="n">10,700원</span><div><div class="hl">1월 1일부터 최저시급</div><div class="aux">고용보험 보수 기준·도급 임금 구분지급도 함께 시행</div></div></div>
+  </div>
+  <aside class="notes"><b>요지</b> 네 숫자만 기억하면 오늘 내용이 정리됩니다. 연말·연초에 바로 손댈 일 위주로 골랐습니다.<br><b>시간</b> 1분</aside>
+</section>
+
+<!-- 01 · HR 피플 ① 사실 -->
+<section class="slide t1">
+  <div class="eyebrow"><span class="topic">01 · HR 피플</span><span class="pg"></span></div>
+  <h2>송년회도 근무시간 안에서 원한다</h2>
+  <div class="grid">
+    <div>
+      <div class="stat"><span class="n">67.0%</span><span class="cap">"송년회는 근무시간 안에" (직장인 1,000명)</span></div>
+      <div class="minis"><div class="mini"><span class="n">75.2%</span><span class="cap">여성</span></div><div class="mini"><span class="n">58.8%</span><span class="cap">남성</span></div><div class="mini"><span class="n">24.4%</span><span class="cap">회식 참석 의무감</span></div></div>
+    </div>
+    <div>
+      <ul class="pts"><li>올해 송년회 참석 예정 74.0%</li><li>참석 예정자 중 '내키지 않지만' <b>41.1%</b></li><li>부담 1위 '퇴근 후 개인 시간 침해' 55.3%</li><li>'피할 핑계가 있었으면' 52.4%</li><li>회식 경험자 중 불쾌 경험 <b>41.5%</b></li></ul>
+      <div class="bg">엠브레인 트렌드모니터, 만 19~59세 직장인 1,000명(12.08~11). '기꺼이 참석' 32.9%, 핑계 응답은 전년보다 9.9%p 상승. 24.4%·41.5%는 직장갑질119 조사(12.01~07, 1,000명, 12.27 발표). <b>검색 요약 기준</b>.</div>
+    </div>
+  </div>
+  <p class="src">경향신문 · 엠브레인 트렌드모니터 · 2026.12.22 · 아시아경제 · 직장갑질119 회식 실태 · 2026.12.27 (모두 검색 요약 기준)</p>
+  <aside class="notes"><b>요지</b> 참석은 하지만 마음은 내키지 않는 직원이 많다는 점, 그리고 행사 뒤 불쾌 경험이 40%를 넘는다는 점을 같이 짚습니다. 갑질119 세부 수치는 원문으로 다시 확인합니다.<br><b>시간</b> 2분</aside>
+</section>
+
+<!-- 01 · HR 피플 ② 시사점 -->
+<section class="slide t1">
+  <div class="eyebrow"><span class="topic">01 · HR 피플 · 시사점</span><span class="pg"></span></div>
+  <h2>연말 행사도 '업무'로 설계한다</h2>
+  <div class="imps"><div class="imp"><h3>EX 지표</h3><p>의무감을 느끼는 행사는 사실상 업무입니다. 만족도보다 <b>근무시간 밖 행사 비율</b>을 경험 지표로 봐야 합니다.</p></div><div class="imp"><h3>비용</h3><p>행사 비용 = 참석 인원 × 시간당 인건비 × 행사 시간. 시간 외로 밀면 이 비용이 직원 개인 시간으로 넘어갑니다.</p></div><div class="imp"><h3>리스크</h3><p>회식 경험자 41.5%가 불쾌 경험을 말합니다. 행사 전에 예방 공지와 신고 경로를 먼저 알려야 합니다.</p></div></div>
+  <div class="cols">
+    <div class="col"><h3>국내 적용</h3><p>1월 시무식·신년회를 근무시간 안 1차로 끝내는 기준 공지</p></div>
+    <div class="col"><h3>고려할 점</h3><p>리서치사·시민단체 조사이고 원문 미열람, 사내 설문으로 확인</p></div>
+    <div class="col"><h3>기대효과 <span class="chip q">정성</span></h3><p>참여 부담 감소, 행사 뒤 갈등·신고 위험 감소</p></div>
+  </div>
+  <p class="ask"><b>토론 질문</b>우리 조직 행사 가운데 근무시간 밖에 열리는 것은 몇 개인가요?</p>
+  <p class="src">경향신문 · 2026.12.22 · 아시아경제 · 2026.12.27</p>
+  <aside class="notes"><b>요지</b> 회식 금지가 아니라 '시간 안, 1차, 신고 경로 안내'라는 운영 기준의 문제로 풉니다. 연초 행사가 바로 적용 시점입니다.<br><b>시간</b> 2분</aside>
+</section>
+
+<!-- 02 · HRD · L&amp;D ① 사실 -->
+<section class="slide t2">
+  <div class="eyebrow"><span class="topic">02 · HRD · L&amp;D</span><span class="pg"></span></div>
+  <h2>교육 예산은 동결, AI는 1순위</h2>
+  <div class="grid">
+    <div>
+      <div class="stat"><span class="n">56.2%</span><span class="cap">2027 교육 예산 '올해 수준 유지'</span></div>
+      <div class="minis"><div class="mini"><span class="n">20.4%</span><span class="cap">증액</span></div><div class="mini"><span class="n">9.8%</span><span class="cap">감액</span></div><div class="mini"><span class="n">13.6%</span><span class="cap">미정</span></div></div>
+    </div>
+    <div>
+      <ul class="pts"><li>최우선 과제 1위 임직원 AI 역량 강화 <b>50.4%</b></li><li>2위 직무·스킬 기반 체계 전환 34.0%</li><li>3위 리더십·관리자 역량 강화 29.4%</li><li>증액 사유: AI·직무전환 등 신규 교육 수요</li><li>감액 사유: 경영 실적·재무 상황</li></ul>
+      <div class="bg">휴넷이 기업교육 담당자 <b>633명</b>을 설문했습니다(과제는 복수응답). 12.15 발간 '2027 L&amp;D 트렌드'에 이은 12.22 발표입니다. 휴넷 고객 기반이라 전체 기업을 대표하진 않습니다. 검색 요약 기준.</div>
+    </div>
+  </div>
+  <p class="src">머니투데이 · 휴넷 2027 기업교육 트렌드 · 2026.12.22 · 아시아경제(영문) · 2026.12.22 (검색 요약 기준)</p>
+  <aside class="notes"><b>요지</b> 예산은 그대로인데 AI 과제는 늘어납니다. 결국 '무엇을 빼서 옮길지'의 문제라는 점을 강조합니다. 과제 비율은 복수응답이라 합이 100%를 넘습니다.<br><b>시간</b> 2분</aside>
+</section>
+
+<!-- 02 · HRD · L&amp;D ② 시사점 -->
+<section class="slide t2">
+  <div class="eyebrow"><span class="topic">02 · HRD · L&amp;D · 시사점</span><span class="pg"></span></div>
+  <h2>AI 교육을 스킬 체계에 묶는다</h2>
+  <div class="imps"><div class="imp"><h3>예산 구조</h3><p>동결 예산에서 AI를 늘리려면 다른 과정을 줄여야 합니다. 재원 = 축소 과정 예산 × 감축률.</p></div><div class="imp"><h3>스킬 체계</h3><p>AI 교육을 <b>직무별 스킬 목록</b>에 묶지 않으면 수강 실적만 남고 배치·평가와 이어지지 않습니다.</p></div><div class="imp"><h3>관리자 역할</h3><p>관리자 역량이 3위(29.4%)입니다. 팀원 스킬 진단·배치는 팀장 몫이라 진단 도구를 팀장에게 줘야 합니다.</p></div></div>
+  <div class="cols">
+    <div class="col"><h3>국내 적용</h3><p>핵심 직무 3개를 골라 AI 활용 스킬을 3~5개씩 정의</p></div>
+    <div class="col"><h3>고려할 점</h3><p>교육 기업 고객사 설문이고 복수응답, 국내 평균으로 보긴 어려움</p></div>
+    <div class="col"><h3>기대효과 <span class="chip q">정성</span></h3><p>교육 이력이 배치·평가 근거로 쓰이기 시작</p></div>
+  </div>
+  <p class="ask"><b>토론 질문</b>우리 AI 교육 수료 기록이 인사 결정에 쓰인 적이 있나요?</p>
+  <p class="src">머니투데이 · 2026.12.22 · 아시아경제 · 2026.12.22</p>
+  <aside class="notes"><b>요지</b> 지난 브리핑의 교육 포트폴리오 재분류 제안과 겹치지 않게, 이번에는 스킬 정의로 갑니다. 3개 직무만 먼저 해 보자는 제안입니다.<br><b>시간</b> 2분</aside>
+</section>
+
+<!-- 03 · HR 테크 &amp; AI ① 사실 -->
+<section class="slide t3">
+  <div class="eyebrow"><span class="topic">03 · HR 테크 &amp; AI</span><span class="pg"></span></div>
+  <h2>채용 AI 91%, 사람 접점은 신중</h2>
+  <div class="grid">
+    <div>
+      <div class="stat"><span class="n">91%</span><span class="cap">미국 HR 리더, 채용 과정에 AI 사용 중</span></div>
+      <div class="minis"><div class="mini"><span class="n">77%</span><span class="cap">12개월 내 확대 계획</span></div><div class="mini"><span class="n">43%</span><span class="cap">주 6시간 이상 절감</span></div></div>
+    </div>
+    <div>
+      <ul class="pts"><li>최다 용도 이력서 스크리닝 <b>67%</b></li><li>후보자 소통·면접 활용은 각 35%</li><li>'AI가 공정하게 평가' 자신 85%</li><li>최대 과제 '적격자 탈락' <b>26%</b></li><li>편향·컴플라이언스 우려 각 16%</li></ul>
+      <div class="bg">Centiment가 2026.05 미국 100인 이상 조직의 관리자 이상 <b>1,042명</b>을 조사(오차 ±3%p). 면접 일정 59%, 공고 작성 57%. Paylocity가 12.23 기고로 재배포했고 원문 PDF는 미확인입니다. 검색 요약 기준.</div>
+    </div>
+  </div>
+  <p class="src">Paylocity · 2026 State of Employee Recruitment · 조사 2026.05 · 기고 재배포 2026.12.23 (검색 요약 기준)</p>
+  <aside class="notes"><b>요지</b> 쓰는 곳은 서류·일정·공고처럼 뒷단이고, 후보자와 직접 만나는 곳은 35%로 신중합니다. 자신감 85%와 누락 우려 26%가 함께 있다는 점이 핵심입니다. 조사는 벤더 주관입니다.<br><b>시간</b> 2분</aside>
+</section>
+
+<!-- 03 · HR 테크 &amp; AI ② 시사점 -->
+<section class="slide t3">
+  <div class="eyebrow"><span class="topic">03 · HR 테크 &amp; AI · 시사점</span><span class="pg"></span></div>
+  <h2>AI가 떨어뜨린 사람을 다시 본다</h2>
+  <div class="imps"><div class="imp"><h3>품질 지표</h3><p>처리 속도보다 <b>AI 탈락자 재검토 결과</b>를 지표로 둬야 합니다. 재검토에서 살아난 비율이 곧 누락률입니다.</p></div><div class="imp"><h3>절감 효과</h3><p>절감 시간 = 채용 담당자 수 × 주 6시간 × 52주. 이 시간을 후보자 면담에 다시 쓸 때 가치가 생깁니다.</p></div><div class="imp"><h3>법무</h3><p>콜로라도는 채용 AI 공개 의무 집행을 4월로 미뤘습니다(12.15 보도, 지난 소식). 고지·설명 요구는 국내에서도 커질 수 있습니다.</p></div></div>
+  <div class="cols">
+    <div class="col"><h3>국내 적용</h3><p>이번 채용 시즌 AI 서류 탈락자 50건을 사람이 다시 검토</p></div>
+    <div class="col"><h3>고려할 점</h3><p>미국·벤더 주관 조사, 국내 수치 아님</p></div>
+    <div class="col"><h3>기대효과 <span class="chip warn">추정</span></h3><p>누락률을 실측하고, 절감 시간의 실제 크기를 확인</p></div>
+  </div>
+  <p class="ask"><b>토론 질문</b>AI 서류 심사 탈락자 중 다시 볼 만한 사람은 몇 %일까요?</p>
+  <p class="src">Paylocity · 2026.12.23 재배포 · Bloomberg Law · 콜로라도 AI 공개법 집행 연기 · 2026.12.15(지난 소식)</p>
+  <aside class="notes"><b>요지</b> 지난 브리핑의 AI 도구 전수 점검과 달리, 이번에는 결과 표본 재검토 한 가지만 제안합니다. 콜로라도 기사는 제목과 요지만 확인했습니다.<br><b>시간</b> 2분</aside>
+</section>
+
+<!-- 04 · 기업 사례 &amp; 정책 ① 사실 -->
+<section class="slide t4">
+  <div class="eyebrow"><span class="topic">04 · 기업 사례 &amp; 정책</span><span class="pg"></span></div>
+  <h2>1월 1일, 급여와 계약이 바뀐다</h2>
+  <div class="grid">
+    <div>
+      <div class="stat"><span class="n">10,700원</span><span class="cap">2027 최저시급(380원·3.7% 인상)</span></div>
+      <div class="minis"><div class="mini"><span class="n">10%</span><span class="cap">국민연금 보험료율(9.5%→)</span></div><div class="mini"><span class="n">3.3%</span><span class="cap">민간 장애인 의무고용률</span></div><div class="mini"><span class="n">80만 원</span><span class="cap">고용보험 월 보수 기준(입법예고)</span></div></div>
+    </div>
+    <div>
+      <ul class="pts"><li>고용보험 가입, 근로시간 대신 보수 기준</li><li>도급 임금비용 매월 구분지급(1.1 이후 계약)</li><li>위험성평가 미실시 과태료 1,000만 원</li><li>연차 분할 청구, 50인 이상 6.10부터</li><li>재취업지원 의무, 500인 이상으로 확대(7월)</li></ul>
+      <div class="bg">월 환산 최저임금 2,236,300원(209시간). 정년연장·포괄임금 규제·근로자 추정제는 <b>아직 법안 단계</b>입니다. 출처는 로펌 정리와 노무 전문 사이트이며 게재일 미확인, 검색 요약 기준.</div>
+    </div>
+  </div>
+  <p class="src">법률신문 · 태평양 '2027년 달라지는 인사노무 제도와 주요 입법 전망' · 게재일 미확인 · 시프티 · 2027 노동법 개정 정리 (검색 요약 기준)</p>
+  <aside class="notes"><b>요지</b> 1월 1일 시행(최저임금·고용보험·도급 구분지급·위험성평가 과태료)과 하반기 시행(연차 분할·재취업지원)을 나눠 말합니다. 고용보험 80만 원은 확정 전입니다.<br><b>시간</b> 2분</aside>
+</section>
+
+<!-- 04 · 기업 사례 &amp; 정책 ② 시사점 -->
+<section class="slide t4">
+  <div class="eyebrow"><span class="topic">04 · 기업 사례 &amp; 정책 · 시사점</span><span class="pg"></span></div>
+  <h2>1월 급여 마감 전에 끝낸다</h2>
+  <div class="imps"><div class="imp"><h3>급여</h3><p>영향 인원 = 시급 환산 <b>10,700원 미만</b> 직원 수. 기본급만이 아니라 수당 구조까지 봅니다.</p></div><div class="imp"><h3>계약</h3><p>1월 도급계약분부터 임금비용을 구분해 매월 지급합니다. 구매·법무와 계약서 양식을 같이 바꿉니다.</p></div><div class="imp"><h3>노사</h3><p>연차 분할 청구는 근태 시스템과 단협 조항을 함께 건드립니다. 6월 전 노사 협의 일정을 잡아 둡니다.</p></div></div>
+  <div class="cols">
+    <div class="col"><h3>국내 적용</h3><p>1월 시행 항목별 담당 부서·완료일 체크리스트 배포</p></div>
+    <div class="col"><h3>고려할 점</h3><p>고용보험 기준액은 입법예고안, 공포된 시행령으로 확인</p></div>
+    <div class="col"><h3>기대효과 <span class="chip q">정성</span></h3><p>1월 급여 오류와 과태료 위험 감소</p></div>
+  </div>
+  <p class="ask"><b>토론 질문</b>1월 급여 마감 전 바꿔야 할 설정은 누가 확인하나요?</p>
+  <p class="src">법률신문 · 태평양 · 게재일 미확인 · 시프티 · 게재일 미확인</p>
+  <aside class="notes"><b>요지</b> 정년연장은 이번 장에서 다루지 않습니다. 지난 네 차례 다뤘고, 이번 주에 달라진 점이 확인되지 않았습니다.<br><b>시간</b> 2분</aside>
+</section>
+
+<!-- 12. 실행 제안 -->
+<section class="slide">
+  <div class="eyebrow"><span>이번 주 실행 제안</span><span class="pg"></span></div>
+  <h2>이번 주, HR이 움직일 네 가지</h2>
+  <table class="act">
+    <thead><tr><th>액션</th><th>이번 주 산출물</th><th>보고할 때 한 줄</th></tr></thead>
+    <tbody>
+      <tr><td>신년 행사 운영 기준 공지</td><td>근무시간 안·1차 종료·신고 경로 1장 공지문</td><td>"행사도 업무, 시간 안에서 끝냅니다"</td></tr>
+      <tr><td>핵심 직무 AI 스킬 정의</td><td>직무 3개 × AI 활용 스킬 3~5개 표</td><td>"AI 교육을 배치·평가 언어로 바꿉니다"</td></tr>
+      <tr><td>AI 서류 탈락자 재검토</td><td>탈락자 50건 재검토 결과표</td><td>"AI가 놓친 인재를 사람이 확인합니다"</td></tr>
+      <tr><td>1월 시행 제도 체크리스트</td><td>항목별 담당 부서·완료일 1장 표</td><td>"1월 급여 전에 다 바꿔 두겠습니다"</td></tr>
+    </tbody>
+  </table>
+  <aside class="notes"><b>요지</b> 모두 연말·연초 주간에 1장짜리 산출물이 나오는 일입니다. 지난 네 차례 브리핑과 같은 제안(정년 인건비 시뮬레이션, 성장 면담 문항, AI 결정자 표)은 넣지 않았습니다.<br><b>시간</b> 2분</aside>
+</section>
+
+<!-- 13. 참고자료 -->
+<section class="slide">
+  <div class="eyebrow"><span>참고자료</span><span class="pg"></span></div>
+  <h2>참고자료</h2>
+  <ul class="refs">
+    <li><a href="https://www.khan.co.kr/article/202612221106001/">경향신문 — 직장인 67% "송년회도 근무시간에 해주길"</a> · 2026.12.22 · 검색 요약 기준</li>
+    <li><a href="https://view.asiae.co.kr/article/2026122714255459100">아시아경제 — 직장인 4명 중 1명 "회식 의무"(직장갑질119)</a> · 2026.12.27 · 검색 요약 기준</li>
+    <li><a href="https://www.mt.co.kr/industry/2026/12/22/2026122209362431430">머니투데이 — 기업교육 예산은 '유지', AI 교육은 '확대'(휴넷)</a> · 2026.12.22 · 검색 요약 기준</li>
+    <li><a href="https://view.asiae.co.kr/en/article/2026122210215623064">Asia Economy — Top Priority for Corporate Education Next Year</a> · 2026.12.22 · 검색 요약 기준</li>
+    <li><a href="https://www.paylocity.com/resources/learn/articles/state-of-employee-recruitment/">Paylocity — 2026 State of Employee Recruitment</a> · 조사 2026.05 · 12.23 재배포 · 검색 요약 기준</li>
+    <li><a href="https://news.bgov.com/employment/colorado-delays-enforcement-of-ai-hiring-disclosure-law-to-april">Bloomberg Law — Colorado Delays Enforcement of AI Hiring Disclosure Law to April</a> · 2026.12.15 · 지난 소식</li>
+    <li><a href="https://www.lawtimes.co.kr/news/articleView.html?idxno=231467">법률신문 — 2027년 달라지는 인사노무 제도와 주요 입법 전망(태평양)</a> · 게재일 미확인 · 검색 요약 기준</li>
+    <li><a href="https://shiftee.io/ko/blog/article/2027-labor-law-amendments">시프티 — 2027년 노동법 개정 및 주요 제도 변경 사항 8가지</a> · 게재일 미확인 · 검색 요약 기준</li>
+  </ul>
+  <aside class="notes"><b>요지</b> 이번 주는 세션에서 원문 사이트에 접속하지 못해, 모든 수치를 검색 요약으로 확인했습니다. 발표 전에 링크를 열어 수치를 대조해 주세요.<br><b>시간</b> 0분</aside>
+</section>
+
+<div class="hud" id="hud"></div>
+<div class="hint">← → 넘김 · N 노트 · T 테마</div>
+<script>
+(function(){
+  var s=[].slice.call(document.querySelectorAll('.slide')),hud=document.getElementById('hud'),bar=document.getElementById('bar'),cur=0;
+  s.forEach(function(el,i){var p=el.querySelector('.pg');if(p)p.textContent=(i+1)+' / '+s.length;});
+  function upd(){hud.textContent=(cur+1)+' / '+s.length;bar.style.width=((cur+1)/s.length*100)+'%';}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&e.intersectionRatio>.5){cur=s.indexOf(e.target);upd();}});},{threshold:[.5]});
+  s.forEach(function(el){io.observe(el);});
+  function go(i){cur=Math.max(0,Math.min(s.length-1,i));s[cur].scrollIntoView({behavior:'smooth'});upd();}
+  document.addEventListener('keydown',function(e){
+    if(e.target.closest&&e.target.closest('input,textarea'))return;
+    var k=e.key;
+    if(k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();go(cur+1);}
+    else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();go(cur-1);}
+    else if(k==='Home'){go(0);}else if(k==='End'){go(s.length-1);}
+    else if(k==='n'||k==='N'){document.body.classList.toggle('show-notes');}
+    else if(k==='t'||k==='T'){var r=document.documentElement,d=r.getAttribute('data-theme');
+      var dark=d?d==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.setAttribute('data-theme',dark?'light':'dark');}
+  });
+  upd();
+})();
+</script>
+</body>
+</html>

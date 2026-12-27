@@ -10,7 +10,7 @@
  */
 (function (root) {
   'use strict';
-  const BU = root.BU, { clamp, lerp, hyp, wrap, dist, yawTo, DEG, FOOT, groundSpeed, timeToReach, RUN, stepBall } = BU, T = BU.T;
+  const BU = root.BU, { clamp, lerp, hyp, wrap, dist, yawTo, DEG, FOOT, groundSpeed, timeToReach, RUN, stepBall, trajectory } = BU, T = BU.T;
   const GOAL = { x: -52.5, z: 0 }, LIMIT = 3.8, PACE = [0.8, 0.88, 0.95, 1];       // 상대가 몰고 오는 빠르기는 압박 단계를 따라간다
   const REACH = { fwd: 0.85, side: 0.26, r: 0.6, hit: 0.13, slow: 0.65 };          // 발 뻗기: 앞으로·옆으로·닿는 반지름(m), 닿기까지·빗나간 뒤(초)
 
@@ -166,8 +166,9 @@
   function contest(W, dt) {
     const D = W.def, b = W.ball;
     if (b.owner >= 0) {
-      const c = W.P[b.owner]; const u = W.user, so = sideOf(u, b);
-      if (dist(u, b) < 0.55 && so.ahead > 0.15 && D.slow < W.t && W.t - D.t0 > 0.7 && hyp(u.vx, u.vz) < 5) return end(W, 'won', u, 'body');       // 골문 쪽에서 막아선 내 몸에 공이 걸렸다
+      const c = W.P[b.owner], u = W.user, so = sideOf(u, b), du = dist(u, b);
+      /* 내 몸에 걸린 공은 내 것이다: 골문 쪽에서 막아섰을 때, 그리고 공이 상대 발보다 내 발에 더 가까울 때(보고 있어야 한다) */
+      if (W.t - D.t0 > 0.7 && D.slow < W.t && ((du < 0.55 && so.ahead > 0.15 && hyp(u.vx, u.vz) < 5) || (du < 0.85 && du < dist(c, b) - 0.05 && Math.abs(wrap(yawTo(u, b) - u.yaw)) < 100 * DEG))) return end(W, 'won', u, 'body');
       for (const p of W.usList) {
         if (p.user) continue; const d = dist(p, b); if (d > 1.1) { p.tk = Math.max(0, p.tk - dt); continue; }
         p.tk += dt * (Math.abs(wrap(yawTo(c, b) - yawTo(c, p))) > 100 * DEG ? 0.35 : 1); if (p.tk > 0.5) return end(W, 'won', p, 'tackle');
@@ -188,7 +189,7 @@
     const D = W.def, b = W.ball; if (D.out) return;
     D.out = { kind, by: p ? p.i : -1, me: !!(p && p.user), how: how || '', t: W.t, x: b.x, z: b.z, back: D.shot ? D.shot.back : W.usList.filter(q => !q.user && q.g !== 'GK' && goalSide(q, b)).length };
     if (kind === 'won') { b.owner = p.i; b.vx = b.vz = b.vy = 0; b.y = 0; W.ctrl = { p: p.i, foot: 'R', t0: W.t, settle: W.t + 9, state: 'feet', heavy: false }; }
-    if (kind === 'block') { b.vx = Math.abs(b.vx) * 0.12; b.vz *= -0.12; b.vy = 1; }                  // 몸에 맞고 앞에 떨어진다
+    if (kind === 'block') { b.owner = p.i; b.vx = b.vz = b.vy = 0; b.y = 0; W.ctrl = { p: p.i, foot: 'R', t0: W.t, settle: W.t + 9, state: 'feet', heavy: false }; }       // 막은 공은 막은 사람의 발밑에 떨어진다. 예전에는 앞으로 0.8~3m 튀어, 네 번에 세 번은 상대가 더 가까웠다
     W.phase = 'ended'; W.endAt = W.t + (kind === 'shot' ? 0.7 : 1); W.note('end', { kind: 'turnover', def: kind, how: how || '' });
   }
 
@@ -203,8 +204,15 @@
   /* 휘슬이 울린 뒤 1초: 새 판단도 다툼도 없이 모두 속도를 줄인다. 기록한 결과와 화면이 어긋나지 않게 한다 */
   function after(W, dt, inp, api) {
     const b = W.ball, c = b.owner >= 0 ? W.P[b.owner] : null; api.stepUser(W, dt, Object.assign({}, inp, { mv: { x: 0, z: 0 }, face: null, run: false, tackle: null, kick: null }));       // 나도 멈춘다. 계속 달리면 멈춘 상대를 밀어 낸다
-    for (const p of W.P) if (!p.user) { p.tx = p.x + p.vx * 0.2; p.tz = p.z + p.vz * 0.2; p.spd = Math.min(p.spd, 1.6); api.stepAI(W, p, dt); }
-    if (c) { const r = 1 - Math.exp(-dt * 13); b.x += (c.x + Math.cos(c.yaw) * 0.5 - b.x) * r; b.z += (c.z + Math.sin(c.yaw) * 0.5 - b.z) * r; b.vx = c.vx; b.vz = c.vz; }
+    for (const p of W.P) if (!p.user) {
+      /* 우리가 되찾았으면 달려오던 상대는 공 쪽으로 더 들어오지 못한다. 그대로 두면 관성으로 공을 밟고 지나가 다시 뺏긴 것처럼 보인다 */
+      if (c && c.team === 0 && p.team === 1) { const d = dist(p, b), k = d < 2.6 && d > 0.01 ? Math.max(0, (p.vx * (b.x - p.x) + p.vz * (b.z - p.z)) / d) * (1 - Math.exp(-dt * 14)) / d : 0; p.vx -= (b.x - p.x) * k; p.vz -= (b.z - p.z) * k; if (d < 0.95) { p.x += (p.x - b.x) / d * dt * 2.2; p.z += (p.z - b.z) / d * dt * 2.2; } }
+      p.tx = p.x + p.vx * 0.2; p.tz = p.z + p.vz * 0.2; p.spd = Math.min(p.spd, 1.6); api.stepAI(W, p, dt);
+    }
+    if (c) {                                                         // 우리 공이면 가까운 상대의 반대쪽 발 앞에 둔다(몸으로 가린다)
+      let y = c.yaw; if (c.team === 0) { const n = nearOf(W.oppList, c); if (n.d < 3) y += clamp(wrap(yawTo(n.q, c) - c.yaw), -60 * DEG, 60 * DEG); }
+      const r = 1 - Math.exp(-dt * 13); b.x += (c.x + Math.cos(y) * 0.5 - b.x) * r; b.z += (c.z + Math.sin(y) * 0.5 - b.z) * r; b.vx = c.vx; b.vz = c.vz;
+    }
     else { stepBall(b, dt); if (W.def.out.how === 'goal') { const k = Math.exp(-dt * 14); b.vx *= k; b.vz *= k; } }       // 그물에 걸린다
     if (W.t > W.endAt) W.phase = 'done';
   }
@@ -213,6 +221,8 @@
     const D = W.def, b = W.ball; W.t += dt; W.focus.x = b.x; W.focus.z = b.z; D.go = hyp(inp.mv.x, inp.mv.z) > 0.2;
     if (W.phase === 'ended') { after(W, dt, inp, api); if (W.t >= W.frameAt) { W.frameAt = W.t + 1 / 12; api.snap(W); } return; }
     if (W.t >= D.next) { D.next = W.t + 0.1; think(W); sample(W); }
+    /* 상대의 패스가 내 옆 1.5m 안을 지나면 한 발 옮겨 끊는다(보고 움직이기까지 0.25초) */
+    W.step = b.owner < 0 && D.pass && !D.shot && W.t > D.pass.t0 + 0.25 && D.slow < W.t ? api.stepTo(W.user, trajectory(b, 1.2, 0.05), 1.5, true) : null; W.stepAt = W.t;
     api.stepUser(W, dt, inp); lunge(W, inp);
     if (W.phase === 'def') {
       const c = b.owner >= 0 ? W.P[b.owner] : null; if (c) carry(W, c);

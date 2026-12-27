@@ -36,7 +36,17 @@ if (!only.length) {
   T('제자리에 닿았거나 공을 맞혔으면 늦게 뛰었다고 하지 않는다', () => { for (const t of CK.LIB) for (const role of ['T1', 'T2', 'S', 'B']) for (const q of many(3, { t: t.id, role, react: 0.6 })) { const s = q.r.scene, late = s.find(x => /늦게 뛰었/.test(x.title)); yes(!late || !s.some(x => /약속한 곳에 도착/.test(x.title)), t.id + role); } });
   T('누르지 않으면 공이 지나간다', () => { const L = many(5, { t: 'b2', role: 'T2', mute: true, calm: true }); eq(good(L), 0); eq(title(L, /때를 놓쳤/), 5); });
   T('골키퍼 앞을 비우면 골키퍼에게 자주 잡힌다', () => { const a = many(30, { t: 'l1', role: 'V' }).filter(q => q.r.out === 'caught').length, b = many(30, { t: 'l1', role: 'V', idle: true }).filter(q => q.r.out === 'caught').length; yes(b >= a + 5, `지킴 ${a} · 비움 ${b}`); });
-  T('키커: 힘이 모자라거나 넘치면 거리를 말해 준다', () => { const a = play({ t: 'b1', role: 'K', calm: true, power: 24 }), b = play({ t: 'b1', role: 'K', calm: true, power: 54 }); yes(/짧았습니다/.test(a.r.scene[0].text), a.r.scene[0].text); yes(/길었습니다/.test(b.r.scene[0].text), b.r.scene[0].text); });
+  T('키커: 약속과 다른 곳으로 차거나 발이 모자라면 말해 준다', () => {
+    const a = play({ t: 'b1', role: 'K', calm: true, at: [49.6, 3.4] }).r.scene[0], b = play({ t: 'b1', role: 'K', calm: true }).r.scene[0]; yes(!a.ok && /약속과 다른 곳/.test(a.title) && /먼 포스트/.test(a.text) && /니어 포스트/.test(a.text), JSON.stringify(a)); yes(b.ok && /약속한 곳/.test(b.title), JSON.stringify(b));
+    const L = []; for (let s = 1; s < 9; s++) L.push(play({ t: 'f1', role: 'K', calm: true, foot: 'L', seed: s }).r.scene[0]); yes(L.some(q => /이 발로는 \d+m/.test(q.text)) || L.every(q => !/undefined|NaN/.test(q.text)), JSON.stringify(L[0]));
+  });
+  T('키커가 고르는 곳: 약속한 곳이 언제나 있고, 서로 20도 넘게 떨어져 있고, 그쪽으로 밀면 그곳이 골라진다', () => {
+    for (const t of CK.LIB) for (const side of ['R', 'L']) { let W0 = null; play({ t: t.id, role: 'K', calm: true, side, watch: W => { W0 = W0 || W; } }); const L = CK.drops(W0), D = 180 / Math.PI; eq(L.filter(q => q.ok).length, 1); eq(String(L.find(q => q.ok).at), String(t.seq[0].at)); yes(L.length >= 3, t.id);
+      for (let i = 1; i < L.length; i++) yes((L[i].e - L[i - 1].e) * D > 19, `${t.id} ${L.map(q => q.lab + Math.round(q.e * D))}`); for (const q of L) for (const e of [-9, 0, 9]) eq(CK.pick(W0, q.e + e / D).lab, q.lab); const near = L.find(q => q.lab === '니어'); if (near) yes(side === 'R' ? near.e > 0 : near.e < 0, '니어는 공이 있는 쪽'); eq(CK.pick(W0, null), L.slice().sort((a, b) => Math.abs(a.e) - Math.abs(b.e))[0]); }
+  });
+  T('감독이 그린 특이한 자리도 고를 수 있고, 이름이 겹치지 않는다', () => {
+    for (let x = 30; x <= 52; x += 2) for (let z = -20; z <= 30; z += 5) for (const side of ['R', 'L']) { const t = JSON.parse(JSON.stringify(CK.LIB[0])); t.seq[0].at = [x, z]; const W = CK.create({ t, c: CK.clean({}), role: 'K', side, calm: true, skill: BU.Skill.clean({}), kit: 'red', seed: 1, no: 4 }), L = CK.drops(W), m = L.find(q => q.ok); yes(CK.pick(W, m.e).ok && Math.abs(m.e) < 2.6, `${x},${z} ${side}`); eq(new Set(L.map(q => q.lab)).size, L.length); }
+  });
   T('감기는 방향은 발과 코너 쪽이 정한다', () => { const f = (foot, side) => play({ t: 'b1', role: 'K', calm: true, foot, side }).W.ck.sw; eq([f('L', 'R'), f('R', 'R'), f('L', 'L'), f('R', 'L')], ['in', 'out', 'out', 'in']); });
   T('휘는 공도 공중에서 골라인을 넘지 않는다', () => { for (const t of CK.LIB) for (const sw of ['L', 'R']) for (let i = 0; i < 3; i++) { let far = 0; play({ t: t.id, role: 'K', foot: sw, calm: true, seed: i * 9 + 1, watch: W => { if (W.ck.st === 'air' && !W.ck.log.touch) far = Math.max(far, W.ball.x); } }); yes(far < 52.6, `${t.id} ${sw} ${far.toFixed(2)}`); } });
   T('슛이 수비 몸에 막히는 일도 나온다 (주석 뒤에 붙어 돌지 않던 줄)', () => { const L = many(40, { t: 'b1', role: 'S' }), n = L.filter(q => q.r.out === 'blocked').length; yes(n >= 4 && n <= 24, String(n)); });

@@ -1,16 +1,16 @@
 /* 팀 기능 검증: node buildup/tests/team.js
- * 선수의 거리별 패스 확률이 실제 공의 오차로 나오는가 · 누른 시간이 세기로 나오는가 · 코치 패턴이 그린 대로 굴러가는가. 자리별 연습·유니폼·팀 코드의 방향은 squad.js */
+ * 선수의 거리별 패스 확률이 실제 공의 오차로 나오는가 · 코치 패턴이 그린 대로 굴러가는가. 자리별 연습·유니폼·팀 코드의 방향은 squad.js */
 'use strict';
 const BU = require('./load.js'), bot = require('./bot.js'), act = require('./follow.js'), T = BU.T, S = BU.Skill, Z = BU.Scene, Tm = BU.Team, { DEG, wrap, dist, yawTo } = BU; let pass = 0, fail = 0;
 const t = (n, ok, info) => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + n + (info != null ? '  — ' + info : '')); }, pc = v => Math.round(v * 100) + '%';
 const EX = S.clean({ v: 3, R: { short: [70, 50, 30, 20, 10], long: [40, 20, 10, 0] }, L: { short: [50, 30, 10, 0, 0], long: [10, 0, 0, 0] } });
 
 /* 상대가 멀리 있고 몸이 정면일 때 D 미터 앞 동료에게 찬다 */
-function kick(skill, foot, kind, D, seed, power, step) {
+function kick(skill, foot, kind, D, seed) {
   const W = BU.create({ form: '4231', oppForm: '442', side: 'LCB', press: 0, seed, skill }), u = W.user, inp = BU.emptyInput(), m = W.usList.find(p => p.k === 'CM'); W.script = null; W.pass = null; u.x = -30; u.z = 0; u.vx = u.vz = 0; u.yaw = 0;
   W.P.forEach((p, i) => { if (p !== u && p !== m) { p.x = 40 + i % 5; p.z = -30 + i * 2.5; p.vx = p.vz = 0; } }); W.ball.owner = u.i; W.ball.x = u.x + 0.5; W.ball.z = 0; W.ctrl = { p: u.i, foot, t0: 0, settle: 0, state: 'feet', heavy: false }; m.run = null; m.vx = m.vz = 0;
-  let n = 0; const side = BU.FOOT[foot].side * 0.22; while (W.ball.owner === u.i && n++ < 90) { m.x = u.x + 0.5 + D; m.z = side; m.vx = m.vz = 0; m.think = 9; inp.kick = W.kick ? null : { foot, kind, target: m.i, point: m, firm: 0, power }; u.x = -30; u.z = 0; BU.step(W, 1 / 60, inp); }
-  const v = W.pass, a = wrap(Math.atan2(W.ball.vz, W.ball.vx)), aim = Math.atan2(v.z1 - v.z0, v.x1 - v.x0); if (step) step(W, m); return { lat: W.inv[W.inv.length - 1].kick.mis ? 99 : Math.abs(Math.sin(wrap(a - aim))) * D, W, m, v0: v.v0 };
+  let n = 0; const side = BU.FOOT[foot].side * 0.22; while (W.ball.owner === u.i && n++ < 90) { m.x = u.x + 0.5 + D; m.z = side; m.vx = m.vz = 0; m.think = 9; inp.kick = W.kick ? null : { foot, kind, target: m.i, point: m, firm: 0 }; u.x = -30; u.z = 0; BU.step(W, 1 / 60, inp); }
+  const v = W.pass, a = wrap(Math.atan2(W.ball.vz, W.ball.vx)), aim = Math.atan2(v.z1 - v.z0, v.x1 - v.x0); return { lat: W.inv[W.inv.length - 1].kick.mis ? 99 : Math.abs(Math.sin(wrap(a - aim))) * D, W, m, v0: v.v0 };
 }
 {
   const row = []; let sum = 0, far = 0, n = 0;
@@ -24,9 +24,6 @@ function kick(skill, foot, kind, D, seed, power, step) {
     t('패스 기술: 예전 방식으로 저장한 값도 거리별로 옮기고 알려 준다. 기본값 그대로면 조용히 새 기본값으로', base(S.clean({})) && base(S.clean({ R: { short: q(20, 90), long: q(40, 60) }, L: { short: q(12, 80), long: q(20, 35) } })) && base(S.clean({ v: 2, R: { short: q(16, 95), long: q(38, 60) }, L: { short: q(16, 70), long: q(22, 35) } })) && v1.old === 1 && v1.R.short[2] === 70 && v1.L.short[2] === 50 && v2.R.short[2] === 70 && String(v2.R.long) === String(S.BASE.R.long) && S.clean(JSON.parse(JSON.stringify(v1))).old === 1, JSON.stringify([v1.R, v1.L])); }
   { const q = {}; for (let s = 0; s < 45; s++) { const W = BU.create({ form: T.FORMS[s % 3], oppForm: T.FORMS[(s / 3 | 0) % 3], side: s % 2 ? 'LCB' : 'RCB', press: 1 + s % 2, seed: s * 977 + 13, skill: S.BASE }), inp = BU.emptyInput(), b = bot(bot.GOOD); let i = 0, had = false; while (W.phase !== 'done' && i++ < 2400) { b(W, inp); BU.step(W, 1 / 60, inp); const has = W.ball.owner === W.user.i; if (has && !had) for (const m of W.usList) if (!m.user) { const k = m.g === 'CB' ? '옆 센터백' : m.g === 'FB' ? (Math.sign(m.z) === Math.sign(W.user.z) ? '가까운 풀백' : '반대쪽 풀백') : ''; if (k) (q[k] = q[k] || []).push(dist(m, W.user)); } had = has; } }
     const mid = k => q[k].sort((a, b) => a - b)[q[k].length >> 1]; t('패스 기술: 참고로 적은 동료까지의 거리가 경기와 맞는다', Object.keys(S.REF).every(k => Math.abs(mid(k) - S.REF[k]) < 3), Object.keys(q).map(k => `${k} ${mid(k).toFixed(0)}m(${S.REF[k]})`).join(' · ')); }
-  const go = p => { let far = 0; const r = kick(S.BASE, 'R', 'short', 20, 5, p, (W, m) => { const x0 = W.ball.x; for (let i = 0; i < 300; i++) { m.x = 60; for (const q of W.P) if (q !== W.user) q.busy = 1e9; W.user.busy = 1e9; BU.step(W, 1 / 60, BU.emptyInput()); if (W.ball.owner >= 0 || W.phase !== 'live') break; far = Math.max(far, W.ball.x - x0); } }); return [r.v0, far]; }, a = go(6), b = go(20), c = go(30);
-  t('세기: 짧게 누르면 못 미치고, 오래 누르면 지나친다', a[0] < b[0] - 1.5 && b[0] < c[0] - 1 && a[1] < 14 && b[1] > 20, [a, b, c].map(v => `${v[0].toFixed(1)}m/s ${v[1].toFixed(0)}m`).join(' < '));
-  t('세기: 누르는 시간과 거리는 서로 되돌릴 수 있고, 알맞은 때를 놓치지 않을 만큼 폭이 있다', S.KINDS.every(([f, k]) => [14, 18, 22].every(D => { const h = S.holdFor(S.BASE, f, k, D), lo = S.holdFor(S.BASE, f, k, D - S.slack(D)), hi = S.holdFor(S.BASE, f, k, D + S.slack(D)); return Math.abs(S.power(S.BASE, f, k, h) - Math.min(D, S.reach(S.BASE, f, k))) < 0.1 && (hi - lo > 0.12 || D >= S.reach(S.BASE, f, k) - 1); })));
 }
 
 {

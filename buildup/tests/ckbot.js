@@ -7,7 +7,7 @@ function play(o) {
   while (W.phase !== 'done' && n++ < 60 * 70) {
     const u = W.user, C = W.ck; let s = o.idle ? null : o.early && C.st === 'sign' ? endOf(W) : CK.spot(W); const k0 = s ? Math.round(s.x / 2) + ',' + Math.round(s.z / 2) : ''; if (o.react) { if (k0 !== key) { key = k0; at = W.t; } if (W.t - at < o.react) s = held; else held = s; } inp.mv.x = inp.mv.z = 0; inp.look = yawTo(u, CK.gaze(W));
     if (s) { const d = dist(s, u); if (d > 0.35) { const k = Math.min(1, d / 1.2); inp.mv.x = (s.x - u.x) / d * k; inp.mv.z = (s.z - u.z) / d * k; } }
-    if (u.k === 'K' && C.st === 'set' && W.t > 1) { const q = C.t.seq[0].at, D = hyp(q[0] - 52.2, q[1] - 33.7); const foot = o.foot || 'R'; inp.kick = { foot, power: o.power || D }; }
+    if (u.k === 'K' && C.st === 'set' && W.t > 1) inp.kick = { foot: o.foot || 'R', at: o.at || C.t.seq[0].at };
     const left = CK.mineIn(W), lead = o.lead == null ? 0.22 : o.lead; if (left != null && !o.idle && !o.mute && left < lead && W.t - pressed > 1) { pressed = W.t; inp.act = { side: 'L' }; }
     BU.step(W, 1 / 60, inp); if (o.watch) o.watch(W);
   }

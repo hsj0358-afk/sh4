@@ -42,13 +42,6 @@
   /* 있는 힘껏 찼을 때 닿는 거리: 한 번이라도 맞는 가장 먼 거리의 조금 뒤. 숏 28m · 롱 30m 는 누구나 찰 수 있다고 본다 — 힘이 아니라 정확도가 먼저 무너진다 */
   const reach = (s, foot, kind) => { const P = of(s, foot, kind), X = DIST[kd(kind)]; let far = 0; P.forEach((v, i) => { if (v > 0) far = X[i]; }); return clamp(far * 1.1, kind === 'long' ? 30 : 28, 62); };
 
-  /* 누르고 있는 시간(초) ↔ 공이 가는 거리(m). 짧게 누르면 약하게, 오래 누르면 세게 */
-  const HOLD = { t0: 0.08, short: { lo: 4, t: 0.95 }, long: { lo: 12, t: 1.25 } };
-  function power(s, foot, kind, hold) { const h = HOLD[kind === 'long' ? 'long' : 'short']; return lerp(h.lo, reach(s, foot, kind), clamp((hold - HOLD.t0) / h.t, 0, 1)); }
-  function holdFor(s, foot, kind, D) { const h = HOLD[kind === 'long' ? 'long' : 'short']; return HOLD.t0 + h.t * clamp((D - h.lo) / (reach(s, foot, kind) - h.lo), 0, 1); }
-  /* 알맞은 세기로 치는 폭: 동료까지 거리의 ±18% (적어도 2m). 이 안이면 동료 발밑에 맞춰 준다 */
-  const slack = D => Math.max(2, D * 0.18), matched = (pow, D) => Math.abs(pow - D) <= slack(D);
-
   const num = (v, lo, hi, d) => { v = Math.round(+v); return isFinite(v) ? clamp(v, lo, hi) : d; };
   /* 거리별 확률 한 줄을 고친다: 10% 단위, 0~100, 멀수록 높아지지 않게 */
   const line = (P, k, b) => { let top = 100; return DIST[k].map((_, i) => (top = Math.min(top, Math.round(num(P[i], 0, 100, b[i]) / 10) * 10))); };
@@ -67,6 +60,6 @@
     for (const [f, k] of KINDS) { const q = o[f] && o[f][k]; let P = Array.isArray(q) ? q : null; if (!P && q && typeof q === 'object' && (P = older(q, f, k, o.v))) r.old = 1; r[f][k] = line(P || BASE[f][k], k, BASE[f][k]); }
     if (o.old) r.old = 1; return r;
   }
-  BU.Skill = { BASE, DIST, REF, KINDS, TOL, pct, put, sigma, mishit, chance, reach, power, holdFor, slack, matched, within, clean, HOLD };
+  BU.Skill = { BASE, DIST, REF, KINDS, TOL, pct, put, sigma, mishit, chance, reach, within, clean };
   if (typeof module !== 'undefined') module.exports = BU;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

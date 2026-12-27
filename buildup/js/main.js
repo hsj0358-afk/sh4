@@ -84,14 +84,14 @@
   const HELP = [
     ['원 밀기', '왼쪽 원은 왼쪽 반원 안에서, 오른쪽 원은 오른쪽 반원 안에서 움직입니다. 똑바로 위로 밀면 어느 쪽이든 앞으로 갑니다. 공이 닿는 순간 밀고 있던 쪽으로 첫 터치가 나갑니다'],
     ['원 톡', '몸을 그쪽으로 45도 돌립니다. [받기]를 한 번 더 누르는 것과 같고, 받지 않고 바로 찰 때(논스톱) 몸을 열고 싶으면 이것을 씁니다. 공을 받기 전에 몸을 열면 연 쪽이 더 넓게 보입니다. 여러 번 톡 해도 공이 오는 동안은 공이 옆에 보이는 만큼만 돌고, 받은 뒤에 마저 돕니다. 공이 화면 밖이면 가장자리에 “공 ▶”이 뜹니다'], ['원 쓸기', '짧게 휙 쓸면 그쪽 어깨 너머를 보고 돌아옵니다. 위로 쓸면 고개만 듭니다'],
-    ['받기 (원 바로 아래)', '공이 오기 전에 누르면 그 발로 받고, 몸도 그 발 쪽으로 반쯤 열립니다. 동료가 주기 전에 미리 눌러 두면 공을 따라 연 자세를 지킵니다. 한 번 더 누를 때마다 그쪽으로 45도 더 돕니다. 공을 받은 뒤에는 같은 자리가 [왼쪽으로 돌기]·[오른쪽으로 돌기]가 됩니다. 취소는 불이 켜진 버튼을 길게 누르기입니다. 거기서 끌면 원처럼 움직입니다. 누르지 않으면 공에서 가까운 발로 받습니다'],
+    ['받기 (원 바로 아래)', '공이 오기 전에 누르면 그 발로 받고, 몸도 그 발 쪽으로 반쯤 열립니다. 동료가 주기 전에 미리 눌러 두면 공을 따라 연 자세를 지킵니다. 한 번 더 누를 때마다 그쪽으로 45도 더 돕니다. 공을 받은 뒤에는 같은 자리가 [왼쪽으로 돌기]·[오른쪽으로 돌기]가 됩니다. 공이 조금 옆으로 와도 발은 저절로 맞춥니다. 취소는 불이 켜진 버튼을 길게 누르기입니다. 거기서 끌면 원처럼 움직입니다. 누르지 않으면 공에서 가까운 발로 받습니다'],
     ['공 줘!', '동료가 공을 가진 동안 두 원 사이에 나옵니다. 누르면 나에게 다시 달라고 부릅니다. 패스길이 열려 있고 상대가 붙어 있지 않으면 바로 줍니다. 못 주면 까닭을 알려 주고, 3초 안에 비켜서면 그때 줍니다. 패턴 연습에서는 내가 받을 차례에만 나옵니다'],
     ['숏패스 · 롱패스', '누르고, 줄 쪽으로 조금(4mm쯤) 밀고, 뗍니다. 누르는 동안 가운데에 방향 안내가 뜨고, 위쪽이 내 몸의 정면입니다. 밀지 않고 떼면 정면의 동료에게 갑니다. 세기는 저절로 맞으니 오래 누를 필요가 없습니다. 같은 방향에 둘이 겹치면 숏패스는 가까운 동료, 롱패스는 먼 동료에게 갑니다. 밝은 부채꼴은 그 발로 편하게 줄 수 있는 쪽이고, 벗어날수록 버튼의 숫자가 내려갑니다. 아래로 밀었다 떼면 취소입니다'],
     ['받자마자 패스', '[받기]를 누른 뒤에는 공이 오는 동안 패스를 미리 누를 수 있습니다. 줄 쪽으로 밀고 떼 두면, 공을 잡아 놓는 대로 나갑니다. 공이 닿을 때까지 떼지 않고 이어서 눌러도 됩니다'],
     ['논스톱', '[받기]를 누르지 않고 합니다. 공이 오기 전에 패스를 누르고, 줄 쪽으로 밀고, 뗍니다. 공이 닿는 순간 그 동료에게 바로 찹니다. 떼지 않고 누르고 있어도 닿는 순간 나갑니다. 밀지 않으면 몸 정면의 동료이고, 화면에 “다음 LB 16m”처럼 나옵니다. 그 사이에 [받기]를 누르면 받아 놓고 차는 것으로 바뀝니다'],
     ['버튼의 숫자', '지금 몸 방향과 거리, 압박에서 그 발로 성공할 가능성입니다. 선수 능력표에서 나옵니다'],
     ['뺏긴 뒤', '고개는 저절로 공을 따라갑니다. 흰 원이 멀면 그쪽으로 원을 끝까지 미세요. 몸을 돌려 전력으로 뜁니다. 가까워지면 저절로 공을 보며 옆걸음으로 막습니다. 원을 톡 하면 몸을 여는 쪽이 바뀌고, 발 버튼에 흰 테두리가 켜지면 눌러서 그 발을 뻗습니다'],
-    ['코너킥', '원을 밀어 흰 원으로 가고, 신호를 들으면 뜁니다. 공이 닿기 직전에 버튼(헤더 · 슛 · 흘리기)을 한 번 누릅니다. 차는 사람은 버튼을 누르고 있다가 초록 칸에서 뗍니다'],
+    ['코너킥', '원을 밀어 흰 원으로 가고, 신호를 들으면 뜁니다. 공이 닿기 직전에 버튼(헤더 · 슛 · 흘리기)을 한 번 누릅니다. 차는 사람은 패스와 같습니다: 발 버튼을 누르고, 보낼 곳으로 밀고, 뗍니다. 가운데 지도의 위쪽이 골문이고, 밀지 않으면 골문 앞 가운데로 갑니다. 아래로 밀면 취소입니다'],
     ['흰 원', '지금 가면 좋은 자리입니다. 공을 뺏긴 뒤에는 막을 자리입니다'],
     ['미니맵', '위가 상대 골문이고 내 앞뒤 20m 를 보여 줍니다. 주황이 나, 파랑이 우리, 나머지가 상대입니다. 고개를 돌려 본 선수만 본 자리에 3초 동안 남습니다. 우리 포백은 흐리게 늘 보입니다. 점선은 지금 패스할 동료입니다']
   ], KEYHELP = [
@@ -112,7 +112,7 @@
   function newSet() {
     if (!cfg.drill) { startDrill(); return; }
     set = { opp: T.FORMS[Math.floor(Math.random() * 3)], kit: pickKit(), len: cfg.len, n: 0, list: [] }; big(); nextSeq(); }
-  function reset() { hip = hold = armed = trap = stance = wide = glance = spotV = spotS = null; up = dside = 0; tempo = 1; $('gauge').hidden = fan.hidden = true; $('tag').textContent = ''; eye.look = W.user.yaw; eye.pitch = -0.07; eye.off = 0; mapX = null; turnN = 0; TC.reset(); inp.kick = null; inp.run = false; callT = 0; raise.clear(); }
+  function reset() { hip = hold = armed = trap = stance = wide = glance = spotV = spotS = null; up = dside = 0; tempo = 1; fan.hidden = true; $('tag').textContent = ''; eye.look = W.user.yaw; eye.pitch = -0.07; eye.off = 0; mapX = null; turnN = 0; TC.reset(); inp.kick = null; inp.run = false; callT = 0; raise.clear(); }
   function nextSeq(again) {
     if (!again) { set.n++; seed = (Math.random() * 1e9) | 0; }
     if (set.ck) return nextCorner(again);
@@ -129,7 +129,7 @@
     const q = set.ck, c = team.ck, who = {}; if (again && !q.guide) seed = (Math.random() * 1e9) | 0; if (q.mix) q.t = q.mix[Math.floor(Math.random() * q.mix.length)]; for (const r of CK.ALL) { const p = team.players.find(p => p.id === c.who[r] && p.name !== '나'); if (p && p.id !== me().id) who[r] = p; }
     W = CK.create({ t: q.t, c, role: q.role, side: q.side, calm: q.guide, who, skill: me(), no: me().no, kit: set.kit, seed }); V.load(W); logAt = 0; reset(); eye.look = W.user.yaw;
     $('seq').textContent = `${q.guide ? '익히기' : '시험'} · ${CK.ko(q.role)}`; show('play'); snd.start(); snd.amb(true); $('coach').hidden = !q.guide; $('skip').hidden = true; $('toast').style.opacity = 0;
-    if (q.guide) { if (!cfg.drill && q.role !== 'K') toast('원을 흰 원 쪽으로 밀면 움직입니다', 3200); } else toast(q.role === 'K' ? (q.mix ? `이번에는 ‘${q.t.call}’ ${q.t.name}입니다` : '시험입니다. 누르고 있다가 알맞은 세기에서 떼세요') : q.mix ? '시작 자리로 가서 신호를 들으세요. 어느 전술인지는 신호로만 압니다' : `시험입니다. 시작 자리로 가서 ‘${q.t.call}’ 신호를 기다리세요`, 3000);
+    if (q.guide) { if (!cfg.drill && q.role !== 'K') toast('원을 흰 원 쪽으로 밀면 움직입니다', 3200); } else toast(q.role === 'K' ? (q.mix ? `이번에는 ‘${q.t.call}’ ${q.t.name}입니다` : '시험입니다. 발 버튼을 누르고, 보낼 곳으로 밀고, 떼세요') : q.mix ? '시작 자리로 가서 신호를 들으세요. 어느 전술인지는 신호로만 압니다' : `시험입니다. 시작 자리로 가서 ‘${q.t.call}’ 신호를 기다리세요`, 3000);
   }
   const TIPS = ['공이 오기 전에 원을 휙 쓸어 어깨 너머를 보세요', '원 아래 [받기]를 누르면 받을 발과 몸 열기가 한 번에 됩니다. 한 번 더 누르면 더 돕니다', '패스는 누르고, 줄 쪽으로 밀고, 떼면 됩니다. 오래 누르지 않아도 됩니다', '[받기]를 누른 뒤 공이 오는 동안 패스를 미리 누르면, 받자마자 나갑니다', '[받기] 없이 공이 오기 전에 패스를 누르면 논스톱입니다'];
   /* 휴대폰에서는 전체 화면으로. 접은 폴드(좁은 화면)는 가로가 훨씬 넓게 보여 가로로 고정을 시도한다. 막혀 있으면 그대로 한다 */
@@ -149,9 +149,9 @@
   $('resume').onclick = () => { big(); show('play'); snd.start(); snd.amb(true); };
   $('btnPause').onclick = pause;
   const has = () => W && W.ball.owner === W.user.i;
-  /* 코너킥의 단추: 키커는 누르고 있는 시간이 세기, 나머지는 공이 닿기 직전에 한 번 누른다 */
-  const ckDown = foot => { if (state !== 'play' || W.ck.st === 'end' || hold) return; if (W.user.k === 'K') { if (W.ck.st === 'set') { hold = { foot, kind: 'long', t: performance.now(), target: -1, off: false }; buzz(6); } } else { inp.act = { side: foot }; buzz(10); } };
-  const ckUp = (foot, bad) => { if (!hold || hold.foot !== foot) return; const q = hold; hold = null; if (bad || q.off) return toast('킥을 거뒀습니다', 700); inp.kick = { foot, power: S.power(me(), foot, 'long', (performance.now() - q.t) / 1000) }; };
+  /* 코너킥의 단추: 키커는 패스와 같이 누르고, 보낼 곳으로 밀고, 뗀다. 나머지는 공이 닿기 직전에 한 번 누른다 */
+  const ckDown = foot => { if (state !== 'play' || W.ck.st === 'end' || hold) return; if (W.user.k === 'K') { if (W.ck.st === 'set') { hold = { foot, kind: 'long', t: performance.now(), target: -1, off: false, ang: null, slid: false, to: CK.pick(W, null) }; buzz(6); } } else { inp.act = { side: foot }; buzz(10); } };
+  const ckUp = (foot, bad) => { if (!hold || hold.foot !== foot) return; const q = hold; hold = null; if (bad || q.off) return toast('킥을 거뒀습니다', 700); if (!q.to) return toast('그쪽에는 보낼 곳이 없습니다', 1200); inp.kick = { foot, at: q.to.at }; };
   addEventListener('keydown', e => { if (state === 'play' && (e.code === 'KeyP' || e.code === 'Escape')) pause(); else if (state === 'review' && e.code === 'Space' && !/BUTTON|INPUT/.test(e.target.tagName)) { e.preventDefault(); $('play').click(); } });
   addEventListener('blur', pause);
   const swivel = d => { hip = wrap((hip != null ? hip : W.user.yaw) + d * 45 * DEG); stance = null; retarget(); buzz(6); if (drill) drill.turned = d; };       // 몸을 45도 더
@@ -181,13 +181,13 @@
       if (!(q.target >= 0)) { toast(q.slid ? '그쪽에 닿는 동료가 없습니다' : '정면에 닿는 동료가 없습니다. 패스를 누른 채 줄 쪽으로 미세요', 1600); return; }
       const k = shot(q); k.slid = q.slid; if (has()) inp.kick = Object.assign(k, { prep: (performance.now() - q.t) / 1000 * rate() * tempo }); else if (W.phase === 'live') armed = Object.assign(k, { t: W.t, after: q.after });
     },
-    /* 패스를 누른 채 민 방향(위 = 몸의 정면). 제자리로 돌아오면 다시 정면의 동료, 아래로 밀면 취소. 코너킥은 위나 아래로 멀리 밀면 취소 */
-    aim: (foot, act, a, y) => {      // 엄지의 떨림(6도)은 넘긴다: 그래야 고른 뒤에 몸을 돌려도 동료가 바뀌지 않는다. 다른 단추를 함께 누른 엄지는 듣지 않는다
-      if (!hold || hold.foot !== foot || (hold.act || hold.kind) !== act) return; if (W.ck) { hold.off = y > 95; return; } if (a != null && hold.ang != null && Math.abs(wrap(a - hold.ang)) < 6 * DEG) return; const was = hold.target, off = hold.off;
-      hold.off = a != null && Math.abs(a) > 150 * DEG; hold.ang = a; hold.slid = a != null && !hold.off; if (!hold.off) hold.target = a == null ? facing(hold.kind, hold.foot) : seek(hold, a, 45);
+    /* 패스를 누른 채 민 방향(위 = 몸의 정면). 제자리로 돌아오면 다시 정면의 동료, 아래로 밀면 취소. 코너킥은 위 = 골문이고 나머지는 같다 */
+    aim: (foot, act, a) => {      // 엄지의 떨림(6도)은 넘긴다: 그래야 고른 뒤에 몸을 돌려도 동료가 바뀌지 않는다. 다른 단추를 함께 누른 엄지는 듣지 않는다
+      if (!hold || hold.foot !== foot || (hold.act || hold.kind) !== act) return; if (a != null && hold.ang != null && Math.abs(wrap(a - hold.ang)) < 6 * DEG) return; const was = hold.target, off = hold.off, to = hold.to;
+      hold.off = a != null && Math.abs(a) > 150 * DEG; hold.ang = a; hold.slid = a != null && !hold.off; if (W.ck) { if (!hold.off) hold.to = CK.pick(W, a); if ((hold.to && hold.to.lab) !== (to && to.lab) || hold.off !== off) buzz(8); return; } if (!hold.off) hold.target = a == null ? facing(hold.kind, hold.foot) : seek(hold, a, 45);
       if (hold.target !== was || hold.off !== off) buzz(8); if (drill && hold.slid && hold.target >= 0 && hold.target !== facing(hold.kind, hold.foot)) drill.slid = true;
     },
-    slide: d => { if (W.ck) return; slideTo(d); if (drill && hold) drill.slid = true; }, cancel: v => { if (hold) hold.off = v; }
+    slide: d => { if (W.ck) { if (hold && !hold.off) { const L = CK.drops(W), i = L.findIndex(p => hold.to && p.lab === hold.to.lab), n = L[i + d]; if (n) { hold.to = n; hold.ang = n.e; buzz(8); } } return; } slideTo(d); if (drill && hold) drill.slid = true; }, cancel: v => { if (hold) hold.off = v; }
   });
   seg('fGaze', [['feet', '발밑으로 내려감'], ['front', '앞을 봄']], 'gaze');
   $('go').onclick = newSet; $('toMenu').onclick = $('rMenu').onclick = $('sMenu').onclick = toMenu; function toMenu() { if (drill) stopDrill(); $('coach').hidden = true; snd.amb(false); if (document.fullscreenElement) { wasFull = false; document.exitFullscreen().catch(() => {}); } const t = editing; editing = null; if (t) { if (t.ck) coach.corner.edit(t.ck); else coach.open(t); return; } show('menu'); hist(); demo(); }
@@ -226,8 +226,8 @@
   function slideTo(d) {
     if (!hold || hold.off) return; const L = around(hold).sort((p, q) => p.e - q.e), now = hold.target >= 0 ? wrap(yawTo(W.user, W.P[hold.target]) - front()) : 0, n = d > 0 ? L.find(o => o.e > now + 0.01) : L.filter(o => o.e < now - 0.01).pop(); if (n) { hold.target = n.i; hold.ang = n.e; hold.slid = true; buzz(8); }
   }
-  /* 한 번의 패스. 세기는 받을 동료의 발밑에 맞춘다(power 를 비우면 엔진이 거리에 맞춘다). 정확도는 선수 능력표에서 나온다 */
-  const shot = q => { const m = W.P[q.target]; return { foot: q.foot, kind: q.kind, target: q.target, firm: 0, power: null, point: { x: m.x, z: m.z } }; };
+  /* 한 번의 패스. 세기는 엔진이 받을 동료의 발밑에 맞춘다. 정확도는 선수 능력표에서 나온다 */
+  const shot = q => { const m = W.P[q.target]; return { foot: q.foot, kind: q.kind, target: q.target, firm: 0, point: { x: m.x, z: m.z } }; };
 
   /* ------------------------------------------------ 화면 표시 */
   const bc = $('body').getContext('2d');
@@ -324,7 +324,7 @@
   /* 패스를 누르고 있는 동안의 방향 안내. 위가 내 몸의 정면, 밝은 부채꼴이 그 발로 편하게 줄 수 있는 쪽이다. 닿지 않는 동료와 겹쳐서 다른 패스로 줘야 하는 동료는 흐리다 */
   const fan = $('fan'), fx = fan.getContext('2d');
   function drawFan(p) {
-    const on = !!hold && W.phase === 'live'; if (fan.hidden === on) fan.hidden = !on; if (!on) return;
+    const on = !!hold && (W.phase === 'live' || !!W.ck); if (fan.hidden === on) fan.hidden = !on; if (!on) return; if (W.ck) return drawBox(p);
     const x = fx, u = W.user, K = FOOT[hold.foot][hold.kind], cx = 260, cy = 258, at = (a, r) => [cx + Math.sin(a) * r, cy - Math.cos(a) * r], L = around(hold), kd = hold.kind === 'long' ? '롱' : '숏', t = aim.target >= 0 && hold.target >= 0 ? W.P[hold.target] : null, up = a => a - Math.PI / 2;
     x.clearRect(0, 0, 520, 420); x.fillStyle = 'rgba(255,255,255,.2)'; x.beginPath(); x.moveTo(cx, cy); x.arc(cx, cy, 178, up(K.lo * DEG), up(K.hi * DEG)); x.fill();
     const te = t ? wrap(yawTo(u, t) - front()) : 0, la = hold.off || !t ? hold.ang : te; if (la != null) { x.strokeStyle = hold.off || !t ? '#ff8a7a' : '#ffe27a'; x.lineWidth = 9; x.lineCap = 'round'; x.beginPath(); x.moveTo(cx, cy); x.lineTo(...at(la, 74)); x.stroke(); } x.fillStyle = '#fff'; x.beginPath(); x.arc(cx, cy, 11, 0, 7); x.fill();
@@ -336,6 +336,15 @@
     if (t) pill(t.lab, te, aim.d, 2);
     x.fillStyle = '#fff'; x.font = '800 30px Archivo,Pretendard,Arial,sans-serif'; x.fillText(hold.off ? '떼면 취소' : t ? `${FOOT[hold.foot].ko} ${kd} → ${t.lab} ${Math.round(aim.d)}m${cfg.fit && p != null ? ` · ${Math.min(95, Math.round(p * 20) * 5)}%` : ''}` : hold.ang == null ? '줄 쪽으로 미세요' : '그쪽에 닿는 동료 없음', cx, 26); x.globalAlpha = 0.75; x.font = '700 24px Archivo,Pretendard,Arial,sans-serif'; x.fillText('▼ 취소', cx, 402); x.globalAlpha = 1;
   }
+  /* 코너킥의 방향 안내: 전술 그림과 같은 방향의 골문 앞 지도. 익히기에서는 약속한 곳에 ★ */
+  function drawBox(p) {
+    const x = fx, L = CK.drops(W), t = hold.off ? null : hold.to, x0 = L[0].x0, k = Math.min(22, 187 / (52.5 - x0)), m = W.ck.m, X = z => 260 + z * k, Y = a => 84 + (52.5 - a) * k, O = [260, Y(x0)]; x.clearRect(0, 0, 520, 420); x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.strokeStyle = 'rgba(255,255,255,.5)'; x.lineWidth = 3; x.beginPath(); x.moveTo(0, 84); x.lineTo(520, 84); x.rect(X(-9.16), 84, 18.32 * k, 5.5 * k); x.stroke(); x.fillStyle = 'rgba(255,255,255,.35)'; x.fillRect(X(-3.66), 70, 7.32 * k, 14); x.fillStyle = '#fff'; x.beginPath(); x.arc(m > 0 ? 508 : 12, 84, 11, 0, 7); x.fill();
+    const a = t ? Math.atan2(X(t.at[1] * m) - O[0], O[1] - Y(t.at[0])) : hold.ang; if (a != null) { x.strokeStyle = t ? '#ffe27a' : '#ff8a7a'; x.lineWidth = 9; x.lineCap = 'round'; x.beginPath(); x.moveTo(...O); x.lineTo(O[0] + Math.sin(a) * 60, O[1] - Math.cos(a) * 60); x.stroke(); } x.fillStyle = '#fff'; x.beginPath(); x.arc(...O, 11, 0, 7); x.fill();
+    x.font = '800 25px Archivo,Pretendard,Arial,sans-serif'; for (const q of L) { const s = q.lab + (q.ok && set.ck.guide ? ' ★' : ''), on = t && t.lab === q.lab, w = x.measureText(s).width + 24, px = clamp(X(q.at[1] * m), w / 2 + 4, 516 - w / 2), py = clamp(Y(q.at[0]), 106, 366); x.fillStyle = on ? '#ffe27a' : '#f4f7f2'; x.beginPath(); x[x.roundRect ? 'roundRect' : 'rect'](px - w / 2, py - 19, w, 38, 12); x.fill(); if (on) { x.strokeStyle = '#fff'; x.lineWidth = 5; x.stroke(); } x.fillStyle = '#15241b'; x.fillText(s, px, py + 2); }
+    x.fillStyle = '#fff'; x.font = '800 30px Archivo,Pretendard,Arial,sans-serif'; x.fillText(hold.off ? '떼면 취소' : t ? `${FOOT[hold.foot].ko} → ${CK.zone(t.at)} ${Math.round(t.d)}m · ${Math.round(p * 20) * 5}%` : '그쪽에는 보낼 곳이 없습니다', 260, 26); x.globalAlpha = 0.75; x.font = '700 24px Archivo,Pretendard,Arial,sans-serif'; x.fillText('▼ 취소', 260, 402); x.globalAlpha = 1;
+  }
+
   /* 코치 패턴의 말풍선. 굵은 줄은 지금 할 일 하나, 작은 줄은 코치의 말. 가기 → 몸 열기 → 받기 → 돌기 → 주기를 한 번에 하나씩 */
   function caption() {
     const Z = W.scene, Q = BU.Scene, n = Q.next(Z), m = Q.want(W), u = W.user, on = has(), taps = (a, free) => { const e = wrap(a - front()) / DEG, k = Math.max(0, Math.ceil((Math.abs(e) - (free || 22.5)) / 45)), d = e < 0 ? '왼쪽' : '오른쪽', f = e < 0 ? 'L' : 'R'; return !k ? '' : on ? `[${d}으로 돌기] ${k}번` : trap === f ? `[${FOOT[f].ko} 받기] ${k}번 더` : `${d} 원 톡 ${k}번`; };
@@ -359,17 +368,14 @@
     const s = `<b>${esc(b)}</b>${t ? `<span>${esc(t)}</span>` : ''}`; if (s !== said) { said = s; $('coachSay').innerHTML = s; } $('coach').classList.toggle('ok', !n);
   }
   let said = '', sayFar = false;
-  /* 코너킥의 단추 글자와 세기 눈금 */
+  /* 코너킥의 단추 글자와 방향 안내 */
   const CKW = { head: s => `헤더<br>${s ? '니어 쪽' : '먼 쪽'}`, foot: (s, f) => `${FOOT[f].ko}<br>슛`, back: () => '되돌려<br>주기', flick: () => '뒤로<br>흘리기', cross: () => '다시<br>띄우기' };
   function cornerHud(now, dt) {
     const Q = W.ck, u = W.user, k = CK.keys(W), left = CK.mineIn(W), guide = set.ck.guide, hot = guide && left != null && left < 0.5 && left > -0.15, D = Q.t.seq[0].at, need = hyp(D[0] - 52.2, D[1] - 33.7), sk = me(); body.classList.add('ck'); body.dataset.ck = k;
     for (const [b, f, a] of KEYS) if (a !== 'trap') { word(b, k === 'kick' ? `${FOOT[f].ko}<br>${(f === 'L') === Q.m > 0 ? '안으로' : '밖으로'}<small>${Math.round(S.chance(sk, f, 'long', need) * 20) * 5}%</small>` : k ? CKW[k]((f === 'L' ? -1 : 1) * Q.m > 0, f) : ''); b.classList.toggle('good', !!hot); b.classList.remove('sel', 'dim'); }
-    const g = $('gauge'); g.hidden = !hold; if (hold) {
-      const p = S.power(sk, hold.foot, 'long', (performance.now() - hold.t) / 1000), lo = S.HOLD.long.lo, hi = S.reach(sk, hold.foot, 'long'), at = v => clamp((v - lo) / (hi - lo), 0, 1) * 100, s = S.slack(need), ok = S.matched(p, need);
-      $('gZone').style.left = at(need - s) + '%'; $('gZone').style.width = Math.max(5, at(need + s) - at(need - s)) + '%'; $('gFill').style.width = at(p) + '%'; g.classList.toggle('off', hold.off); g.classList.toggle('now', ok && !hold.off); $('gText').textContent = hold.off ? '떼면 취소' : need - s >= hi ? `${Math.round(need)}m · 이 발로는 힘껏 차도 ${Math.round(hi)}m 입니다` : `${CK.zone(D)} ${Math.round(need)}m` + (ok ? ' · 지금 떼세요!' : '');
-    }
-    if (guide) { const [b, t] = CK.say(W), h = `<b>${esc(b)}</b>${t ? `<span>${esc(t)}</span>` : ''}`; if (h !== said) { said = h; $('coachSay').innerHTML = h; } $('coach').classList.toggle('ok', Q.st === 'end' && Q.out.kind === 'goal'); }
-    $('tag').textContent = ''; $('ballAt').hidden = true; $('callL').style.opacity = $('callR').style.opacity = 0; body.classList.remove('mine', 'defend', 'got', 'ask'); $('state').textContent = guide ? '' : Q.st === 'set' ? (u.k === 'K' ? '누르고 있다가 알맞은 세기에서 떼기' : '시작 자리로') : ''; if (now > toastT) $('toast').style.opacity = 0;
+    drawFan(hold && hold.to ? S.chance(sk, hold.foot, 'long', hold.to.d) : 0);
+    if (guide) { const [b0, t] = CK.say(W), b = hold && hold.to && hold.to.ok && !hold.off ? `${CK.zone(hold.to.at)} — 떼세요` : b0, h = `<b>${esc(b)}</b>${t ? `<span>${esc(t)}</span>` : ''}`; if (h !== said) { said = h; $('coachSay').innerHTML = h; } $('coach').classList.toggle('ok', Q.st === 'end' && Q.out.kind === 'goal'); }
+    $('tag').textContent = ''; $('ballAt').hidden = true; $('callL').style.opacity = $('callR').style.opacity = 0; body.classList.remove('mine', 'defend', 'got', 'ask'); $('state').textContent = guide ? '' : Q.st === 'set' ? (u.k === 'K' ? '누르고, 보낼 곳으로 밀고, 떼기' : '시작 자리로') : ''; if (now > toastT) $('toast').style.opacity = 0;
     raise.clear(); paint(dt);
   }
   function hud(now, dt) {
@@ -466,7 +472,7 @@
     }
   }
   /* 어깨 너머 확인: 0.12초에 돌아보고, 0.18초 보고, 0.14초에 돌아온다. 프로 미드필더의 확인 한 번이 평균 0.4초라는 자료에 맞췄다 */
-  const PEEK = [0.12, 0.3, 0.44], soft = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+  const PEEK = [0.15, 0.45, 0.62], soft = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
   let slow = 1 / 60, qual = 1, qualAt = 0;
   function frame(ts) {
     requestAnimationFrame(frame); if (coarse && ts - last < 10) return;                  // 120Hz 화면에서도 60번만 그린다 (발열)

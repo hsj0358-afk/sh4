@@ -98,6 +98,16 @@
     const [x, z] = p, near = z > 0; if (x > 49.9 && Math.abs(z) < 1.8) return '골키퍼 앞'; if (x >= 46.4) return Math.abs(z) < 2 ? '골문 앞 가운데' : Math.abs(z) < 5.4 ? (near ? '니어 포스트' : '먼 포스트') : near ? '니어 포스트 바깥' : '먼 포스트 뒤';
     if (x >= 36) return Math.abs(z) < 4.5 ? (x > 39.5 ? '페널티 지점 앞' : '박스 앞쪽 가운데') : near ? '박스 안 공 쪽' : '박스 안 먼 쪽'; return x > 30 ? '박스 바로 앞' : x > 14 ? '상대 진영 중간' : '하프라인 근처';
   };
+  /* 키커가 고르는 곳. 코너에서 실제로 보면 어디든 4~8도 안에 겹쳐 방향으로 가를 수 없으므로, 전술 그림과 같은 지도(위 = 골문) 위에서 박스 앞 한가운데를 중심으로 고른다.
+     e 는 그 중심에서 본 각도(오른쪽이 +). 약속한 곳(ok)은 전술의 자리 그대로이고, 거기서 20도 안에 겹치거나 이름이 같은 다른 곳은 뺀다 */
+  const DROP = [[47.5, 0.5], [49.6, 3.4], [49.6, -3.8], [48.6, -8]], brief = ([x, z]) => x < 46.4 ? (Math.abs(z) < 4.5 ? '박스 앞' : z > 0 ? '공 쪽' : '먼 쪽 밖') : Math.abs(z) < 2 ? '가운데' : Math.abs(z) < 5.4 ? (z > 0 ? '니어' : '먼 쪽') : z > 0 ? '니어 밖' : '먼 쪽 뒤';
+  function drops(W) {
+    const C = W.ck, q = C.t.seq[0].at, x0 = Math.min(44, q[0] - 3), one = (at, ok) => ({ at, ok, lab: brief(at), e: Math.atan2(at[1] * C.m, at[0] - x0), d: hyp(52.2 - at[0], 33.7 - at[1]), x0 }), mine = one(q, true);
+    return [mine].concat(DROP.map(p => one(p, false)).filter(p => p.lab !== mine.lab && Math.abs(wrap(p.e - mine.e)) > 20 * DEG)).sort((a, b) => a.e - b.e);
+  }
+  /* 민 방향 a(위가 0)의 45도 안에서 가장 가까운 곳. 밀지 않으면(null) 정면, 곧 골문 앞 */
+  function pick(W, a) { let b = null, bc = a == null ? 9 : 45 * DEG; for (const p of drops(W)) { const c = Math.abs(wrap(p.e - (a || 0))); if (c < bc) { bc = c; b = p; } } return b; }
+  const push = W => { const m = drops(W).find(p => p.ok), a = Math.abs(m.e) / DEG; return pick(W, null).ok ? '그대로 떼세요' : `${m.e < 0 ? '왼쪽' : '오른쪽'}${a < 65 ? ' 위로' : a < 115 ? '으로' : ' 아래로'} 밀고 떼세요`; };
   const when = (P, r, t) => { const g = P.go[r]; return g > P.at[0] - 0.1 ? '수비가 걷어내면' : g < -0.45 ? '키커가 달려오기 시작하면' : g < 0.35 ? '공을 차는 순간' : '공이 뜬 것을 보고'; };
   const act = (t, r) => { const i = t.seq.findIndex(q => q.w === r), q = t.seq[i]; if (!q) return ''; const low = hi(t, i) < 1; return q.a === 'shot' ? (low ? '발로 낮게 슛' : hi(t, i) < 1.3 ? '골문으로 밀어 넣기' : '머리로 마무리') : q.a === 'back' ? '머리로 골문 앞에 되돌려 주기' : q.a === 'flick' ? '머리로 스쳐 뒤로 흘리기' : '바로 다시 띄워 주기'; };
   /* 이 역할이 할 일을 차례대로: [{ head, text }] */
@@ -193,10 +203,10 @@
 
   /* 킥: 감는 방향은 발과 코너 쪽이 정한다. 오른쪽 코너의 왼발은 골문 쪽으로 휜다 */
   function kick(W) {
-    const C = W.ck, b = W.ball, k = at(W, 'K'), q = C.seq[0], p = w(W, q.at), D = dist(b, p), easy = calm(W), r = W.rng, sk = W.opt.skill; let foot = C.m > 0 ? (C.sw === 'in' ? 'L' : 'R') : C.sw === 'in' ? 'R' : 'L', gx, far = 0;
+    const C = W.ck, b = W.ball, k = at(W, 'K'), q = C.seq[0], to = k.user && C.kick.at || q.at, p = w(W, to), D = dist(b, p), easy = calm(W), r = W.rng, sk = W.opt.skill; let foot = C.m > 0 ? (C.sw === 'in' ? 'L' : 'R') : C.sw === 'in' ? 'R' : 'L', gx, far = 0;
     if (k.user) {                                                     // 내 롱패스 확률이 그대로 쓰인다. 멈춘 공이라 자세 때문에 더 나빠지지는 않는다
       foot = C.kick.foot; C.sw = (foot === 'L') === C.m > 0 ? 'in' : 'out'; const mis = r() < S.mishit(sk, foot, 'long', D) * (easy ? 0.4 : 1), sg = S.sigma(sk, foot, 'long', D) * D * 0.7 * (easy ? 0.5 : 1);
-      gx = clamp(r.gauss() * sg, -5, 3); far = S.matched(C.kick.power, D) ? r.gauss() * 0.5 : C.kick.power - D; if (mis) { far = -D * r.range(0.25, 0.5); C.J.mis = true; } C.J.foot = foot; C.J.power = C.kick.power; C.J.D = D;
+      gx = clamp(r.gauss() * sg, -5, 3); C.J.cap = S.reach(sk, foot, 'long'); far = r.gauss() * 0.5 + (C.J.cap < D * 0.82 ? C.J.cap - D : 0); if (mis) { far = -D * r.range(0.25, 0.5); C.J.mis = true; } C.J.foot = foot; C.J.D = D; C.J.to = to; C.J.off = hyp(to[0] - q.at[0], to[1] - q.at[1]) > 2.6;
     } else { gx = r.gauss() * (easy ? 0.12 : 0.4); far = r.gauss() * (easy ? 0.15 : 0.7); }
     const a = yawTo(b, p), land = { x: clamp(p.x + gx + Math.cos(a) * far, 36, 52.2), z: p.z + Math.sin(a) * far }, T = fly(dist(b, land)), bow = C.sw === 'in' ? 2 : -0.8, y = far < -6 ? 0.1 : HEAD - 0.12;
     send(b, land, y, T, 8 * bow / (T * T)); b.y = 0.01; C.st = 'air'; C.J.land = Math.hypot(land.x - p.x, land.z - p.z); C.J.landAt = land; C.log.kick = W.t; k.sign = false; C.meet = meet(W, q); W.note('pass', { from: k.i, foot, kind: 'long', user: k.user });
@@ -326,7 +336,7 @@
   /* 익히기의 안내: [지금 할 일, 감독의 말] */
   function say(W) {
     const C = W.ck, u = W.user, r = u.k, t = W.t, L = mypath(W), end = C.t.run[r] ? C.t.run[r][C.t.run[r].length - 1] : null, note = C.t.say[r] || '', left = mineIn(W), g = goAt(W);
-    if (r === 'K') return C.st === 'set' ? [`${zone(C.t.seq[0].at)}로 — 발 단추를 누르고 있다가 초록 칸에서 떼세요`, note || '왼발과 오른발은 감기는 방향이 반대입니다'] : C.st === 'sign' ? ['찹니다', ''] : C.st === 'end' ? [ENDS[C.out.kind][0], ''] : ['공이 어디로 가는지 보세요', ''];
+    if (r === 'K') return C.st === 'set' ? [`${zone(C.t.seq[0].at)}로 — 발 단추를 누르고 ${push(W)}`, note || '왼발과 오른발은 감기는 방향이 반대입니다'] : C.st === 'sign' ? ['찹니다', ''] : C.st === 'end' ? [ENDS[C.out.kind][0], ''] : ['공이 어디로 가는지 보세요', ''];
     if (C.st === 'set') return dist(u, L[0]) > 1.3 ? [`흰 원으로 — 시작 자리는 ${zone(start(C.c, C.t, r))}`, ROLES[r][2] || ''] : ['그대로 신호를 기다리세요', note];
     if (C.st === 'end') return [ENDS[C.out.kind][0], '']; if (r === 'V' && leave(C)) return ['걷어냈습니다 — 수비와 함께 나오세요', '골키퍼 앞에 남아 있으면 오프사이드가 될 수 있습니다']; if (C.shot) return [r === 'V' ? '옆으로 비키세요' : '슛!', r === 'V' ? '골키퍼 눈앞에 서 있으면 오프사이드가 될 수 있습니다' : ''];
     if (left != null && left < 0.75) return [{ head: '지금 [헤더]!', foot: '지금 [슛]!', back: '지금 [되돌려 주기]!', flick: '지금 [흘리기]!', cross: '지금 [띄우기]!' }[keys(W)], note];
@@ -341,7 +351,8 @@
   function review(W) {
     const C = W.ck, J = C.J, r = me(W), L = mypath(W), P = C.P, out = C.out || { kind: 'miss', t: W.t }, T = ENDS[out.kind], scene = [], add = (t, title, ok, text) => scene.push({ t: clamp(t, 0, W.t), title, ok, text }), far = len(path(C.c, C.t, r)), kt = C.log.kick || W.t, tc = C.log.touch || out.t, m1 = v => v.toFixed(1), end = path(C.c, C.t, r).pop();
     if (r === 'K') {
-      const e = J.land, D = J.D || 0, d = J.power - D; add(kt, e < 2.6 ? '약속한 곳에 보냈습니다' : J.mis ? '빗맞았습니다' : `${m1(e)}m 벗어났습니다`, e < 2.6, J.mis ? '정확히 맞지 않아 짧게 떨어졌습니다. 이 거리에서 내 롱패스 확률이 낮다면 다른 발을 써 보세요.' : S.matched(J.power, D) ? (e < 2.6 ? `${zone(C.t.seq[0].at)}까지 ${Math.round(D)}m 입니다.` : '세기는 맞았고 방향이 어긋났습니다. 그 발의 롱패스 확률만큼 일어나는 일입니다.') : d > 0 ? `${Math.round(d)}m 길었습니다. 조금 일찍 떼세요.` : `${Math.round(-d)}m 짧았습니다. 초록 칸까지 누르세요.`);
+      const e = J.land, D = J.D || 0, goal = zone(C.t.seq[0].at), short = J.cap < D * 0.82, good = !J.off && e < 2.6;
+      add(kt, J.off ? '약속과 다른 곳으로 찼습니다' : good ? '약속한 곳에 보냈습니다' : J.mis ? '빗맞았습니다' : `${m1(e)}m 벗어났습니다`, good, J.off ? `이 전술은 ${goal}입니다. ${zone(J.to)}로 보내면 약속한 동료가 닿지 못합니다.` : J.mis ? '정확히 맞지 않아 짧게 떨어졌습니다. 이 거리에서 내 롱패스 확률이 낮다면 다른 발을 써 보세요.' : good ? `${goal}까지 ${Math.round(D)}m 입니다.` : short ? `${Math.round(D)}m 인데 이 발로는 ${Math.round(J.cap)}m 쯤까지 닿습니다. 다른 발을 써 보세요.` : '방향이 어긋났습니다. 그 발의 롱패스 확률만큼 일어나는 일입니다.');
       add(kt, `${J.foot === 'L' ? '왼발' : '오른발'} · ${C.sw === 'in' ? '골문 쪽으로 감기는 공(인스윙)' : '바깥으로 감기는 공(아웃스윙)'}`, true, C.sw === 'in' ? '살짝만 닿아도 골문으로 갑니다. 대신 골키퍼와도 가까워집니다.' : '골키퍼에게서 멀어져 달려오는 동료가 세게 맞히기 좋습니다.');
     } else {
       add(C.ts || 0, J.d0 < 1.6 ? '시작 자리에 섰습니다' : '시작 자리에서 벗어나 있었습니다', J.d0 < 1.6, J.d0 < 1.6 ? `${zone(start(C.c, C.t, r))}. 어느 전술이든 같은 곳에서 시작해야 상대가 읽지 못합니다.` : `신호 때 ${m1(J.d0)}m 떨어져 있었습니다. 시작 자리는 ${zone(start(C.c, C.t, r))}입니다.`);
@@ -362,6 +373,6 @@
   }
   const keysOf = (C, r) => { const i = C.t.seq.findIndex(s => s.w === r), q = C.t.seq[i] || { a: 'shot', extra: true }, low = q.extra || hi(C.t, i) < 1.2; return { back: '되돌려 주기를', flick: '흘리기를', cross: '다시 띄우기를' }[q.a] || (low ? '슛을' : '헤더를'); };
 
-  BU.CK = { ROLES, ALL, PLAY, BOX, BASE, SRC, LIB, AUTO, MAX, ko, lib, cleanT, clean, find, picked, list, start, path, len, plan, roleOf, stamp, zone, jobs, act, create, step, spot, gaze, look, mineIn, keys, say, review, cur, numbers };
+  BU.CK = { ROLES, ALL, PLAY, BOX, BASE, SRC, LIB, AUTO, MAX, ko, lib, cleanT, clean, find, picked, list, start, path, len, plan, roleOf, stamp, zone, jobs, act, create, step, spot, gaze, look, mineIn, keys, say, review, cur, numbers, drops, pick };
   if (typeof module !== 'undefined') module.exports = BU;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

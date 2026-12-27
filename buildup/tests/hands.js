@@ -1,7 +1,7 @@
 /* 양손 조작 점검: 실제 화면(main.js·touch.js)에 왼손·오른손 엄지 이벤트를 따로 넣어
  * 자리 잡기 → 확인(쓸기) → 몸 열기(톡) → 받을 발 → 첫 터치 → 몸 돌리기(톡) → 누르는 시간으로 패스가 다 되는지 잰다.
  *   node buildup/tests/hands.js [배속 0.6] [시퀀스 수 24] [압박 2] [손 good|clumsy] [선수 base|user]
- *   … [방법 pre|open|taps] [씨앗]  — pre: [받기]로 몸까지 열고 공이 오는 동안 패스를 미리 누른다(지금의 조작) · open: [받기]로 열고 패스는 받은 뒤에 · taps: 톡으로 열고 받은 뒤에 누른다(예전 방법)
+ *   … [방법 pre|open|taps] [씨앗]  — pre: [받기]로 몸까지 열고 한 번 더 눌러 더 돌고 공이 오는 동안 패스를 미리 누른다(지금의 조작) · open: [받기]로 열고 패스는 받은 뒤에 · taps: 톡으로 열고 받은 뒤에 누른다(예전 방법)
  * 엄지마다 할 일이 줄을 서고, 동작마다 반응·이동 시간을 쓴다(HAND). 시간은 가상 시계다. 사람을 잰 값이 아니다.
  * 선수 user = 사용자가 예로 든 능력표(오른발 숏 5m 70% · 롱 25m 40%, 왼발 숏 3m 50% · 롱 15m 10%) */
 'use strict';
@@ -25,6 +25,8 @@ const open = require('./screen.js'), SPEED = +process.argv[2] || 0.6, N = +proce
       const tap = (d, delay) => { const h = d < 0 ? H.L : H.R, x = h.cx + sl(4), y = h.cy + sl(4); return act(h, delay, HAND.tap + Math.abs(sl(25)), () => __pt('pointerdown', h.id, x, y), null, () => __pt('pointerup', h.id, x + sl(2), y + sl(2))); };
       const flick = (d, delay) => { const h = d < 0 ? H.L : H.R; return act(h, delay, HAND.flick, () => __pt('pointerdown', h.id, h.cx, h.cy), k => __pt('pointermove', h.id, h.cx + d * 80 * k, h.cy + 6 * k), () => __pt('pointerup', h.id, h.cx + d * 80, h.cy + 6)); };
       const press = (f, a, delay, ms, done) => { const h = H[f], [x, y] = key(f, a); return act(h, delay, ms, () => { __pt('pointerdown', h.id + 4, x, y); }, null, () => { __pt('pointerup', h.id + 4, x + sl(5), y + sl(7)); if (done) done(); }); };
+      /* 몸을 k 번(45도) 더: 받을 발 쪽이면 [받기]를 한 번 더, 공을 받은 뒤에는 그 자리의 [돌기], 나머지와 예전 방법은 패드 톡 */
+      const more = (k, want) => { const s = Math.sign(k), f = s > 0 ? 'R' : 'L', own = A.W.ball.owner === A.W.user.i; for (let i = 0; i < Math.abs(k); i++) if (WAY !== 'taps' && (own || f === want)) press(f, 'trap', 0, HAND.tap); else tap(s, 0); };
       const log = []; let pre = null, stage = 0, rec = null, tgt = null, guard = 0, df = null, mvAt = 0;
       while (A.state === 'play' && guard++ < 9000) {
         const W = A.W, u = W.user, t = T(), has = W.ball.owner === u.i, inc = W.pass && W.pass.to === u.i && W.ball.owner < 0;
@@ -43,7 +45,7 @@ const open = require('./screen.js'), SPEED = +process.argv[2] || 0.6, N = +proce
           if (WAY === 'pre' && inc && stage && stage < 3 && rec.ft && !pre && t > rec.ft + HAND.react * 0.6) {
             const sk = A.team.players[0], at0 = W.pass.meet || u, yaw = A.hip != null ? A.hip : u.yaw; let best = null;
             for (const O of BU.optionsNow(W, at0, true).slice(0, 12)) { const m = W.P[O.rec], turn = wrap(yawTo(at0, m) - yaw), k = Math.round(turn / (45 * DEG)), left = turn - k * 45 * DEG; for (const f of ['L', 'R']) { const kd = O.kind, pl = BU.kickPlan(f, kd, left, { ballFoot: rec.want, pressDist: 6 }), c = BU.Skill.chance(sk, f, kd, O.D, pl.sigma / BU.FOOT[f][kd].sigma), s = O.score - (1 - c) * 0.2 - Math.abs(k) * 0.03; if (!best || s > best.s) best = { s, m, f, kd, k, D: O.D, c }; } }
-            if (best) { pre = best; pre.rec = rec; rec.pre = 1; for (let i = 0; i < Math.abs(best.k); i++) tap(Math.sign(best.k), 0); pre.ready = Math.max(H[best.f].free, best.k ? Math.max(H.L.free, H.R.free) : t) + 60; }
+            if (best) { pre = best; pre.rec = rec; rec.pre = 1; more(best.k, rec.want); pre.ready = Math.max(H[best.f].free, best.k ? Math.max(H.L.free, H.R.free) : t) + 60; }
           }
           if (pre && !pre.sent && (inc || has) && t > pre.ready) { const h = H[pre.f], [x, y] = key(pre.f, pre.kd === 'long' ? 'long' : 'short'); up(h); touches++; __pt('pointerdown', h.id + 4, x, y); pre.x = x; pre.y = y; pre.dn = t; pre.sent = true; pre.n = 0; pre.next = t + 200; pre.hold = BU.Skill.holdFor(A.team.players[0], pre.f, pre.kd, dist(W.pass && W.pass.meet || u, pre.m)) * 1000 + gs() * HAND.aim; }
           if (pre && pre.sent && !pre.done) {
@@ -59,7 +61,7 @@ const open = require('./screen.js'), SPEED = +process.argv[2] || 0.6, N = +proce
             /* 줄 동료와 발을 정하고, 몸을 그쪽으로 톡톡 돌린 뒤 누르는 시간으로 찬다 */
             const sk = A.team.players[0], pi = BU.pressInfo(W, u); let best = null;
             for (const O of BU.optionsNow(W, W.ball, true).slice(0, 12)) { const m = W.P[O.rec], turn = wrap(yawTo(u, m) - u.yaw), k = Math.round(turn / (45 * DEG)), left = turn - k * 45 * DEG; for (const f of ['L', 'R']) { const kd = O.kind, pl = BU.kickPlan(f, kd, left, { ballFoot: W.ctrl.foot, pressDist: pi.d }), c = BU.Skill.chance(sk, f, kd, O.D, pl.sigma / BU.FOOT[f][kd].sigma), s = O.score - (1 - c) * 0.2 - Math.abs(k) * 0.03; if (!best || s > best.s) best = { s, m, f, kd, k, D: O.D, c }; } }
-            if (best) { stage = 4; tgt = best; rec.dec = t; rec.bf = best.f + ',' + best.kd; rec.c = best.c; for (let i = 0; i < Math.abs(best.k); i++) tap(Math.sign(best.k), 0); H[best.f].free = Math.max(H.L.free, H.R.free, t); tgt.ready = Math.max(H.L.free, H.R.free) + 60; }
+            if (best) { stage = 4; tgt = best; rec.dec = t; rec.bf = best.f + ',' + best.kd; rec.c = best.c; more(best.k); H[best.f].free = Math.max(H.L.free, H.R.free, t); tgt.ready = Math.max(H.L.free, H.R.free) + 60; }
           }
           if (stage === 4 && has && tgt && !tgt.sent && t > tgt.ready) {
             /* 정면의 동료가 다르면 누른 채 옆으로 밀어 바꾼다 */

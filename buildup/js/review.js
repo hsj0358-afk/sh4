@@ -244,7 +244,7 @@
   function frameAt(W, t) { let b = null; for (const f of W.frames) { if (f.t > t + 0.05) break; b = f; } return b || W.frames[0]; }
 
   /* 조작 안내 문구. 컴퓨터에서는 main.js 가 글쇠 이름으로 바꾼다 */
-  BU.HINT = { scan: '원을 휙 쓸기', turn: '원을 톡 눌러', trap: '원 아래 [받기]를 눌러', one: '공이 오기 전에 패스 버튼을 눌러', power: '패스 버튼을 조금 더 오래 눌러' };
+  BU.HINT = { scan: '원을 휙 쓸기', turn: '원 아래 [돌기]를 눌러', trap: '원 아래 [받기]를 눌러', one: '공이 오기 전에 패스 버튼을 눌러', power: '패스 버튼을 조금 더 오래 눌러' };
   BU.review = review; BU.reviewDef = reviewDef; BU.josaI = i; BU.frameAt = frameAt; BU.CATS = { scan: '주변 확인', body: '몸의 방향', touch: '첫 터치', foot: '발 선택', choice: '판단', exec: '패스 결과', def: '뺏긴 뒤 수비' };
   if (typeof module !== 'undefined') module.exports = BU;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

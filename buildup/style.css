@@ -123,10 +123,10 @@ body[data-drill="4"] [data-act=trap],body[data-drill="5"] [data-act=short]{box-s
 .keys[data-side=L]{left:var(--kl)}.keys[data-side=R]{right:var(--kr)}
 .keys button{pointer-events:auto;touch-action:none;padding:0;min-height:0;border-radius:18px;border:3px solid transparent;font-size:15px;font-weight:800;line-height:1.2;transition:opacity .12s}
 .keys [data-act=long]{height:84px}.keys [data-act=short]{height:104px}
-/* 받기: 누르는 일은 패드가 맡는다(touch.js). 패드 아래쪽을 톡 하면 받기, 끌면 그대로 이동이다. 공을 가진 동안에는 쓸 일이 없어 흐려진다 */
+/* 받기: 누르는 일은 패드가 맡는다(touch.js). 패드 아래쪽을 톡 하면 받기, 끌면 그대로 이동이다. 한 번 더 누르면 더 돌고, 공을 가진 동안에는 돌기가 된다 */
 .recv{position:absolute;bottom:calc(var(--kc) - var(--pd)/2 - var(--rg) - var(--rh));width:var(--rw);height:var(--rh);min-height:0;padding:0;border-radius:18px;border:3px solid;font-size:15px;font-weight:800;color:#fff;background:rgba(12,34,20,.72);pointer-events:none;transition:opacity .12s}
 .recv[data-side=L]{left:max(calc(var(--px) - var(--pd)*var(--rs) - var(--rw)/2),calc(var(--kl) + var(--kw) + 22px));border-color:rgba(69,200,245,.85)}.recv[data-side=R]{right:max(calc(var(--px) - var(--pd)*var(--rs) - var(--rw)/2),calc(var(--kr) + var(--kw) + 22px));border-color:rgba(250,140,62,.9)}
-.recv.sel[data-side=L]{background:#45c8f5;color:#04222e;border-color:#fff}.recv.sel[data-side=R]{background:#f0792a;color:#231104;border-color:#fff}.recv.down{filter:brightness(1.3)}body.got .recv{opacity:.22}
+.recv.sel[data-side=L]{background:#45c8f5;color:#04222e;border-color:#fff}.recv.sel[data-side=R]{background:#f0792a;color:#231104;border-color:#fff}.recv.down{filter:brightness(1.3)}body.got .recv{line-height:1.15;background:rgba(12,34,20,.6)}
 .keys [data-foot=L]{background:rgba(69,200,245,.94);color:#04222e}.keys [data-foot=R]{background:rgba(240,121,42,.94);color:#231104}
 .keys [data-foot=L][data-act=long]{background:rgba(5,52,72,.8);color:#bfeeff;border-color:rgba(69,200,245,.85)}.keys [data-foot=R][data-act=long]{background:rgba(66,30,10,.8);color:#ffc79b;border-color:rgba(250,140,62,.85)}
 .keys .good{border-color:#fff}.keys .dim{opacity:.55}.keys .sel{border-color:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.45)}.keys .down{opacity:1;filter:brightness(1.18)}.keys small{display:block;font-size:13px;font-weight:800}

@@ -5,13 +5,14 @@
  *   패드 쓸기 = 그쪽 어깨 너머 확인 (0.23초 안에 42px 넘게. 위로 쓸면 고개만 든다) · 패드 톡 = 몸을 그쪽으로 45도 (0.21초 · 12px 안)
  *   패드 바로 아래 [받기] 톡 = 그 발로 받고 몸도 그쪽으로 연다 (끌면 이동). 한 번 더 톡 = 그쪽으로 45도 더, 0.45초 넘게 누르기 = 취소. 공을 가진 동안에는 그 자리가 돌기다
  *   [공 줘!] = 동료에게 공을 다시 달라고 부르기. 동료가 공을 가진 동안에만 보인다
- *   숏·롱 = 누르고 있는 시간이 세기, 떼면 찬다. 공이 오기 전에 누르면 논스톱, [받기]를 누른 뒤면 받자마자 · 누른 채 옆으로 밀기 = 그쪽 다음 동료 · 멀리 밀었다 떼기 = 취소
+ *   숏·롱 = 누르고, 줄 쪽으로 밀고(4mm), 뗀다. 위 = 내 몸의 정면이고 밀지 않으면 정면의 동료, 아래로 밀었다 떼면 취소. 누르는 시간은 뜻이 없다
+ *            공이 오기 전에 누르면 논스톱, [받기]를 누른 뒤면 받자마자
  * 컴퓨터에서는 같은 일을 자판으로 하고, 화면의 패드와 버튼을 마우스로 눌러도 된다.
  *
- * h: 손짓이 뜻하는 일 { playing, turn, glance, headUp, canTrap, lit, drop, call, press, release, slide, cancel } — main.js 가 넘겨준다 */
+ * h: 손짓이 뜻하는 일 { playing, turn, glance, headUp, canTrap, lit, drop, call, press, release, aim, slide, cancel } — main.js 가 넘겨준다 */
 (function (root) {
   'use strict';
-  const BU = root.BU, { hyp } = BU, DEAD = 0.16, LONG = 450;        // DEAD: 패드의 이 안쪽은 멈춤 · LONG: 받기를 이만큼(ms) 누르고 있으면 취소
+  const BU = root.BU, { hyp } = BU, DEAD = 0.16, LONG = 450, PUSH = 24;       // DEAD: 패드의 이 안쪽은 멈춤 · LONG: 받기를 이만큼(ms) 누르고 있으면 취소 · PUSH: 패스를 누른 채 이만큼(px) 밀면 방향
 
   /* 터치가 주 입력인 기기인가. 삼성 기기는 펜 때문에 any-pointer:fine 을 참으로 알리기도 해서 그것으로 가르지 않는다. */
   BU.likelyTouch = () => matchMedia('(pointer:coarse)').matches || (navigator.maxTouchPoints > 1 && /Android|iPhone|iPad|Mobile/.test(navigator.userAgent));
@@ -41,10 +42,10 @@
 
     /* ---------------------------------------------- 발 버튼 넷 */
     document.querySelectorAll('#hands .keys button').forEach(b => {
-      const foot = b.dataset.foot, act = b.dataset.act; let bid = null, x0 = 0, y0 = 0, step = 0, far = false; const off = () => { bid = null; b.classList.remove('down'); }; free.push(off);
-      b.addEventListener('pointerdown', e => { e.preventDefault(); if (bid != null || !h.playing()) return; bid = e.pointerId; b.setPointerCapture(bid); x0 = e.clientX; y0 = e.clientY; step = 0; far = false; b.classList.add('down'); h.press(foot, act); });
-      b.addEventListener('pointermove', e => { if (e.pointerId !== bid) return; const dx = e.clientX - x0, n = Math.trunc(dx / 38); if (n !== step) { h.slide(Math.sign(n - step)); step = n; } const f = Math.abs(e.clientY - y0) > (far ? 70 : 95); if (f !== far) { far = f; h.cancel(far); } });
-      for (const n of ['pointerup', 'pointercancel']) b.addEventListener(n, e => { if (e.pointerId !== bid) return; off(); h.release(foot, act, far || n !== 'pointerup'); });
+      const foot = b.dataset.foot, act = b.dataset.act; let bid = null, x0 = 0, y0 = 0, way = false; const off = () => { bid = null; b.classList.remove('down'); }; free.push(off);
+      b.addEventListener('pointerdown', e => { e.preventDefault(); if (bid != null || !h.playing()) return; bid = e.pointerId; b.setPointerCapture(bid); x0 = e.clientX; y0 = e.clientY; way = false; b.classList.add('down'); h.press(foot, act); });
+      b.addEventListener('pointermove', e => { if (e.pointerId !== bid) return; const dx = e.clientX - x0, dy = e.clientY - y0, r = hyp(dx, dy); if (r > (way ? PUSH * 0.6 : PUSH)) { way = true; h.aim(foot, act, Math.atan2(dx, -dy), Math.abs(dy)); } else if (way) { way = false; h.aim(foot, act, null, 0); } });
+      for (const n of ['pointerup', 'pointercancel']) b.addEventListener(n, e => { if (e.pointerId !== bid) return; off(); h.release(foot, act, n !== 'pointerup'); });
       b.addEventListener('contextmenu', e => e.preventDefault());
     });
 

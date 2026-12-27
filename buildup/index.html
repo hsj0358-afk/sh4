@@ -22,7 +22,7 @@
   <canvas id="body" width="336" height="336" aria-label="내 몸 방향과 발 표시"></canvas>
   <p id="state"></p>
   <p id="tag"></p><p id="ballAt" hidden></p>
-  <div id="gauge" hidden><p id="gText"></p><div><i id="gZone"></i><b id="gFill"></b></div><p class="sl"><span id="gL"></span><span id="gR"></span></p></div>
+  <div id="gauge" hidden><p id="gText"></p><div><i id="gZone"></i><b id="gFill"></b></div></div>
   <div id="hands">
     <div class="keys" data-side="L"><button type="button" data-foot="L" data-act="long">왼발<br>롱패스</button><button type="button" data-foot="L" data-act="short">왼발<br>숏패스</button></div>
     <div class="pad" data-side="L"><div class="ring"><i></i><b aria-hidden="true"></b></div></div>
@@ -30,6 +30,7 @@
     <button type="button" class="recv" data-side="L" data-foot="L" data-act="trap">왼발 받기</button>
     <button type="button" class="recv" data-side="R" data-foot="R" data-act="trap">오른발 받기</button>
     <button type="button" id="ask">공 줘!</button>
+    <canvas id="fan" width="520" height="420" hidden aria-label="패스 방향 안내: 위가 내 몸의 정면"></canvas>
     <div class="keys" data-side="R"><button type="button" data-foot="R" data-act="long">오른발<br>롱패스</button><button type="button" data-foot="R" data-act="short">오른발<br>숏패스</button></div>
   </div>
 </div>

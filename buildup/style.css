@@ -134,11 +134,15 @@ body[data-drill="4"] [data-act=trap],body[data-drill="5"] [data-act=short]{box-s
 #ask{position:absolute;left:50%;bottom:calc(var(--kc) + var(--pd)/2 + var(--ka,8px));transform:translateX(-50%);width:124px;height:56px;min-height:0;padding:0;border-radius:18px;border:3px solid #ffe27a;font-size:19px;font-weight:800;color:#ffe27a;background:rgba(12,34,20,.78);pointer-events:auto;touch-action:none;visibility:hidden}
 body.ask #ask{visibility:visible}#ask.sel{background:#ffe27a;color:#2a2405}#ask:active{filter:brightness(1.2)}
 body.defend .keys [data-act=long],body.defend .recv{visibility:hidden}
-/* 바닥 화살표 끝의 이름표와 세기 눈금 */
+/* 패스를 누르고 있는 동안의 방향 안내: 두 패드 사이의 위. 접은 가로 화면에서는 몸 그림이 있던 가운데 아래 */
+#fan{position:absolute;left:50%;bottom:calc(var(--kc) + var(--pd)/2 + 8px);transform:translateX(-50%);width:260px;height:210px;border-radius:18px;background:rgba(12,34,20,.5);pointer-events:none}#fan[hidden]{display:none}
+@media(max-height:559px){#fan{bottom:16px;width:248px;height:200px}}
+@media(max-width:599px) and (min-height:560px){#fan{width:244px;height:197px}}
+/* 바닥 화살표 끝의 이름표와 코너킥의 세기 눈금 */
 #tag{position:absolute;left:0;top:0;transform:translate(-50%,-120%);white-space:nowrap;background:rgba(12,34,20,.78);padding:5px 11px;border-radius:9px;font-weight:800;font-size:15px;text-shadow:none}#tag:empty{display:none}
 #ballAt{position:absolute;left:8px;top:30%;background:rgba(255,255,255,.92);color:#15241b;padding:6px 10px;border-radius:9px;font-weight:800;font-size:15px;line-height:1.1;text-shadow:none}#ballAt.r{left:auto;right:8px}#ballAt[hidden]{display:none}
 #gauge{position:absolute;left:50%;bottom:calc(var(--gb,46%));transform:translateX(-50%);width:min(280px,60vw);text-align:center;text-shadow:none;background:rgba(12,34,20,.8);padding:8px 12px 12px;border-radius:12px;font-weight:800}
-#gauge .sl{display:flex;justify-content:space-between;font-size:13px;line-height:1;margin-top:7px;min-height:13px;opacity:.85}#gauge div{position:relative;height:16px;border-radius:8px;background:rgba(255,255,255,.22);margin-top:6px;overflow:hidden}#gFill{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.62);border-right:5px solid #fff}#gZone{position:absolute;z-index:1;top:0;bottom:0;background:#38b34a;opacity:.8}#gauge.now #gZone{background:#8dff7a}#gauge.now{background:rgba(20,74,34,.92)}#gauge.off #gFill{background:#f0827f}
+#gauge div{position:relative;height:16px;border-radius:8px;background:rgba(255,255,255,.22);margin-top:6px;overflow:hidden}#gFill{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.62);border-right:5px solid #fff}#gZone{position:absolute;z-index:1;top:0;bottom:0;background:#38b34a;opacity:.8}#gauge.now #gZone{background:#8dff7a}#gauge.now{background:rgba(20,74,34,.92)}#gauge.off #gFill{background:#f0827f}
 #body{transition:opacity .2s}body.mine #body{opacity:0}
 @media(min-width:600px) and (min-height:560px){#hands{--pd:clamp(150px,23vw,204px);--kw:92px}}
 @media(min-width:900px) and (min-height:560px){#hands{--ka:-88px}body[data-hand=low] #hands{--ka:-64px}#coach,body.map #coach{top:calc(env(safe-area-inset-top,0px) + 54px);left:16px;transform:none;width:min(360px,calc(50vw - 118px))}}

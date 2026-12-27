@@ -103,7 +103,6 @@
         if (e) {
           if (e.kind === 'ok') {
             S.exec.push(clamp(78 + e.packed * 6 - (e.space < 2 ? 25 : 0), 10, 100));
-            if (k.firm > 0 && k.pows && k.pows[1] > k.pows[0] + 0.15) G('exec', 2.0, k.t, '강하게 차서 좁은 길을 통과시켰습니다', `보통 세기였다면 예상 성공이 ${pct(k.pows[0])}였던 길을 강한 패스로 ${pct(k.pows[1])}까지 올렸습니다.`);
             if (e.packed >= 3) G('exec', 1.8 + e.packed * 0.15, k.t, `상대 ${e.packed}명을 뒤에 남긴 패스`, `${nm(e.p)}에게 연결한 ${ko} ${what} 하나로 공보다 앞에 있던 상대 ${e.packed}명이 공 뒤로 밀려났습니다.`);
             else if (e.packed >= 1) G('exec', 1.0 + e.packed * 0.15, k.t, '앞으로 나가는 패스를 연결했습니다', `${nm(e.p)}에게 준 패스로 상대 ${e.packed}명이 공보다 뒤에 남았습니다.`);
             if (e.space < 2.2 && W.result && W.result.kind === 'turnover' && W.result.t - e.t < 3) B('exec', 1.6, k.t, '압박받는 동료에게 준 패스', `${eun(nm(e.p))} 받는 순간 상대가 ${f1(e.space)}m 옆에 있었고 곧 공을 잃었습니다.`, '받는 동료 옆의 상대까지 보고, 붙어 있으면 다른 길을 고르세요.');
@@ -116,18 +115,16 @@
             const w = clear ? 0.8 : 2.3;
             if (e.kind === 'out') B('exec', w, k.t, '패스가 밖으로 나갔습니다', `${ko} ${J(what, '이', '가')} 라인을 넘었습니다.`, '터치라인 쪽 동료에게는 발 앞이 아니라 안쪽 발에 맞춰 주세요.');
             else if (e.kind === 'offside') B('exec', w, k.t, '오프사이드', `차는 순간 ${i(nm(e.p))} 상대 뒷줄보다 앞서 있었습니다.`, '침투하는 동료가 출발하는 순간에 맞춰 차거나, 한 박자 먼저 차세요.');
-            else if (e.kind === 'spill' && k.firm > 0 && e.space > 2.4) B('exec', 1.8, k.t, '가까운 동료에게 너무 강했습니다', `${eun(nm(k.target))} 빠른 공을 한 번에 잡지 못했습니다. 상대가 붙어 있지도 않았습니다.`, '강한 패스는 먼 동료나 상대 사이를 지날 때 쓰고, 가깝고 열린 동료에게는 보통 세기로 주세요.');
-            else if (e.kind === 'spill') B('exec', 1.7, k.t, '받는 동료가 몸싸움에서 밀렸습니다', `${eun(nm(k.target))} 상대가 ${f1(e.space)}m 에 붙은 채 공을 받았습니다.` + (k.firm > 0 ? ' 패스가 강해 한 번에 잡기도 어려웠습니다.' : ''), '상대가 등 뒤에 붙은 동료에게는 상대의 반대쪽 발로 주거나 다른 길을 고르세요.');
+            else if (e.kind === 'spill') B('exec', 1.7, k.t, '받는 동료가 몸싸움에서 밀렸습니다', `${eun(nm(k.target))} 상대가 ${f1(e.space)}m 에 붙은 채 공을 받았습니다.`, '상대가 등 뒤에 붙은 동료에게는 상대의 반대쪽 발로 주거나 다른 길을 고르세요.');
             else if (e.kind === 'duel') B('exec', 1.5, k.t, '공중볼 경합이 됐습니다', '떨어지는 자리에 상대가 함께 있었습니다.', '롱킥은 상대와 거리가 있는 쪽, 달려 들어갈 수 있는 앞 공간을 노리세요.');
             else {
               const why = k.fit < 0.6 ? `몸과 ${ko}의 각도가 맞지 않아 패스가 느리고 부정확했습니다.` : k.wind > 0.5 ? `차기까지 ${f1(k.wind)}초가 걸려 상대가 방향을 읽었습니다.` : mine && mine.p < 0.6 ? `차는 순간 이미 패스길에 상대가 있었습니다(예상 성공 ${pct(mine.p)}).` : k.kind === 'long' ? '떨어지는 자리에 상대가 먼저 도착했습니다.' : m < 0.35 ? '상대가 한두 걸음이면 닿는 길이었습니다.' : '패스 방향이 조금 벗어나며 상대에게 걸렸습니다.';
-              B('exec', w, k.t, k.target >= 0 ? `${nm(k.target)}에게 준 패스가 끊겼습니다` : '공간으로 준 패스가 끊겼습니다', why, k.pows && k.firm < 1 && k.pows[1] > k.pows[k.firm] + 0.2 ? `같은 길도 ${H.power} 강하게 찼다면 상대보다 먼저 지나갈 수 있었습니다(예상 성공 ${pct(k.pows[k.firm])} → ${pct(k.pows[1])}).` : best && mine && best.rec !== mine.rec ? `이때 ${eun(nm(best.rec))} 예상 성공 ${pct(best.p)}로 열려 있었습니다.` : '한 박자 빨리 차거나, 상대를 한쪽으로 끌어낸 뒤 반대로 보내세요.');
+              B('exec', w, k.t, k.target >= 0 ? `${nm(k.target)}에게 준 패스가 끊겼습니다` : '공간으로 준 패스가 끊겼습니다', why, best && mine && best.rec !== mine.rec ? `이때 ${eun(nm(best.rec))} 예상 성공 ${pct(best.p)}로 열려 있었습니다.` : '한 박자 빨리 차거나, 상대를 한쪽으로 끌어낸 뒤 반대로 보내세요.');
             }
           }
         }
-        /* 세기와 능력표: 누른 시간이 맞았나, 내 능력으로 될 거리였나 */
+        /* 능력표: 내 능력으로 될 거리였나 */
         if (k.mis) B('exec', 2.1, k.t, '빗맞았습니다', `${ko} ${what}의 능력표 정확도에서 나온 실수입니다. 공이 짧고 엉뚱한 쪽으로 갔습니다.`, '정확도가 낮은 패스는 압박이 없고 받을 동료 둘레가 비었을 때만 쓰세요.');
-        else if (k.power != null && k.target >= 0 && !BU.Skill.matched(k.power, k.dist) && !(e && e.kind === 'ok')) { const weak = k.power < k.dist; B('exec', 1.9, k.t, weak ? '패스가 약했습니다' : '패스가 너무 셌습니다', `${nm(k.target)}까지 ${Math.round(k.dist)}m 인데 ${Math.round(k.power)}m 짜리 세기로 찼습니다.`, weak ? '버튼을 조금 더 누르고 있다가 초록 칸에서 떼세요.' : '초록 칸에 들어오면 바로 떼세요.'); }
         if (k.chance != null && k.chance < 0.4 && e && e.kind !== 'ok') B('choice', 1.7, k.t, '내 능력으로는 먼 패스였습니다', `${ko} ${what} ${Math.round(k.dist)}m 는 능력표로 ${pct(k.chance)}짜리입니다.`, '더 가까운 동료에게 주거나, 받기 전에 한두 걸음 다가가 거리를 줄이세요.');
         /* 7. 패스한 뒤 다시 도와줄 자리로 */
         if (v.after != null && v.after >= 0) {
@@ -244,7 +241,7 @@
   function frameAt(W, t) { let b = null; for (const f of W.frames) { if (f.t > t + 0.05) break; b = f; } return b || W.frames[0]; }
 
   /* 조작 안내 문구. 컴퓨터에서는 main.js 가 글쇠 이름으로 바꾼다 */
-  BU.HINT = { scan: '원을 휙 쓸기', turn: '원 아래 [돌기]를 눌러', trap: '원 아래 [받기]를 눌러', one: '공이 오기 전에 패스 버튼을 눌러', power: '패스 버튼을 조금 더 오래 눌러' };
+  BU.HINT = { scan: '원을 휙 쓸기', turn: '원 아래 [돌기]를 눌러', trap: '원 아래 [받기]를 눌러', one: '공이 오기 전에 패스 버튼을 눌러' };
   BU.review = review; BU.reviewDef = reviewDef; BU.josaI = i; BU.frameAt = frameAt; BU.CATS = { scan: '주변 확인', body: '몸의 방향', touch: '첫 터치', foot: '발 선택', choice: '판단', exec: '패스 결과', def: '뺏긴 뒤 수비' };
   if (typeof module !== 'undefined') module.exports = BU;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

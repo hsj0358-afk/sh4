@@ -256,10 +256,10 @@
     if (S && W.rng() < BU.Skill.mishit(S, k.foot, k.kind, D0)) { mis = true; power = D0 * W.rng.range(0.25, 0.6); k.plan.sigma = Math.max(k.plan.sigma, 18); }       // 빗맞았다
     const opts = optionsNow(W, b, true);
     const at = pw => T.passOption(W, b, W.P[k.target], k.kind === 'long' ? 'long' : 'short', k.plan.vmax, { vEnd: BU.arrive(pw), pace: k.plan.pace });
-    const mine = k.target >= 0 ? at(k.firm) : null, pows = mine && k.kind !== 'long' ? { '-1': at(-1).p, 0: at(0).p, 1: at(1).p } : null;       // 같은 패스를 다른 강도로 찼다면
+    const mine = k.target >= 0 ? at(k.firm) : null;
     if (mine) mine.score = T.optionScore(mine, b.x);
     W.cur.kick = {
-      t: W.t, foot: k.foot, kind: k.kind, firm: +k.firm || 0, pows, phi: k.phi, fit: k.plan.fit, wind: k.plan.wind, shift: k.plan.shift, turn: k.plan.turn, sigma: k.plan.sigma,
+      t: W.t, foot: k.foot, kind: k.kind, firm: +k.firm || 0, phi: k.phi, fit: k.plan.fit, wind: k.plan.wind, shift: k.plan.shift, turn: k.plan.turn, sigma: k.plan.sigma,
       target: k.target, aim: { x: tgt.x, z: tgt.z }, dist: D0, power: k.power == null ? null : k.power, mis, chance: S ? BU.Skill.chance(S, k.foot, k.kind, D0) : null, yaw: p.yaw, x: b.x, z: b.z, press: pressInfo(W, p), opts, mine, oppX, one: !!k.one, hold: W.cur.rec ? W.t - W.cur.rec.t : 0, ballFoot: W.ctrl ? W.ctrl.foot : k.foot,
       seen: k.target >= 0 ? W.t - W.P[k.target].seen : 0
     };

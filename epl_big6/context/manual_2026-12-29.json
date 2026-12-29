@@ -1,0 +1,353 @@
+{
+  "made_on": "2026-12-29",
+  "source": "manual",
+  "guide": "type: injury|suspension|rotation|expert_pick|fan_sentiment|other. 결장 impact 는 -3~0 (핵심 1명 확실 결장 ≈ -1~-1.5), 팬 여론 impact 는 -1~+1 (홈 유리 +). expert_pick 은 pick 에 H/D/A. 모든 항목에 source(URL) 필수.",
+  "matches": [
+    {
+      "date": "2026-12-29",
+      "home": "Everton",
+      "away": "Man City",
+      "items": [
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Goal.com: 1-3 (검색 요약, 원문 미확인)",
+          "source": "https://www.goal.com/en-us/betting/tips/everton-vs-manchester-city-predictions-12-29-2026/A%3Ablt32ea6fd51796acd8"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Rotowire: 1-2 (검색 요약, 원문 미확인)",
+          "source": "https://www.rotowire.com/soccer/article/everton-vs-manchester-city-prediction-predicted-lineups-team-news-154489"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Football Whispers: 1-2 (검색 요약, 원문 미확인)",
+          "source": "https://footballwhispers.com/blog/everton-vs-manchester-city-prediction-29-12-2026/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Compare.bet: 1-2 (검색 요약, 원문 미확인)",
+          "source": "https://www.compare.bet/news/everton-vs-manchester-city"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "BBC 크리스 서튼(재인용 기사): 0-2 (검색 요약, 원문 미확인)",
+          "source": "https://www.express-gazette.com/sports/chris-sutton-backs-aston-villa-to-beat-liverpool-as-he-faces-paul-oakenfold-in-twixmas-predictions-334776"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-29",
+      "home": "Tottenham",
+      "away": "Brighton",
+      "items": [
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Football Whispers: 1-2 (검색 요약, 원문 미확인)",
+          "source": "https://footballwhispers.com/blog/tottenham-vs-brighton-hove-albion-prediction-29-12-2026/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Compare.bet: 0-1 (검색 요약, 원문 미확인)",
+          "source": "https://www.compare.bet/news/tottenham-hotspur-vs-brighton-hove-albion"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "thatsagoal: 0-1, 브라이턴 승 39% (검색 요약, 원문 미확인)",
+          "source": "https://www.thatsagoal.com/predictions/premier-league/tottenham-hotspur-vs-brighton-predictions-and-stats"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "D",
+          "note": "footballpredictions.com: 1-1 (검색 요약, 원문 미확인)",
+          "source": "https://footballpredictions.com/footballpredictions/premierleaguepredictions/tottenham-vs-brighton-prediction-29-12-2026/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Spurs Web: 3-2 (검색 요약, 원문 미확인)",
+          "source": "https://spurs-web.com/tottenham-match-previews/tottenham-vs-brighton-preview-predicted-xi-team-news-and-score-prediction-as-de-zerbi-faces-maddison-dilemma"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "BBC 크리스 서튼(재인용 기사): 1-2 (검색 요약, 원문 미확인)",
+          "source": "https://www.express-gazette.com/sports/chris-sutton-backs-aston-villa-to-beat-liverpool-as-he-faces-paul-oakenfold-in-twixmas-predictions-334776"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-30",
+      "home": "Aston Villa",
+      "away": "Liverpool",
+      "items": [
+        {
+          "type": "expert_pick",
+          "pick": "D",
+          "note": "Football Whispers: 1-1 (검색 요약, 원문 미확인)",
+          "source": "https://footballwhispers.com/blog/aston-villa-vs-liverpool-prediction-preview-30-12-2026/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "football.com: 1-2 (검색 요약, 원문 미확인)",
+          "source": "https://www.football.com/gh/news/189554"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Squawka: 2-1 (검색 요약, 원문 미확인)",
+          "source": "https://squawka.com/en/news/premier-league-predictions-tips-29-12-2026"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "D",
+          "note": "Ladbrokes: 2-2 (검색 요약, 원문 미확인)",
+          "source": "https://www.ladbrokes.com/en/news/aston-villa-liverpool-premier-league-predictions-2026-12-30/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "The Playoffs: 2-1 (검색 요약, 원문 미확인)",
+          "source": "https://theplayoffs.news/en/aston-villa-vs-liverpool-prediction-premier-league/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "D",
+          "note": "Statz: 1-1 (검색 요약, 원문 미확인)",
+          "source": "https://statz.ai/news/19722033-villa-vs-liverpool-predictions-betting-tips"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Premier League News Now: 2-1 (검색 요약, 원문 미확인)",
+          "source": "https://premierleaguenewsnow.com/2026/12/29/aston-villa-liverpool-preview-team-news-lineups/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Onside Arena 모델: 1-2, 리버풀 승 41% (검색 요약, 원문 미확인)",
+          "source": "https://onsidearena.com/predictions/aston-villa-vs-liverpool"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "BC.Game: 1-0 (검색 요약, 원문 미확인)",
+          "source": "https://betting.bc.game/predictions/aston-villa-vs-liverpool-prediction-premier-league-30-12-2026/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "BBC 크리스 서튼(재인용 기사): 빌라 승. 스코어는 요약 안에서 3-1/1-3 으로 엇갈려 기사 제목 기준 (검색 요약, 원문 미확인)",
+          "source": "https://www.express-gazette.com/sports/chris-sutton-backs-aston-villa-to-beat-liverpool-as-he-faces-paul-oakenfold-in-twixmas-predictions-334776"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-30",
+      "home": "Fulham",
+      "away": "Arsenal",
+      "items": [
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "TNT Sports: 1-2 (검색 요약, 원문 미확인)",
+          "source": "https://www.tntsports.co.uk/betting/tips/fulham-vs-arsenal-prediction-tips-and-odds-30-12-26/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "The Football Faithful: 1-2 (검색 요약, 원문 미확인)",
+          "source": "https://thefootballfaithful.com/fulham-vs-arsenal-prediction-odds-30-12-2026/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Football Whispers: 0-2 (검색 요약, 원문 미확인)",
+          "source": "https://footballwhispers.com/blog/fulham-vs-arsenal-prediction-30-12-2026/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "The Playoffs: 0-2 (검색 요약, 원문 미확인)",
+          "source": "https://theplayoffs.news/en/fulham-vs-arsenal-prediction-premier-league/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Sportskeeda: 0-1 (검색 요약, 원문 미확인)",
+          "source": "https://www.sportskeeda.com/football/fulham-vs-arsenal-prediction-betting-tips-december-30th-2026"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "football.com: 0-1 (검색 요약, 원문 미확인)",
+          "source": "https://www.football.com/gh/news/189479"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "D",
+          "note": "Scores24: 1-1 (검색 요약, 원문 미확인)",
+          "source": "https://scores24.live/en/soccer/m-30-12-2026-fulham-arsenal-prediction"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "BBC 크리스 서튼(재인용 기사): 0-2 (검색 요약, 원문 미확인)",
+          "source": "https://www.express-gazette.com/sports/chris-sutton-backs-aston-villa-to-beat-liverpool-as-he-faces-paul-oakenfold-in-twixmas-predictions-334776"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-30",
+      "home": "Ipswich",
+      "away": "Chelsea",
+      "items": [
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Sportskeeda: 1-2 (검색 요약, 원문 미확인)",
+          "source": "https://www.sportskeeda.com/football/ipswich-town-vs-chelsea-prediction-betting-tips-december-30th-2026"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "The Playoffs: 1-2 (검색 요약, 원문 미확인)",
+          "source": "https://theplayoffs.news/en/ipswich-town-vs-chelsea-prediction-premier-league/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Ladbrokes: 1-3 (검색 요약, 원문 미확인)",
+          "source": "https://www.ladbrokes.com/en/news/ipswich-chelsea-premier-league-predictions-2026-12-30/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "D",
+          "note": "Statz: 1-1 (검색 요약, 원문 미확인)",
+          "source": "https://statz.ai/news/19722027-ipswich-vs-chelsea-predictions-betting-tips"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "A",
+          "note": "Scores24: 0-3 (검색 요약, 원문 미확인)",
+          "source": "https://scores24.live/en/soccer/m-30-12-2026-ipswich-town-chelsea-prediction"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-30",
+      "home": "Man United",
+      "away": "Sunderland",
+      "items": [
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Football Whispers: 맨유 승 (검색 요약, 원문 미확인)",
+          "source": "https://footballwhispers.com/blog/manchester-united-vs-sunderland-prediction-30-12-2026/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "The Football Faithful: 맨유 승 (검색 요약, 원문 미확인)",
+          "source": "https://thefootballfaithful.com/manchester-united-vs-sunderland-prediction-odds-30-12-2026/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "D",
+          "note": "Statz: 1-1 (검색 요약, 원문 미확인)",
+          "source": "https://statz.ai/news/19722026-man-utd-vs-sunderland-predictions-betting-tips"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "D",
+          "note": "ATS.io: 1-1 (검색 요약, 원문 미확인)",
+          "source": "https://ats.io/soccer/epl/manchester-united-vs-sunderland-expert-prediction-december-30-2026/"
+        }
+      ]
+    },
+    {
+      "date": "2027-01-02",
+      "home": "Arsenal",
+      "away": "Ipswich",
+      "items": [
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Matchsharp 모델: 아스널 승 80% (검색 요약, 원문 미확인)",
+          "source": "https://matchsharp.com/predictions/weekend"
+        }
+      ]
+    },
+    {
+      "date": "2027-01-02",
+      "home": "Brighton",
+      "away": "Man United",
+      "items": [
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Matchsharp 모델: 브라이턴 승 56% (검색 요약, 원문 미확인)",
+          "source": "https://matchsharp.com/predictions/weekend"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Forepitch 모델: 3-1 (검색 요약, 원문 미확인)",
+          "source": "https://forepitch.com/football/premier-league/"
+        }
+      ]
+    },
+    {
+      "date": "2027-01-02",
+      "home": "Liverpool",
+      "away": "Coventry",
+      "items": [
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Matchsharp 모델: 리버풀 승 75% (검색 요약, 원문 미확인)",
+          "source": "https://matchsharp.com/predictions/weekend"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Forepitch 모델: 4-1 (검색 요약, 원문 미확인)",
+          "source": "https://forepitch.com/football/premier-league/"
+        }
+      ]
+    },
+    {
+      "date": "2027-01-03",
+      "home": "Chelsea",
+      "away": "Newcastle",
+      "items": []
+    },
+    {
+      "date": "2027-01-03",
+      "home": "Man City",
+      "away": "Tottenham",
+      "items": []
+    },
+    {
+      "date": "2027-01-05",
+      "home": "Arsenal",
+      "away": "Brentford",
+      "items": []
+    },
+    {
+      "date": "2027-01-05",
+      "home": "Sunderland",
+      "away": "Liverpool",
+      "items": []
+    }
+  ],
+  "collected_by": "웹 검색 요약 (원문 접속 차단으로 미확인). 이전 manual 파일에 이미 있는 매체는 중복 표를 막으려고 뺐다."
+}

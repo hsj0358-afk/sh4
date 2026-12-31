@@ -1,7 +1,7 @@
 /* 빌드업 시뮬레이터 — 시퀀스 리뷰 (화면을 모른다)
  *
  * sim.js 가 남긴 관여 기록(W.inv)만 읽는다. 잰 것만 말한다:
- *   주변 확인 횟수 · 받을 때 몸 각도 · 잡은 발 · 첫 터치 방향 · 찬 발과 각도 · 그 순간의 다른 선택지.
+ *   주변 확인 횟수 · 받을 때 몸 각도 · 잡은 발 · 첫 터치 방향 · 찬 발과 각도 · 줄 동료를 정한 때 · 그 순간의 다른 선택지.
  * 상대 포메이션 이름은 여기서 말하지 않는다 (요구사항 4).
  */
 (function (root) {
@@ -19,7 +19,7 @@
   const sideKo = a => Math.abs(a) < 25 * DEG ? '정면' : Math.abs(a) > 140 * DEG ? '등 뒤' : (a < 0 ? '왼쪽' : '오른쪽') + (Math.abs(a) > 95 * DEG ? ' 뒤' : '');
 
   function review(W) {
-    const good = [], bad = [], S = { scan: [], body: [], touch: [], foot: [], choice: [], exec: [] }, moments = [];
+    const good = [], bad = [], S = { scan: [], body: [], touch: [], foot: [], choice: [], exec: [] }, moments = [], leads = [];
     const nm = k => k >= 0 ? W.P[k].lab : '', H = BU.HINT;
     const G = (cat, w, t, title, text) => good.push({ cat, w, t, title, text });
     const B = (cat, w, t, title, text, fix) => bad.push({ cat, w, t, title, text, fix });
@@ -93,12 +93,20 @@
             if (best.packed > mine.packed) why.push(`상대 ${best.packed}명을 뒤에 남기는 길`);
             if (best.p > mine.p + 0.12) why.push(`더 안전한 길(예상 성공 ${pct(best.p)} 대 ${pct(mine.p)})`);
             if (best.space > mine.space + 2) why.push(`받은 뒤 ${f1(best.space)}m 의 여유`);
-            B('choice', 1.4 + gap * 2, k.t, `${i(lateSee)} 더 좋은 선택이었습니다`, `${nm(k.target)}에게 준 순간 ${eun(lateSee)} ${why.length ? why.join(', ') + (has(why[why.length - 1].slice(-1)) ? '이' : '가') + ' 있었습니다.' : best.prog > mine.prog + 3 ? '더 앞쪽에서 열려 있었습니다.' : '성공 가능성과 받은 뒤 여유를 함께 보면 조금 더 나은 길이었습니다.'}`, best.kind === 'long' ? '오른발 롱킥으로 닿을 수 있는 거리였습니다.' : '받기 전에 이 동료의 위치를 미리 확인해 두세요.');
+            /* 고를 수 없었던 것과 고르지 않은 것은 다르다. 정한 순간 3초 안에 보지 못한 동료였으면 선택이 아니라 확인의 문제다 */
+            const to = W.P[best.rec], side = best.to ? sideKo(wrap(Math.atan2(best.to.z - k.z, best.to.x - k.x) - k.yaw)) : '';
+            if (!W.scene && k.miss.includes(best.rec)) B('scan', 1.6 + gap * 2, k.t, '못 본 더 좋은 동료가 있었습니다', `${eun(lateSee)} ${side ? side + '에서 ' : ''}${why.length ? why[0] + (has(why[0].slice(-1)) ? '이' : '가') + ' 있는' : '더 나은'} 선택이었는데, 줄 곳을 정하기 전 3초 동안 그쪽을 보지 않았습니다.`, `공이 오는 동안 그쪽 어깨 너머를 한 번 보세요(${H.scan}). 본 동료만 패스 안내에 나옵니다.`);
+            else B('choice', 1.4 + gap * 2, k.t, `${i(lateSee)} 더 좋은 선택이었습니다`, `${nm(k.target)}에게 준 순간 ${eun(lateSee)} ${why.length ? why.join(', ') + (has(why[why.length - 1].slice(-1)) ? '이' : '가') + ' 있었습니다.' : best.prog > mine.prog + 3 ? '더 앞쪽에서 열려 있었습니다.' : '성공 가능성과 받은 뒤 여유를 함께 보면 조금 더 나은 길이었습니다.'}`, best.kind === 'long' ? '오른발 롱킥으로 닿을 수 있는 거리였습니다.' : '받기 전에 이 동료의 위치를 미리 확인해 두세요.');
           } else if (gap < 0.05 && e && e.kind === 'ok') G('choice', 1.05 + mine.packed * 0.12, k.t, '좋은 선택이었습니다', `그 순간의 선택지 ${k.opts.length}개 가운데 ${same ? '가장 좋은' : '가장 좋은 길에 가까운'} ${nm(k.target)} 쪽을 골랐습니다.`);
           /* 막혔을 때 뒤나 옆으로 돌린 것도 좋은 판단이다 */
           const fwdBest = k.opts.filter(o => o.packed >= 1 && o.p > 0.62).length;
           if (e && e.kind === 'ok' && k.press.d < 7 && mine.packed === 0 && mine.prog < 4 && mine.p > 0.75 && !fwdBest) G('choice', 1.5, k.t, '무리하지 않고 돌렸습니다', `앞으로 가는 길이 모두 막힌 순간에 ${nm(k.target)}에게 돌려 공을 지켰습니다. 앞이 막혔을 때 다시 시작하는 것도 빌드업입니다.`);
-          if (k.seen > 2.5) B('scan', 0.9, k.t, '보지 않고 준 패스', k.seen > k.t ? `${eul(nm(k.target))} 한 번도 보지 않고 찼습니다.` : `${eul(nm(k.target))} 마지막으로 본 것이 ${f1(k.seen)}초 전이었습니다.`, '차기 직전에 받는 동료를 한 번 더 보세요.');
+          if (k.miss.includes(k.target)) B('scan', 1.2, k.t, '보지 않고 준 패스', k.seen > k.t ? `${eul(nm(k.target))} 한 번도 보지 않고 찼습니다.` : `${eul(nm(k.target))} 마지막으로 본 것이 ${f1(k.seen)}초 전이었습니다.`, '차기 직전에 받는 동료를 한 번 더 보세요.');
+        }
+        /* 줄 동료를 정한 때. 공이 닿기 전에 정하면 압박이 붙기 전에 나간다 */
+        if (k.lead != null) {
+          leads.push(k.lead); if (k.lead > 0.3 && e && e.kind === 'ok') G('choice', 1.15 + Math.min(0.4, k.lead * 0.25), k.t, '받기 전에 줄 곳을 정했습니다', `공이 닿기 ${f1(k.lead)}초 전에 ${nm(k.target)} 쪽으로 정해 두었습니다.`);
+          else if (k.lead < -1.2 && k.press.d < 7) B('choice', 1.25, k.t, '받고 나서야 줄 곳을 정했습니다', `받은 지 ${f1(-k.lead)}초 뒤에 정했고, 그때 압박이 ${f1(k.press.d)}m 까지 와 있었습니다.`, '공이 오는 동안 본 동료 가운데 하나를 미리 정해 두세요. 패스를 미리 눌러 두면 받자마자 나갑니다.');
         }
         /* 6. 결과 */
         if (e) {
@@ -166,6 +174,7 @@
     if (scene) {
       for (const L of [good, bad]) for (let q = L.length - 1; q >= 0; q--) if (L[q].cat === 'choice' || L[q].cat === 'after') L.splice(q, 1);       // 누구에게 줄지, 어디로 갈지는 코치가 정했다
       const ok = scene.filter(x => x.ok).length; tone = res.kind === 'success' ? 'good' : 'bad'; title = res.kind === 'success' ? (ok === scene.length ? '패턴 완성' : '끝까지 갔지만 어긋난 곳이 있습니다') : '패턴이 끊겼습니다'; line = `확인한 ${scene.length}가지 가운데 ${ok}가지를 감독/코치가 그린 대로 했습니다.`; }
+    if (leads.length) line += ` 줄 곳을 정한 때는 ${leads.map(v => v > 0.05 ? `공이 닿기 ${f1(v)}초 전` : v > -0.05 ? '공이 닿는 순간' : `받고 ${f1(-v)}초 뒤`).join(', ')}입니다.`;
     const pick = (L, n) => { const seen = {}, out = []; L.sort((a, b) => b.w - a.w); for (const x of L) { const key = x.title; if (seen[key] || (seen['c' + x.cat] || 0) >= 2) continue; seen[key] = 1; seen['c' + x.cat] = (seen['c' + x.cat] || 0) + 1; out.push(x); if (out.length === n) break; } return out; };
     const scores = {}; for (const k in S) scores[k] = S[k].length ? Math.round(avg(S[k])) : null;
     const foot = { L: { trap: 0, pass: 0, ok: 0 }, R: { trap: 0, pass: 0, ok: 0 } };
@@ -178,7 +187,7 @@
     const def = reviewDef(W);
     if (W.scene) scores.choice = null; if (def) { scores.def = def.score; def.lunges.forEach(l => moments.push({ t: l.t, kind: 'def', n: -1, label: FOOT[l.foot].ko + (l.ok ? ' 뻗기 성공' : ' 뻗기') })); moments.push({ t: def.t1, kind: 'def', n: -1, label: def.title }); } else scores.def = null;
     moments.sort((a, b) => a.t - b.t);
-    return { title, line, tone, kind: res.kind, mates: !!W.scene && BU.Scene.mates(W), good: pick(good, 3), bad: pick(bad, 3), scores, moments, def, scene, stats: { foot, scans, recs, inv: W.inv.length, time: res.t } };
+    return { title, line, tone, kind: res.kind, mates: !!W.scene && BU.Scene.mates(W), good: pick(good, 3), bad: pick(bad, 3), scores, moments, def, scene, stats: { foot, scans, recs, leads, inv: W.inv.length, time: res.t } };
   }
 
   /* 뺏긴 직후 3~4초. 결과보다 내가 한 일(반응·자리·거리·몸·발 뻗기)을 먼저 본다 */

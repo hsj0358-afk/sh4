@@ -209,7 +209,7 @@
       const wild = Math.abs(pl.turn) > 20 ? 2.4 : 1;
       c.rec = { t: W.t, foot: k.foot, one: true, auto: false, src, far: null, yaw: p.yaw, look: p.head, touch: null, q: pl.fit, heavy: false, settle: 0, press: pi, speed: sp, x: p.x, z: p.z, opts: optionsNow(W, b, false) };
       inp.kick = null;
-      finishKick(W, p, { foot: k.foot, kind: kd, target: k.target, point: k.point, firm: k.firm, plan: Object.assign(pl, { sigma: pl.sigma * wild, wind: 0.1 }), phi: ph, one: true });
+      finishKick(W, p, { foot: k.foot, kind: kd, target: k.target, point: k.point, firm: k.firm, plan: Object.assign(pl, { sigma: pl.sigma * wild, wind: 0.1 }), phi: ph, one: true, at: k.at, miss: k.miss });
       return;
     }
     const pl = touchPlan(foot, src, rel, sp);
@@ -258,7 +258,7 @@
     const tgt = k.target >= 0 ? W.P[k.target] : k.point, phi = wrap(yawTo(W.ball, tgt) - p.yaw), pi = pressInfo(W, p);
     const plan = kickPlan(k.foot, k.kind, phi, { ballFoot: W.ctrl.foot, pressDist: pi.d, moving: clamp(hyp(p.vx, p.vz) / 4.5, 0, 1), firm: k.firm });
     if (k.prep) plan.wind = Math.max(0.09, plan.wind - Math.min(0.3, k.prep));             // 버튼을 누르고 있는 동안 이미 발을 뒤로 빼고 있다
-    W.kick = { foot: k.foot, kind: k.kind, target: k.target, point: k.point, firm: k.firm, t0: W.t, tk: W.t + plan.wind, plan, phi };
+    W.kick = { foot: k.foot, kind: k.kind, target: k.target, point: k.point, firm: k.firm, t0: W.t, tk: W.t + plan.wind, plan, phi, at: k.at, miss: k.miss };
     W.note('wind', { foot: k.foot, kind: k.kind });
   }
   function finishKick(W, p, k) {
@@ -277,7 +277,9 @@
     W.cur.kick = {
       t: W.t, foot: k.foot, kind: k.kind, firm: +k.firm || 0, phi: k.phi, fit: k.plan.fit, wind: k.plan.wind, shift: k.plan.shift, turn: k.plan.turn, sigma: k.plan.sigma,
       target: k.target, aim: { x: tgt.x, z: tgt.z }, dist: D0, mis, chance: S ? BU.Skill.chance(S, k.foot, k.kind, D0) : null, yaw: p.yaw, x: b.x, z: b.z, press: pressInfo(W, p), opts, mine, oppX, one: !!k.one, hold: W.cur.rec ? W.t - W.cur.rec.t : 0, ballFoot: W.ctrl ? W.ctrl.foot : k.foot,
-      seen: k.target >= 0 ? W.t - W.P[k.target].seen : 0
+      seen: k.target >= 0 ? W.t - W.P[k.target].seen : 0,
+      /* lead: 줄 동료를 공이 닿기 몇 초 전에 정했나(음수면 받은 뒤. 모르면 null) · miss: 정한 순간, 3초 안에 보지 못한 동료들 */
+      lead: k.at != null && W.cur.rec ? W.cur.rec.t - k.at : null, miss: k.miss || W.usList.filter(m => !m.user && W.t - m.seen >= 3).map(m => m.i)
     };
     release(W, p, k.foot, k.kind, { target: k.target, point: k.point, sigma: k.plan.sigma, vmax: k.plan.vmax, pace: k.plan.pace, firm: k.firm, wind: k.plan.wind, power, slip, cap });
     W.kick = null; W.lastUser = W.t;

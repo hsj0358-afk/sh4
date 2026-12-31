@@ -99,11 +99,11 @@ body #map{--mw:184px}body.map #toast{top:max(17%,calc(env(safe-area-inset-top,0p
 #coach{position:absolute;z-index:2;left:50%;top:17%;transform:translateX(-50%);width:min(430px,92vw);display:flex;gap:10px;align-items:center;background:#fffdf4;color:#15241b;text-shadow:none;padding:10px 10px 10px 16px;border-radius:12px;font-weight:700}#coach[hidden]{display:none}#coach p{flex:1}#coach.ok{background:#d9f2c4}#coach button{pointer-events:auto;font-size:14px;padding:8px 12px}
 body.map #coach{top:max(17%,calc(env(safe-area-inset-top,0px) + 118px))}
 .ring b{display:none;position:absolute;left:50%;top:50%;width:36%;height:36%;margin:-18%;border-radius:50%;background:#ffe27a;box-shadow:0 0 0 8px rgba(255,226,122,.35)}
-body[data-drill="0"] .ring b{display:block;animation:push 1.6s ease-in-out infinite}body[data-drill="1"] .ring b{display:block;animation:flick 1.4s ease-out infinite}body[data-drill="2"] .ring b{display:block;left:78%;animation:tap 1.2s ease-in-out infinite}
+body[data-drill="0"] .ring b{display:block;animation:push 1.6s ease-in-out infinite}body[data-drill="1"] .ring b{display:block;animation:flick 1.4s ease-out infinite}
 .ring.on b{visibility:hidden}
-@keyframes push{0%,15%{transform:none}60%,85%{transform:translate(-70%,-70%)}}@keyframes tap{0%,40%,100%{transform:scale(1.25);opacity:.35}55%,75%{transform:scale(.8);opacity:1}}@keyframes flick{0%,45%{transform:none;opacity:1}60%{transform:translateX(-120%);opacity:1}61%,100%{transform:translateX(-120%);opacity:0}}
-body[data-drill="0"] .keys,body[data-drill="1"] .keys,body[data-drill="2"] .keys,body[data-drill="3"] .keys [data-act=long],body[data-drill="3"] .keys [data-act=short],body[data-drill="4"] .keys [data-act=long]{opacity:.28}
-body[data-drill="3"] .keys [data-act=trap],body[data-drill="4"] .keys [data-act=short],body[data-drill="8"] .keys [data-act=short],body[data-drill="8"] .ring{box-shadow:0 0 0 5px rgba(255,226,122,.8)}
+@keyframes push{0%,15%{transform:none}60%,85%{transform:translate(-70%,-70%)}}@keyframes flick{0%,45%{transform:none;opacity:1}60%{transform:translateX(-120%);opacity:1}61%,100%{transform:translateX(-120%);opacity:0}}
+body[data-drill="0"] .keys,body[data-drill="1"] .keys,body[data-drill="2"] .keys [data-act=long],body[data-drill="2"] .keys [data-act=short],body[data-drill="3"] .keys [data-act=long]{opacity:.28}
+body[data-drill="2"] .keys [data-act=trap],body[data-drill="3"] .keys [data-act=short],body[data-drill="4"] .keys [data-act=short],body[data-drill="4"] .ring,body[data-drill="7"] .keys [data-act=short],body[data-drill="7"] .ring{box-shadow:0 0 0 5px rgba(255,226,122,.8)}
 #goDrill{margin-top:10px}#goDrill[hidden]{display:none}
 @media(max-height:559px){#coach,body.map #coach{top:calc(env(safe-area-inset-top,0px) + 50px);left:max(16px,env(safe-area-inset-left,0px));transform:none;width:min(340px,calc(50vw - 100px))}}
 @media(max-width:599px) and (min-height:560px){#coach,body.map #coach{top:108px;left:14px;transform:none;width:calc(100vw - 156px);flex-wrap:wrap;gap:6px}#coach p{flex:1 1 100%}}
@@ -129,7 +129,7 @@ body.defend .keys [data-act=long],body.defend .keys [data-act=short]{visibility:
 #ask{position:absolute;right:calc(49.5*var(--u) + var(--sr));bottom:calc((46.5 + var(--lift))*var(--u) + var(--sb));width:124px;height:56px;min-height:0;padding:0;border-radius:18px;border:3px solid #ffe27a;font-size:19px;font-weight:800;color:#ffe27a;background:rgba(12,34,20,.78);pointer-events:auto;touch-action:none;visibility:hidden}
 body.ask #ask{visibility:visible}#ask.sel{background:#ffe27a;color:#2a2405}#ask:active{filter:brightness(1.2)}
 /* 패스를 누르고 있는 동안의 방향 안내: 가운데, 단추보다 위. 접은 가로 화면에서는 몸 그림이 있던 가운데 아래 */
-#fan{position:absolute;left:50%;bottom:min(calc((61 + var(--lift))*var(--u) + var(--sb)),calc(100vh - 330px));transform:translateX(-50%);width:260px;height:210px;border-radius:18px;background:rgba(12,34,20,.5);pointer-events:none}#fan[hidden]{display:none}
+#fan{position:absolute;left:50%;bottom:min(calc((61 + var(--lift))*var(--u) + var(--sb)),calc(100vh - 330px));transform:translateX(-50%);width:260px;height:210px;border-radius:18px;background:rgba(12,34,20,.5);pointer-events:none}#fan[hidden]{display:none}body.aim #toast{visibility:hidden}
 body[data-hand=low] #hands{--lift:-7}body[data-hand=high] #hands{--lift:10}
 /* 접은 세로: 1u = 화면(폭 65mm)의 약 1mm */
 @media(max-width:599px) and (min-height:560px){#hands{--u:calc(100vw/65);--bw:14;--bh:10.5;--px:15;--py:40;--pd:24}.keys{width:52%}.keys button{border-radius:14px}.keys [data-foot=L][data-act=trap]{--x:24;--y:60}.keys [data-foot=R][data-act=trap]{--x:8.8;--y:61}.keys [data-foot=L][data-act=short]{--x:27;--y:45.5}.keys [data-foot=R][data-act=short]{--x:11.5;--y:46}.keys [data-act=long]{--x:19;--y:32.5}#ask{right:calc(33*var(--u));bottom:calc((55 + var(--lift))*var(--u));width:112px}#fan{bottom:min(calc((68 + var(--lift))*var(--u)),calc(100vh - 420px));width:244px;height:197px}body[data-hand=high] #hands{--lift:4}}

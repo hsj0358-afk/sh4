@@ -105,9 +105,9 @@
     const C = W.ck, q = C.t.seq[0].at, x0 = Math.min(44, q[0] - 3), one = (at, ok) => ({ at, ok, lab: brief(at), e: Math.atan2(at[1] * C.m, at[0] - x0), d: hyp(52.2 - at[0], 33.7 - at[1]), x0 }), mine = one(q, true);
     return [mine].concat(DROP.map(p => one(p, false)).filter(p => p.lab !== mine.lab && Math.abs(wrap(p.e - mine.e)) > 20 * DEG)).sort((a, b) => a.e - b.e);
   }
-  /* 민 방향 a(위가 0)의 45도 안에서 가장 가까운 곳. 밀지 않으면(null) 정면, 곧 골문 앞 */
+  /* 원이 가리키는 쪽 a(위가 0)의 45도 안에서 가장 가까운 곳. 원을 놓고 있으면(null) 정면, 곧 골문 앞 */
   function pick(W, a) { let b = null, bc = a == null ? 9 : 45 * DEG; for (const p of drops(W)) { const c = Math.abs(wrap(p.e - (a || 0))); if (c < bc) { bc = c; b = p; } } return b; }
-  const push = W => { const m = drops(W).find(p => p.ok), a = Math.abs(m.e) / DEG; return pick(W, null).ok ? '그대로 떼세요' : `${m.e < 0 ? '왼쪽' : '오른쪽'}${a < 65 ? ' 위로' : a < 115 ? '으로' : ' 아래로'} 밀고 떼세요`; };
+  const push = W => { const m = drops(W).find(p => p.ok), a = Math.abs(m.e) / DEG; return pick(W, null).ok ? '그대로 떼세요' : `원을 ${m.e < 0 ? '왼쪽' : '오른쪽'}${a < 65 ? ' 위로' : a < 115 ? '으로' : ' 아래로'} 밀고 떼세요`; };
   const when = (P, r, t) => { const g = P.go[r]; return g > P.at[0] - 0.1 ? '수비가 걷어내면' : g < -0.45 ? '키커가 달려오기 시작하면' : g < 0.35 ? '공을 차는 순간' : '공이 뜬 것을 보고'; };
   const act = (t, r) => { const i = t.seq.findIndex(q => q.w === r), q = t.seq[i]; if (!q) return ''; const low = hi(t, i) < 1; return q.a === 'shot' ? (low ? '발로 낮게 슛' : hi(t, i) < 1.3 ? '골문으로 밀어 넣기' : '머리로 마무리') : q.a === 'back' ? '머리로 골문 앞에 되돌려 주기' : q.a === 'flick' ? '머리로 스쳐 뒤로 흘리기' : '바로 다시 띄워 주기'; };
   /* 이 역할이 할 일을 차례대로: [{ head, text }] */
@@ -336,7 +336,7 @@
   /* 익히기의 안내: [지금 할 일, 감독의 말] */
   function say(W) {
     const C = W.ck, u = W.user, r = u.k, t = W.t, L = mypath(W), end = C.t.run[r] ? C.t.run[r][C.t.run[r].length - 1] : null, note = C.t.say[r] || '', left = mineIn(W), g = goAt(W);
-    if (r === 'K') return C.st === 'set' ? [`${zone(C.t.seq[0].at)}로 — 발 단추를 누르고 ${push(W)}`, note || '왼발과 오른발은 감기는 방향이 반대입니다'] : C.st === 'sign' ? ['찹니다', ''] : C.st === 'end' ? [ENDS[C.out.kind][0], ''] : ['공이 어디로 가는지 보세요', ''];
+    if (r === 'K') return C.st === 'set' ? [`${zone(C.t.seq[0].at)}로 — 발 단추를 누른 채 ${push(W)}`, note || '왼발과 오른발은 감기는 방향이 반대입니다'] : C.st === 'sign' ? ['찹니다', ''] : C.st === 'end' ? [ENDS[C.out.kind][0], ''] : ['공이 어디로 가는지 보세요', ''];
     if (C.st === 'set') return dist(u, L[0]) > 1.3 ? [`흰 원으로 — 시작 자리는 ${zone(start(C.c, C.t, r))}`, ROLES[r][2] || ''] : ['그대로 신호를 기다리세요', note];
     if (C.st === 'end') return [ENDS[C.out.kind][0], '']; if (r === 'V' && leave(C)) return ['걷어냈습니다 — 수비와 함께 나오세요', '골키퍼 앞에 남아 있으면 오프사이드가 될 수 있습니다']; if (C.shot) return [r === 'V' ? '옆으로 비키세요' : '슛!', r === 'V' ? '골키퍼 눈앞에 서 있으면 오프사이드가 될 수 있습니다' : ''];
     if (left != null && left < 0.75) return [{ head: '지금 [헤더]!', foot: '지금 [슛]!', back: '지금 [되돌려 주기]!', flick: '지금 [흘리기]!', cross: '지금 [띄우기]!' }[keys(W)], note];

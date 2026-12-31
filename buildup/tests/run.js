@@ -137,6 +137,10 @@ const LABELS = ['ST', 'LW', 'RW', 'AM', 'CM', 'DM', 'LB', 'LCB', 'RCB', 'RB', 'G
   /* 4. 상대 포메이션을 화면에 쓰지 않는다 */
   const main = src('js/main.js'), uses = main.split('\n').filter(l => /set\.opp|oppForm/.test(l));
   t('4  화면 코드에서 상대 포메이션은 경기 만들기와 세트 끝 정답 확인에만 쓰인다', uses.every(l => /BU\.create|newSet|quiz/.test(l)), uses.length + '줄');
+  /* 줄 곳을 정한 때와 그때 보지 못한 동료: 화면(main.js)이 at 과 miss 를 붙여 주면 리뷰가 그대로 말한다 */
+  { const say = { early: 0, late: 0, miss: 0, saw: 0, line: 0, n: 0 }, all = blind => { for (let s = 0; s < 24; s++) { const W = BU.create({ form: '4231', side: 'LCB', oppForm: T.FORMS[s % 3], press: 1, seed: 900 + s, def: false }), inp = BU.emptyInput(), B = bot(bot.GOOD); let n = 0, at = null; while (W.phase !== 'done' && n++ < 3600) { B(W, inp); if (W.pass && W.pass.to === W.user.i && at == null) at = W.t; if (inp.kick && inp.kick.at == null) { inp.kick.at = blind ? W.t : at; inp.kick.miss = blind ? W.usList.filter(m => !m.user && m.i !== inp.kick.target).map(m => m.i) : []; } BU.step(W, 1 / 60, inp); if (W.ball.owner >= 0 && W.ball.owner !== W.user.i) at = null; }
+        const v = BU.review(W), L = v.good.concat(v.bad).map(q => q.title).join(), K = W.inv.filter(q => q.kick); say.n += K.length; if (/줄 곳을 정한 때는/.test(v.line)) say.line++; if (blind) { say.late += K.filter(q => q.kick.lead != null && q.kick.lead <= 0.01).length; say.miss += /못 본 더 좋은 동료/.test(L); } else { say.early += K.filter(q => q.kick.lead > 0.3).length; say.saw += /못 본 더 좋은 동료/.test(L); } } }; all(false); all(true);
+    t('리뷰: 줄 곳을 공이 닿기 전에 정했는지, 못 본 더 좋은 동료가 있었는지를 말한다. 다 보고 정했으면 못 봤다고 하지 않는다', say.early > 5 && say.late > 5 && say.miss > 0 && say.saw === 0 && say.line > 10, JSON.stringify(say)); }
   t('4  리뷰 코드는 상대 포메이션 값을 읽지 않는다', !/oppForm/.test(src('js/review.js')) && !/oppForm/.test(src('js/render.js')));
 
   /* 통계 */

@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-29 19:45",
- "as_of": "2026-12-29",
- "last_result": "2026-12-27",
+ "generated": "2026-12-31 09:23",
+ "as_of": "2026-12-31",
+ "last_result": "2026-12-30",
  "season": "2026-27",
  "round": null,
  "proto": {
@@ -11,2496 +11,24 @@
  },
  "matches": [
   {
-   "date": "2026-12-29",
-   "home": "Everton",
-   "away": "Man City",
-   "home_ko": "",
-   "away_ko": "맨시티",
-   "p": [
-    0.1841,
-    0.2219,
-    0.594
-   ],
-   "base": [
-    0.1841,
-    0.2219,
-    0.594
-   ],
-   "xg": [
-    0.93,
-    1.82
-   ],
-   "pick": "A",
-   "double": "DA",
-   "confidence": "보통",
-   "advice": "복수",
-   "round": "2026-12-29",
-   "score": [
-    0,
-    1
-   ],
-   "top": [
-    [
-     0,
-     1,
-     0.1148
-    ],
-    [
-     0,
-     2,
-     0.1103
-    ],
-    [
-     1,
-     2,
-     0.1081
-    ]
-   ],
-   "parts": {
-    "dc": [
-     0.1984,
-     0.2595,
-     0.5421
-    ],
-    "elo": [
-     0.1776,
-     0.2312,
-     0.5912
-    ],
-    "market": [
-     0.1841,
-     0.2219,
-     0.594
-    ]
-   },
-   "odds": [
-    5.29,
-    4.39,
-    1.64
-   ],
-   "result": null,
-   "md": 18,
-   "kickoff": "2026-12-29T20:15:00+00:00",
-   "payout": null,
-   "no": "",
-   "markets": {
-    "handicap": {
-     "-1.0": [
-      0.0611,
-      0.123,
-      0.8159
-     ],
-     "-2.0": [
-      0.0145,
-      0.0467,
-      0.9389
-     ],
-     "-3.5": [
-      0.0027,
-      0.0,
-      0.9973
-     ]
-    },
-    "total": {
-     "2.5": [
-      0.4769,
-      0.5231
-     ],
-     "3.5": [
-      0.7105,
-      0.2895
-     ]
-    },
-    "sum": [
-     0.5009,
-     0.4991
-    ]
-   },
-   "options": [],
-   "mx": [
-    [
-     0.067363,
-     0.114758,
-     0.110256,
-     0.063196,
-     0.027166,
-     0.009343,
-     0.002677,
-     0.000658,
-     0.000141,
-     2.7e-05,
-     5e-06
-    ],
-    [
-     0.050898,
-     0.106071,
-     0.10811,
-     0.061965,
-     0.026638,
-     0.009161,
-     0.002625,
-     0.000645,
-     0.000139,
-     2.6e-05,
-     5e-06
-    ],
-    [
-     0.027533,
-     0.054457,
-     0.040099,
-     0.03038,
-     0.013059,
-     0.004491,
-     0.001287,
-     0.000316,
-     6.8e-05,
-     1.3e-05,
-     2e-06
-    ],
-    [
-     0.007823,
-     0.015474,
-     0.015303,
-     0.007512,
-     0.004268,
-     0.001468,
-     0.000421,
-     0.000103,
-     2.2e-05,
-     4e-06,
-     1e-06
-    ],
-    [
-     0.001667,
-     0.003298,
-     0.003261,
-     0.00215,
-     0.000792,
-     0.00036,
-     0.000103,
-     2.5e-05,
-     5e-06,
-     1e-06,
-     0.0
-    ],
-    [
-     0.000284,
-     0.000562,
-     0.000556,
-     0.000367,
-     0.000181,
-     5.3e-05,
-     2e-05,
-     5e-06,
-     1e-06,
-     0.0,
-     0.0
-    ],
-    [
-     4e-05,
-     8e-05,
-     7.9e-05,
-     5.2e-05,
-     2.6e-05,
-     1e-05,
-     3e-06,
-     1e-06,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     5e-06,
-     1e-05,
-     1e-05,
-     6e-06,
-     3e-06,
-     1e-06,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     1e-06,
-     1e-06,
-     1e-06,
-     1e-06,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0
-    ]
-   ],
-   "betman": [],
-   "items": [
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "Dimers 모델: 맨시티 승 59.0% (검색 요약, 원문 미확인)",
-     "source": "https://www.dimers.com/epl/predictions/2026_18_eve_mnc"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "Footyntel 모델: 맨시티 승 56% (검색 요약, 원문 미확인)",
-     "source": "https://footyntel.com/premier-league/everton-vs-man-city/"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "Statz 모델: 맨시티 승 55% (검색 요약, 원문 미확인)",
-     "source": "https://statz.ai/h2h/everton-vs-man-city/19722030"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "ATS.io 모델: 맨시티 승 57.32% (검색 요약, 원문 미확인)",
-     "source": "https://ats.io/matchup/premier-league/manchester-city-vs-everton-prediction-29-12-2026/"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "H",
-     "area": "",
-     "note": "Daily Star Lebanon 모델: 에버턴 승 47% (검색 요약, 원문 미확인)",
-     "source": "https://dailystar.com.lb/everton-vs-manchester-city-prediction-29-12-2026"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "Bet-Experts: 맨시티 승 58% (검색 요약, 원문 미확인)",
-     "source": "https://www.bet-experts.com/picks/football/everton-vs-manchester-city-prediction-betting-tips-29-12-2026"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "Squawka: 0-1 (검색 요약, 원문 미확인)",
-     "source": "https://www.squawka.com/us/news/premier-league/match-preview-everton-vs-manchester-city-29-12-26-premier-league/"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "Sportskeeda: 1-2 (검색 요약, 원문 미확인)",
-     "source": "https://www.sportskeeda.com/football/everton-vs-manchester-city-prediction-betting-tips-december-29th-2026"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "The Playoffs: 1-2 (검색 요약, 원문 미확인)",
-     "source": "https://theplayoffs.news/en/everton-vs-manchester-city-prediction-premier-league/"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "Africa Soccer: 맨시티 2-0 승 (검색 요약, 원문 미확인)",
-     "source": "https://africasoccer.com/everton-v-manchester-city-kick-off-time-tv-details-and-match-preview/"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "The Stats Zone: 맨시티 승·3.5골 미만 (검색 요약, 원문 미확인)",
-     "source": "https://www.thestatszone.com/everton-vs-man-city-preview-team-news-prediction-256598"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "Goal.com: 1-3 (검색 요약, 원문 미확인)",
-     "source": "https://www.goal.com/en-us/betting/tips/everton-vs-manchester-city-predictions-12-29-2026/A%3Ablt32ea6fd51796acd8"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "Rotowire: 1-2 (검색 요약, 원문 미확인)",
-     "source": "https://www.rotowire.com/soccer/article/everton-vs-manchester-city-prediction-predicted-lineups-team-news-154489"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "Football Whispers: 1-2 (검색 요약, 원문 미확인)",
-     "source": "https://footballwhispers.com/blog/everton-vs-manchester-city-prediction-29-12-2026/"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "Compare.bet: 1-2 (검색 요약, 원문 미확인)",
-     "source": "https://www.compare.bet/news/everton-vs-manchester-city"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "BBC 크리스 서튼(재인용 기사): 0-2 (검색 요약, 원문 미확인)",
-     "source": "https://www.express-gazette.com/sports/chris-sutton-backs-aston-villa-to-beat-liverpool-as-he-faces-paul-oakenfold-in-twixmas-predictions-334776"
-    }
-   ]
-  },
-  {
-   "date": "2026-12-29",
-   "home": "Tottenham",
-   "away": "Brighton",
-   "home_ko": "토트넘",
-   "away_ko": "",
-   "p": [
-    0.2959,
-    0.2814,
-    0.4227
-   ],
-   "base": [
-    0.2959,
-    0.2814,
-    0.4227
-   ],
-   "xg": [
-    1.26,
-    1.52
-   ],
-   "pick": "A",
-   "double": "HA",
-   "confidence": "접전",
-   "advice": "복수",
-   "round": "2026-12-29",
-   "score": [
-    1,
-    2
-   ],
-   "top": [
-    [
-     1,
-     1,
-     0.1335
-    ],
-    [
-     1,
-     2,
-     0.0955
-    ],
-    [
-     0,
-     1,
-     0.0833
-    ]
-   ],
-   "parts": {
-    "dc": [
-     0.2403,
-     0.291,
-     0.4687
-    ],
-    "elo": [
-     0.2766,
-     0.2738,
-     0.4496
-    ],
-    "market": [
-     0.2959,
-     0.2814,
-     0.4227
-    ]
-   },
-   "odds": [
-    3.3,
-    3.47,
-    2.31
-   ],
-   "result": null,
-   "md": 18,
-   "kickoff": "2026-12-29T19:30:00+00:00",
-   "payout": null,
-   "no": "",
-   "markets": {
-    "handicap": {
-     "-1.0": [
-      0.1244,
-      0.1714,
-      0.7041
-     ],
-     "-2.0": [
-      0.0392,
-      0.0852,
-      0.8756
-     ],
-     "-3.5": [
-      0.01,
-      0.0,
-      0.99
-     ]
-    },
-    "total": {
-     "2.5": [
-      0.4731,
-      0.5269
-     ],
-     "3.5": [
-      0.6978,
-      0.3022
-     ]
-    },
-    "sum": [
-     0.4771,
-     0.5229
-    ]
-   },
-   "options": [],
-   "mx": [
-    [
-     0.074887,
-     0.08332,
-     0.07033,
-     0.033815,
-     0.012194,
-     0.003518,
-     0.000846,
-     0.000174,
-     3.1e-05,
-     5e-06,
-     1e-06
-    ],
-    [
-     0.064698,
-     0.133465,
-     0.095488,
-     0.045911,
-     0.016556,
-     0.004776,
-     0.001148,
-     0.000237,
-     4.3e-05,
-     7e-06,
-     1e-06
-    ],
-    [
-     0.046446,
-     0.077062,
-     0.058605,
-     0.031167,
-     0.011239,
-     0.003242,
-     0.000779,
-     0.000161,
-     2.9e-05,
-     5e-06,
-     1e-06
-    ],
-    [
-     0.018274,
-     0.03032,
-     0.025153,
-     0.012752,
-     0.005086,
-     0.001467,
-     0.000353,
-     7.3e-05,
-     1.3e-05,
-     2e-06,
-     0.0
-    ],
-    [
-     0.005392,
-     0.008947,
-     0.007422,
-     0.004105,
-     0.001561,
-     0.000498,
-     0.00012,
-     2.5e-05,
-     4e-06,
-     1e-06,
-     0.0
-    ],
-    [
-     0.001273,
-     0.002112,
-     0.001752,
-     0.000969,
-     0.000402,
-     0.000122,
-     3.3e-05,
-     7e-06,
-     1e-06,
-     0.0,
-     0.0
-    ],
-    [
-     0.00025,
-     0.000416,
-     0.000345,
-     0.000191,
-     7.9e-05,
-     2.6e-05,
-     7e-06,
-     2e-06,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     4.2e-05,
-     7e-05,
-     5.8e-05,
-     3.2e-05,
-     1.3e-05,
-     4e-06,
-     1e-06,
-     0.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     6e-06,
-     1e-05,
-     9e-06,
-     5e-06,
-     2e-06,
-     1e-06,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     1e-06,
-     1e-06,
-     1e-06,
-     1e-06,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0
-    ]
-   ],
-   "betman": [],
-   "items": [
-    {
-     "type": "injury",
-     "side": "away",
-     "impact": -0.42,
-     "pick": "",
-     "area": "def",
-     "note": "Dunk (DEF Hip injury - Unknown return date)",
-     "source": "https://fantasy.premierleague.com/api/bootstrap-static/"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "Onside 모델: 1-2, 브라이턴 승 54~55% (검색 요약, 원문 미확인)",
-     "source": "https://onsidearena.com/predictions/tottenham-vs-brighton"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "H",
-     "area": "",
-     "note": "Dimers 모델: 토트넘 승 41.2% (검색 요약, 원문 미확인)",
-     "source": "https://www.dimers.com/epl/predictions/2026_18_tot_bha"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "Squawka: 0-1 (검색 요약, 원문 미확인)",
-     "source": "https://www.squawka.com/us/news/premier-league/match-preview-tottenham-vs-brighton-29-12-26-premier-league/"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "ToffeeWeb: 1-2 (검색 요약, 원문 미확인)",
-     "source": "https://www.toffeeweb.com/tottenham-hotspur-v-brighton-hove-albion-betting-tips-premier-league-29-12/"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "The Playoffs: 0-2 (검색 요약, 원문 미확인)",
-     "source": "https://theplayoffs.news/en/tottenham-hotspur-vs-brighton-hove-albion-prediction-premier-league/"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "Khel Now: 1-3 (검색 요약, 원문 미확인)",
-     "source": "https://khelnow.com/football/tottenham-hotspur-vs-brighton-preview-premier-league-202612"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "D",
-     "area": "",
-     "note": "Sportskeeda: 2-2 (검색 요약, 원문 미확인)",
-     "source": "https://www.sportskeeda.com/football/tottenham-hotspur-vs-brighton-prediction-betting-tips-december-29th-2026"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "D",
-     "area": "",
-     "note": "MightyTips: 2-2 (검색 요약, 원문 미확인)",
-     "source": "https://www.mightytips.com/football-predictions/tottenham-hotspur-vs-brighton-prediction-29-12-2026/"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "D",
-     "area": "",
-     "note": "Statz: 1-1 (검색 요약, 원문 미확인)",
-     "source": "https://statz.ai/news/19722024-spurs-vs-brighton-predictions-betting-tips"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "FPL Dave 모델: 0-1 (검색 요약, 원문 미확인)",
-     "source": "https://www.fpldave.com/premier-league/fixtures"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "Football Whispers: 1-2 (검색 요약, 원문 미확인)",
-     "source": "https://footballwhispers.com/blog/tottenham-vs-brighton-hove-albion-prediction-29-12-2026/"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "Compare.bet: 0-1 (검색 요약, 원문 미확인)",
-     "source": "https://www.compare.bet/news/tottenham-hotspur-vs-brighton-hove-albion"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "thatsagoal: 0-1, 브라이턴 승 39% (검색 요약, 원문 미확인)",
-     "source": "https://www.thatsagoal.com/predictions/premier-league/tottenham-hotspur-vs-brighton-predictions-and-stats"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "D",
-     "area": "",
-     "note": "footballpredictions.com: 1-1 (검색 요약, 원문 미확인)",
-     "source": "https://footballpredictions.com/footballpredictions/premierleaguepredictions/tottenham-vs-brighton-prediction-29-12-2026/"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "H",
-     "area": "",
-     "note": "Spurs Web: 3-2 (검색 요약, 원문 미확인)",
-     "source": "https://spurs-web.com/tottenham-match-previews/tottenham-vs-brighton-preview-predicted-xi-team-news-and-score-prediction-as-de-zerbi-faces-maddison-dilemma"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "BBC 크리스 서튼(재인용 기사): 1-2 (검색 요약, 원문 미확인)",
-     "source": "https://www.express-gazette.com/sports/chris-sutton-backs-aston-villa-to-beat-liverpool-as-he-faces-paul-oakenfold-in-twixmas-predictions-334776"
-    }
-   ]
-  },
-  {
-   "date": "2026-12-30",
-   "home": "Aston Villa",
-   "away": "Liverpool",
-   "home_ko": "",
-   "away_ko": "리버풀",
-   "p": [
-    0.3722,
-    0.2484,
-    0.3794
-   ],
-   "base": [
-    0.3722,
-    0.2484,
-    0.3794
-   ],
-   "xg": [
-    1.51,
-    1.52
-   ],
-   "pick": "A",
-   "double": "HA",
-   "confidence": "접전",
-   "advice": "복수",
-   "round": "2026-12-29",
-   "score": [
-    1,
-    2
-   ],
-   "top": [
-    [
-     1,
-     1,
-     0.1147
-    ],
-    [
-     1,
-     2,
-     0.0911
-    ],
-    [
-     2,
-     1,
-     0.0901
-    ]
-   ],
-   "parts": {
-    "dc": [
-     0.3952,
-     0.2657,
-     0.3391
-    ],
-    "elo": [
-     0.4203,
-     0.2786,
-     0.3011
-    ],
-    "market": [
-     0.3722,
-     0.2484,
-     0.3794
-    ]
-   },
-   "odds": [
-    2.61,
-    3.91,
-    2.56
-   ],
-   "result": null,
-   "md": 18,
-   "kickoff": "2026-12-30T20:15:00+00:00",
-   "payout": null,
-   "no": "",
-   "markets": {
-    "handicap": {
-     "-1.0": [
-      0.1755,
-      0.1966,
-      0.6278
-     ],
-     "-2.0": [
-      0.0638,
-      0.1117,
-      0.8245
-     ],
-     "-3.5": [
-      0.0191,
-      0.0,
-      0.9809
-     ]
-    },
-    "total": {
-     "2.5": [
-      0.4109,
-      0.5891
-     ],
-     "3.5": [
-      0.6448,
-      0.3552
-     ]
-    },
-    "sum": [
-     0.4947,
-     0.5053
-    ]
-   },
-   "options": [],
-   "mx": [
-    [
-     0.056208,
-     0.06492,
-     0.056115,
-     0.026704,
-     0.009531,
-     0.002721,
-     0.000648,
-     0.000132,
-     2.4e-05,
-     4e-06,
-     1e-06
-    ],
-    [
-     0.064053,
-     0.114736,
-     0.091149,
-     0.043376,
-     0.015481,
-     0.00442,
-     0.001052,
-     0.000215,
-     3.8e-05,
-     6e-06,
-     1e-06
-    ],
-    [
-     0.054891,
-     0.09014,
-     0.059656,
-     0.035228,
-     0.012573,
-     0.00359,
-     0.000854,
-     0.000174,
-     3.1e-05,
-     5e-06,
-     1e-06
-    ],
-    [
-     0.025837,
-     0.042429,
-     0.034838,
-     0.015371,
-     0.006808,
-     0.001944,
-     0.000463,
-     9.4e-05,
-     1.7e-05,
-     3e-06,
-     0.0
-    ],
-    [
-     0.009121,
-     0.014979,
-     0.012299,
-     0.006732,
-     0.002228,
-     0.000789,
-     0.000188,
-     3.8e-05,
-     7e-06,
-     1e-06,
-     0.0
-    ],
-    [
-     0.002576,
-     0.00423,
-     0.003474,
-     0.001901,
-     0.000781,
-     0.000207,
-     6.1e-05,
-     1.2e-05,
-     2e-06,
-     0.0,
-     0.0
-    ],
-    [
-     0.000606,
-     0.000996,
-     0.000818,
-     0.000447,
-     0.000184,
-     6e-05,
-     1.3e-05,
-     3e-06,
-     1e-06,
-     0.0,
-     0.0
-    ],
-    [
-     0.000122,
-     0.000201,
-     0.000165,
-     9e-05,
-     3.7e-05,
-     1.2e-05,
-     3e-06,
-     1e-06,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     2.2e-05,
-     3.5e-05,
-     2.9e-05,
-     1.6e-05,
-     7e-06,
-     2e-06,
-     1e-06,
-     0.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     3e-06,
-     6e-06,
-     5e-06,
-     3e-06,
-     1e-06,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     0.0,
-     1e-06,
-     1e-06,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0
-    ]
-   ],
-   "betman": [],
-   "items": [
-    {
-     "type": "injury",
-     "side": "home",
-     "impact": -0.47,
-     "pick": "",
-     "area": "def",
-     "note": "Lindelöf (DEF Hamstring injury - Expected back 2 Jan)",
-     "source": "https://fantasy.premierleague.com/api/bootstrap-static/"
-    },
-    {
-     "type": "injury",
-     "side": "home",
-     "impact": -0.19,
-     "pick": "",
-     "area": "",
-     "note": "Alysson (MID Unspecified injury - 75% chance of playing)",
-     "source": "https://fantasy.premierleague.com/api/bootstrap-static/"
-    },
-    {
-     "type": "injury",
-     "side": "home",
-     "impact": -0.45,
-     "pick": "",
-     "area": "",
-     "note": "Gomes (MID Suspended until 2 Jan)",
-     "source": "https://fantasy.premierleague.com/api/bootstrap-static/"
-    },
-    {
-     "type": "injury",
-     "side": "away",
-     "impact": -0.51,
-     "pick": "",
-     "area": "def",
-     "note": "Virgil (DEF Knee injury - 25% chance of playing)",
-     "source": "https://fantasy.premierleague.com/api/bootstrap-static/"
-    },
-    {
-     "type": "injury",
-     "side": "away",
-     "impact": -0.6,
-     "pick": "",
-     "area": "def",
-     "note": "Kerkez (DEF Suspended until 2 Jan)",
-     "source": "https://fantasy.premierleague.com/api/bootstrap-static/"
-    },
-    {
-     "type": "injury",
-     "side": "away",
-     "impact": -0.16,
-     "pick": "",
-     "area": "",
-     "note": "Gakpo (MID Unspecified injury - 75% chance of playing)",
-     "source": "https://fantasy.premierleague.com/api/bootstrap-static/"
-    },
-    {
-     "type": "injury",
-     "side": "away",
-     "impact": -0.13,
-     "pick": "",
-     "area": "",
-     "note": "Barcola (MID Unspecified injury - 75% chance of playing)",
-     "source": "https://fantasy.premierleague.com/api/bootstrap-static/"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "Dimers 모델: 리버풀 승 48.9% (검색 요약, 원문 미확인)",
-     "source": "https://www.dimers.com/epl/predictions/2026_18_vil_lfc"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "Footyntel 모델: 리버풀 승 40% (검색 요약, 원문 미확인)",
-     "source": "https://footyntel.com/premier-league/aston-villa-vs-liverpool/"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "D",
-     "area": "",
-     "note": "RDC Sport: 1-1 (검색 요약, 원문 미확인)",
-     "source": "https://rdcsport.cd/news/aston-villa-vs-liverpool-prediction-analyse-match"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "XScores: 리버풀 승 추천 (검색 요약, 원문 미확인)",
-     "source": "https://www.xscores.com/betting/football-predictions/aston-villa-liverpool-fc-prediction-30-12-2026/"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "FPL Dave 모델: 0-1 (검색 요약, 원문 미확인)",
-     "source": "https://www.fpldave.com/premier-league/fixtures"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "D",
-     "area": "",
-     "note": "Football Whispers: 1-1 (검색 요약, 원문 미확인)",
-     "source": "https://footballwhispers.com/blog/aston-villa-vs-liverpool-prediction-preview-30-12-2026/"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "football.com: 1-2 (검색 요약, 원문 미확인)",
-     "source": "https://www.football.com/gh/news/189554"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "H",
-     "area": "",
-     "note": "Squawka: 2-1 (검색 요약, 원문 미확인)",
-     "source": "https://squawka.com/en/news/premier-league-predictions-tips-29-12-2026"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "D",
-     "area": "",
-     "note": "Ladbrokes: 2-2 (검색 요약, 원문 미확인)",
-     "source": "https://www.ladbrokes.com/en/news/aston-villa-liverpool-premier-league-predictions-2026-12-30/"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "H",
-     "area": "",
-     "note": "The Playoffs: 2-1 (검색 요약, 원문 미확인)",
-     "source": "https://theplayoffs.news/en/aston-villa-vs-liverpool-prediction-premier-league/"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "D",
-     "area": "",
-     "note": "Statz: 1-1 (검색 요약, 원문 미확인)",
-     "source": "https://statz.ai/news/19722033-villa-vs-liverpool-predictions-betting-tips"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "H",
-     "area": "",
-     "note": "Premier League News Now: 2-1 (검색 요약, 원문 미확인)",
-     "source": "https://premierleaguenewsnow.com/2026/12/29/aston-villa-liverpool-preview-team-news-lineups/"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "Onside Arena 모델: 1-2, 리버풀 승 41% (검색 요약, 원문 미확인)",
-     "source": "https://onsidearena.com/predictions/aston-villa-vs-liverpool"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "H",
-     "area": "",
-     "note": "BC.Game: 1-0 (검색 요약, 원문 미확인)",
-     "source": "https://betting.bc.game/predictions/aston-villa-vs-liverpool-prediction-premier-league-30-12-2026/"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "H",
-     "area": "",
-     "note": "BBC 크리스 서튼(재인용 기사): 빌라 승. 스코어는 요약 안에서 3-1/1-3 으로 엇갈려 기사 제목 기준 (검색 요약, 원문 미확인)",
-     "source": "https://www.express-gazette.com/sports/chris-sutton-backs-aston-villa-to-beat-liverpool-as-he-faces-paul-oakenfold-in-twixmas-predictions-334776"
-    }
-   ]
-  },
-  {
-   "date": "2026-12-30",
-   "home": "Fulham",
-   "away": "Arsenal",
-   "home_ko": "",
-   "away_ko": "아스날",
-   "p": [
-    0.1434,
-    0.2163,
-    0.6403
-   ],
-   "base": [
-    0.1434,
-    0.2163,
-    0.6403
-   ],
-   "xg": [
-    0.68,
-    1.72
-   ],
-   "pick": "A",
-   "double": "",
-   "confidence": "확신",
-   "advice": "단일",
-   "round": "2026-12-29",
-   "score": [
-    0,
-    1
-   ],
-   "top": [
-    [
-     0,
-     1,
-     0.1594
-    ],
-    [
-     0,
-     2,
-     0.1404
-    ],
-    [
-     1,
-     2,
-     0.1001
-    ]
-   ],
-   "parts": {
-    "dc": [
-     0.1472,
-     0.2642,
-     0.5887
-    ],
-    "elo": [
-     0.1463,
-     0.208,
-     0.6458
-    ],
-    "market": [
-     0.1434,
-     0.2163,
-     0.6403
-    ]
-   },
-   "odds": [
-    6.74,
-    4.47,
-    1.51
-   ],
-   "result": null,
-   "md": 18,
-   "kickoff": "2026-12-30T19:30:00+00:00",
-   "payout": null,
-   "no": "",
-   "markets": {
-    "handicap": {
-     "-1.0": [
-      0.0383,
-      0.1051,
-      0.8566
-     ],
-     "-2.0": [
-      0.0069,
-      0.0314,
-      0.9617
-     ],
-     "-3.5": [
-      0.001,
-      0.0,
-      0.999
-     ]
-    },
-    "total": {
-     "2.5": [
-      0.5642,
-      0.4358
-     ],
-     "3.5": [
-      0.7855,
-      0.2145
-     ]
-    },
-    "sum": [
-     0.506,
-     0.494
-    ]
-   },
-   "options": [],
-   "mx": [
-    [
-     0.087231,
-     0.159383,
-     0.140403,
-     0.076151,
-     0.030977,
-     0.010081,
-     0.002734,
-     0.000635,
-     0.000129,
-     2.3e-05,
-     4e-06
-    ],
-    [
-     0.055908,
-     0.099563,
-     0.100116,
-     0.054301,
-     0.022089,
-     0.007188,
-     0.001949,
-     0.000453,
-     9.2e-05,
-     1.7e-05,
-     3e-06
-    ],
-    [
-     0.02168,
-     0.040577,
-     0.025901,
-     0.01936,
-     0.007875,
-     0.002563,
-     0.000695,
-     0.000162,
-     3.3e-05,
-     6e-06,
-     1e-06
-    ],
-    [
-     0.00448,
-     0.008385,
-     0.007847,
-     0.003339,
-     0.001872,
-     0.000609,
-     0.000165,
-     3.8e-05,
-     8e-06,
-     1e-06,
-     0.0
-    ],
-    [
-     0.000694,
-     0.001299,
-     0.001216,
-     0.000759,
-     0.000242,
-     0.000109,
-     2.9e-05,
-     7e-06,
-     1e-06,
-     0.0,
-     0.0
-    ],
-    [
-     8.6e-05,
-     0.000161,
-     0.000151,
-     9.4e-05,
-     4.4e-05,
-     1.1e-05,
-     4e-06,
-     1e-06,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     9e-06,
-     1.7e-05,
-     1.6e-05,
-     1e-05,
-     5e-06,
-     2e-06,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     1e-06,
-     1e-06,
-     1e-06,
-     1e-06,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0
-    ]
-   ],
-   "betman": [],
-   "items": [
-    {
-     "type": "injury",
-     "side": "home",
-     "impact": -0.58,
-     "pick": "",
-     "area": "",
-     "note": "Bobb (MID Groin injury - Expected back 16 Jan)",
-     "source": "https://fantasy.premierleague.com/api/bootstrap-static/"
-    },
-    {
-     "type": "injury",
-     "side": "home",
-     "impact": -0.72,
-     "pick": "",
-     "area": "",
-     "note": "King (MID Ankle injury - Expected back 16 Jan)",
-     "source": "https://fantasy.premierleague.com/api/bootstrap-static/"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "Dimers 모델: 아스널 승 61.7% (검색 요약, 원문 미확인)",
-     "source": "https://www.dimers.com/epl/predictions/2026_18_ful_ars"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "Onside 모델: 0-1, 아스널 승 46~47% (검색 요약, 원문 미확인)",
-     "source": "https://onsidearena.com/predictions/fulham-vs-arsenal"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "Statz 모델: 아스널 승 59% (검색 요약, 원문 미확인)",
-     "source": "https://statz.ai/h2h/fulham-vs-arsenal/19722029"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "Footyntel 모델: 아스널 승 57% (검색 요약, 원문 미확인)",
-     "source": "https://footyntel.com/premier-league/fulham-vs-arsenal/"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "Squawka: 0-1, 아스널 승 59% (검색 요약, 원문 미확인)",
-     "source": "https://www.squawka.com/us/news/premier-league/match-preview-fulham-vs-arsenal-30-12-26-premier-league/"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "FPL Dave 모델: 0-1 (검색 요약, 원문 미확인)",
-     "source": "https://www.fpldave.com/premier-league/fixtures"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "TNT Sports: 1-2 (검색 요약, 원문 미확인)",
-     "source": "https://www.tntsports.co.uk/betting/tips/fulham-vs-arsenal-prediction-tips-and-odds-30-12-26/"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "The Football Faithful: 1-2 (검색 요약, 원문 미확인)",
-     "source": "https://thefootballfaithful.com/fulham-vs-arsenal-prediction-odds-30-12-2026/"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "Football Whispers: 0-2 (검색 요약, 원문 미확인)",
-     "source": "https://footballwhispers.com/blog/fulham-vs-arsenal-prediction-30-12-2026/"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "The Playoffs: 0-2 (검색 요약, 원문 미확인)",
-     "source": "https://theplayoffs.news/en/fulham-vs-arsenal-prediction-premier-league/"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "Sportskeeda: 0-1 (검색 요약, 원문 미확인)",
-     "source": "https://www.sportskeeda.com/football/fulham-vs-arsenal-prediction-betting-tips-december-30th-2026"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "football.com: 0-1 (검색 요약, 원문 미확인)",
-     "source": "https://www.football.com/gh/news/189479"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "D",
-     "area": "",
-     "note": "Scores24: 1-1 (검색 요약, 원문 미확인)",
-     "source": "https://scores24.live/en/soccer/m-30-12-2026-fulham-arsenal-prediction"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "BBC 크리스 서튼(재인용 기사): 0-2 (검색 요약, 원문 미확인)",
-     "source": "https://www.express-gazette.com/sports/chris-sutton-backs-aston-villa-to-beat-liverpool-as-he-faces-paul-oakenfold-in-twixmas-predictions-334776"
-    }
-   ]
-  },
-  {
-   "date": "2026-12-30",
-   "home": "Ipswich",
-   "away": "Chelsea",
-   "home_ko": "",
-   "away_ko": "첼시",
-   "p": [
-    0.1972,
-    0.2195,
-    0.5833
-   ],
-   "base": [
-    0.1972,
-    0.2195,
-    0.5833
-   ],
-   "xg": [
-    1.26,
-    2.18
-   ],
-   "pick": "A",
-   "double": "DA",
-   "confidence": "보통",
-   "advice": "복수",
-   "round": "2026-12-29",
-   "score": [
-    1,
-    2
-   ],
-   "top": [
-    [
-     1,
-     2,
-     0.1034
-    ],
-    [
-     1,
-     1,
-     0.0959
-    ],
-    [
-     0,
-     2,
-     0.0765
-    ]
-   ],
-   "parts": {
-    "dc": [
-     0.1826,
-     0.2132,
-     0.6043
-    ],
-    "elo": [
-     0.2149,
-     0.2522,
-     0.533
-    ],
-    "market": [
-     0.1972,
-     0.2195,
-     0.5833
-    ]
-   },
-   "odds": [
-    4.91,
-    4.41,
-    1.66
-   ],
-   "result": null,
-   "md": 18,
-   "kickoff": "2026-12-30T20:15:00+00:00",
-   "payout": null,
-   "no": "",
-   "markets": {
-    "handicap": {
-     "-1.0": [
-      0.0783,
-      0.1189,
-      0.8028
-     ],
-     "-2.0": [
-      0.0236,
-      0.0547,
-      0.9217
-     ],
-     "-3.5": [
-      0.0058,
-      0.0,
-      0.9942
-     ]
-    },
-    "total": {
-     "2.5": [
-      0.3284,
-      0.6716
-     ],
-     "3.5": [
-      0.5501,
-      0.4499
-     ]
-    },
-    "sum": [
-     0.4883,
-     0.5117
-    ]
-   },
-   "options": [],
-   "mx": [
-    [
-     0.040412,
-     0.062776,
-     0.076455,
-     0.053072,
-     0.027631,
-     0.011508,
-     0.003994,
-     0.001188,
-     0.000309,
-     7.2e-05,
-     1.5e-05
-    ],
-    [
-     0.029536,
-     0.095877,
-     0.103424,
-     0.071793,
-     0.037377,
-     0.015568,
-     0.005403,
-     0.001607,
-     0.000418,
-     9.7e-05,
-     2e-05
-    ],
-    [
-     0.02337,
-     0.055982,
-     0.060559,
-     0.048559,
-     0.025281,
-     0.010529,
-     0.003655,
-     0.001087,
-     0.000283,
-     6.5e-05,
-     1.4e-05
-    ],
-    [
-     0.009161,
-     0.021945,
-     0.026284,
-     0.018956,
-     0.0114,
-     0.004748,
-     0.001648,
-     0.00049,
-     0.000128,
-     3e-05,
-     6e-06
-    ],
-    [
-     0.002693,
-     0.006452,
-     0.007728,
-     0.00617,
-     0.003337,
-     0.001606,
-     0.000557,
-     0.000166,
-     4.3e-05,
-     1e-05,
-     2e-06
-    ],
-    [
-     0.000634,
-     0.001518,
-     0.001818,
-     0.001451,
-     0.000869,
-     0.000376,
-     0.000151,
-     4.5e-05,
-     1.2e-05,
-     3e-06,
-     1e-06
-    ],
-    [
-     0.000124,
-     0.000297,
-     0.000356,
-     0.000284,
-     0.00017,
-     8.2e-05,
-     2.9e-05,
-     1e-05,
-     3e-06,
-     1e-06,
-     0.0
-    ],
-    [
-     2.1e-05,
-     5e-05,
-     6e-05,
-     4.8e-05,
-     2.9e-05,
-     1.4e-05,
-     5e-06,
-     2e-06,
-     1e-06,
-     0.0,
-     0.0
-    ],
-    [
-     3e-06,
-     7e-06,
-     9e-06,
-     7e-06,
-     4e-06,
-     2e-06,
-     1e-06,
-     0.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     0.0,
-     1e-06,
-     1e-06,
-     1e-06,
-     1e-06,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0
-    ]
-   ],
-   "betman": [],
-   "items": [
-    {
-     "type": "injury",
-     "side": "home",
-     "impact": -0.17,
-     "pick": "",
-     "area": "att",
-     "note": "Emersonn (FWD Unspecified injury - 75% chance of playing)",
-     "source": "https://fantasy.premierleague.com/api/bootstrap-static/"
-    },
-    {
-     "type": "injury",
-     "side": "home",
-     "impact": -0.55,
-     "pick": "",
-     "area": "",
-     "note": "Palacios (MID Hamstring injury - Unknown return date)",
-     "source": "https://fantasy.premierleague.com/api/bootstrap-static/"
-    },
-    {
-     "type": "injury",
-     "side": "away",
-     "impact": -0.18,
-     "pick": "",
-     "area": "att",
-     "note": "João Pedro (FWD Knee injury - 75% chance of playing)",
-     "source": "https://fantasy.premierleague.com/api/bootstrap-static/"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "Onside 모델: 1-2, 첼시 승 51~52% (검색 요약, 원문 미확인)",
-     "source": "https://onsidearena.com/predictions/ipswich-vs-chelsea"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "Dimers 모델: 첼시 승 57.8% (검색 요약, 원문 미확인)",
-     "source": "https://www.dimers.com/epl/predictions/2026_18_ips_cfc"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "Squawka: 1-2 (검색 요약, 원문 미확인)",
-     "source": "https://www.squawka.com/us/news/premier-league/match-preview-ipswich-town-vs-chelsea-30-12-26-premier-league/"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "WorldCupBetting.ca: 첼시 승 (검색 요약, 원문 미확인)",
-     "source": "https://worldcupbetting.ca/ipswich-town-vs-chelsea-prediction/"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "Goexch: 첼시 승 49% (검색 요약, 원문 미확인)",
-     "source": "https://go-exch9.com/matches/ipswich-town-vs-chelsea-premier-league-2026-27"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "Tofiko 모델: 첼시 승 64% (검색 요약, 원문 미확인)",
-     "source": "https://tofiko.com/predictions/premier-league/ipswich-vs-chelsea"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "FPL Dave 모델: 0-1 (검색 요약, 원문 미확인)",
-     "source": "https://www.fpldave.com/premier-league/fixtures"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "Sportskeeda: 1-2 (검색 요약, 원문 미확인)",
-     "source": "https://www.sportskeeda.com/football/ipswich-town-vs-chelsea-prediction-betting-tips-december-30th-2026"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "The Playoffs: 1-2 (검색 요약, 원문 미확인)",
-     "source": "https://theplayoffs.news/en/ipswich-town-vs-chelsea-prediction-premier-league/"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "Ladbrokes: 1-3 (검색 요약, 원문 미확인)",
-     "source": "https://www.ladbrokes.com/en/news/ipswich-chelsea-premier-league-predictions-2026-12-30/"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "D",
-     "area": "",
-     "note": "Statz: 1-1 (검색 요약, 원문 미확인)",
-     "source": "https://statz.ai/news/19722027-ipswich-vs-chelsea-predictions-betting-tips"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "A",
-     "area": "",
-     "note": "Scores24: 0-3 (검색 요약, 원문 미확인)",
-     "source": "https://scores24.live/en/soccer/m-30-12-2026-ipswich-town-chelsea-prediction"
-    }
-   ]
-  },
-  {
-   "date": "2026-12-30",
-   "home": "Man United",
-   "away": "Sunderland",
-   "home_ko": "맨유",
-   "away_ko": "",
-   "p": [
-    0.6087,
-    0.2141,
-    0.1772
-   ],
-   "base": [
-    0.6087,
-    0.2141,
-    0.1772
-   ],
-   "xg": [
-    1.83,
-    0.89
-   ],
-   "pick": "H",
-   "double": "",
-   "confidence": "확신",
-   "advice": "단일",
-   "round": "2026-12-29",
-   "score": [
-    1,
-    0
-   ],
-   "top": [
-    [
-     1,
-     0,
-     0.12
-    ],
-    [
-     2,
-     0,
-     0.1153
-    ],
-    [
-     2,
-     1,
-     0.1082
-    ]
-   ],
-   "parts": {
-    "dc": [
-     0.4763,
-     0.2744,
-     0.2493
-    ],
-    "elo": [
-     0.4867,
-     0.2655,
-     0.2478
-    ],
-    "market": [
-     0.6087,
-     0.2141,
-     0.1772
-    ]
-   },
-   "odds": [
-    1.59,
-    4.52,
-    5.46
-   ],
-   "result": null,
-   "md": 18,
-   "kickoff": "2026-12-30T19:30:00+00:00",
-   "payout": null,
-   "no": "",
-   "markets": {
-    "handicap": {
-     "-1.0": [
-      0.3469,
-      0.2618,
-      0.3913
-     ],
-     "-2.0": [
-      0.1551,
-      0.1917,
-      0.6531
-     ],
-     "-3.5": [
-      0.057,
-      0.0,
-      0.943
-     ]
-    },
-    "total": {
-     "2.5": [
-      0.4822,
-      0.5178
-     ],
-     "3.5": [
-      0.7168,
-      0.2832
-     ]
-    },
-    "sum": [
-     0.5048,
-     0.4952
-    ]
-   },
-   "options": [],
-   "mx": [
-    [
-     0.067101,
-     0.051089,
-     0.026502,
-     0.007211,
-     0.001472,
-     0.00024,
-     3.3e-05,
-     4e-06,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     0.119955,
-     0.102327,
-     0.05269,
-     0.014337,
-     0.002926,
-     0.000478,
-     6.5e-05,
-     8e-06,
-     1e-06,
-     0.0,
-     0.0
-    ],
-    [
-     0.115271,
-     0.108238,
-     0.037235,
-     0.014252,
-     0.002909,
-     0.000475,
-     6.5e-05,
-     8e-06,
-     1e-06,
-     0.0,
-     0.0
-    ],
-    [
-     0.066412,
-     0.06236,
-     0.029277,
-     0.006715,
-     0.001928,
-     0.000315,
-     4.3e-05,
-     5e-06,
-     1e-06,
-     0.0,
-     0.0
-    ],
-    [
-     0.028697,
-     0.026946,
-     0.012651,
-     0.00396,
-     0.000681,
-     0.000156,
-     2.1e-05,
-     2e-06,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     0.00992,
-     0.009315,
-     0.004373,
-     0.001369,
-     0.000321,
-     4.4e-05,
-     8e-06,
-     1e-06,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     0.002858,
-     0.002683,
-     0.00126,
-     0.000394,
-     9.3e-05,
-     1.7e-05,
-     2e-06,
-     0.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     0.000706,
-     0.000663,
-     0.000311,
-     9.7e-05,
-     2.3e-05,
-     4e-06,
-     1e-06,
-     0.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     0.000152,
-     0.000143,
-     6.7e-05,
-     2.1e-05,
-     5e-06,
-     1e-06,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     2.9e-05,
-     2.7e-05,
-     1.3e-05,
-     4e-06,
-     1e-06,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     5e-06,
-     5e-06,
-     2e-06,
-     1e-06,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0
-    ]
-   ],
-   "betman": [],
-   "items": [
-    {
-     "type": "injury",
-     "side": "home",
-     "impact": -0.11,
-     "pick": "",
-     "area": "",
-     "note": "Dorgu (MID Knock - 75% chance of playing)",
-     "source": "https://fantasy.premierleague.com/api/bootstrap-static/"
-    },
-    {
-     "type": "injury",
-     "side": "home",
-     "impact": -0.21,
-     "pick": "",
-     "area": "",
-     "note": "Cunha (MID Unspecified injury - 75% chance of playing)",
-     "source": "https://fantasy.premierleague.com/api/bootstrap-static/"
-    },
-    {
-     "type": "injury",
-     "side": "away",
-     "impact": -0.33,
-     "pick": "",
-     "area": "",
-     "note": "E.Le Fée (MID Knee injury - 50% chance of playing)",
-     "source": "https://fantasy.premierleague.com/api/bootstrap-static/"
-    },
-    {
-     "type": "injury",
-     "side": "away",
-     "impact": -0.46,
-     "pick": "",
-     "area": "",
-     "note": "Xhaka (MID Calf injury - Unknown return date)",
-     "source": "https://fantasy.premierleague.com/api/bootstrap-static/"
-    },
-    {
-     "type": "injury",
-     "side": "away",
-     "impact": -0.54,
-     "pick": "",
-     "area": "",
-     "note": "N.Angulo (MID Suspended until 2 Jan)",
-     "source": "https://fantasy.premierleague.com/api/bootstrap-static/"
-    },
-    {
-     "type": "injury",
-     "side": "away",
-     "impact": -0.44,
-     "pick": "",
-     "area": "att",
-     "note": "Brobbey (FWD Unspecified injury - Unknown return date)",
-     "source": "https://fantasy.premierleague.com/api/bootstrap-static/"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "H",
-     "area": "",
-     "note": "Dimers 모델: 맨유 승 53.5% (검색 요약, 원문 미확인)",
-     "source": "https://www.dimers.com/epl/predictions/2026_18_mnu_sun"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "H",
-     "area": "",
-     "note": "Onside 모델: 2-1, 맨유 승 49% (검색 요약, 원문 미확인)",
-     "source": "https://onsidearena.com/predictions/man-united-vs-sunderland"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "H",
-     "area": "",
-     "note": "FootyPulse 모델: 2-1, 맨유 승 58% (검색 요약, 원문 미확인)",
-     "source": "https://footypulse.co.uk/match/manchester-united-vs-sunderland-premier-league-2026-27"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "H",
-     "area": "",
-     "note": "MyGameOdds 모델: 맨유 승 56% (검색 요약, 원문 미확인)",
-     "source": "https://mygameodds.com/predictions/premier-league-england/150560/"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "H",
-     "area": "",
-     "note": "Bet-Experts: 맨유 승 59% (검색 요약, 원문 미확인)",
-     "source": "https://www.bet-experts.com/picks/football/manchester-united-vs-sunderland-prediction-betting-tips-30-12-2026"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "H",
-     "area": "",
-     "note": "Squawka: 1-0, 맨유 승 45% (검색 요약, 원문 미확인)",
-     "source": "https://www.squawka.com/us/news/premier-league/match-preview-manchester-united-vs-sunderland-30-12-26-premier-league/"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "H",
-     "area": "",
-     "note": "BallSignals: 맨유 승 (검색 요약, 원문 미확인)",
-     "source": "https://ballsignals.com/tips/13636"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "H",
-     "area": "",
-     "note": "FPL Dave 모델: 1-0 (검색 요약, 원문 미확인)",
-     "source": "https://www.fpldave.com/premier-league/fixtures"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "H",
-     "area": "",
-     "note": "Football Whispers: 맨유 승 (검색 요약, 원문 미확인)",
-     "source": "https://footballwhispers.com/blog/manchester-united-vs-sunderland-prediction-30-12-2026/"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "H",
-     "area": "",
-     "note": "The Football Faithful: 맨유 승 (검색 요약, 원문 미확인)",
-     "source": "https://thefootballfaithful.com/manchester-united-vs-sunderland-prediction-odds-30-12-2026/"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "D",
-     "area": "",
-     "note": "Statz: 1-1 (검색 요약, 원문 미확인)",
-     "source": "https://statz.ai/news/19722026-man-utd-vs-sunderland-predictions-betting-tips"
-    },
-    {
-     "type": "expert_pick",
-     "side": "",
-     "impact": 0.0,
-     "pick": "D",
-     "area": "",
-     "note": "ATS.io: 1-1 (검색 요약, 원문 미확인)",
-     "source": "https://ats.io/soccer/epl/manchester-united-vs-sunderland-expert-prediction-december-30-2026/"
-    }
-   ]
-  },
-  {
    "date": "2027-01-02",
    "home": "Arsenal",
    "away": "Ipswich",
    "home_ko": "아스날",
    "away_ko": "",
    "p": [
-    0.793,
-    0.1303,
-    0.0767
+    0.8057,
+    0.1242,
+    0.0701
    ],
    "base": [
-    0.793,
-    0.1303,
-    0.0767
+    0.8057,
+    0.1242,
+    0.0701
    ],
    "xg": [
-    2.63,
-    0.75
+    2.7,
+    0.73
    ],
    "pick": "H",
    "double": "",
@@ -2515,40 +43,40 @@
     [
      2,
      0,
-     0.1239
+     0.1234
     ],
     [
      3,
      0,
-     0.1047
+     0.1073
     ],
     [
      2,
      1,
-     0.0969
+     0.0947
     ]
    ],
    "parts": {
     "dc": [
-     0.8412,
-     0.1191,
-     0.0398
+     0.8551,
+     0.1108,
+     0.0341
     ],
     "elo": [
-     0.8554,
-     0.0945,
-     0.0502
+     0.868,
+     0.0868,
+     0.0452
     ],
     "market": [
-     0.793,
-     0.1303,
-     0.0767
+     0.8057,
+     0.1242,
+     0.0701
     ]
    },
    "odds": [
     1.19,
-    7.24,
-    12.3
+    7.72,
+    13.67
    ],
    "result": null,
    "md": 19,
@@ -2558,122 +86,122 @@
    "markets": {
     "handicap": {
      "-1.0": [
-      0.5686,
-      0.2244,
-      0.207
+      0.5875,
+      0.2182,
+      0.1943
      ],
      "-2.0": [
-      0.3396,
-      0.2289,
-      0.4314
+      0.3582,
+      0.2292,
+      0.4125
      ],
      "-3.5": [
-      0.1716,
+      0.1853,
       0.0,
-      0.8284
+      0.8147
      ]
     },
     "total": {
      "2.5": [
-      0.3374,
-      0.6626
+      0.3257,
+      0.6743
      ],
      "3.5": [
-      0.5678,
-      0.4322
+      0.5545,
+      0.4455
      ]
     },
     "sum": [
-     0.505,
-     0.495
+     0.5041,
+     0.4959
     ]
    },
    "options": [],
    "mx": [
     [
-     0.03432,
-     0.018583,
-     0.009187,
-     0.002082,
-     0.000354,
-     4.8e-05,
+     0.032668,
+     0.016266,
+     0.008337,
+     0.001853,
+     0.000309,
+     4.1e-05,
      5e-06,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.086198,
+     0.058799,
+     0.025006,
+     0.005558,
+     0.000926,
+     0.000124,
+     1.4e-05,
      1e-06,
      0.0,
      0.0,
      0.0
     ],
     [
-     0.089636,
-     0.061742,
-     0.026772,
-     0.006067,
-     0.001031,
-     0.00014,
-     1.6e-05,
+     0.123416,
+     0.094651,
+     0.026131,
+     0.008335,
+     0.001389,
+     0.000185,
+     2.1e-05,
      2e-06,
      0.0,
      0.0,
      0.0
     ],
     [
-     0.123931,
-     0.096914,
-     0.027425,
-     0.00884,
-     0.001502,
-     0.000204,
-     2.3e-05,
+     0.107274,
+     0.082271,
+     0.031548,
+     0.005806,
+     0.001389,
+     0.000185,
+     2.1e-05,
      2e-06,
      0.0,
      0.0,
      0.0
     ],
     [
-     0.104653,
-     0.081838,
-     0.031999,
-     0.006037,
-     0.001459,
-     0.000198,
-     2.2e-05,
-     2e-06,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     0.06628,
-     0.051831,
-     0.020266,
-     0.005283,
-     0.000747,
-     0.000145,
-     1.6e-05,
-     2e-06,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     0.033582,
-     0.026261,
-     0.010268,
-     0.002677,
-     0.000523,
-     5.9e-05,
-     1e-05,
+     0.069932,
+     0.053633,
+     0.020566,
+     0.005258,
+     0.000726,
+     0.000139,
+     1.5e-05,
      1e-06,
      0.0,
      0.0,
      0.0
     ],
     [
-     0.014179,
-     0.011088,
-     0.004335,
-     0.00113,
-     0.000221,
+     0.036471,
+     0.027971,
+     0.010726,
+     0.002742,
+     0.000526,
+     5.8e-05,
+     9e-06,
+     1e-06,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.01585,
+     0.012156,
+     0.004661,
+     0.001192,
+     0.000228,
      3.5e-05,
      3e-06,
      0.0,
@@ -2682,11 +210,11 @@
      0.0
     ],
     [
-     0.005131,
-     0.004013,
-     0.001569,
-     0.000409,
-     8e-05,
+     0.005905,
+     0.004528,
+     0.001736,
+     0.000444,
+     8.5e-05,
      1.3e-05,
      2e-06,
      0.0,
@@ -2695,11 +223,11 @@
      0.0
     ],
     [
-     0.001625,
-     0.001271,
-     0.000497,
-     0.00013,
-     2.5e-05,
+     0.001925,
+     0.001476,
+     0.000566,
+     0.000145,
+     2.8e-05,
      4e-06,
      1e-06,
      0.0,
@@ -2708,11 +236,11 @@
      0.0
     ],
     [
-     0.000457,
-     0.000358,
-     0.00014,
-     3.6e-05,
-     7e-06,
+     0.000558,
+     0.000428,
+     0.000164,
+     4.2e-05,
+     8e-06,
      1e-06,
      0.0,
      0.0,
@@ -2721,10 +249,10 @@
      0.0
     ],
     [
-     0.000116,
-     9.1e-05,
-     3.5e-05,
-     9e-06,
+     0.000145,
+     0.000112,
+     4.3e-05,
+     1.1e-05,
      2e-06,
      0.0,
      0.0,
@@ -2737,6 +265,24 @@
    "betman": [],
    "items": [
     {
+     "type": "injury",
+     "side": "away",
+     "impact": -0.13,
+     "pick": "",
+     "area": "",
+     "note": "Lukić (MID Unspecified injury - 75% chance of playing)",
+     "source": "https://fantasy.premierleague.com/api/bootstrap-static/"
+    },
+    {
+     "type": "injury",
+     "side": "away",
+     "impact": -0.53,
+     "pick": "",
+     "area": "",
+     "note": "Palacios (MID Hamstring injury - Unknown return date)",
+     "source": "https://fantasy.premierleague.com/api/bootstrap-static/"
+    },
+    {
      "type": "expert_pick",
      "side": "",
      "impact": 0.0,
@@ -2744,6 +290,42 @@
      "area": "",
      "note": "Matchsharp 모델: 아스널 승 80% (검색 요약, 원문 미확인)",
      "source": "https://matchsharp.com/predictions/weekend"
+    },
+    {
+     "type": "expert_pick",
+     "side": "",
+     "impact": 0.0,
+     "pick": "H",
+     "area": "",
+     "note": "Onside Arena 모델: 2-0, 아스널 승 69% (검색 요약, 원문 미확인)",
+     "source": "https://onsidearena.com/predictions/arsenal-vs-ipswich"
+    },
+    {
+     "type": "expert_pick",
+     "side": "",
+     "impact": 0.0,
+     "pick": "H",
+     "area": "",
+     "note": "Dimers 모델: 2-0, 아스널 승 81.9% (검색 요약, 원문 미확인)",
+     "source": "https://www.dimers.com/epl/predictions/2026_19_ars_ips"
+    },
+    {
+     "type": "expert_pick",
+     "side": "",
+     "impact": 0.0,
+     "pick": "H",
+     "area": "",
+     "note": "SoccerNews: 2-0 (검색 요약, 원문 미확인)",
+     "source": "https://www.soccernews.com/prediction-arsenal-vs-ipswich/410846/"
+    },
+    {
+     "type": "expert_pick",
+     "side": "",
+     "impact": 0.0,
+     "pick": "H",
+     "area": "",
+     "note": "Bet Experts: 3-0 (검색 요약, 원문 미확인)",
+     "source": "https://www.bet-experts.com/picks/football/arsenal-vs-ipswich-prediction-betting-tips-02-01-2027"
     }
    ]
   },
@@ -2754,21 +336,21 @@
    "home_ko": "",
    "away_ko": "맨유",
    "p": [
-    0.5628,
-    0.2254,
-    0.2118
+    0.5322,
+    0.2268,
+    0.2409
    ],
    "base": [
-    0.5628,
-    0.2254,
-    0.2118
+    0.5322,
+    0.2268,
+    0.2409
    ],
    "xg": [
-    1.97,
-    1.17
+    1.86,
+    1.21
    ],
    "pick": "H",
-   "double": "HD",
+   "double": "HA",
    "confidence": "보통",
    "advice": "복수",
    "round": "2026-12-29",
@@ -2780,40 +362,40 @@
     [
      2,
      1,
-     0.1069
+     0.1067
     ],
     [
      1,
      1,
-     0.1039
+     0.1053
     ],
     [
      2,
      0,
-     0.0856
+     0.0828
     ]
    ],
    "parts": {
     "dc": [
-     0.616,
-     0.2215,
-     0.1624
+     0.5917,
+     0.2334,
+     0.1749
     ],
     "elo": [
-     0.5838,
-     0.2341,
-     0.1821
+     0.5654,
+     0.2415,
+     0.1931
     ],
     "market": [
-     0.5628,
-     0.2254,
-     0.2118
+     0.5322,
+     0.2268,
+     0.2409
     ]
    },
    "odds": [
-    1.69,
-    4.22,
-    4.49
+    1.82,
+    4.27,
+    4.02
    ],
    "result": null,
    "md": 19,
@@ -2823,110 +405,110 @@
    "markets": {
     "handicap": {
      "-1.0": [
-      0.3258,
-      0.237,
-      0.4372
+      0.2967,
+      0.2355,
+      0.4678
      ],
      "-2.0": [
-      0.1508,
-      0.175,
-      0.6742
+      0.1308,
+      0.1659,
+      0.7033
      ],
      "-3.5": [
-      0.058,
+      0.0477,
       0.0,
-      0.942
+      0.9523
      ]
     },
     "total": {
      "2.5": [
-      0.3883,
-      0.6117
+      0.4007,
+      0.5993
      ],
      "3.5": [
-      0.6199,
-      0.3801
+      0.6365,
+      0.3635
      ]
     },
     "sum": [
-     0.4936,
-     0.5064
+     0.4979,
+     0.5021
     ]
    },
    "options": [],
    "mx": [
     [
-     0.050657,
-     0.040288,
-     0.028427,
-     0.010289,
-     0.002793,
-     0.000607,
-     0.00011,
-     1.7e-05,
-     2e-06,
+     0.053025,
+     0.045905,
+     0.033658,
+     0.012576,
+     0.003524,
+     0.00079,
+     0.000148,
+     2.4e-05,
+     3e-06,
      0.0,
      0.0
     ],
     [
-     0.079349,
-     0.103946,
-     0.061109,
-     0.022119,
-     0.006005,
-     0.001304,
-     0.000236,
-     3.7e-05,
+     0.080015,
+     0.10534,
+     0.068045,
+     0.025424,
+     0.007124,
+     0.001597,
+     0.000298,
+     4.8e-05,
+     7e-06,
+     1e-06,
+     0.0
+    ],
+    [
+     0.08275,
+     0.106693,
+     0.053047,
+     0.025699,
+     0.007202,
+     0.001614,
+     0.000302,
+     4.8e-05,
+     7e-06,
+     1e-06,
+     0.0
+    ],
+    [
+     0.048479,
+     0.062506,
+     0.040296,
+     0.013356,
+     0.004853,
+     0.001088,
+     0.000203,
+     3.3e-05,
      5e-06,
      1e-06,
      0.0
     ],
     [
-     0.085612,
-     0.106936,
-     0.054405,
-     0.023775,
-     0.006454,
-     0.001402,
-     0.000254,
-     3.9e-05,
-     5e-06,
-     1e-06,
-     0.0
-    ],
-    [
-     0.053332,
-     0.066616,
-     0.041604,
-     0.014111,
-     0.004625,
-     0.001004,
-     0.000182,
-     2.8e-05,
-     4e-06,
-     0.0,
-     0.0
-    ],
-    [
-     0.024918,
-     0.031124,
-     0.019438,
-     0.008093,
-     0.002059,
-     0.00054,
-     9.8e-05,
-     1.5e-05,
+     0.021301,
+     0.027465,
+     0.017706,
+     0.007609,
+     0.001892,
+     0.00055,
+     0.000103,
+     1.6e-05,
      2e-06,
      0.0,
      0.0
     ],
     [
-     0.009314,
-     0.011633,
-     0.007265,
-     0.003025,
-     0.000945,
-     0.000192,
+     0.007488,
+     0.009654,
+     0.006224,
+     0.002675,
+     0.000862,
+     0.000171,
      4.2e-05,
      7e-06,
      1e-06,
@@ -2934,63 +516,63 @@
      0.0
     ],
     [
-     0.002901,
-     0.003623,
-     0.002263,
-     0.000942,
-     0.000294,
-     7.4e-05,
-     1.2e-05,
+     0.002193,
+     0.002828,
+     0.001823,
+     0.000784,
+     0.000253,
+     6.5e-05,
+     1.1e-05,
      2e-06,
      0.0,
      0.0,
      0.0
     ],
     [
-     0.000774,
-     0.000967,
-     0.000604,
-     0.000252,
-     7.9e-05,
+     0.000551,
+     0.00071,
+     0.000458,
+     0.000197,
+     6.3e-05,
+     1.6e-05,
+     4e-06,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.000121,
+     0.000156,
+     0.000101,
+     4.3e-05,
+     1.4e-05,
+     4e-06,
+     1e-06,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     2.4e-05,
+     3e-05,
      2e-05,
+     8e-06,
+     3e-06,
+     1e-06,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
      4e-06,
-     1e-06,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     0.000181,
-     0.000226,
-     0.000141,
-     5.9e-05,
-     1.8e-05,
      5e-06,
+     3e-06,
      1e-06,
      0.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     3.8e-05,
-     4.7e-05,
-     2.9e-05,
-     1.2e-05,
-     4e-06,
-     1e-06,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     7e-06,
-     9e-06,
-     5e-06,
-     2e-06,
-     1e-06,
      0.0,
      0.0,
      0.0,
@@ -3001,6 +583,15 @@
    ],
    "betman": [],
    "items": [
+    {
+     "type": "injury",
+     "side": "away",
+     "impact": -0.38,
+     "pick": "",
+     "area": "",
+     "note": "Cunha (MID Unspecified injury - 50% chance of playing)",
+     "source": "https://fantasy.premierleague.com/api/bootstrap-static/"
+    },
     {
      "type": "expert_pick",
      "side": "",
@@ -3018,6 +609,33 @@
      "area": "",
      "note": "Forepitch 모델: 3-1 (검색 요약, 원문 미확인)",
      "source": "https://forepitch.com/football/premier-league/"
+    },
+    {
+     "type": "expert_pick",
+     "side": "",
+     "impact": 0.0,
+     "pick": "H",
+     "area": "",
+     "note": "Squawka: 2-0 (검색 요약, 원문 미확인)",
+     "source": "https://www.squawka.com/us/news/premier-league/match-preview-brighton-vs-manchester-united-02-01-27-premier-league/"
+    },
+    {
+     "type": "expert_pick",
+     "side": "",
+     "impact": 0.0,
+     "pick": "H",
+     "area": "",
+     "note": "BC.Game: 2-1 (검색 요약, 원문 미확인)",
+     "source": "https://betting.bc.game/predictions/brighton-vs-manchester-united-prediction-premier-league-02-01-2027/"
+    },
+    {
+     "type": "expert_pick",
+     "side": "",
+     "impact": 0.0,
+     "pick": "H",
+     "area": "",
+     "note": "Betting18: 브라이턴 1골 차 승 (검색 요약, 원문 미확인)",
+     "source": "https://betting18.com/brighton-vs-manchester-united-premier-league-preview-odds-and-our-prediction"
     }
    ]
   },
@@ -3028,18 +646,18 @@
    "home_ko": "리버풀",
    "away_ko": "",
    "p": [
-    0.7564,
-    0.1441,
-    0.0994
+    0.7664,
+    0.1395,
+    0.0941
    ],
    "base": [
-    0.7564,
-    0.1441,
-    0.0994
+    0.7664,
+    0.1395,
+    0.0941
    ],
    "xg": [
-    2.69,
-    0.95
+    2.84,
+    1.01
    ],
    "pick": "H",
    "double": "",
@@ -3054,40 +672,40 @@
     [
      2,
      1,
-     0.0991
+     0.095
     ],
     [
      2,
      0,
-     0.0986
+     0.0895
     ],
     [
      3,
      1,
-     0.0856
+     0.0867
     ]
    ],
    "parts": {
     "dc": [
-     0.7786,
-     0.1452,
-     0.0761
+     0.8018,
+     0.1314,
+     0.0668
     ],
     "elo": [
-     0.7244,
-     0.1694,
-     0.1062
+     0.7579,
+     0.1516,
+     0.0904
     ],
     "market": [
-     0.7564,
-     0.1441,
-     0.0994
+     0.7664,
+     0.1395,
+     0.0941
     ]
    },
    "odds": [
     1.25,
-    6.56,
-    9.51
+    6.87,
+    10.18
    ],
    "result": null,
    "md": 19,
@@ -3097,175 +715,175 @@
    "markets": {
     "handicap": {
      "-1.0": [
-      0.5358,
-      0.2207,
-      0.2436
+      0.5552,
+      0.2112,
+      0.2336
      ],
      "-2.0": [
-      0.3184,
-      0.2174,
-      0.4642
+      0.3405,
+      0.2147,
+      0.4448
      ],
      "-3.5": [
-      0.1611,
+      0.179,
       0.0,
-      0.8389
+      0.821
      ]
     },
     "total": {
      "2.5": [
-      0.2882,
-      0.7118
+      0.2553,
+      0.7447
      ],
      "3.5": [
-      0.5084,
-      0.4916
+      0.4658,
+      0.5342
      ]
     },
     "sum": [
-     0.5022,
-     0.4978
+     0.4998,
+     0.5002
     ]
    },
    "options": [],
    "mx": [
     [
-     0.028909,
-     0.017163,
-     0.011023,
-     0.003212,
-     0.000702,
-     0.000123,
-     1.8e-05,
-     2e-06,
+     0.025112,
+     0.013395,
+     0.009768,
+     0.003004,
+     0.000693,
+     0.000128,
+     2e-05,
+     3e-06,
      0.0,
      0.0,
      0.0
     ],
     [
-     0.067892,
-     0.064605,
-     0.032847,
-     0.00957,
-     0.002091,
-     0.000366,
-     5.3e-05,
-     7e-06,
-     1e-06,
-     0.0,
-     0.0
-    ],
-    [
-     0.098566,
-     0.099099,
-     0.037729,
-     0.014259,
-     0.003116,
-     0.000545,
-     7.9e-05,
-     1e-05,
-     1e-06,
-     0.0,
-     0.0
-    ],
-    [
-     0.085115,
-     0.085575,
-     0.043019,
-     0.010919,
-     0.003095,
-     0.000541,
-     7.9e-05,
-     1e-05,
-     1e-06,
-     0.0,
-     0.0
-    ],
-    [
-     0.055125,
-     0.055423,
-     0.027861,
-     0.009337,
-     0.001777,
+     0.057247,
+     0.060251,
+     0.030784,
+     0.009468,
+     0.002184,
      0.000403,
-     5.9e-05,
+     6.2e-05,
+     8e-06,
+     1e-06,
+     0.0,
+     0.0
+    ],
+    [
+     0.089496,
+     0.094986,
+     0.038935,
+     0.01492,
+     0.003442,
+     0.000635,
+     9.8e-05,
+     1.3e-05,
+     1e-06,
+     0.0,
+     0.0
+    ],
+    [
+     0.081735,
+     0.08675,
+     0.046036,
+     0.01258,
+     0.003615,
+     0.000667,
+     0.000103,
+     1.4e-05,
+     2e-06,
+     0.0,
+     0.0
+    ],
+    [
+     0.055986,
+     0.059421,
+     0.031533,
+     0.011156,
+     0.002286,
+     0.000526,
+     8.1e-05,
+     1.1e-05,
+     1e-06,
+     0.0,
+     0.0
+    ],
+    [
+     0.030679,
+     0.032561,
+     0.017279,
+     0.006113,
+     0.001622,
+     0.000266,
+     5.1e-05,
      7e-06,
      1e-06,
      0.0,
      0.0
     ],
     [
-     0.028561,
-     0.028716,
-     0.014435,
-     0.004838,
-     0.001216,
-     0.000185,
-     3.5e-05,
+     0.014009,
+     0.014869,
+     0.00789,
+     0.002791,
+     0.000741,
+     0.000157,
+     2.1e-05,
      4e-06,
      0.0,
      0.0,
      0.0
     ],
     [
-     0.012332,
-     0.012398,
-     0.006233,
-     0.002089,
-     0.000525,
-     0.000106,
-     1.3e-05,
-     2e-06,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     0.004564,
-     0.004588,
-     0.002307,
-     0.000773,
-     0.000194,
-     3.9e-05,
-     7e-06,
+     0.005483,
+     0.00582,
+     0.003088,
+     0.001093,
+     0.00029,
+     6.2e-05,
+     1.1e-05,
      1e-06,
      0.0,
      0.0,
      0.0
     ],
     [
-     0.001478,
-     0.001486,
-     0.000747,
-     0.00025,
-     6.3e-05,
-     1.3e-05,
-     2e-06,
-     0.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     0.000425,
-     0.000428,
-     0.000215,
-     7.2e-05,
-     1.8e-05,
+     0.001878,
+     0.001993,
+     0.001058,
+     0.000374,
+     9.9e-05,
+     2.1e-05,
      4e-06,
      1e-06,
      0.0,
      0.0,
+     0.0
+    ],
+    [
+     0.000572,
+     0.000607,
+     0.000322,
+     0.000114,
+     3e-05,
+     6e-06,
+     1e-06,
+     0.0,
+     0.0,
      0.0,
      0.0
     ],
     [
-     0.00011,
-     0.000111,
-     5.6e-05,
-     1.9e-05,
-     5e-06,
-     1e-06,
+     0.000157,
+     0.000166,
+     8.8e-05,
+     3.1e-05,
+     8e-06,
+     2e-06,
      0.0,
      0.0,
      0.0,
@@ -3275,6 +893,42 @@
    ],
    "betman": [],
    "items": [
+    {
+     "type": "injury",
+     "side": "home",
+     "impact": -0.32,
+     "pick": "",
+     "area": "def",
+     "note": "Virgil (DEF Knee injury - 50% chance of playing)",
+     "source": "https://fantasy.premierleague.com/api/bootstrap-static/"
+    },
+    {
+     "type": "injury",
+     "side": "home",
+     "impact": -0.15,
+     "pick": "",
+     "area": "",
+     "note": "Gakpo (MID Unspecified injury - 75% chance of playing)",
+     "source": "https://fantasy.premierleague.com/api/bootstrap-static/"
+    },
+    {
+     "type": "injury",
+     "side": "home",
+     "impact": -0.12,
+     "pick": "",
+     "area": "",
+     "note": "Munoz (MID Illness - 75% chance of playing)",
+     "source": "https://fantasy.premierleague.com/api/bootstrap-static/"
+    },
+    {
+     "type": "injury",
+     "side": "home",
+     "impact": -0.12,
+     "pick": "",
+     "area": "",
+     "note": "Barcola (MID Leg injury - 75% chance of playing)",
+     "source": "https://fantasy.premierleague.com/api/bootstrap-static/"
+    },
     {
      "type": "expert_pick",
      "side": "",
@@ -3292,6 +946,42 @@
      "area": "",
      "note": "Forepitch 모델: 4-1 (검색 요약, 원문 미확인)",
      "source": "https://forepitch.com/football/premier-league/"
+    },
+    {
+     "type": "expert_pick",
+     "side": "",
+     "impact": 0.0,
+     "pick": "H",
+     "area": "",
+     "note": "Onside Arena 모델: 2-0, 리버풀 승 66% (검색 요약, 원문 미확인)",
+     "source": "https://onsidearena.com/predictions/liverpool-vs-coventry"
+    },
+    {
+     "type": "expert_pick",
+     "side": "",
+     "impact": 0.0,
+     "pick": "H",
+     "area": "",
+     "note": "Bet Experts: 3-1 (검색 요약, 원문 미확인)",
+     "source": "https://www.bet-experts.com/picks/football/liverpool-vs-coventry-prediction-betting-tips-02-01-2027"
+    },
+    {
+     "type": "expert_pick",
+     "side": "",
+     "impact": 0.0,
+     "pick": "H",
+     "area": "",
+     "note": "FootyIntel 모델: 2-0, 리버풀 승 64% (검색 요약, 원문 미확인)",
+     "source": "https://footyntel.com/premier-league/liverpool-vs-coventry-city/"
+    },
+    {
+     "type": "expert_pick",
+     "side": "",
+     "impact": 0.0,
+     "pick": "H",
+     "area": "",
+     "note": "Goexch: 3-0, 리버풀 승 89% (검색 요약, 원문 미확인)",
+     "source": "https://go-exch9.com/matches/liverpool-vs-coventry-city-premier-league-2026-27"
     }
    ]
   },
@@ -3302,273 +992,18 @@
    "home_ko": "첼시",
    "away_ko": "",
    "p": [
-    0.5206,
-    0.2388,
-    0.2406
+    0.541,
+    0.2295,
+    0.2295
    ],
    "base": [
-    0.5206,
-    0.2388,
-    0.2406
+    0.541,
+    0.2295,
+    0.2295
    ],
    "xg": [
-    2.0,
-    1.36
-   ],
-   "pick": "H",
-   "double": "HA",
-   "confidence": "보통",
-   "advice": "복수",
-   "round": "2026-12-29",
-   "score": [
-    2,
-    1
-   ],
-   "top": [
-    [
-     1,
-     1,
-     0.1048
-    ],
-    [
-     2,
-     1,
-     0.1012
-    ],
-    [
-     2,
-     0,
-     0.0694
-    ]
-   ],
-   "parts": {
-    "dc": [
-     0.439,
-     0.2458,
-     0.3152
-    ],
-    "elo": [
-     0.4192,
-     0.2788,
-     0.302
-    ],
-    "market": [
-     0.5206,
-     0.2388,
-     0.2406
-    ]
-   },
-   "odds": [
-    1.83,
-    3.99,
-    3.96
-   ],
-   "result": null,
-   "md": 19,
-   "kickoff": "2027-01-03T14:00:00+00:00",
-   "payout": null,
-   "no": "",
-   "markets": {
-    "handicap": {
-     "-1.0": [
-      0.2987,
-      0.222,
-      0.4794
-     ],
-     "-2.0": [
-      0.138,
-      0.1607,
-      0.7013
-     ],
-     "-3.5": [
-      0.0533,
-      0.0,
-      0.9467
-     ]
-    },
-    "total": {
-     "2.5": [
-      0.3459,
-      0.6541
-     ],
-     "3.5": [
-      0.5688,
-      0.4312
-     ]
-    },
-    "sum": [
-     0.485,
-     0.515
-    ]
-   },
-   "options": [],
-   "mx": [
-    [
-     0.044661,
-     0.035858,
-     0.029691,
-     0.012537,
-     0.00397,
-     0.001006,
-     0.000212,
-     3.8e-05,
-     6e-06,
-     1e-06,
-     0.0
-    ],
-    [
-     0.061479,
-     0.104812,
-     0.065089,
-     0.027484,
-     0.008704,
-     0.002205,
-     0.000466,
-     8.4e-05,
-     1.3e-05,
-     2e-06,
-     0.0
-    ],
-    [
-     0.069432,
-     0.10117,
-     0.06526,
-     0.030125,
-     0.00954,
-     0.002417,
-     0.00051,
-     9.2e-05,
-     1.5e-05,
-     2e-06,
-     0.0
-    ],
-    [
-     0.044108,
-     0.06427,
-     0.046824,
-     0.020136,
-     0.006971,
-     0.001766,
-     0.000373,
-     6.7e-05,
-     1.1e-05,
-     2e-06,
-     0.0
-    ],
-    [
-     0.021015,
-     0.030621,
-     0.022309,
-     0.010836,
-     0.003495,
-     0.000968,
-     0.000204,
-     3.7e-05,
-     6e-06,
-     1e-06,
-     0.0
-    ],
-    [
-     0.00801,
-     0.011672,
-     0.008503,
-     0.00413,
-     0.001505,
-     0.000388,
-     9e-05,
-     1.6e-05,
-     3e-06,
-     0.0,
-     0.0
-    ],
-    [
-     0.002544,
-     0.003707,
-     0.002701,
-     0.001312,
-     0.000478,
-     0.000139,
-     3e-05,
-     6e-06,
-     1e-06,
-     0.0,
-     0.0
-    ],
-    [
-     0.000693,
-     0.001009,
-     0.000735,
-     0.000357,
-     0.00013,
-     3.8e-05,
-     9e-06,
-     2e-06,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     0.000165,
-     0.00024,
-     0.000175,
-     8.5e-05,
-     3.1e-05,
-     9e-06,
-     2e-06,
-     0.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     3.5e-05,
-     5.1e-05,
-     3.7e-05,
-     1.8e-05,
-     7e-06,
-     2e-06,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     7e-06,
-     1e-05,
-     7e-06,
-     3e-06,
-     1e-06,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0
-    ]
-   ],
-   "betman": [],
-   "items": []
-  },
-  {
-   "date": "2027-01-03",
-   "home": "Man City",
-   "away": "Tottenham",
-   "home_ko": "맨시티",
-   "away_ko": "토트넘",
-   "p": [
-    0.5853,
-    0.2117,
-    0.203
-   ],
-   "base": [
-    0.5853,
-    0.2117,
-    0.203
-   ],
-   "xg": [
-    1.9,
-    1.05
+    2.07,
+    1.34
    ],
    "pick": "H",
    "double": "HD",
@@ -3583,7 +1018,7 @@
     [
      2,
      1,
-     0.1096
+     0.1023
     ],
     [
      1,
@@ -3593,30 +1028,349 @@
     [
      2,
      0,
-     0.0986
+     0.0712
     ]
    ],
    "parts": {
     "dc": [
-     0.6395,
-     0.2218,
-     0.1387
+     0.453,
+     0.2443,
+     0.3027
     ],
     "elo": [
-     0.6943,
-     0.1848,
-     0.1209
+     0.4402,
+     0.2762,
+     0.2836
     ],
     "market": [
-     0.5853,
-     0.2117,
-     0.203
+     0.541,
+     0.2295,
+     0.2295
     ]
    },
    "odds": [
-    1.62,
-    4.48,
-    4.67
+    1.79,
+    4.22,
+    4.22
+   ],
+   "result": null,
+   "md": 19,
+   "kickoff": "2027-01-03T14:00:00+00:00",
+   "payout": null,
+   "no": "",
+   "markets": {
+    "handicap": {
+     "-1.0": [
+      0.3172,
+      0.2238,
+      0.459
+     ],
+     "-2.0": [
+      0.1502,
+      0.167,
+      0.6828
+     ],
+     "-3.5": [
+      0.0596,
+      0.0,
+      0.9404
+     ]
+    },
+    "total": {
+     "2.5": [
+      0.335,
+      0.665
+     ],
+     "3.5": [
+      0.5585,
+      0.4415
+     ]
+    },
+    "sum": [
+     0.4876,
+     0.5124
+    ]
+   },
+   "options": [],
+   "mx": [
+    [
+     0.042644,
+     0.032834,
+     0.027852,
+     0.011596,
+     0.003621,
+     0.000905,
+     0.000188,
+     3.4e-05,
+     5e-06,
+     1e-06,
+     0.0
+    ],
+    [
+     0.060238,
+     0.100205,
+     0.063034,
+     0.026244,
+     0.008195,
+     0.002047,
+     0.000426,
+     7.6e-05,
+     1.2e-05,
+     2e-06,
+     0.0
+    ],
+    [
+     0.071178,
+     0.102265,
+     0.062947,
+     0.029697,
+     0.009273,
+     0.002317,
+     0.000482,
+     8.6e-05,
+     1.3e-05,
+     2e-06,
+     0.0
+    ],
+    [
+     0.04668,
+     0.067068,
+     0.04818,
+     0.019771,
+     0.006996,
+     0.001748,
+     0.000364,
+     6.5e-05,
+     1e-05,
+     1e-06,
+     0.0
+    ],
+    [
+     0.022961,
+     0.032989,
+     0.023698,
+     0.01135,
+     0.003493,
+     0.000989,
+     0.000206,
+     3.7e-05,
+     6e-06,
+     1e-06,
+     0.0
+    ],
+    [
+     0.009035,
+     0.012981,
+     0.009325,
+     0.004466,
+     0.001604,
+     0.000395,
+     9.3e-05,
+     1.7e-05,
+     3e-06,
+     0.0,
+     0.0
+    ],
+    [
+     0.002963,
+     0.004257,
+     0.003058,
+     0.001464,
+     0.000526,
+     0.000151,
+     3.1e-05,
+     6e-06,
+     1e-06,
+     0.0,
+     0.0
+    ],
+    [
+     0.000833,
+     0.001196,
+     0.000859,
+     0.000412,
+     0.000148,
+     4.2e-05,
+     1e-05,
+     2e-06,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.000205,
+     0.000294,
+     0.000211,
+     0.000101,
+     3.6e-05,
+     1e-05,
+     3e-06,
+     1e-06,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     4.5e-05,
+     6.4e-05,
+     4.6e-05,
+     2.2e-05,
+     8e-06,
+     2e-06,
+     1e-06,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     9e-06,
+     1.3e-05,
+     9e-06,
+     4e-06,
+     2e-06,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "betman": [],
+   "items": [
+    {
+     "type": "injury",
+     "side": "away",
+     "impact": -0.49,
+     "pick": "",
+     "area": "def",
+     "note": "Burn (DEF Suspended until 16 Jan)",
+     "source": "https://fantasy.premierleague.com/api/bootstrap-static/"
+    },
+    {
+     "type": "expert_pick",
+     "side": "",
+     "impact": 0.0,
+     "pick": "D",
+     "area": "",
+     "note": "SoccerNews: 1-1 (베팅 추천은 뉴캐슬 승 또는 무) (검색 요약, 원문 미확인)",
+     "source": "https://www.soccernews.com/prediction-chelsea-vs-newcastle/410897/"
+    },
+    {
+     "type": "expert_pick",
+     "side": "",
+     "impact": 0.0,
+     "pick": "H",
+     "area": "",
+     "note": "Squawka: 2-1, 첼시 승 46% (검색 요약, 원문 미확인)",
+     "source": "https://www.squawka.com/us/news/premier-league/match-preview-chelsea-vs-newcastle-03-01-27-premier-league/"
+    },
+    {
+     "type": "expert_pick",
+     "side": "",
+     "impact": 0.0,
+     "pick": "H",
+     "area": "",
+     "note": "Onside Arena 모델: 2-1, 첼시 승 51% (검색 요약, 원문 미확인)",
+     "source": "https://onsidearena.com/predictions/chelsea-vs-newcastle"
+    },
+    {
+     "type": "expert_pick",
+     "side": "",
+     "impact": 0.0,
+     "pick": "H",
+     "area": "",
+     "note": "Dimers 모델: 2-1, 첼시 승 56.1% (검색 요약, 원문 미확인)",
+     "source": "https://www.dimers.com/epl/predictions/2026_19_cfc_new"
+    },
+    {
+     "type": "expert_pick",
+     "side": "",
+     "impact": 0.0,
+     "pick": "H",
+     "area": "",
+     "note": "FootyPulse AI: 2-1, 첼시 승 58% (검색 요약, 원문 미확인)",
+     "source": "https://footypulse.co.uk/match/chelsea-vs-newcastle-united-premier-league-2026-27"
+    },
+    {
+     "type": "expert_pick",
+     "side": "",
+     "impact": 0.0,
+     "pick": "H",
+     "area": "",
+     "note": "Goexch: 1-0, 첼시 승 46% (검색 요약, 원문 미확인)",
+     "source": "https://go-exch9.com/matches/chelsea-vs-newcastle-united-premier-league-2026-27"
+    }
+   ]
+  },
+  {
+   "date": "2027-01-03",
+   "home": "Man City",
+   "away": "Tottenham",
+   "home_ko": "맨시티",
+   "away_ko": "토트넘",
+   "p": [
+    0.5714,
+    0.2205,
+    0.2081
+   ],
+   "base": [
+    0.5714,
+    0.2205,
+    0.2081
+   ],
+   "xg": [
+    1.81,
+    1.02
+   ],
+   "pick": "H",
+   "double": "HD",
+   "confidence": "보통",
+   "advice": "복수",
+   "round": "2026-12-29",
+   "score": [
+    2,
+    1
+   ],
+   "top": [
+    [
+     2,
+     1,
+     0.109
+    ],
+    [
+     1,
+     1,
+     0.1052
+    ],
+    [
+     1,
+     0,
+     0.1039
+    ]
+   ],
+   "parts": {
+    "dc": [
+     0.6194,
+     0.2356,
+     0.145
+    ],
+    "elo": [
+     0.687,
+     0.1888,
+     0.1242
+    ],
+    "market": [
+     0.5714,
+     0.2205,
+     0.2081
+    ]
+   },
+   "odds": [
+    1.69,
+    4.38,
+    4.64
    ],
    "result": null,
    "md": 19,
@@ -3626,172 +1380,172 @@
    "markets": {
     "handicap": {
      "-1.0": [
-      0.3358,
-      0.2495,
-      0.4147
+      0.3195,
+      0.2519,
+      0.4286
      ],
      "-2.0": [
-      0.1526,
-      0.1831,
-      0.6642
+      0.14,
+      0.1795,
+      0.6805
      ],
      "-3.5": [
-      0.0574,
+      0.0505,
       0.0,
-      0.9426
+      0.9495
      ]
     },
     "total": {
      "2.5": [
-      0.4264,
-      0.5736
+      0.4555,
+      0.5445
      ],
      "3.5": [
-      0.6644,
-      0.3356
+      0.6929,
+      0.3071
      ]
     },
     "sum": [
-     0.5049,
-     0.4951
+     0.5032,
+     0.4968
     ]
    },
    "options": [],
    "mx": [
     [
-     0.055282,
-     0.046655,
-     0.028966,
-     0.009331,
-     0.002254,
-     0.000436,
-     7e-05,
-     1e-05,
+     0.062614,
+     0.051295,
+     0.031091,
+     0.009689,
+     0.002264,
+     0.000423,
+     6.6e-05,
+     9e-06,
      1e-06,
      0.0,
      0.0
     ],
     [
-     0.096648,
-     0.100167,
-     0.059905,
-     0.019297,
-     0.004662,
-     0.000901,
-     0.000145,
-     2e-05,
+     0.103923,
+     0.105152,
+     0.061032,
+     0.019019,
+     0.004445,
+     0.000831,
+     0.000129,
+     1.7e-05,
      2e-06,
      0.0,
      0.0
     ],
     [
-     0.098639,
-     0.109646,
-     0.044885,
-     0.019954,
-     0.004821,
-     0.000932,
-     0.00015,
-     2.1e-05,
-     3e-06,
-     0.0,
-     0.0
-    ],
-    [
-     0.059115,
-     0.065711,
-     0.036522,
-     0.009967,
-     0.003323,
-     0.000642,
-     0.000103,
-     1.4e-05,
+     0.101384,
+     0.109024,
+     0.042883,
+     0.018668,
+     0.004363,
+     0.000816,
+     0.000127,
+     1.7e-05,
      2e-06,
      0.0,
      0.0
     ],
     [
-     0.026571,
-     0.029536,
-     0.016416,
-     0.006083,
-     0.001245,
-     0.000332,
-     5.3e-05,
-     7e-06,
-     1e-06,
-     0.0,
-     0.0
-    ],
-    [
-     0.009555,
-     0.010621,
-     0.005903,
-     0.002187,
-     0.000608,
-     0.0001,
-     2.2e-05,
-     3e-06,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     0.002863,
-     0.003183,
-     0.001769,
-     0.000655,
-     0.000182,
-     4e-05,
-     6e-06,
-     1e-06,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     0.000735,
-     0.000817,
-     0.000454,
-     0.000168,
-     4.7e-05,
-     1e-05,
-     2e-06,
-     0.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     0.000165,
-     0.000184,
-     0.000102,
-     3.8e-05,
+     0.057673,
+     0.06202,
+     0.033347,
+     0.008744,
+     0.002855,
+     0.000534,
+     8.3e-05,
      1.1e-05,
+     1e-06,
+     0.0,
+     0.0
+    ],
+    [
+     0.024606,
+     0.026461,
+     0.014227,
+     0.0051,
+     0.001003,
+     0.000262,
+     4.1e-05,
+     5e-06,
+     1e-06,
+     0.0,
+     0.0
+    ],
+    [
+     0.008399,
+     0.009031,
+     0.004856,
+     0.001741,
+     0.000468,
+     7.4e-05,
+     1.6e-05,
      2e-06,
-     0.0,
-     0.0,
      0.0,
      0.0,
      0.0
     ],
     [
-     3.3e-05,
-     3.7e-05,
-     2e-05,
-     8e-06,
-     2e-06,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     6e-06,
-     7e-06,
+     0.002389,
+     0.002569,
+     0.001381,
+     0.000495,
+     0.000133,
+     2.9e-05,
      4e-06,
+     1e-06,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.000582,
+     0.000626,
+     0.000337,
+     0.000121,
+     3.2e-05,
+     7e-06,
+     1e-06,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.000124,
+     0.000134,
+     7.2e-05,
+     2.6e-05,
+     7e-06,
+     1e-06,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     2.4e-05,
+     2.5e-05,
+     1.4e-05,
+     5e-06,
+     1e-06,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     4e-06,
+     4e-06,
+     2e-06,
      1e-06,
      0.0,
      0.0,
@@ -3803,7 +1557,71 @@
     ]
    ],
    "betman": [],
-   "items": []
+   "items": [
+    {
+     "type": "injury",
+     "side": "away",
+     "impact": -0.51,
+     "pick": "",
+     "area": "att",
+     "note": "Marmoush (FWD Ineligible to face parent club - Expected back 6 Jan)",
+     "source": "https://fantasy.premierleague.com/api/bootstrap-static/"
+    },
+    {
+     "type": "injury",
+     "side": "away",
+     "impact": -0.15,
+     "pick": "",
+     "area": "",
+     "note": "Tonali (MID Illness - 75% chance of playing)",
+     "source": "https://fantasy.premierleague.com/api/bootstrap-static/"
+    },
+    {
+     "type": "injury",
+     "side": "away",
+     "impact": -0.16,
+     "pick": "",
+     "area": "",
+     "note": "Kudus (MID Knee injury - 75% chance of playing)",
+     "source": "https://fantasy.premierleague.com/api/bootstrap-static/"
+    },
+    {
+     "type": "expert_pick",
+     "side": "",
+     "impact": 0.0,
+     "pick": "H",
+     "area": "",
+     "note": "Squawka: 1-0, 맨시티 승 58% (검색 요약, 원문 미확인)",
+     "source": "https://www.squawka.com/us/news/premier-league/match-preview-manchester-city-vs-tottenham-03-01-27-premier-league/"
+    },
+    {
+     "type": "expert_pick",
+     "side": "",
+     "impact": 0.0,
+     "pick": "H",
+     "area": "",
+     "note": "Onside Arena 모델: 1-0, 맨시티 승 59% (검색 요약, 원문 미확인)",
+     "source": "https://onsidearena.com/predictions/man-city-vs-tottenham"
+    },
+    {
+     "type": "expert_pick",
+     "side": "",
+     "impact": 0.0,
+     "pick": "H",
+     "area": "",
+     "note": "Goexch: 2-0, 맨시티 승 69% (검색 요약, 원문 미확인)",
+     "source": "https://go-exch9.com/matches/manchester-city-vs-tottenham-hotspur-premier-league-2026-27"
+    },
+    {
+     "type": "expert_pick",
+     "side": "",
+     "impact": 0.0,
+     "pick": "H",
+     "area": "",
+     "note": "FootyPulse AI: 맨시티 승 68% (검색 요약, 원문 미확인)",
+     "source": "https://footypulse.co.uk/match/manchester-city-vs-tottenham-hotspur-premier-league-2026-27"
+    }
+   ]
   },
   {
    "date": "2027-01-05",
@@ -3812,23 +1630,23 @@
    "home_ko": "아스날",
    "away_ko": "",
    "p": [
-    0.5943,
-    0.2405,
-    0.1652
+    0.6288,
+    0.2069,
+    0.1643
    ],
    "base": [
-    0.5943,
-    0.2405,
-    0.1652
+    0.6288,
+    0.2069,
+    0.1643
    ],
    "xg": [
-    1.74,
-    0.83
+    1.8,
+    0.8
    ],
    "pick": "H",
-   "double": "HD",
-   "confidence": "보통",
-   "advice": "복수",
+   "double": "",
+   "confidence": "확신",
+   "advice": "단일",
    "round": "2027-01-05",
    "score": [
     1,
@@ -3838,79 +1656,127 @@
     [
      1,
      0,
-     0.1299
+     0.135
     ],
     [
      2,
      0,
-     0.1185
+     0.127
     ],
     [
+     2,
      1,
-     1,
-     0.1143
+     0.1066
     ]
    ],
    "parts": {
     "dc": [
-     0.5618,
-     0.2627,
-     0.1755
+     0.5503,
+     0.2672,
+     0.1824
     ],
     "elo": [
-     0.6349,
-     0.2129,
-     0.1523
+     0.6281,
+     0.2163,
+     0.1556
+    ],
+    "market": [
+     0.6288,
+     0.2069,
+     0.1643
     ]
    },
-   "odds": null,
+   "odds": [
+    1.51,
+    4.59,
+    5.78
+   ],
    "result": null,
    "md": 20,
-   "kickoff": null,
+   "kickoff": "2027-01-05T19:30:00+00:00",
    "payout": null,
    "no": "",
    "markets": {
     "handicap": {
      "-1.0": [
-      0.3313,
-      0.263,
-      0.4057
+      0.3587,
+      0.2702,
+      0.3712
      ],
      "-2.0": [
-      0.1438,
-      0.1876,
-      0.6687
+      0.1595,
+      0.1992,
+      0.6413
      ],
      "-3.5": [
-      0.051,
+      0.058,
       0.0,
-      0.949
+      0.942
      ]
     },
     "total": {
      "2.5": [
-      0.523,
-      0.477
+      0.5104,
+      0.4896
      ],
      "3.5": [
-      0.7473,
-      0.2527
+      0.7437,
+      0.2563
      ]
     },
     "sum": [
-     0.4912,
-     0.5088
+     0.5092,
+     0.4908
     ]
    },
    "options": [],
    "mx": [
     [
-     0.082259,
-     0.052663,
-     0.025326,
-     0.006465,
-     0.001238,
-     0.00019,
+     0.072181,
+     0.052925,
+     0.024997,
+     0.00608,
+     0.001109,
+     0.000162,
+     2e-05,
+     2e-06,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.135012,
+     0.09821,
+     0.048814,
+     0.011872,
+     0.002166,
+     0.000316,
+     3.8e-05,
+     4e-06,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.127029,
+     0.106613,
+     0.031096,
+     0.011592,
+     0.002114,
+     0.000309,
+     3.8e-05,
+     4e-06,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.071885,
+     0.060331,
+     0.025317,
+     0.004923,
+     0.001376,
+     0.000201,
      2.4e-05,
      3e-06,
      0.0,
@@ -3918,77 +1784,38 @@
      0.0
     ],
     [
-     0.129931,
-     0.114344,
-     0.048127,
-     0.012286,
-     0.002352,
-     0.00036,
-     4.6e-05,
-     5e-06,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     0.118523,
-     0.104408,
-     0.037311,
-     0.011673,
-     0.002235,
-     0.000342,
-     4.4e-05,
-     5e-06,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     0.06527,
-     0.057497,
-     0.025325,
-     0.006033,
-     0.001416,
-     0.000217,
-     2.8e-05,
-     3e-06,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     0.026958,
-     0.023747,
-     0.01046,
-     0.003071,
-     0.000549,
-     0.000103,
-     1.3e-05,
+     0.030509,
+     0.025606,
+     0.010745,
+     0.003006,
+     0.000438,
+     9.8e-05,
+     1.2e-05,
      1e-06,
      0.0,
      0.0,
      0.0
     ],
     [
-     0.008907,
-     0.007846,
-     0.003456,
-     0.001015,
-     0.000223,
-     3.2e-05,
+     0.010359,
+     0.008694,
+     0.003648,
+     0.001021,
+     0.000214,
+     2.5e-05,
      5e-06,
-     1e-06,
+     0.0,
      0.0,
      0.0,
      0.0
     ],
     [
-     0.002453,
-     0.00216,
-     0.000952,
-     0.000279,
-     6.2e-05,
-     1.1e-05,
+     0.002931,
+     0.00246,
+     0.001032,
+     0.000289,
+     6.1e-05,
+     1e-05,
      1e-06,
      0.0,
      0.0,
@@ -3996,12 +1823,25 @@
      0.0
     ],
     [
-     0.000579,
-     0.00051,
-     0.000225,
-     6.6e-05,
+     0.000711,
+     0.000597,
+     0.00025,
+     7e-05,
+     1.5e-05,
+     2e-06,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.000151,
+     0.000127,
+     5.3e-05,
      1.5e-05,
      3e-06,
+     1e-06,
      0.0,
      0.0,
      0.0,
@@ -4009,35 +1849,22 @@
      0.0
     ],
     [
-     0.00012,
-     0.000105,
-     4.6e-05,
-     1.4e-05,
+     2.8e-05,
+     2.4e-05,
+     1e-05,
      3e-06,
      1e-06,
      0.0,
      0.0,
      0.0,
      0.0,
-     0.0
-    ],
-    [
-     2.2e-05,
-     1.9e-05,
-     9e-06,
-     2e-06,
-     1e-06,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
      0.0,
      0.0
     ],
     [
+     5e-06,
      4e-06,
-     3e-06,
-     1e-06,
+     2e-06,
      0.0,
      0.0,
      0.0,
@@ -4058,22 +1885,22 @@
    "home_ko": "",
    "away_ko": "리버풀",
    "p": [
-    0.2498,
-    0.282,
-    0.4682
+    0.2006,
+    0.2336,
+    0.5659
    ],
    "base": [
-    0.2498,
-    0.282,
-    0.4682
+    0.2006,
+    0.2336,
+    0.5659
    ],
    "xg": [
-    1.0,
-    1.44
+    0.88,
+    1.65
    ],
    "pick": "A",
    "double": "DA",
-   "confidence": "접전",
+   "confidence": "보통",
    "advice": "복수",
    "round": "2027-01-05",
    "score": [
@@ -4082,171 +1909,180 @@
    ],
    "top": [
     [
+     0,
      1,
-     1,
-     0.134
+     0.1298
     ],
     [
      0,
-     1,
-     0.1182
+     2,
+     0.1128
     ],
     [
      1,
-     2,
-     0.0971
+     1,
+     0.111
     ]
    ],
    "parts": {
     "dc": [
-     0.2452,
-     0.2931,
-     0.4617
+     0.2181,
+     0.2838,
+     0.4982
     ],
     "elo": [
-     0.2555,
-     0.2681,
-     0.4764
+     0.2217,
+     0.2561,
+     0.5222
+    ],
+    "market": [
+     0.2006,
+     0.2336,
+     0.5659
     ]
    },
-   "odds": null,
+   "odds": [
+    4.74,
+    4.07,
+    1.68
+   ],
    "result": null,
    "md": 20,
-   "kickoff": null,
+   "kickoff": "2027-01-05T20:15:00+00:00",
    "payout": null,
    "no": "",
    "markets": {
     "handicap": {
      "-1.0": [
-      0.0903,
-      0.1596,
-      0.7502
+      0.0655,
+      0.1351,
+      0.7994
      ],
      "-2.0": [
-      0.0235,
-      0.0668,
-      0.9097
+      0.015,
+      0.0505,
+      0.9345
      ],
      "-3.5": [
-      0.0049,
+      0.0027,
       0.0,
-      0.9951
+      0.9973
      ]
     },
     "total": {
      "2.5": [
-      0.5572,
-      0.4428
+      0.5288,
+      0.4712
      ],
      "3.5": [
-      0.7744,
-      0.2256
+      0.758,
+      0.242
      ]
     },
     "sum": [
-     0.4841,
-     0.5159
+     0.5033,
+     0.4967
     ]
    },
    "options": [],
    "mx": [
     [
-     0.096524,
-     0.118225,
-     0.090691,
-     0.041058,
-     0.013941,
-     0.003787,
-     0.000857,
-     0.000166,
-     2.8e-05,
-     4e-06,
-     1e-06
+     0.080619,
+     0.129806,
+     0.112813,
+     0.058257,
+     0.022563,
+     0.006991,
+     0.001805,
+     0.000399,
+     7.7e-05,
+     1.3e-05,
+     2e-06
     ],
     [
-     0.075551,
-     0.134023,
-     0.097053,
-     0.043938,
-     0.014919,
-     0.004052,
-     0.000917,
-     0.000178,
-     3e-05,
-     5e-06,
-     1e-06
+     0.062523,
+     0.111024,
+     0.105246,
+     0.054349,
+     0.021049,
+     0.006522,
+     0.001684,
+     0.000373,
+     7.2e-05,
+     1.2e-05,
+     2e-06
     ],
     [
-     0.042216,
-     0.065952,
-     0.043676,
-     0.02351,
-     0.007983,
-     0.002168,
-     0.000491,
-     9.5e-05,
-     1.6e-05,
-     2e-06,
-     0.0
-    ],
-    [
-     0.013092,
-     0.020453,
-     0.015976,
-     0.007053,
-     0.002847,
-     0.000773,
-     0.000175,
+     0.032001,
+     0.057025,
+     0.035658,
+     0.025351,
+     0.009819,
+     0.003042,
+     0.000785,
+     0.000174,
      3.4e-05,
      6e-06,
-     1e-06,
-     0.0
+     1e-06
     ],
     [
-     0.003045,
-     0.004757,
-     0.003716,
-     0.001935,
-     0.000641,
-     0.000207,
-     4.7e-05,
-     9e-06,
-     2e-06,
-     0.0,
-     0.0
-    ],
-    [
-     0.000567,
-     0.000885,
-     0.000691,
-     0.00036,
-     0.000141,
-     3.7e-05,
+     0.008651,
+     0.015417,
+     0.013736,
+     0.005726,
+     0.003053,
+     0.000946,
+     0.000244,
+     5.4e-05,
      1e-05,
      2e-06,
+     0.0
+    ],
+    [
+     0.001754,
+     0.003126,
+     0.002785,
+     0.001654,
+     0.000517,
+     0.000221,
+     5.7e-05,
+     1.3e-05,
+     2e-06,
+     0.0,
+     0.0
+    ],
+    [
+     0.000285,
+     0.000507,
+     0.000452,
+     0.000268,
+     0.00012,
+     3e-05,
+     1.1e-05,
+     2e-06,
      0.0,
      0.0,
      0.0
     ],
     [
-     8.8e-05,
-     0.000137,
-     0.000107,
-     5.6e-05,
-     2.2e-05,
+     3.8e-05,
+     6.9e-05,
+     6.1e-05,
+     3.6e-05,
+     1.6e-05,
+     6e-06,
+     1e-06,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     4e-06,
+     8e-06,
      7e-06,
+     4e-06,
      2e-06,
-     0.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     1.2e-05,
-     1.8e-05,
-     1.4e-05,
-     7e-06,
-     3e-06,
      1e-06,
      0.0,
      0.0,
@@ -4255,10 +2091,10 @@
      0.0
     ],
     [
+     0.0,
      1e-06,
-     2e-06,
-     2e-06,
      1e-06,
+     0.0,
      0.0,
      0.0,
      0.0,
@@ -4304,22 +2140,22 @@
    "home_ko": "",
    "away_ko": "첼시",
    "p": [
-    0.3006,
-    0.2573,
-    0.4421
+    0.2423,
+    0.2512,
+    0.5065
    ],
    "base": [
-    0.3006,
-    0.2573,
-    0.4421
+    0.2423,
+    0.2512,
+    0.5065
    ],
    "xg": [
-    1.56,
-    1.88
+    1.4,
+    2.01
    ],
    "pick": "A",
-   "double": "HA",
-   "confidence": "접전",
+   "double": "DA",
+   "confidence": "보통",
    "advice": "복수",
    "round": "2027-01-05",
    "score": [
@@ -4330,196 +2166,205 @@
     [
      1,
      1,
-     0.1095
+     0.1088
     ],
     [
      1,
      2,
-     0.0925
+     0.0987
     ],
     [
      2,
-     1,
-     0.0742
+     2,
+     0.0698
     ]
    ],
    "parts": {
     "dc": [
-     0.3027,
-     0.2407,
-     0.4566
+     0.2678,
+     0.239,
+     0.4932
     ],
     "elo": [
-     0.298,
-     0.2781,
-     0.4239
+     0.2675,
+     0.2723,
+     0.4601
+    ],
+    "market": [
+     0.2423,
+     0.2512,
+     0.5065
     ]
    },
-   "odds": null,
+   "odds": [
+    3.93,
+    3.79,
+    1.88
+   ],
    "result": null,
    "md": 20,
-   "kickoff": null,
+   "kickoff": "2027-01-06T19:30:00+00:00",
    "payout": null,
    "no": "",
    "markets": {
     "handicap": {
      "-1.0": [
-      0.14,
-      0.1607,
-      0.6994
+      0.1046,
+      0.1377,
+      0.7577
      ],
      "-2.0": [
-      0.051,
-      0.089,
-      0.86
+      0.0347,
+      0.0699,
+      0.8954
      ],
      "-3.5": [
-      0.0154,
+      0.0095,
       0.0,
-      0.9846
+      0.9905
      ]
     },
     "total": {
      "2.5": [
-      0.3334,
-      0.6666
+      0.339,
+      0.661
      ],
      "3.5": [
-      0.5504,
-      0.4496
+      0.557,
+      0.443
      ]
     },
     "sum": [
-     0.4776,
-     0.5224
+     0.4761,
+     0.5239
     ]
    },
    "options": [],
    "mx": [
     [
-     0.043951,
-     0.050417,
-     0.054954,
-     0.032722,
-     0.014613,
-     0.005221,
-     0.001554,
-     0.000397,
-     8.9e-05,
-     1.8e-05,
-     3e-06
+     0.045608,
+     0.056386,
+     0.06553,
+     0.041855,
+     0.020051,
+     0.007684,
+     0.002454,
+     0.000672,
+     0.000161,
+     3.4e-05,
+     7e-06
     ],
     [
-     0.03844,
-     0.109531,
-     0.092545,
-     0.055106,
-     0.02461,
-     0.008792,
-     0.002618,
-     0.000668,
-     0.000149,
-     3e-05,
-     5e-06
+     0.033275,
+     0.108848,
+     0.098728,
+     0.06306,
+     0.030209,
+     0.011577,
+     0.003697,
+     0.001012,
+     0.000242,
+     5.2e-05,
+     1e-05
     ],
     [
-     0.036091,
-     0.074159,
-     0.073879,
-     0.046401,
-     0.020722,
-     0.007403,
-     0.002204,
-     0.000562,
-     0.000126,
-     2.5e-05,
+     0.029325,
+     0.064636,
+     0.069831,
+     0.047504,
+     0.022757,
+     0.008721,
+     0.002785,
+     0.000762,
+     0.000183,
+     3.9e-05,
+     7e-06
+    ],
+    [
+     0.012803,
+     0.02822,
+     0.031101,
+     0.0224,
+     0.011429,
+     0.00438,
+     0.001399,
+     0.000383,
+     9.2e-05,
+     2e-05,
      4e-06
     ],
     [
-     0.017613,
-     0.03619,
-     0.037182,
-     0.024694,
-     0.011632,
-     0.004156,
-     0.001237,
-     0.000316,
-     7.1e-05,
-     1.4e-05,
-     2e-06
-    ],
-    [
-     0.006446,
-     0.013246,
-     0.013609,
-     0.009321,
-     0.004643,
-     0.00175,
-     0.000521,
-     0.000133,
-     3e-05,
-     6e-06,
+     0.004192,
+     0.009241,
+     0.010184,
+     0.007482,
+     0.004042,
+     0.00165,
+     0.000527,
+     0.000144,
+     3.5e-05,
+     7e-06,
      1e-06
     ],
     [
-     0.001888,
-     0.003879,
-     0.003985,
-     0.002729,
-     0.001402,
-     0.000559,
-     0.000175,
-     4.5e-05,
+     0.001098,
+     0.002421,
+     0.002668,
+     0.00196,
+     0.00108,
+     0.000467,
+     0.000159,
+     4.3e-05,
      1e-05,
      2e-06,
      0.0
     ],
     [
-     0.000461,
-     0.000946,
-     0.000972,
-     0.000666,
-     0.000342,
-     0.000141,
-     4.7e-05,
-     1.3e-05,
-     3e-06,
-     1e-06,
-     0.0
-    ],
-    [
-     9.6e-05,
-     0.000198,
-     0.000203,
-     0.000139,
-     7.2e-05,
-     2.9e-05,
-     1e-05,
-     3e-06,
-     1e-06,
-     0.0,
-     0.0
-    ],
-    [
-     1.8e-05,
-     3.6e-05,
+     0.00024,
+     0.000528,
+     0.000582,
+     0.000428,
+     0.000236,
+     0.000104,
      3.7e-05,
-     2.5e-05,
-     1.3e-05,
-     5e-06,
-     2e-06,
-     1e-06,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
+     1.1e-05,
      3e-06,
-     6e-06,
-     6e-06,
-     4e-06,
+     1e-06,
+     0.0
+    ],
+    [
+     4.5e-05,
+     9.9e-05,
+     0.000109,
+     8e-05,
+     4.4e-05,
+     1.9e-05,
+     7e-06,
      2e-06,
      1e-06,
+     0.0,
+     0.0
+    ],
+    [
+     7e-06,
+     1.6e-05,
+     1.8e-05,
+     1.3e-05,
+     7e-06,
+     3e-06,
+     1e-06,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     1e-06,
+     2e-06,
+     3e-06,
+     2e-06,
+     1e-06,
+     0.0,
      0.0,
      0.0,
      0.0,
@@ -4528,9 +2373,9 @@
     ],
     [
      0.0,
-     1e-06,
-     1e-06,
-     1e-06,
+     0.0,
+     0.0,
+     0.0,
      0.0,
      0.0,
      0.0,
@@ -4550,209 +2395,218 @@
    "home_ko": "",
    "away_ko": "토트넘",
    "p": [
-    0.3617,
-    0.2996,
-    0.3387
+    0.279,
+    0.2622,
+    0.4588
    ],
    "base": [
-    0.3617,
-    0.2996,
-    0.3387
+    0.279,
+    0.2622,
+    0.4588
    ],
    "xg": [
-    1.17,
-    1.13
+    1.21,
+    1.6
    ],
-   "pick": "D",
-   "double": "HD",
+   "pick": "A",
+   "double": "HA",
    "confidence": "접전",
    "advice": "복수",
    "round": "2027-01-05",
    "score": [
     1,
-    1
+    2
    ],
    "top": [
     [
      1,
      1,
-     0.1411
-    ],
-    [
-     0,
-     0,
-     0.1093
+     0.1244
     ],
     [
      1,
+     2,
+     0.1004
+    ],
+    [
      0,
-     0.108
+     1,
+     0.0872
     ]
    ],
    "parts": {
     "dc": [
-     0.348,
-     0.3132,
-     0.3387
+     0.337,
+     0.3167,
+     0.3463
     ],
     "elo": [
-     0.3788,
-     0.2825,
-     0.3387
+     0.3689,
+     0.2836,
+     0.3475
+    ],
+    "market": [
+     0.279,
+     0.2622,
+     0.4588
     ]
    },
-   "odds": null,
+   "odds": [
+    3.42,
+    3.64,
+    2.08
+   ],
    "result": null,
    "md": 20,
-   "kickoff": null,
+   "kickoff": "2027-01-06T19:30:00+00:00",
    "payout": null,
    "no": "",
    "markets": {
     "handicap": {
      "-1.0": [
-      0.1501,
-      0.2116,
-      0.6383
+      0.114,
+      0.165,
+      0.721
      ],
      "-2.0": [
-      0.0458,
-      0.1042,
-      0.8499
+      0.0345,
+      0.0795,
+      0.886
      ],
      "-3.5": [
-      0.0112,
+      0.0085,
       0.0,
-      0.9888
+      0.9915
      ]
     },
     "total": {
      "2.5": [
-      0.5928,
-      0.4072
+      0.4637,
+      0.5363
      ],
      "3.5": [
-      0.8026,
-      0.1974
+      0.6942,
+      0.3058
      ]
     },
     "sum": [
-     0.4829,
-     0.5171
+     0.4869,
+     0.5131
     ]
    },
    "options": [],
    "mx": [
     [
-     0.109314,
-     0.103049,
-     0.062958,
-     0.022165,
-     0.005853,
-     0.001236,
-     0.000218,
-     3.3e-05,
-     4e-06,
-     1e-06,
+     0.070372,
+     0.087152,
+     0.077244,
+     0.038725,
+     0.01456,
+     0.00438,
+     0.001098,
+     0.000236,
+     4.4e-05,
+     7e-06,
+     1e-06
+    ],
+    [
+     0.061208,
+     0.124418,
+     0.100449,
+     0.050357,
+     0.018934,
+     0.005695,
+     0.001428,
+     0.000307,
+     5.8e-05,
+     1e-05,
+     1e-06
+    ],
+    [
+     0.043336,
+     0.074971,
+     0.054074,
+     0.032742,
+     0.012311,
+     0.003703,
+     0.000928,
+     0.000199,
+     3.7e-05,
+     6e-06,
+     1e-06
+    ],
+    [
+     0.016331,
+     0.028252,
+     0.024438,
+     0.011751,
+     0.005336,
+     0.001605,
+     0.000402,
+     8.6e-05,
+     1.6e-05,
+     3e-06,
      0.0
     ],
     [
-     0.108014,
-     0.141148,
-     0.079635,
-     0.028037,
-     0.007403,
-     0.001564,
-     0.000275,
-     4.2e-05,
+     0.004616,
+     0.007985,
+     0.006907,
+     0.003983,
+     0.001436,
+     0.000522,
+     0.000131,
+     2.8e-05,
      5e-06,
      1e-06,
      0.0
     ],
     [
-     0.068284,
-     0.082958,
-     0.04228,
-     0.017732,
-     0.004682,
-     0.000989,
-     0.000174,
-     2.6e-05,
-     3e-06,
+     0.001044,
+     0.001805,
+     0.001562,
+     0.000901,
+     0.000389,
+     0.000112,
+     3.4e-05,
+     7e-06,
+     1e-06,
      0.0,
      0.0
     ],
     [
-     0.025029,
-     0.030408,
-     0.018471,
-     0.006276,
-     0.001974,
-     0.000417,
+     0.000197,
+     0.00034,
+     0.000294,
+     0.00017,
      7.3e-05,
-     1.1e-05,
-     1e-06,
-     0.0,
-     0.0
-    ],
-    [
-     0.006881,
-     0.00836,
-     0.005078,
-     0.002056,
-     0.000524,
-     0.000132,
-     2.3e-05,
-     4e-06,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     0.001513,
-     0.001839,
-     0.001117,
-     0.000452,
-     0.000137,
-     2.8e-05,
-     6e-06,
-     1e-06,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     0.000277,
-     0.000337,
-     0.000205,
-     8.3e-05,
      2.5e-05,
      6e-06,
-     1e-06,
-     0.0,
+     2e-06,
      0.0,
      0.0,
      0.0
     ],
     [
-     4.4e-05,
-     5.3e-05,
      3.2e-05,
-     1.3e-05,
+     5.5e-05,
+     4.8e-05,
+     2.7e-05,
+     1.2e-05,
      4e-06,
      1e-06,
      0.0,
      0.0,
      0.0,
-     0.0,
      0.0
     ],
     [
-     6e-06,
+     4e-06,
+     8e-06,
      7e-06,
      4e-06,
      2e-06,
      1e-06,
-     0.0,
      0.0,
      0.0,
      0.0,
@@ -4787,7 +2641,26 @@
     ]
    ],
    "betman": [],
-   "items": []
+   "items": [
+    {
+     "type": "injury",
+     "side": "home",
+     "impact": -0.55,
+     "pick": "",
+     "area": "",
+     "note": "Bobb (MID Groin injury - Expected back 16 Jan)",
+     "source": "https://fantasy.premierleague.com/api/bootstrap-static/"
+    },
+    {
+     "type": "injury",
+     "side": "home",
+     "impact": -0.69,
+     "pick": "",
+     "area": "",
+     "note": "King (MID Ankle injury - Expected back 16 Jan)",
+     "source": "https://fantasy.premierleague.com/api/bootstrap-static/"
+    }
+   ]
   },
   {
    "date": "2027-01-06",
@@ -4796,21 +2669,21 @@
    "home_ko": "",
    "away_ko": "맨시티",
    "p": [
-    0.273,
-    0.283,
-    0.444
+    0.3132,
+    0.2603,
+    0.4265
    ],
    "base": [
-    0.273,
-    0.283,
-    0.444
+    0.3132,
+    0.2603,
+    0.4265
    ],
    "xg": [
-    1.08,
-    1.42
+    1.15,
+    1.38
    ],
    "pick": "A",
-   "double": "DA",
+   "double": "HA",
    "confidence": "접전",
    "advice": "복수",
    "round": "2027-01-05",
@@ -4822,12 +2695,12 @@
     [
      1,
      1,
-     0.1351
+     0.1243
     ],
     [
      0,
      1,
-     0.108
+     0.1049
     ],
     [
      1,
@@ -4837,166 +2710,175 @@
    ],
    "parts": {
     "dc": [
-     0.2852,
-     0.2944,
-     0.4204
+     0.314,
+     0.2999,
+     0.3862
     ],
     "elo": [
-     0.2579,
-     0.2688,
-     0.4733
+     0.2854,
+     0.2766,
+     0.4381
+    ],
+    "market": [
+     0.3132,
+     0.2603,
+     0.4265
     ]
    },
-   "odds": null,
+   "odds": [
+    3.05,
+    3.67,
+    2.24
+   ],
    "result": null,
    "md": 20,
-   "kickoff": null,
+   "kickoff": "2027-01-06T20:15:00+00:00",
    "payout": null,
    "no": "",
    "markets": {
     "handicap": {
      "-1.0": [
-      0.1042,
-      0.1688,
-      0.727
+      0.1251,
+      0.1881,
+      0.6868
      ],
      "-2.0": [
-      0.029,
-      0.0752,
-      0.8958
+      0.0365,
+      0.0886,
+      0.8749
      ],
      "-3.5": [
-      0.0065,
+      0.0086,
       0.0,
-      0.9935
+      0.9914
      ]
     },
     "total": {
      "2.5": [
-      0.5404,
-      0.4596
+      0.5304,
+      0.4696
      ],
      "3.5": [
-      0.7602,
-      0.2398
+      0.7591,
+      0.2409
      ]
     },
     "sum": [
-     0.4833,
-     0.5167
+     0.4999,
+     0.5001
     ]
    },
    "options": [],
    "mx": [
     [
-     0.091788,
-     0.108028,
-     0.082886,
-     0.037134,
-     0.012477,
-     0.003354,
-     0.000751,
-     0.000144,
-     2.4e-05,
-     4e-06,
+     0.084225,
+     0.10488,
+     0.078567,
+     0.03365,
+     0.010809,
+     0.002778,
+     0.000595,
+     0.000109,
+     1.8e-05,
+     3e-06,
      0.0
     ],
     [
-     0.076448,
-     0.135087,
-     0.095967,
-     0.042994,
-     0.014446,
-     0.003883,
-     0.00087,
-     0.000167,
-     2.8e-05,
-     4e-06,
-     1e-06
+     0.084303,
+     0.124344,
+     0.095988,
+     0.041112,
+     0.013206,
+     0.003394,
+     0.000727,
+     0.000133,
+     2.1e-05,
+     3e-06,
+     0.0
     ],
     [
-     0.04612,
-     0.071302,
-     0.047133,
-     0.02489,
-     0.008363,
-     0.002248,
-     0.000504,
-     9.7e-05,
-     1.6e-05,
+     0.054087,
+     0.07994,
+     0.043377,
+     0.025114,
+     0.008067,
+     0.002073,
+     0.000444,
+     8.1e-05,
+     1.3e-05,
      2e-06,
      0.0
     ],
     [
-     0.015474,
-     0.023923,
-     0.018493,
-     0.00815,
-     0.003228,
-     0.000868,
-     0.000194,
-     3.7e-05,
-     6e-06,
+     0.019149,
+     0.028302,
+     0.020915,
+     0.007566,
+     0.003285,
+     0.000844,
+     0.000181,
+     3.3e-05,
+     5e-06,
      1e-06,
      0.0
     ],
     [
-     0.003894,
-     0.00602,
-     0.004653,
-     0.002398,
-     0.000793,
-     0.000251,
-     5.6e-05,
-     1.1e-05,
-     2e-06,
-     0.0,
-     0.0
-    ],
-    [
-     0.000784,
-     0.001212,
-     0.000937,
-     0.000483,
-     0.000187,
-     4.9e-05,
-     1.3e-05,
-     3e-06,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     0.000132,
-     0.000203,
-     0.000157,
-     8.1e-05,
-     3.1e-05,
+     0.005085,
+     0.007515,
+     0.005554,
+     0.002736,
+     0.000742,
+     0.000258,
+     5.5e-05,
      1e-05,
      2e-06,
      0.0,
-     0.0,
-     0.0,
      0.0
     ],
     [
-     1.9e-05,
-     2.9e-05,
-     2.3e-05,
-     1.2e-05,
-     5e-06,
-     1e-06,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
+     0.00108,
+     0.001596,
+     0.00118,
+     0.000581,
+     0.000215,
+     4.7e-05,
+     1.3e-05,
      2e-06,
-     4e-06,
-     3e-06,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.000191,
+     0.000283,
+     0.000209,
+     0.000103,
+     3.8e-05,
+     1.1e-05,
+     2e-06,
      1e-06,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     2.9e-05,
+     4.3e-05,
+     3.2e-05,
+     1.6e-05,
+     6e-06,
+     2e-06,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     4e-06,
+     6e-06,
+     4e-06,
+     2e-06,
      1e-06,
      0.0,
      0.0,
@@ -5007,7 +2889,7 @@
     ],
     [
      0.0,
-     0.0,
+     1e-06,
      0.0,
      0.0,
      0.0,
@@ -5042,18 +2924,18 @@
    "home_ko": "맨유",
    "away_ko": "",
    "p": [
-    0.3792,
-    0.2663,
-    0.3545
+    0.4017,
+    0.264,
+    0.3343
    ],
    "base": [
-    0.3792,
-    0.2663,
-    0.3545
+    0.39,
+    0.2669,
+    0.3431
    ],
    "xg": [
-    1.66,
-    1.6
+    1.73,
+    1.58
    ],
    "pick": "H",
    "double": "HA",
@@ -5068,29 +2950,29 @@
     [
      1,
      1,
-     0.1177
+     0.1155
     ],
     [
      2,
      1,
-     0.0877
+     0.0901
     ],
     [
      1,
      2,
-     0.0844
+     0.0811
     ]
    ],
    "parts": {
     "dc": [
-     0.3788,
-     0.2533,
-     0.3679
+     0.3837,
+     0.255,
+     0.3614
     ],
     "elo": [
-     0.3797,
-     0.2824,
-     0.3379
+     0.3979,
+     0.2819,
+     0.3202
     ]
    },
    "odds": null,
@@ -5102,161 +2984,161 @@
    "markets": {
     "handicap": {
      "-1.0": [
-      0.1889,
-      0.1903,
-      0.6208
+      0.2067,
+      0.195,
+      0.5983
      ],
      "-2.0": [
-      0.0739,
-      0.115,
-      0.8111
+      0.0839,
+      0.1228,
+      0.7933
      ],
      "-3.5": [
-      0.0239,
+      0.0283,
       0.0,
-      0.9761
+      0.9717
      ]
     },
     "total": {
      "2.5": [
-      0.3684,
-      0.6316
+      0.3569,
+      0.6431
      ],
      "3.5": [
-      0.5905,
-      0.4095
+      0.5781,
+      0.4219
      ]
     },
     "sum": [
-     0.4773,
-     0.5227
+     0.4765,
+     0.5235
     ]
    },
    "options": [],
    "mx": [
     [
-     0.050934,
-     0.050035,
-     0.046847,
-     0.023596,
-     0.008913,
-     0.002694,
-     0.000678,
-     0.000146,
-     2.8e-05,
-     5e-06,
+     0.049397,
+     0.045024,
+     0.042975,
+     0.021334,
+     0.007943,
+     0.002366,
+     0.000587,
+     0.000125,
+     2.3e-05,
+     4e-06,
      1e-06
     ],
     [
-     0.052458,
-     0.1177,
-     0.084362,
-     0.042491,
-     0.016051,
-     0.004851,
-     0.001222,
-     0.000264,
-     5e-05,
-     8e-06,
+     0.051346,
+     0.115538,
+     0.081059,
+     0.040241,
+     0.014983,
+     0.004463,
+     0.001108,
+     0.000236,
+     4.4e-05,
+     7e-06,
      1e-06
     ],
     [
-     0.050468,
-     0.087717,
-     0.071808,
-     0.038259,
-     0.014452,
-     0.004368,
-     0.0011,
-     0.000237,
-     4.5e-05,
-     8e-06,
+     0.052601,
+     0.090111,
+     0.072125,
+     0.037951,
+     0.01413,
+     0.004209,
+     0.001045,
+     0.000222,
+     4.1e-05,
+     7e-06,
      1e-06
     ],
     [
-     0.026336,
-     0.045775,
-     0.03978,
-     0.02171,
-     0.008675,
-     0.002622,
-     0.00066,
-     0.000143,
-     2.7e-05,
-     5e-06,
+     0.028752,
+     0.049255,
+     0.042189,
+     0.022512,
+     0.008884,
+     0.002646,
+     0.000657,
+     0.00014,
+     2.6e-05,
+     4e-06,
      1e-06
     ],
     [
-     0.010308,
-     0.017916,
-     0.015569,
-     0.00902,
-     0.003692,
-     0.00118,
-     0.000297,
-     6.4e-05,
+     0.011787,
+     0.020192,
+     0.017295,
+     0.009876,
+     0.003953,
+     0.001248,
+     0.00031,
+     6.6e-05,
      1.2e-05,
      2e-06,
      0.0
     ],
     [
-     0.003227,
-     0.005609,
-     0.004875,
-     0.002824,
-     0.001227,
-     0.000402,
-     0.000107,
-     2.3e-05,
-     4e-06,
-     1e-06,
-     0.0
-    ],
-    [
-     0.000842,
-     0.001464,
-     0.001272,
-     0.000737,
-     0.00032,
-     0.000111,
-     3e-05,
-     7e-06,
-     1e-06,
-     0.0,
-     0.0
-    ],
-    [
-     0.000188,
-     0.000327,
-     0.000284,
-     0.000165,
-     7.2e-05,
+     0.003866,
+     0.006622,
+     0.005672,
+     0.003239,
+     0.001387,
+     0.000444,
+     0.000117,
      2.5e-05,
-     7e-06,
-     2e-06,
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     3.7e-05,
-     6.4e-05,
-     5.6e-05,
-     3.2e-05,
-     1.4e-05,
      5e-06,
      1e-06,
+     0.0
+    ],
+    [
+     0.001056,
+     0.00181,
+     0.00155,
+     0.000885,
+     0.000379,
+     0.00013,
+     3.5e-05,
+     8e-06,
+     1e-06,
+     0.0,
+     0.0
+    ],
+    [
+     0.000247,
+     0.000424,
+     0.000363,
+     0.000207,
+     8.9e-05,
+     3e-05,
+     9e-06,
+     2e-06,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     5.1e-05,
+     8.7e-05,
+     7.4e-05,
+     4.3e-05,
+     1.8e-05,
+     6e-06,
+     2e-06,
      0.0,
      0.0,
      0.0,
      0.0
     ],
     [
-     6e-06,
-     1.1e-05,
-     1e-05,
-     6e-06,
-     2e-06,
+     9e-06,
+     1.6e-05,
+     1.4e-05,
+     8e-06,
+     3e-06,
      1e-06,
      0.0,
      0.0,
@@ -5265,11 +3147,11 @@
      0.0
     ],
     [
-     1e-06,
      2e-06,
+     3e-06,
      2e-06,
      1e-06,
-     0.0,
+     1e-06,
      0.0,
      0.0,
      0.0,
@@ -5279,10 +3161,122 @@
     ]
    ],
    "betman": [],
-   "items": []
+   "items": [
+    {
+     "type": "injury",
+     "side": "away",
+     "impact": -0.49,
+     "pick": "",
+     "area": "def",
+     "note": "Burn (DEF Suspended until 16 Jan)",
+     "source": "https://fantasy.premierleague.com/api/bootstrap-static/"
+    }
+   ]
   }
  ],
  "graded": [
+  {
+   "date": "2026-12-30",
+   "home": "Man United",
+   "away": "Sunderland",
+   "hg": 2,
+   "ag": 0,
+   "result": "H",
+   "pick": "H",
+   "double": "HD",
+   "score": "1-0",
+   "tier": "보통",
+   "p": [
+    0.5892,
+    0.2259,
+    0.1849
+   ]
+  },
+  {
+   "date": "2026-12-30",
+   "home": "Ipswich",
+   "away": "Chelsea",
+   "hg": 0,
+   "ag": 4,
+   "result": "A",
+   "pick": "A",
+   "double": "DA",
+   "score": "1-2",
+   "tier": "보통",
+   "p": [
+    0.2217,
+    0.2222,
+    0.5561
+   ]
+  },
+  {
+   "date": "2026-12-30",
+   "home": "Fulham",
+   "away": "Arsenal",
+   "hg": 1,
+   "ag": 2,
+   "result": "A",
+   "pick": "A",
+   "double": "",
+   "score": "1-2",
+   "tier": "확신",
+   "p": [
+    0.1702,
+    0.2258,
+    0.604
+   ]
+  },
+  {
+   "date": "2026-12-30",
+   "home": "Aston Villa",
+   "away": "Liverpool",
+   "hg": 2,
+   "ag": 5,
+   "result": "A",
+   "pick": "A",
+   "double": "HA",
+   "score": "1-2",
+   "tier": "접전",
+   "p": [
+    0.3552,
+    0.245,
+    0.3998
+   ]
+  },
+  {
+   "date": "2026-12-29",
+   "home": "Tottenham",
+   "away": "Brighton",
+   "hg": 1,
+   "ag": 1,
+   "result": "D",
+   "pick": "H",
+   "double": "HA",
+   "score": "1-0",
+   "tier": "접전",
+   "p": [
+    0.3722,
+    0.2749,
+    0.353
+   ]
+  },
+  {
+   "date": "2026-12-29",
+   "home": "Everton",
+   "away": "Man City",
+   "hg": 0,
+   "ag": 0,
+   "result": "D",
+   "pick": "A",
+   "double": "DA",
+   "score": "0-1",
+   "tier": "보통",
+   "p": [
+    0.2056,
+    0.2289,
+    0.5655
+   ]
+  },
   {
    "date": "2026-12-27",
    "home": "Man United",
@@ -5455,32 +3449,32 @@
   }
  ],
  "totals": {
-  "n": 10,
-  "hit": 7,
-  "hit2": 8,
-  "exact": 2,
-  "ll": 8.615528017298644,
-  "ll_base": 8.690378364354729,
-  "n_ctx": 6,
-  "hit_ctx": 4,
-  "hit_ctx_base": 4,
-  "ll_ctx": 5.000451562268301,
-  "ll_ctx_base": 5.075301909324386,
+  "n": 16,
+  "hit": 11,
+  "hit2": 13,
+  "exact": 3,
+  "ll": 13.918114630278637,
+  "ll_base": 13.992964977334722,
+  "n_ctx": 8,
+  "hit_ctx": 6,
+  "hit_ctx_base": 6,
+  "ll_ctx": 6.421423500231461,
+  "ll_ctx_base": 6.496273847287545,
   "tiers": {
    "보통": {
-    "n": 2,
-    "hit": 2,
-    "hit_adv": 2
+    "n": 5,
+    "hit": 4,
+    "hit_adv": 5
    },
    "확신": {
-    "n": 3,
-    "hit": 2,
-    "hit_adv": 2
+    "n": 4,
+    "hit": 3,
+    "hit_adv": 3
    },
    "접전": {
-    "n": 5,
-    "hit": 3,
-    "hit_adv": 4
+    "n": 7,
+    "hit": 4,
+    "hit_adv": 5
    }
   }
  },
@@ -5488,56 +3482,56 @@
   {
    "team": "Arsenal",
    "ko": "아스날",
-   "elo": 1708,
-   "att": 0.285,
+   "elo": 1712,
+   "att": 0.29,
    "def": 0.514
   },
   {
    "team": "Man City",
    "ko": "맨시티",
-   "elo": 1678,
-   "att": 0.38,
-   "def": 0.238
+   "elo": 1673,
+   "att": 0.351,
+   "def": 0.275
   },
   {
    "team": "Liverpool",
    "ko": "리버풀",
-   "elo": 1599,
-   "att": 0.213,
-   "def": 0.162
+   "elo": 1619,
+   "att": 0.271,
+   "def": 0.159
   },
   {
    "team": "Chelsea",
    "ko": "첼시",
-   "elo": 1529,
-   "att": 0.236,
-   "def": -0.082
+   "elo": 1542,
+   "att": 0.261,
+   "def": -0.051
   },
   {
    "team": "Man United",
    "ko": "맨유",
-   "elo": 1501,
-   "att": 0.129,
-   "def": -0.135
+   "elo": 1512,
+   "att": 0.133,
+   "def": -0.105
   },
   {
    "team": "Tottenham",
    "ko": "토트넘",
-   "elo": 1488,
-   "att": -0.097,
-   "def": 0.047
+   "elo": 1490,
+   "att": -0.1,
+   "def": 0.069
   }
  ],
- "home_adv": 0.189,
+ "home_adv": 0.166,
  "combos": [
   {
    "round": "2026-12-29",
-   "n_matches": 11,
-   "n_sure": 4,
+   "n_matches": 5,
+   "n_sure": 2,
    "options": [
     {
      "k": 2,
-     "prob": 0.5998,
+     "prob": 0.6175,
      "odds": 1.49,
      "fair_odds": false,
      "legs": [
@@ -5554,133 +3548,75 @@
        "pick": "H"
       }
      ]
-    },
-    {
-     "k": 3,
-     "prob": 0.384,
-     "odds": 2.25,
-     "fair_odds": false,
-     "legs": [
-      {
-       "date": "2027-01-02",
-       "home": "Arsenal",
-       "away": "Ipswich",
-       "pick": "H"
-      },
-      {
-       "date": "2027-01-02",
-       "home": "Liverpool",
-       "away": "Coventry",
-       "pick": "H"
-      },
-      {
-       "date": "2026-12-30",
-       "home": "Fulham",
-       "away": "Arsenal",
-       "pick": "A"
-      }
-     ]
-    },
-    {
-     "k": 4,
-     "prob": 0.2337,
-     "odds": 3.57,
-     "fair_odds": false,
-     "legs": [
-      {
-       "date": "2027-01-02",
-       "home": "Arsenal",
-       "away": "Ipswich",
-       "pick": "H"
-      },
-      {
-       "date": "2027-01-02",
-       "home": "Liverpool",
-       "away": "Coventry",
-       "pick": "H"
-      },
-      {
-       "date": "2026-12-30",
-       "home": "Fulham",
-       "away": "Arsenal",
-       "pick": "A"
-      },
-      {
-       "date": "2026-12-30",
-       "home": "Man United",
-       "away": "Sunderland",
-       "pick": "H"
-      }
-     ]
     }
    ]
   },
   {
    "round": "2027-01-05",
    "n_matches": 6,
-   "n_sure": 0,
+   "n_sure": 1,
    "options": []
   }
  ],
  "tier_history": {
   "확신": {
-   "n": 1078,
-   "hit": 811,
-   "hit2": 978,
-   "rate": 0.752,
+   "n": 1080,
+   "hit": 813,
+   "hit2": 980,
+   "rate": 0.753,
    "rate2": 0.907
   },
   "보통": {
-   "n": 480,
-   "hit": 265,
-   "hit2": 373,
+   "n": 482,
+   "hit": 266,
+   "hit2": 375,
    "rate": 0.552,
-   "rate2": 0.777
+   "rate2": 0.778
   },
   "접전": {
-   "n": 482,
-   "hit": 203,
-   "hit2": 353,
+   "n": 484,
+   "hit": 204,
+   "hit2": 354,
    "rate": 0.421,
-   "rate2": 0.732
+   "rate2": 0.731
   }
  },
  "combo_history": [
   {
    "k": 2,
-   "rounds": 224,
+   "rounds": 225,
    "odds_median": 1.8,
    "odds_q1": 1.59,
    "odds_q3": 2.07,
-   "hit_rate": 0.545,
-   "return": 0.973
+   "hit_rate": 0.547,
+   "return": 0.979
   },
   {
    "k": 3,
-   "rounds": 220,
-   "odds_median": 2.85,
+   "rounds": 221,
+   "odds_median": 2.86,
    "odds_q1": 2.35,
    "odds_q3": 3.58,
-   "hit_rate": 0.355,
-   "return": 0.99
+   "hit_rate": 0.353,
+   "return": 0.985
   },
   {
    "k": 4,
-   "rounds": 211,
-   "odds_median": 5.06,
-   "odds_q1": 3.85,
+   "rounds": 212,
+   "odds_median": 5.07,
+   "odds_q1": 3.9,
    "odds_q3": 7.07,
-   "hit_rate": 0.166,
-   "return": 0.748
+   "hit_rate": 0.165,
+   "return": 0.744
   },
   {
    "k": "60%↑",
-   "rounds": 183,
+   "rounds": 184,
    "odds_median": 2.26,
    "odds_q1": 1.93,
    "odds_q3": 2.9,
-   "hit_rate": 0.437,
-   "return": 1.019
+   "hit_rate": 0.44,
+   "return": 1.027
   }
  ],
  "aliases": {
@@ -5823,168 +3759,168 @@
   "table": [
    {
     "team": "Arsenal",
-    "p": 17,
-    "w": 11,
+    "p": 18,
+    "w": 12,
     "d": 5,
     "l": 1,
-    "gf": 29,
-    "ga": 15,
-    "gd": 14,
-    "pts": 38,
+    "gf": 31,
+    "ga": 16,
+    "gd": 15,
+    "pts": 41,
     "form": [
      "무",
+     "승",
+     "승",
      "무",
-     "승",
-     "승",
-     "무"
+     "승"
     ],
     "rank": 1
    },
    {
     "team": "Man City",
-    "p": 17,
+    "p": 18,
     "w": 10,
-    "d": 4,
+    "d": 5,
     "l": 3,
     "gf": 34,
     "ga": 22,
     "gd": 12,
-    "pts": 34,
+    "pts": 35,
     "form": [
-     "승",
      "무",
      "무",
      "승",
-     "승"
+     "승",
+     "무"
     ],
     "rank": 2
    },
    {
     "team": "Brighton",
-    "p": 17,
+    "p": 18,
     "w": 10,
-    "d": 3,
+    "d": 4,
     "l": 4,
-    "gf": 36,
-    "ga": 11,
+    "gf": 37,
+    "ga": 12,
     "gd": 25,
-    "pts": 33,
+    "pts": 34,
     "form": [
      "무",
-     "무",
      "승",
      "승",
-     "승"
+     "승",
+     "무"
     ],
     "rank": 3
    },
    {
     "team": "Liverpool",
-    "p": 17,
-    "w": 8,
+    "p": 18,
+    "w": 9,
     "d": 6,
     "l": 3,
-    "gf": 24,
-    "ga": 17,
-    "gd": 7,
-    "pts": 30,
+    "gf": 29,
+    "ga": 19,
+    "gd": 10,
+    "pts": 33,
     "form": [
-     "승",
      "패",
      "무",
      "승",
-     "무"
+     "무",
+     "승"
     ],
     "rank": 4
    },
    {
-    "team": "Aston Villa",
-    "p": 17,
-    "w": 7,
-    "d": 7,
-    "l": 3,
-    "gf": 31,
-    "ga": 23,
-    "gd": 8,
-    "pts": 28,
+    "team": "Leeds",
+    "p": 18,
+    "w": 8,
+    "d": 6,
+    "l": 4,
+    "gf": 27,
+    "ga": 14,
+    "gd": 13,
+    "pts": 30,
     "form": [
      "승",
      "무",
      "승",
-     "승",
+     "패",
      "승"
     ],
     "rank": 5
    },
    {
-    "team": "Leeds",
-    "p": 17,
+    "team": "Brentford",
+    "p": 18,
     "w": 7,
-    "d": 6,
-    "l": 4,
-    "gf": 22,
-    "ga": 14,
-    "gd": 8,
-    "pts": 27,
+    "d": 8,
+    "l": 3,
+    "gf": 32,
+    "ga": 18,
+    "gd": 14,
+    "pts": 29,
     "form": [
-     "패",
-     "승",
      "무",
      "승",
-     "패"
+     "패",
+     "무",
+     "승"
     ],
     "rank": 6
    },
    {
-    "team": "Brentford",
-    "p": 17,
-    "w": 6,
-    "d": 8,
-    "l": 3,
-    "gf": 29,
-    "ga": 17,
-    "gd": 12,
-    "pts": 26,
+    "team": "Chelsea",
+    "p": 18,
+    "w": 9,
+    "d": 2,
+    "l": 7,
+    "gf": 37,
+    "ga": 30,
+    "gd": 7,
+    "pts": 29,
     "form": [
-     "무",
-     "무",
      "승",
+     "무",
      "패",
-     "무"
+     "승",
+     "승"
     ],
     "rank": 7
    },
    {
-    "team": "Chelsea",
-    "p": 17,
-    "w": 8,
-    "d": 2,
-    "l": 7,
+    "team": "Aston Villa",
+    "p": 18,
+    "w": 7,
+    "d": 7,
+    "l": 4,
     "gf": 33,
-    "ga": 30,
-    "gd": 3,
-    "pts": 26,
+    "ga": 28,
+    "gd": 5,
+    "pts": 28,
     "form": [
-     "승",
-     "승",
      "무",
-     "패",
-     "승"
+     "승",
+     "승",
+     "승",
+     "패"
     ],
     "rank": 8
    },
    {
-    "team": "Hull",
-    "p": 17,
-    "w": 6,
-    "d": 7,
-    "l": 4,
-    "gf": 23,
-    "ga": 17,
-    "gd": 6,
-    "pts": 25,
+    "team": "Newcastle",
+    "p": 18,
+    "w": 7,
+    "d": 5,
+    "l": 6,
+    "gf": 28,
+    "ga": 25,
+    "gd": 3,
+    "pts": 26,
     "form": [
-     "무",
+     "패",
      "승",
      "승",
      "패",
@@ -5993,170 +3929,170 @@
     "rank": 9
    },
    {
-    "team": "Newcastle",
-    "p": 17,
+    "team": "Bournemouth",
+    "p": 18,
     "w": 7,
-    "d": 4,
+    "d": 5,
     "l": 6,
-    "gf": 26,
+    "gf": 24,
     "ga": 23,
-    "gd": 3,
-    "pts": 25,
+    "gd": 1,
+    "pts": 26,
     "form": [
-     "승",
      "패",
-     "승",
-     "승",
-     "패"
+     "패",
+     "무",
+     "패",
+     "승"
     ],
     "rank": 10
    },
    {
-    "team": "Tottenham",
-    "p": 17,
+    "team": "Hull",
+    "p": 18,
     "w": 6,
-    "d": 5,
-    "l": 6,
-    "gf": 18,
-    "ga": 17,
+    "d": 7,
+    "l": 5,
+    "gf": 23,
+    "ga": 22,
     "gd": 1,
-    "pts": 23,
+    "pts": 25,
     "form": [
-     "무",
-     "무",
+     "승",
+     "승",
      "패",
-     "패",
-     "승"
+     "무",
+     "패"
     ],
     "rank": 11
    },
    {
-    "team": "Bournemouth",
-    "p": 17,
+    "team": "Tottenham",
+    "p": 18,
     "w": 6,
-    "d": 5,
+    "d": 6,
     "l": 6,
-    "gf": 22,
-    "ga": 23,
-    "gd": -1,
-    "pts": 23,
+    "gf": 19,
+    "ga": 18,
+    "gd": 1,
+    "pts": 24,
     "form": [
      "무",
      "패",
      "패",
-     "무",
-     "패"
+     "승",
+     "무"
     ],
     "rank": 12
    },
    {
     "team": "Nott'm Forest",
-    "p": 17,
+    "p": 18,
     "w": 4,
-    "d": 6,
+    "d": 7,
     "l": 7,
-    "gf": 17,
-    "ga": 23,
+    "gf": 19,
+    "ga": 25,
     "gd": -6,
-    "pts": 18,
+    "pts": 19,
     "form": [
      "무",
      "무",
-     "무",
      "승",
-     "패"
+     "패",
+     "무"
     ],
     "rank": 13
    },
    {
     "team": "Everton",
-    "p": 17,
+    "p": 18,
     "w": 4,
-    "d": 6,
+    "d": 7,
     "l": 7,
     "gf": 18,
     "ga": 25,
     "gd": -7,
-    "pts": 18,
+    "pts": 19,
     "form": [
-     "패",
      "무",
      "패",
      "패",
-     "패"
+     "패",
+     "무"
     ],
     "rank": 14
    },
    {
-    "team": "Sunderland",
-    "p": 17,
+    "team": "Man United",
+    "p": 18,
     "w": 4,
     "d": 5,
-    "l": 8,
-    "gf": 16,
-    "ga": 25,
-    "gd": -9,
+    "l": 9,
+    "gf": 25,
+    "ga": 35,
+    "gd": -10,
     "pts": 17,
     "form": [
+     "승",
+     "패",
      "패",
      "승",
-     "무",
-     "무",
      "승"
     ],
     "rank": 15
    },
    {
-    "team": "Coventry",
-    "p": 17,
-    "w": 5,
-    "d": 1,
-    "l": 11,
-    "gf": 18,
-    "ga": 37,
-    "gd": -19,
-    "pts": 16,
+    "team": "Sunderland",
+    "p": 18,
+    "w": 4,
+    "d": 5,
+    "l": 9,
+    "gf": 16,
+    "ga": 27,
+    "gd": -11,
+    "pts": 17,
     "form": [
      "승",
-     "패",
-     "패",
      "무",
+     "무",
+     "승",
      "패"
     ],
     "rank": 16
    },
    {
-    "team": "Man United",
-    "p": 17,
-    "w": 3,
-    "d": 5,
-    "l": 9,
-    "gf": 23,
-    "ga": 35,
-    "gd": -12,
-    "pts": 14,
+    "team": "Coventry",
+    "p": 18,
+    "w": 5,
+    "d": 1,
+    "l": 12,
+    "gf": 19,
+    "ga": 40,
+    "gd": -21,
+    "pts": 16,
     "form": [
      "패",
-     "승",
      "패",
+     "무",
      "패",
-     "승"
+     "패"
     ],
     "rank": 17
    },
    {
     "team": "Fulham",
-    "p": 17,
+    "p": 18,
     "w": 2,
     "d": 7,
-    "l": 8,
-    "gf": 15,
-    "ga": 27,
-    "gd": -12,
+    "l": 9,
+    "gf": 16,
+    "ga": 29,
+    "gd": -13,
     "pts": 13,
     "form": [
      "무",
-     "무",
+     "패",
      "패",
      "패",
      "패"
@@ -6165,39 +4101,39 @@
    },
    {
     "team": "Crystal Palace",
-    "p": 17,
+    "p": 18,
     "w": 3,
     "d": 4,
-    "l": 10,
+    "l": 11,
     "gf": 23,
-    "ga": 39,
-    "gd": -16,
+    "ga": 41,
+    "gd": -18,
     "pts": 13,
     "form": [
-     "패",
      "무",
      "승",
      "무",
-     "무"
+     "무",
+     "패"
     ],
     "rank": 19
    },
    {
     "team": "Ipswich",
-    "p": 17,
+    "p": 18,
     "w": 3,
     "d": 4,
-    "l": 10,
+    "l": 11,
     "gf": 18,
-    "ga": 35,
-    "gd": -17,
+    "ga": 39,
+    "gd": -21,
     "pts": 13,
     "form": [
      "패",
      "패",
      "패",
-     "패",
-     "무"
+     "무",
+     "패"
     ],
     "rank": 20
    }
@@ -6218,15 +4154,15 @@
      "yel_a": 2.94,
      "red": 0.0,
      "red_a": 0.06,
-     "gf": 1.71,
-     "ga": 0.88,
+     "gf": 1.72,
+     "ga": 0.89,
      "gf_x": 1.71,
      "ga_x": 0.88,
      "n_x": 17
     },
-    "cs": 0.412,
-    "btts": 0.529,
-    "o25": 0.471,
+    "cs": 0.389,
+    "btts": 0.556,
+    "o25": 0.5,
     "home": [
      8,
      7,
@@ -6236,14 +4172,25 @@
      7
     ],
     "away": [
-     9,
-     4,
+     10,
+     5,
      4,
      1,
-     10,
-     8
+     12,
+     9
     ],
     "last": [
+     {
+      "date": "2026-12-30",
+      "opp": "Fulham",
+      "venue": "A",
+      "gf": 2,
+      "ga": 1,
+      "res": "승",
+      "xg": null,
+      "xga": null,
+      "opp_rank": 18
+     },
      {
       "date": "2026-12-27",
       "opp": "Crystal Palace",
@@ -6264,7 +4211,7 @@
       "res": "승",
       "xg": 1.19,
       "xga": 2.84,
-      "opp_rank": 17
+      "opp_rank": 15
      },
      {
       "date": "2026-12-13",
@@ -6275,7 +4222,7 @@
       "res": "승",
       "xg": 3.71,
       "xga": 1.72,
-      "opp_rank": 12
+      "opp_rank": 10
      },
      {
       "date": "2026-12-06",
@@ -6286,7 +4233,7 @@
       "res": "무",
       "xg": 0.92,
       "xga": 1.51,
-      "opp_rank": 11
+      "opp_rank": 12
      },
      {
       "date": "2026-12-02",
@@ -6297,7 +4244,7 @@
       "res": "무",
       "xg": 2.9,
       "xga": 1.41,
-      "opp_rank": 7
+      "opp_rank": 6
      },
      {
       "date": "2026-11-29",
@@ -6319,7 +4266,7 @@
       "res": "무",
       "xg": 1.49,
       "xga": 1.71,
-      "opp_rank": 10
+      "opp_rank": 9
      },
      {
       "date": "2026-11-07",
@@ -6330,7 +4277,7 @@
       "res": "승",
       "xg": 1.26,
       "xga": 0.36,
-      "opp_rank": 9
+      "opp_rank": 11
      },
      {
       "date": "2026-11-01",
@@ -6342,31 +4289,20 @@
       "xg": 0.96,
       "xga": 1.05,
       "opp_rank": 4
-     },
-     {
-      "date": "2026-10-24",
-      "opp": "Everton",
-      "venue": "H",
-      "gf": 2,
-      "ga": 0,
-      "res": "승",
-      "xg": 1.96,
-      "xga": 0.63,
-      "opp_rank": 14
      }
     ],
     "sched": {
-     "last": "2026-12-27",
-     "next": "2026-12-30",
-     "next_opp": "Fulham",
-     "next_venue": "A",
+     "last": "2026-12-30",
+     "next": "2027-01-02",
+     "next_opp": "Ipswich",
+     "next_venue": "H",
      "rest": 3,
-     "n14": 2
+     "n14": 3
     },
-    "opp5_rank": 13.2,
-    "elo": 1708,
+    "opp5_rank": 14.8,
+    "elo": 1712,
     "rk": {
-     "gf": 5,
+     "gf": 6,
      "ga": 3,
      "xg": 6,
      "xg_a": 1,
@@ -6376,11 +4312,11 @@
      "sot_a": 1,
      "cor": 10
     },
-    "att": 0.285,
+    "att": 0.29,
     "def": 0.514
    },
    "Aston Villa": {
-    "rank": 5,
+    "rank": 8,
     "per": {
      "xg": 1.6,
      "xg_a": 1.49,
@@ -6394,22 +4330,22 @@
      "yel_a": 2.88,
      "red": 0.12,
      "red_a": 0.0,
-     "gf": 1.82,
-     "ga": 1.35,
+     "gf": 1.83,
+     "ga": 1.56,
      "gf_x": 1.82,
      "ga_x": 1.35,
      "n_x": 17
     },
-    "cs": 0.353,
-    "btts": 0.529,
-    "o25": 0.588,
+    "cs": 0.333,
+    "btts": 0.556,
+    "o25": 0.611,
     "home": [
-     9,
+     10,
      3,
      4,
-     2,
-     13,
-     11
+     3,
+     15,
+     16
     ],
     "away": [
      8,
@@ -6421,6 +4357,17 @@
     ],
     "last": [
      {
+      "date": "2026-12-30",
+      "opp": "Liverpool",
+      "venue": "H",
+      "gf": 2,
+      "ga": 5,
+      "res": "패",
+      "xg": null,
+      "xga": null,
+      "opp_rank": 4
+     },
+     {
       "date": "2026-12-26",
       "opp": "Leeds",
       "venue": "H",
@@ -6429,7 +4376,7 @@
       "res": "승",
       "xg": 1.66,
       "xga": 0.76,
-      "opp_rank": 6
+      "opp_rank": 5
      },
      {
       "date": "2026-12-21",
@@ -6440,7 +4387,7 @@
       "res": "승",
       "xg": 1.56,
       "xga": 1.12,
-      "opp_rank": 8
+      "opp_rank": 7
      },
      {
       "date": "2026-12-13",
@@ -6451,7 +4398,7 @@
       "res": "승",
       "xg": 3.3,
       "xga": 0.87,
-      "opp_rank": 16
+      "opp_rank": 17
      },
      {
       "date": "2026-12-05",
@@ -6495,7 +4442,7 @@
       "res": "무",
       "xg": 1.03,
       "xga": 0.25,
-      "opp_rank": 15
+      "opp_rank": 16
      },
      {
       "date": "2026-11-08",
@@ -6506,7 +4453,7 @@
       "res": "무",
       "xg": 2.88,
       "xga": 3.55,
-      "opp_rank": 17
+      "opp_rank": 15
      },
      {
       "date": "2026-10-31",
@@ -6518,32 +4465,21 @@
       "xg": 1.83,
       "xga": 2.24,
       "opp_rank": 18
-     },
-     {
-      "date": "2026-10-24",
-      "opp": "Man City",
-      "venue": "H",
-      "gf": 2,
-      "ga": 1,
-      "res": "승",
-      "xg": 0.61,
-      "xga": 1.56,
-      "opp_rank": 2
      }
     ],
     "sched": {
-     "last": "2026-12-26",
-     "next": "2026-12-30",
-     "next_opp": "Liverpool",
-     "next_venue": "H",
-     "rest": 4,
-     "n14": 2
+     "last": "2026-12-30",
+     "next": "2027-01-02",
+     "next_opp": "Bournemouth",
+     "next_venue": "A",
+     "rest": 3,
+     "n14": 3
     },
-    "opp5_rank": 12.6,
-    "elo": 1591,
+    "opp5_rank": 10.4,
+    "elo": 1572,
     "rk": {
      "gf": 4,
-     "ga": 9,
+     "ga": 14,
      "xg": 9,
      "xg_a": 9,
      "sh": 9,
@@ -6552,11 +4488,11 @@
      "sot_a": 10,
      "cor": 12
     },
-    "att": 0.224,
-    "def": 0.047
+    "att": 0.233,
+    "def": -0.015
    },
    "Bournemouth": {
-    "rank": 12,
+    "rank": 10,
     "per": {
      "xg": 1.77,
      "xg_a": 1.37,
@@ -6570,15 +4506,15 @@
      "yel_a": 1.76,
      "red": 0.06,
      "red_a": 0.06,
-     "gf": 1.29,
-     "ga": 1.35,
+     "gf": 1.33,
+     "ga": 1.28,
      "gf_x": 1.29,
      "ga_x": 1.35,
      "n_x": 17
     },
-    "cs": 0.294,
-    "btts": 0.529,
-    "o25": 0.471,
+    "cs": 0.333,
+    "btts": 0.5,
+    "o25": 0.444,
     "home": [
      9,
      3,
@@ -6588,14 +4524,25 @@
      7
     ],
     "away": [
-     8,
-     3,
+     9,
+     4,
      1,
      4,
-     12,
+     14,
      16
     ],
     "last": [
+     {
+      "date": "2026-12-30",
+      "opp": "Crystal Palace",
+      "venue": "A",
+      "gf": 2,
+      "ga": 0,
+      "res": "승",
+      "xg": null,
+      "xga": null,
+      "opp_rank": 19
+     },
      {
       "date": "2026-12-26",
       "opp": "Tottenham",
@@ -6605,7 +4552,7 @@
       "res": "패",
       "xg": 0.96,
       "xga": 1.34,
-      "opp_rank": 11
+      "opp_rank": 12
      },
      {
       "date": "2026-12-19",
@@ -6616,7 +4563,7 @@
       "res": "무",
       "xg": 1.84,
       "xga": 1.24,
-      "opp_rank": 16
+      "opp_rank": 17
      },
      {
       "date": "2026-12-13",
@@ -6638,7 +4585,7 @@
       "res": "패",
       "xg": 1.46,
       "xga": 0.82,
-      "opp_rank": 9
+      "opp_rank": 11
      },
      {
       "date": "2026-12-02",
@@ -6693,32 +4640,21 @@
       "res": "승",
       "xg": 1.29,
       "xga": 0.71,
-      "opp_rank": 6
-     },
-     {
-      "date": "2026-10-25",
-      "opp": "Man United",
-      "venue": "A",
-      "gf": 3,
-      "ga": 0,
-      "res": "승",
-      "xg": 2.15,
-      "xga": 1.17,
-      "opp_rank": 17
+      "opp_rank": 5
      }
     ],
     "sched": {
-     "last": "2026-12-26",
-     "next": "2026-12-30",
-     "next_opp": "Crystal Palace",
-     "next_venue": "A",
-     "rest": 4,
-     "n14": 2
+     "last": "2026-12-30",
+     "next": "2027-01-02",
+     "next_opp": "Aston Villa",
+     "next_venue": "H",
+     "rest": 3,
+     "n14": 3
     },
-    "opp5_rank": 8.0,
-    "elo": 1545,
+    "opp5_rank": 12.0,
+    "elo": 1558,
     "rk": {
-     "gf": 12,
+     "gf": 11,
      "ga": 9,
      "xg": 5,
      "xg_a": 8,
@@ -6728,11 +4664,11 @@
      "sot_a": 4,
      "cor": 5
     },
-    "att": 0.039,
-    "def": 0.055
+    "att": 0.044,
+    "def": 0.092
    },
    "Brentford": {
-    "rank": 7,
+    "rank": 6,
     "per": {
      "xg": 1.63,
      "xg_a": 1.62,
@@ -6746,15 +4682,15 @@
      "yel_a": 2.06,
      "red": 0.24,
      "red_a": 0.06,
-     "gf": 1.71,
+     "gf": 1.78,
      "ga": 1.0,
      "gf_x": 1.71,
      "ga_x": 1.0,
      "n_x": 17
     },
-    "cs": 0.412,
-    "btts": 0.529,
-    "o25": 0.471,
+    "cs": 0.389,
+    "btts": 0.556,
+    "o25": 0.5,
     "home": [
      9,
      4,
@@ -6764,14 +4700,25 @@
      9
     ],
     "away": [
-     8,
-     2,
+     9,
+     3,
      5,
      1,
-     12,
-     8
+     15,
+     9
     ],
     "last": [
+     {
+      "date": "2026-12-30",
+      "opp": "Coventry",
+      "venue": "A",
+      "gf": 3,
+      "ga": 1,
+      "res": "승",
+      "xg": null,
+      "xga": null,
+      "opp_rank": 17
+     },
      {
       "date": "2026-12-26",
       "opp": "Ipswich",
@@ -6792,7 +4739,7 @@
       "res": "패",
       "xg": 1.53,
       "xga": 1.63,
-      "opp_rank": 10
+      "opp_rank": 9
      },
      {
       "date": "2026-12-12",
@@ -6836,7 +4783,7 @@
       "res": "승",
       "xg": 2.43,
       "xga": 2.39,
-      "opp_rank": 17
+      "opp_rank": 15
      },
      {
       "date": "2026-11-23",
@@ -6870,29 +4817,18 @@
       "xg": 0.46,
       "xga": 0.86,
       "opp_rank": 13
-     },
-     {
-      "date": "2026-10-25",
-      "opp": "Hull",
-      "venue": "A",
-      "gf": 1,
-      "ga": 1,
-      "res": "무",
-      "xg": 1.74,
-      "xga": 1.57,
-      "opp_rank": 9
      }
     ],
     "sched": {
-     "last": "2026-12-26",
-     "next": "2026-12-30",
-     "next_opp": "Coventry",
-     "next_venue": "A",
-     "rest": 4,
-     "n14": 2
+     "last": "2026-12-30",
+     "next": "2027-01-02",
+     "next_opp": "Crystal Palace",
+     "next_venue": "H",
+     "rest": 3,
+     "n14": 3
     },
-    "opp5_rank": 10.2,
-    "elo": 1565,
+    "opp5_rank": 13.2,
+    "elo": 1574,
     "rk": {
      "gf": 5,
      "ga": 4,
@@ -6904,8 +4840,8 @@
      "sot_a": 15,
      "cor": 15
     },
-    "att": 0.166,
-    "def": 0.142
+    "att": 0.177,
+    "def": 0.151
    },
    "Brighton": {
     "rank": 3,
@@ -6922,15 +4858,15 @@
      "yel_a": 1.53,
      "red": 0.12,
      "red_a": 0.18,
-     "gf": 2.12,
-     "ga": 0.65,
+     "gf": 2.06,
+     "ga": 0.67,
      "gf_x": 2.12,
      "ga_x": 0.65,
      "n_x": 17
     },
-    "cs": 0.647,
-    "btts": 0.176,
-    "o25": 0.471,
+    "cs": 0.611,
+    "btts": 0.222,
+    "o25": 0.444,
     "home": [
      8,
      6,
@@ -6940,14 +4876,25 @@
      3
     ],
     "away": [
-     9,
+     10,
      4,
-     2,
      3,
-     15,
-     8
+     3,
+     16,
+     9
     ],
     "last": [
+     {
+      "date": "2026-12-29",
+      "opp": "Tottenham",
+      "venue": "A",
+      "gf": 1,
+      "ga": 1,
+      "res": "무",
+      "xg": null,
+      "xga": null,
+      "opp_rank": 12
+     },
      {
       "date": "2026-12-26",
       "opp": "Fulham",
@@ -7001,7 +4948,7 @@
       "res": "무",
       "xg": 1.2,
       "xga": 1.46,
-      "opp_rank": 12
+      "opp_rank": 10
      },
      {
       "date": "2026-11-29",
@@ -7012,7 +4959,7 @@
       "res": "패",
       "xg": 1.73,
       "xga": 1.0,
-      "opp_rank": 10
+      "opp_rank": 9
      },
      {
       "date": "2026-11-22",
@@ -7023,7 +4970,7 @@
       "res": "패",
       "xg": 2.23,
       "xga": 1.83,
-      "opp_rank": 9
+      "opp_rank": 11
      },
      {
       "date": "2026-11-08",
@@ -7034,7 +4981,7 @@
       "res": "승",
       "xg": 2.11,
       "xga": 0.59,
-      "opp_rank": 7
+      "opp_rank": 6
      },
      {
       "date": "2026-10-31",
@@ -7046,29 +4993,18 @@
       "xg": 1.0,
       "xga": 1.64,
       "opp_rank": 2
-     },
-     {
-      "date": "2026-10-25",
-      "opp": "Liverpool",
-      "venue": "A",
-      "gf": 0,
-      "ga": 2,
-      "res": "패",
-      "xg": 1.32,
-      "xga": 1.2,
-      "opp_rank": 4
      }
     ],
     "sched": {
-     "last": "2026-12-26",
-     "next": "2026-12-29",
-     "next_opp": "Tottenham",
-     "next_venue": "A",
-     "rest": 3,
-     "n14": 2
+     "last": "2026-12-29",
+     "next": "2027-01-02",
+     "next_opp": "Man United",
+     "next_venue": "H",
+     "rest": 4,
+     "n14": 3
     },
     "opp5_rank": 15.4,
-    "elo": 1607,
+    "elo": 1605,
     "rk": {
      "gf": 1,
      "ga": 1,
@@ -7080,11 +5016,11 @@
      "sot_a": 2,
      "cor": 6
     },
-    "att": 0.225,
-    "def": 0.31
+    "att": 0.214,
+    "def": 0.319
    },
    "Chelsea": {
-    "rank": 8,
+    "rank": 7,
     "per": {
      "xg": 1.44,
      "xg_a": 1.59,
@@ -7098,15 +5034,15 @@
      "yel_a": 3.41,
      "red": 0.06,
      "red_a": 0.18,
-     "gf": 1.94,
-     "ga": 1.76,
+     "gf": 2.06,
+     "ga": 1.67,
      "gf_x": 1.94,
      "ga_x": 1.76,
      "n_x": 17
     },
-    "cs": 0.176,
-    "btts": 0.588,
-    "o25": 0.706,
+    "cs": 0.222,
+    "btts": 0.556,
+    "o25": 0.722,
     "home": [
      9,
      5,
@@ -7116,14 +5052,25 @@
      15
     ],
     "away": [
-     8,
-     3,
+     9,
+     4,
      1,
      4,
-     14,
+     18,
      15
     ],
     "last": [
+     {
+      "date": "2026-12-30",
+      "opp": "Ipswich",
+      "venue": "A",
+      "gf": 4,
+      "ga": 0,
+      "res": "승",
+      "xg": null,
+      "xga": null,
+      "opp_rank": 20
+     },
      {
       "date": "2026-12-27",
       "opp": "Coventry",
@@ -7133,7 +5080,7 @@
       "res": "승",
       "xg": 1.99,
       "xga": 1.35,
-      "opp_rank": 16
+      "opp_rank": 17
      },
      {
       "date": "2026-12-21",
@@ -7144,7 +5091,7 @@
       "res": "패",
       "xg": 1.12,
       "xga": 1.56,
-      "opp_rank": 5
+      "opp_rank": 8
      },
      {
       "date": "2026-12-12",
@@ -7199,7 +5146,7 @@
       "res": "패",
       "xg": 0.64,
       "xga": 2.77,
-      "opp_rank": 6
+      "opp_rank": 5
      },
      {
       "date": "2026-11-08",
@@ -7210,7 +5157,7 @@
       "res": "패",
       "xg": 0.66,
       "xga": 2.38,
-      "opp_rank": 15
+      "opp_rank": 16
      },
      {
       "date": "2026-10-31",
@@ -7221,32 +5168,21 @@
       "res": "승",
       "xg": 3.0,
       "xga": 1.24,
-      "opp_rank": 17
-     },
-     {
-      "date": "2026-10-24",
-      "opp": "Tottenham",
-      "venue": "H",
-      "gf": 0,
-      "ga": 2,
-      "res": "패",
-      "xg": 0.47,
-      "xga": 0.74,
-      "opp_rank": 11
+      "opp_rank": 15
      }
     ],
     "sched": {
-     "last": "2026-12-27",
-     "next": "2026-12-30",
-     "next_opp": "Ipswich",
-     "next_venue": "A",
-     "rest": 3,
-     "n14": 2
+     "last": "2026-12-30",
+     "next": "2027-01-03",
+     "next_opp": "Newcastle",
+     "next_venue": "H",
+     "rest": 4,
+     "n14": 3
     },
-    "opp5_rank": 9.2,
-    "elo": 1529,
+    "opp5_rank": 10.2,
+    "elo": 1542,
     "rk": {
-     "gf": 3,
+     "gf": 1,
      "ga": 16,
      "xg": 11,
      "xg_a": 11,
@@ -7256,11 +5192,11 @@
      "sot_a": 14,
      "cor": 6
     },
-    "att": 0.236,
-    "def": -0.082
+    "att": 0.261,
+    "def": -0.051
    },
    "Coventry": {
-    "rank": 16,
+    "rank": 17,
     "per": {
      "xg": 1.11,
      "xg_a": 1.77,
@@ -7275,21 +5211,21 @@
      "red": 0.06,
      "red_a": 0.06,
      "gf": 1.06,
-     "ga": 2.18,
+     "ga": 2.22,
      "gf_x": 1.06,
      "ga_x": 2.18,
      "n_x": 17
     },
-    "cs": 0.118,
-    "btts": 0.471,
-    "o25": 0.647,
+    "cs": 0.111,
+    "btts": 0.5,
+    "o25": 0.667,
     "home": [
-     9,
+     10,
      4,
      0,
-     5,
-     13,
-     20
+     6,
+     14,
+     23
     ],
     "away": [
      8,
@@ -7301,6 +5237,17 @@
     ],
     "last": [
      {
+      "date": "2026-12-30",
+      "opp": "Brentford",
+      "venue": "H",
+      "gf": 1,
+      "ga": 3,
+      "res": "패",
+      "xg": null,
+      "xga": null,
+      "opp_rank": 6
+     },
+     {
       "date": "2026-12-27",
       "opp": "Chelsea",
       "venue": "H",
@@ -7309,7 +5256,7 @@
       "res": "패",
       "xg": 1.35,
       "xga": 1.99,
-      "opp_rank": 8
+      "opp_rank": 7
      },
      {
       "date": "2026-12-19",
@@ -7320,7 +5267,7 @@
       "res": "무",
       "xg": 1.24,
       "xga": 1.84,
-      "opp_rank": 12
+      "opp_rank": 10
      },
      {
       "date": "2026-12-13",
@@ -7331,7 +5278,7 @@
       "res": "패",
       "xg": 0.87,
       "xga": 3.3,
-      "opp_rank": 5
+      "opp_rank": 8
      },
      {
       "date": "2026-12-05",
@@ -7342,7 +5289,7 @@
       "res": "패",
       "xg": 1.18,
       "xga": 2.21,
-      "opp_rank": 17
+      "opp_rank": 15
      },
      {
       "date": "2026-12-01",
@@ -7364,7 +5311,7 @@
       "res": "패",
       "xg": 0.58,
       "xga": 2.82,
-      "opp_rank": 6
+      "opp_rank": 5
      },
      {
       "date": "2026-11-21",
@@ -7397,30 +5344,19 @@
       "res": "승",
       "xg": 0.69,
       "xga": 1.82,
-      "opp_rank": 15
-     },
-     {
-      "date": "2026-10-24",
-      "opp": "Fulham",
-      "venue": "H",
-      "gf": 0,
-      "ga": 1,
-      "res": "패",
-      "xg": 0.51,
-      "xga": 0.55,
-      "opp_rank": 18
+      "opp_rank": 16
      }
     ],
     "sched": {
-     "last": "2026-12-27",
-     "next": "2026-12-30",
-     "next_opp": "Brentford",
-     "next_venue": "H",
+     "last": "2026-12-30",
+     "next": "2027-01-02",
+     "next_opp": "Liverpool",
+     "next_venue": "A",
      "rest": 3,
-     "n14": 2
+     "n14": 3
     },
-    "opp5_rank": 12.4,
-    "elo": 1385,
+    "opp5_rank": 9.2,
+    "elo": 1375,
     "rk": {
      "gf": 14,
      "ga": 19,
@@ -7432,8 +5368,8 @@
      "sot_a": 16,
      "cor": 17
     },
-    "att": -0.208,
-    "def": -0.439
+    "att": -0.217,
+    "def": -0.453
    },
    "Crystal Palace": {
     "rank": 19,
@@ -7450,22 +5386,22 @@
      "yel_a": 1.88,
      "red": 0.12,
      "red_a": 0.0,
-     "gf": 1.35,
-     "ga": 2.29,
+     "gf": 1.28,
+     "ga": 2.28,
      "gf_x": 1.35,
      "ga_x": 2.29,
      "n_x": 17
     },
-    "cs": 0.059,
-    "btts": 0.706,
-    "o25": 0.706,
+    "cs": 0.056,
+    "btts": 0.667,
+    "o25": 0.667,
     "home": [
-     8,
+     9,
      2,
      1,
-     5,
+     6,
      12,
-     18
+     20
     ],
     "away": [
      9,
@@ -7476,6 +5412,17 @@
      21
     ],
     "last": [
+     {
+      "date": "2026-12-30",
+      "opp": "Bournemouth",
+      "venue": "H",
+      "gf": 0,
+      "ga": 2,
+      "res": "패",
+      "xg": null,
+      "xga": null,
+      "opp_rank": 10
+     },
      {
       "date": "2026-12-27",
       "opp": "Arsenal",
@@ -7496,7 +5443,7 @@
       "res": "무",
       "xg": 0.86,
       "xga": 1.19,
-      "opp_rank": 15
+      "opp_rank": 16
      },
      {
       "date": "2026-12-13",
@@ -7507,7 +5454,7 @@
       "res": "승",
       "xg": 1.86,
       "xga": 2.78,
-      "opp_rank": 17
+      "opp_rank": 15
      },
      {
       "date": "2026-12-05",
@@ -7518,7 +5465,7 @@
       "res": "무",
       "xg": 0.62,
       "xga": 1.96,
-      "opp_rank": 5
+      "opp_rank": 8
      },
      {
       "date": "2026-12-02",
@@ -7529,7 +5476,7 @@
       "res": "패",
       "xg": 1.18,
       "xga": 1.83,
-      "opp_rank": 8
+      "opp_rank": 7
      },
      {
       "date": "2026-11-29",
@@ -7540,7 +5487,7 @@
       "res": "패",
       "xg": 1.14,
       "xga": 1.28,
-      "opp_rank": 9
+      "opp_rank": 11
      },
      {
       "date": "2026-11-21",
@@ -7551,7 +5498,7 @@
       "res": "패",
       "xg": 1.73,
       "xga": 2.06,
-      "opp_rank": 16
+      "opp_rank": 17
      },
      {
       "date": "2026-11-08",
@@ -7573,32 +5520,21 @@
       "res": "패",
       "xg": 0.14,
       "xga": 3.47,
-      "opp_rank": 11
-     },
-     {
-      "date": "2026-10-25",
-      "opp": "Newcastle",
-      "venue": "H",
-      "gf": 0,
-      "ga": 2,
-      "res": "패",
-      "xg": 1.59,
-      "xga": 0.95,
-      "opp_rank": 10
+      "opp_rank": 12
      }
     ],
     "sched": {
-     "last": "2026-12-27",
-     "next": "2026-12-30",
-     "next_opp": "Bournemouth",
-     "next_venue": "H",
+     "last": "2026-12-30",
+     "next": "2027-01-02",
+     "next_opp": "Brentford",
+     "next_venue": "A",
      "rest": 3,
-     "n14": 2
+     "n14": 3
     },
-    "opp5_rank": 9.2,
-    "elo": 1429,
+    "opp5_rank": 10.0,
+    "elo": 1417,
     "rk": {
-     "gf": 9,
+     "gf": 12,
      "ga": 20,
      "xg": 16,
      "xg_a": 20,
@@ -7608,8 +5544,8 @@
      "sot_a": 20,
      "cor": 20
     },
-    "att": -0.04,
-    "def": -0.211
+    "att": -0.073,
+    "def": -0.206
    },
    "Everton": {
     "rank": 14,
@@ -7626,19 +5562,19 @@
      "yel_a": 1.88,
      "red": 0.06,
      "red_a": 0.12,
-     "gf": 1.06,
-     "ga": 1.47,
+     "gf": 1.0,
+     "ga": 1.39,
      "gf_x": 1.06,
      "ga_x": 1.47,
      "n_x": 17
     },
-    "cs": 0.235,
-    "btts": 0.529,
-    "o25": 0.471,
+    "cs": 0.278,
+    "btts": 0.5,
+    "o25": 0.444,
     "home": [
-     8,
+     9,
      3,
-     3,
+     4,
      2,
      11,
      10
@@ -7653,6 +5589,17 @@
     ],
     "last": [
      {
+      "date": "2026-12-29",
+      "opp": "Man City",
+      "venue": "H",
+      "gf": 0,
+      "ga": 0,
+      "res": "무",
+      "xg": null,
+      "xga": null,
+      "opp_rank": 2
+     },
+     {
       "date": "2026-12-26",
       "opp": "Sunderland",
       "venue": "H",
@@ -7661,7 +5608,7 @@
       "res": "패",
       "xg": 1.41,
       "xga": 1.04,
-      "opp_rank": 15
+      "opp_rank": 16
      },
      {
       "date": "2026-12-20",
@@ -7705,7 +5652,7 @@
       "res": "패",
       "xg": 2.18,
       "xga": 1.77,
-      "opp_rank": 5
+      "opp_rank": 8
      },
      {
       "date": "2026-11-29",
@@ -7727,7 +5674,7 @@
       "res": "패",
       "xg": 0.23,
       "xga": 2.77,
-      "opp_rank": 7
+      "opp_rank": 6
      },
      {
       "date": "2026-11-06",
@@ -7738,7 +5685,7 @@
       "res": "승",
       "xg": 1.43,
       "xga": 1.21,
-      "opp_rank": 16
+      "opp_rank": 17
      },
      {
       "date": "2026-11-02",
@@ -7749,33 +5696,22 @@
       "res": "승",
       "xg": 2.15,
       "xga": 1.47,
-      "opp_rank": 10
-     },
-     {
-      "date": "2026-10-24",
-      "opp": "Arsenal",
-      "venue": "A",
-      "gf": 0,
-      "ga": 2,
-      "res": "패",
-      "xg": 0.63,
-      "xga": 1.96,
-      "opp_rank": 1
+      "opp_rank": 9
      }
     ],
     "sched": {
-     "last": "2026-12-26",
-     "next": "2026-12-29",
-     "next_opp": "Man City",
-     "next_venue": "H",
+     "last": "2026-12-29",
+     "next": "2027-01-01",
+     "next_opp": "Leeds",
+     "next_venue": "A",
      "rest": 3,
-     "n14": 2
+     "n14": 3
     },
-    "opp5_rank": 10.8,
-    "elo": 1461,
+    "opp5_rank": 10.4,
+    "elo": 1465,
     "rk": {
-     "gf": 14,
-     "ga": 13,
+     "gf": 17,
+     "ga": 10,
      "xg": 14,
      "xg_a": 15,
      "sh": 11,
@@ -7784,8 +5720,8 @@
      "sot_a": 12,
      "cor": 9
     },
-    "att": -0.168,
-    "def": 0.024
+    "att": -0.196,
+    "def": 0.067
    },
    "Fulham": {
     "rank": 18,
@@ -7802,22 +5738,22 @@
      "yel_a": 1.65,
      "red": 0.12,
      "red_a": 0.06,
-     "gf": 0.88,
-     "ga": 1.59,
+     "gf": 0.89,
+     "ga": 1.61,
      "gf_x": 0.88,
      "ga_x": 1.59,
      "n_x": 17
     },
-    "cs": 0.176,
-    "btts": 0.588,
-    "o25": 0.412,
+    "cs": 0.167,
+    "btts": 0.611,
+    "o25": 0.444,
     "home": [
-     8,
+     9,
      1,
      2,
-     5,
-     8,
-     16
+     6,
+     9,
+     18
     ],
     "away": [
      9,
@@ -7828,6 +5764,17 @@
      11
     ],
     "last": [
+     {
+      "date": "2026-12-30",
+      "opp": "Arsenal",
+      "venue": "H",
+      "gf": 1,
+      "ga": 2,
+      "res": "패",
+      "xg": null,
+      "xga": null,
+      "opp_rank": 1
+     },
      {
       "date": "2026-12-26",
       "opp": "Brighton",
@@ -7848,7 +5795,7 @@
       "res": "패",
       "xg": 0.32,
       "xga": 3.93,
-      "opp_rank": 6
+      "opp_rank": 5
      },
      {
       "date": "2026-12-12",
@@ -7859,7 +5806,7 @@
       "res": "패",
       "xg": 2.02,
       "xga": 1.78,
-      "opp_rank": 7
+      "opp_rank": 6
      },
      {
       "date": "2026-12-06",
@@ -7881,7 +5828,7 @@
       "res": "무",
       "xg": 0.85,
       "xga": 0.49,
-      "opp_rank": 11
+      "opp_rank": 12
      },
      {
       "date": "2026-11-29",
@@ -7892,7 +5839,7 @@
       "res": "패",
       "xg": 1.6,
       "xga": 1.85,
-      "opp_rank": 12
+      "opp_rank": 10
      },
      {
       "date": "2026-11-21",
@@ -7914,7 +5861,7 @@
       "res": "무",
       "xg": 0.7,
       "xga": 1.14,
-      "opp_rank": 10
+      "opp_rank": 9
      },
      {
       "date": "2026-10-31",
@@ -7925,32 +5872,21 @@
       "res": "무",
       "xg": 2.24,
       "xga": 1.83,
-      "opp_rank": 5
-     },
-     {
-      "date": "2026-10-24",
-      "opp": "Coventry",
-      "venue": "A",
-      "gf": 1,
-      "ga": 0,
-      "res": "승",
-      "xg": 0.55,
-      "xga": 0.51,
-      "opp_rank": 16
+      "opp_rank": 8
      }
     ],
     "sched": {
-     "last": "2026-12-26",
-     "next": "2026-12-30",
-     "next_opp": "Arsenal",
-     "next_venue": "H",
-     "rest": 4,
-     "n14": 2
+     "last": "2026-12-30",
+     "next": "2027-01-02",
+     "next_opp": "Nott'm Forest",
+     "next_venue": "A",
+     "rest": 3,
+     "n14": 3
     },
-    "opp5_rank": 8.2,
-    "elo": 1451,
+    "opp5_rank": 5.8,
+    "elo": 1446,
     "rk": {
-     "gf": 20,
+     "gf": 19,
      "ga": 15,
      "xg": 15,
      "xg_a": 16,
@@ -7960,11 +5896,11 @@
      "sot_a": 10,
      "cor": 11
     },
-    "att": -0.199,
-    "def": -0.022
+    "att": -0.194,
+    "def": -0.019
    },
    "Hull": {
-    "rank": 9,
+    "rank": 11,
     "per": {
      "xg": 1.1,
      "xg_a": 1.6,
@@ -7978,22 +5914,22 @@
      "yel_a": 1.41,
      "red": 0.0,
      "red_a": 0.12,
-     "gf": 1.35,
-     "ga": 1.0,
+     "gf": 1.28,
+     "ga": 1.22,
      "gf_x": 1.35,
      "ga_x": 1.0,
      "n_x": 17
     },
-    "cs": 0.353,
-    "btts": 0.529,
-    "o25": 0.353,
+    "cs": 0.333,
+    "btts": 0.5,
+    "o25": 0.389,
     "home": [
-     9,
+     10,
      3,
      6,
-     0,
+     1,
      13,
-     7
+     12
     ],
     "away": [
      8,
@@ -8004,6 +5940,17 @@
      10
     ],
     "last": [
+     {
+      "date": "2026-12-29",
+      "opp": "Leeds",
+      "venue": "H",
+      "gf": 0,
+      "ga": 5,
+      "res": "패",
+      "xg": null,
+      "xga": null,
+      "opp_rank": 5
+     },
      {
       "date": "2026-12-26",
       "opp": "Liverpool",
@@ -8035,7 +5982,7 @@
       "res": "승",
       "xg": 1.33,
       "xga": 1.72,
-      "opp_rank": 11
+      "opp_rank": 12
      },
      {
       "date": "2026-12-05",
@@ -8046,7 +5993,7 @@
       "res": "승",
       "xg": 0.82,
       "xga": 1.46,
-      "opp_rank": 12
+      "opp_rank": 10
      },
      {
       "date": "2026-12-02",
@@ -8102,32 +6049,21 @@
       "xg": 0.78,
       "xga": 1.06,
       "opp_rank": 20
-     },
-     {
-      "date": "2026-10-25",
-      "opp": "Brentford",
-      "venue": "H",
-      "gf": 1,
-      "ga": 1,
-      "res": "무",
-      "xg": 1.57,
-      "xga": 1.74,
-      "opp_rank": 7
      }
     ],
     "sched": {
-     "last": "2026-12-26",
-     "next": "2026-12-29",
-     "next_opp": "Leeds",
-     "next_venue": "H",
-     "rest": 3,
-     "n14": 2
+     "last": "2026-12-29",
+     "next": "2027-01-02",
+     "next_opp": "Sunderland",
+     "next_venue": "A",
+     "rest": 4,
+     "n14": 3
     },
-    "opp5_rank": 8.4,
-    "elo": 1499,
+    "opp5_rank": 6.6,
+    "elo": 1478,
     "rk": {
-     "gf": 9,
-     "ga": 4,
+     "gf": 12,
+     "ga": 7,
      "xg": 20,
      "xg_a": 12,
      "sh": 19,
@@ -8136,8 +6072,8 @@
      "sot_a": 19,
      "cor": 14
     },
-    "att": -0.002,
-    "def": 0.34
+    "att": -0.056,
+    "def": 0.128
    },
    "Ipswich": {
     "rank": 20,
@@ -8154,22 +6090,22 @@
      "yel_a": 2.12,
      "red": 0.06,
      "red_a": 0.06,
-     "gf": 1.06,
-     "ga": 2.06,
+     "gf": 1.0,
+     "ga": 2.17,
      "gf_x": 1.06,
      "ga_x": 2.06,
      "n_x": 17
     },
-    "cs": 0.059,
-    "btts": 0.588,
-    "o25": 0.647,
+    "cs": 0.056,
+    "btts": 0.556,
+    "o25": 0.667,
     "home": [
-     8,
+     9,
      2,
      3,
-     3,
+     4,
      8,
-     12
+     16
     ],
     "away": [
      9,
@@ -8181,6 +6117,17 @@
     ],
     "last": [
      {
+      "date": "2026-12-30",
+      "opp": "Chelsea",
+      "venue": "H",
+      "gf": 0,
+      "ga": 4,
+      "res": "패",
+      "xg": null,
+      "xga": null,
+      "opp_rank": 7
+     },
+     {
       "date": "2026-12-26",
       "opp": "Brentford",
       "venue": "H",
@@ -8189,7 +6136,7 @@
       "res": "무",
       "xg": 1.26,
       "xga": 1.05,
-      "opp_rank": 7
+      "opp_rank": 6
      },
      {
       "date": "2026-12-20",
@@ -8211,7 +6158,7 @@
       "res": "패",
       "xg": 0.78,
       "xga": 1.13,
-      "opp_rank": 10
+      "opp_rank": 9
      },
      {
       "date": "2026-12-05",
@@ -8222,7 +6169,7 @@
       "res": "패",
       "xg": 0.44,
       "xga": 1.14,
-      "opp_rank": 6
+      "opp_rank": 5
      },
      {
       "date": "2026-12-01",
@@ -8233,7 +6180,7 @@
       "res": "패",
       "xg": 1.09,
       "xga": 2.12,
-      "opp_rank": 16
+      "opp_rank": 17
      },
      {
       "date": "2026-11-28",
@@ -8244,7 +6191,7 @@
       "res": "무",
       "xg": 0.83,
       "xga": 2.21,
-      "opp_rank": 5
+      "opp_rank": 8
      },
      {
       "date": "2026-11-21",
@@ -8255,7 +6202,7 @@
       "res": "패",
       "xg": 0.47,
       "xga": 2.65,
-      "opp_rank": 11
+      "opp_rank": 12
      },
      {
       "date": "2026-11-08",
@@ -8266,7 +6213,7 @@
       "res": "패",
       "xg": 1.26,
       "xga": 2.23,
-      "opp_rank": 12
+      "opp_rank": 10
      },
      {
       "date": "2026-10-31",
@@ -8277,33 +6224,22 @@
       "res": "무",
       "xg": 1.06,
       "xga": 0.78,
-      "opp_rank": 9
-     },
-     {
-      "date": "2026-10-23",
-      "opp": "Nott'm Forest",
-      "venue": "H",
-      "gf": 1,
-      "ga": 1,
-      "res": "무",
-      "xg": 0.46,
-      "xga": 2.31,
-      "opp_rank": 13
+      "opp_rank": 11
      }
     ],
     "sched": {
-     "last": "2026-12-26",
-     "next": "2026-12-30",
-     "next_opp": "Chelsea",
-     "next_venue": "H",
-     "rest": 4,
-     "n14": 2
+     "last": "2026-12-30",
+     "next": "2027-01-02",
+     "next_opp": "Arsenal",
+     "next_venue": "A",
+     "rest": 3,
+     "n14": 3
     },
-    "opp5_rank": 8.4,
-    "elo": 1353,
+    "opp5_rank": 6.0,
+    "elo": 1341,
     "rk": {
-     "gf": 14,
-     "ga": 17,
+     "gf": 17,
+     "ga": 18,
      "xg": 18,
      "xg_a": 19,
      "sh": 18,
@@ -8312,11 +6248,11 @@
      "sot_a": 18,
      "cor": 19
     },
-    "att": -0.289,
-    "def": -0.378
+    "att": -0.353,
+    "def": -0.408
    },
    "Leeds": {
-    "rank": 6,
+    "rank": 5,
     "per": {
      "xg": 1.54,
      "xg_a": 1.15,
@@ -8330,15 +6266,15 @@
      "yel_a": 2.06,
      "red": 0.0,
      "red_a": 0.06,
-     "gf": 1.29,
-     "ga": 0.82,
+     "gf": 1.5,
+     "ga": 0.78,
      "gf_x": 1.29,
      "ga_x": 0.82,
      "n_x": 17
     },
-    "cs": 0.412,
-    "btts": 0.412,
-    "o25": 0.353,
+    "cs": 0.444,
+    "btts": 0.389,
+    "o25": 0.389,
     "home": [
      8,
      5,
@@ -8348,14 +6284,25 @@
      4
     ],
     "away": [
-     9,
-     2,
+     10,
+     3,
      3,
      4,
-     7,
+     12,
      10
     ],
     "last": [
+     {
+      "date": "2026-12-29",
+      "opp": "Hull",
+      "venue": "A",
+      "gf": 5,
+      "ga": 0,
+      "res": "승",
+      "xg": null,
+      "xga": null,
+      "opp_rank": 11
+     },
      {
       "date": "2026-12-26",
       "opp": "Aston Villa",
@@ -8365,7 +6312,7 @@
       "res": "패",
       "xg": 0.76,
       "xga": 1.66,
-      "opp_rank": 5
+      "opp_rank": 8
      },
      {
       "date": "2026-12-19",
@@ -8420,7 +6367,7 @@
       "res": "승",
       "xg": 2.82,
       "xga": 0.58,
-      "opp_rank": 16
+      "opp_rank": 17
      },
      {
       "date": "2026-11-21",
@@ -8431,7 +6378,7 @@
       "res": "승",
       "xg": 2.77,
       "xga": 0.64,
-      "opp_rank": 8
+      "opp_rank": 7
      },
      {
       "date": "2026-11-07",
@@ -8442,7 +6389,7 @@
       "res": "승",
       "xg": 1.96,
       "xga": 0.72,
-      "opp_rank": 11
+      "opp_rank": 12
      },
      {
       "date": "2026-10-31",
@@ -8453,32 +6400,21 @@
       "res": "패",
       "xg": 0.71,
       "xga": 1.29,
-      "opp_rank": 12
-     },
-     {
-      "date": "2026-10-25",
-      "opp": "Sunderland",
-      "venue": "A",
-      "gf": 0,
-      "ga": 0,
-      "res": "무",
-      "xg": 0.76,
-      "xga": 0.83,
-      "opp_rank": 15
+      "opp_rank": 10
      }
     ],
     "sched": {
-     "last": "2026-12-26",
-     "next": "2026-12-29",
-     "next_opp": "Hull",
-     "next_venue": "A",
+     "last": "2026-12-29",
+     "next": "2027-01-01",
+     "next_opp": "Everton",
+     "next_venue": "H",
      "rest": 3,
-     "n14": 2
+     "n14": 3
     },
-    "opp5_rank": 9.8,
-    "elo": 1543,
+    "opp5_rank": 12.2,
+    "elo": 1563,
     "rk": {
-     "gf": 12,
+     "gf": 9,
      "ga": 2,
      "xg": 10,
      "xg_a": 3,
@@ -8488,8 +6424,8 @@
      "sot_a": 8,
      "cor": 13
     },
-    "att": -0.05,
-    "def": 0.253
+    "att": 0.047,
+    "def": 0.292
    },
    "Liverpool": {
     "rank": 4,
@@ -8506,15 +6442,15 @@
      "yel_a": 2.24,
      "red": 0.12,
      "red_a": 0.18,
-     "gf": 1.41,
-     "ga": 1.0,
+     "gf": 1.61,
+     "ga": 1.06,
      "gf_x": 1.41,
      "ga_x": 1.0,
      "n_x": 17
     },
-    "cs": 0.353,
-    "btts": 0.471,
-    "o25": 0.529,
+    "cs": 0.333,
+    "btts": 0.5,
+    "o25": 0.556,
     "home": [
      9,
      4,
@@ -8524,14 +6460,25 @@
      8
     ],
     "away": [
-     8,
-     4,
+     9,
+     5,
      3,
      1,
-     12,
-     9
+     17,
+     11
     ],
     "last": [
+     {
+      "date": "2026-12-30",
+      "opp": "Aston Villa",
+      "venue": "A",
+      "gf": 5,
+      "ga": 2,
+      "res": "승",
+      "xg": null,
+      "xga": null,
+      "opp_rank": 8
+     },
      {
       "date": "2026-12-26",
       "opp": "Hull",
@@ -8541,7 +6488,7 @@
       "res": "무",
       "xg": 2.91,
       "xga": 1.56,
-      "opp_rank": 9
+      "opp_rank": 11
      },
      {
       "date": "2026-12-19",
@@ -8552,7 +6499,7 @@
       "res": "승",
       "xg": 1.65,
       "xga": 1.34,
-      "opp_rank": 11
+      "opp_rank": 12
      },
      {
       "date": "2026-12-12",
@@ -8563,7 +6510,7 @@
       "res": "무",
       "xg": 2.4,
       "xga": 1.16,
-      "opp_rank": 6
+      "opp_rank": 5
      },
      {
       "date": "2026-12-05",
@@ -8574,7 +6521,7 @@
       "res": "패",
       "xg": 0.65,
       "xga": 2.76,
-      "opp_rank": 8
+      "opp_rank": 7
      },
      {
       "date": "2026-12-02",
@@ -8585,7 +6532,7 @@
       "res": "승",
       "xg": 2.68,
       "xga": 0.72,
-      "opp_rank": 15
+      "opp_rank": 16
      },
      {
       "date": "2026-11-29",
@@ -8607,7 +6554,7 @@
       "res": "승",
       "xg": 4.35,
       "xga": 0.65,
-      "opp_rank": 17
+      "opp_rank": 15
      },
      {
       "date": "2026-11-08",
@@ -8630,32 +6577,21 @@
       "xg": 1.05,
       "xga": 0.96,
       "opp_rank": 1
-     },
-     {
-      "date": "2026-10-25",
-      "opp": "Brighton",
-      "venue": "H",
-      "gf": 2,
-      "ga": 0,
-      "res": "승",
-      "xg": 1.2,
-      "xga": 1.32,
-      "opp_rank": 3
      }
     ],
     "sched": {
-     "last": "2026-12-26",
-     "next": "2026-12-30",
-     "next_opp": "Aston Villa",
-     "next_venue": "A",
-     "rest": 4,
-     "n14": 2
+     "last": "2026-12-30",
+     "next": "2027-01-02",
+     "next_opp": "Coventry",
+     "next_venue": "H",
+     "rest": 3,
+     "n14": 3
     },
-    "opp5_rank": 9.8,
-    "elo": 1599,
+    "opp5_rank": 8.6,
+    "elo": 1619,
     "rk": {
-     "gf": 8,
-     "ga": 4,
+     "gf": 7,
+     "ga": 6,
      "xg": 3,
      "xg_a": 6,
      "sh": 3,
@@ -8664,8 +6600,8 @@
      "sot_a": 6,
      "cor": 2
     },
-    "att": 0.213,
-    "def": 0.162
+    "att": 0.271,
+    "def": 0.159
    },
    "Man City": {
     "rank": 2,
@@ -8682,15 +6618,15 @@
      "yel_a": 2.12,
      "red": 0.06,
      "red_a": 0.06,
-     "gf": 2.0,
-     "ga": 1.29,
+     "gf": 1.89,
+     "ga": 1.22,
      "gf_x": 2.0,
      "ga_x": 1.29,
      "n_x": 17
     },
-    "cs": 0.235,
-    "btts": 0.706,
-    "o25": 0.647,
+    "cs": 0.278,
+    "btts": 0.667,
+    "o25": 0.611,
     "home": [
      9,
      6,
@@ -8700,14 +6636,25 @@
      12
     ],
     "away": [
-     8,
+     9,
      4,
-     2,
+     3,
      2,
      15,
      10
     ],
     "last": [
+     {
+      "date": "2026-12-29",
+      "opp": "Everton",
+      "venue": "A",
+      "gf": 0,
+      "ga": 0,
+      "res": "무",
+      "xg": null,
+      "xga": null,
+      "opp_rank": 14
+     },
      {
       "date": "2026-12-26",
       "opp": "Newcastle",
@@ -8717,7 +6664,7 @@
       "res": "승",
       "xg": 2.16,
       "xga": 0.97,
-      "opp_rank": 10
+      "opp_rank": 9
      },
      {
       "date": "2026-12-19",
@@ -8728,7 +6675,7 @@
       "res": "승",
       "xg": 2.19,
       "xga": 0.42,
-      "opp_rank": 9
+      "opp_rank": 11
      },
      {
       "date": "2026-12-12",
@@ -8739,7 +6686,7 @@
       "res": "무",
       "xg": 3.12,
       "xga": 1.51,
-      "opp_rank": 8
+      "opp_rank": 7
      },
      {
       "date": "2026-12-05",
@@ -8750,7 +6697,7 @@
       "res": "무",
       "xg": 2.37,
       "xga": 2.22,
-      "opp_rank": 7
+      "opp_rank": 6
      },
      {
       "date": "2026-12-02",
@@ -8761,7 +6708,7 @@
       "res": "승",
       "xg": 1.03,
       "xga": 0.49,
-      "opp_rank": 6
+      "opp_rank": 5
      },
      {
       "date": "2026-11-29",
@@ -8806,32 +6753,21 @@
       "xg": 1.64,
       "xga": 1.0,
       "opp_rank": 3
-     },
-     {
-      "date": "2026-10-24",
-      "opp": "Aston Villa",
-      "venue": "A",
-      "gf": 1,
-      "ga": 2,
-      "res": "패",
-      "xg": 1.56,
-      "xga": 0.61,
-      "opp_rank": 5
      }
     ],
     "sched": {
-     "last": "2026-12-26",
-     "next": "2026-12-29",
-     "next_opp": "Everton",
-     "next_venue": "A",
-     "rest": 3,
-     "n14": 2
+     "last": "2026-12-29",
+     "next": "2027-01-03",
+     "next_opp": "Tottenham",
+     "next_venue": "H",
+     "rest": 5,
+     "n14": 3
     },
-    "opp5_rank": 8.0,
-    "elo": 1678,
+    "opp5_rank": 9.4,
+    "elo": 1673,
     "rk": {
-     "gf": 2,
-     "ga": 8,
+     "gf": 3,
+     "ga": 7,
      "xg": 2,
      "xg_a": 4,
      "sh": 6,
@@ -8840,11 +6776,11 @@
      "sot_a": 6,
      "cor": 3
     },
-    "att": 0.38,
-    "def": 0.238
+    "att": 0.351,
+    "def": 0.275
    },
    "Man United": {
-    "rank": 17,
+    "rank": 15,
     "per": {
      "xg": 1.78,
      "xg_a": 1.87,
@@ -8858,21 +6794,21 @@
      "yel_a": 2.0,
      "red": 0.12,
      "red_a": 0.12,
-     "gf": 1.35,
-     "ga": 2.06,
+     "gf": 1.39,
+     "ga": 1.94,
      "gf_x": 1.35,
      "ga_x": 2.06,
      "n_x": 17
     },
-    "cs": 0.059,
-    "btts": 0.588,
-    "o25": 0.588,
+    "cs": 0.111,
+    "btts": 0.556,
+    "o25": 0.556,
     "home": [
-     8,
-     3,
+     9,
+     4,
      2,
      3,
-     15,
+     17,
      16
     ],
     "away": [
@@ -8884,6 +6820,17 @@
      19
     ],
     "last": [
+     {
+      "date": "2026-12-30",
+      "opp": "Sunderland",
+      "venue": "H",
+      "gf": 2,
+      "ga": 0,
+      "res": "승",
+      "xg": null,
+      "xga": null,
+      "opp_rank": 16
+     },
      {
       "date": "2026-12-27",
       "opp": "Nott'm Forest",
@@ -8926,7 +6873,7 @@
       "res": "승",
       "xg": 2.21,
       "xga": 1.18,
-      "opp_rank": 16
+      "opp_rank": 17
      },
      {
       "date": "2026-12-02",
@@ -8937,7 +6884,7 @@
       "res": "패",
       "xg": 1.4,
       "xga": 1.97,
-      "opp_rank": 10
+      "opp_rank": 9
      },
      {
       "date": "2026-11-28",
@@ -8948,7 +6895,7 @@
       "res": "패",
       "xg": 2.39,
       "xga": 2.43,
-      "opp_rank": 7
+      "opp_rank": 6
      },
      {
       "date": "2026-11-22",
@@ -8970,7 +6917,7 @@
       "res": "무",
       "xg": 3.55,
       "xga": 2.88,
-      "opp_rank": 5
+      "opp_rank": 8
      },
      {
       "date": "2026-10-31",
@@ -8981,32 +6928,21 @@
       "res": "패",
       "xg": 1.24,
       "xga": 3.0,
-      "opp_rank": 8
-     },
-     {
-      "date": "2026-10-25",
-      "opp": "Bournemouth",
-      "venue": "H",
-      "gf": 0,
-      "ga": 3,
-      "res": "패",
-      "xg": 1.17,
-      "xga": 2.15,
-      "opp_rank": 12
+      "opp_rank": 7
      }
     ],
     "sched": {
-     "last": "2026-12-27",
-     "next": "2026-12-30",
-     "next_opp": "Sunderland",
-     "next_venue": "H",
+     "last": "2026-12-30",
+     "next": "2027-01-02",
+     "next_opp": "Brighton",
+     "next_venue": "A",
      "rest": 3,
-     "n14": 2
+     "n14": 3
     },
-    "opp5_rank": 11.8,
-    "elo": 1501,
+    "opp5_rank": 13.2,
+    "elo": 1512,
     "rk": {
-     "gf": 9,
+     "gf": 10,
      "ga": 17,
      "xg": 4,
      "xg_a": 18,
@@ -9016,11 +6952,11 @@
      "sot_a": 17,
      "cor": 3
     },
-    "att": 0.129,
-    "def": -0.135
+    "att": 0.133,
+    "def": -0.105
    },
    "Newcastle": {
-    "rank": 10,
+    "rank": 9,
     "per": {
      "xg": 1.26,
      "xg_a": 1.56,
@@ -9034,22 +6970,22 @@
      "yel_a": 2.18,
      "red": 0.12,
      "red_a": 0.06,
-     "gf": 1.53,
-     "ga": 1.35,
+     "gf": 1.56,
+     "ga": 1.39,
      "gf_x": 1.53,
      "ga_x": 1.35,
      "n_x": 17
     },
-    "cs": 0.235,
-    "btts": 0.588,
-    "o25": 0.588,
+    "cs": 0.222,
+    "btts": 0.611,
+    "o25": 0.611,
     "home": [
-     9,
+     10,
      2,
-     3,
      4,
-     11,
-     13
+     4,
+     13,
+     15
     ],
     "away": [
      8,
@@ -9060,6 +6996,17 @@
      10
     ],
     "last": [
+     {
+      "date": "2026-12-30",
+      "opp": "Nott'm Forest",
+      "venue": "H",
+      "gf": 2,
+      "ga": 2,
+      "res": "무",
+      "xg": null,
+      "xga": null,
+      "opp_rank": 13
+     },
      {
       "date": "2026-12-26",
       "opp": "Man City",
@@ -9080,7 +7027,7 @@
       "res": "승",
       "xg": 1.63,
       "xga": 1.53,
-      "opp_rank": 7
+      "opp_rank": 6
      },
      {
       "date": "2026-12-12",
@@ -9102,7 +7049,7 @@
       "res": "패",
       "xg": 1.28,
       "xga": 1.02,
-      "opp_rank": 15
+      "opp_rank": 16
      },
      {
       "date": "2026-12-02",
@@ -9113,7 +7060,7 @@
       "res": "승",
       "xg": 1.97,
       "xga": 1.4,
-      "opp_rank": 17
+      "opp_rank": 15
      },
      {
       "date": "2026-11-29",
@@ -9158,32 +7105,21 @@
       "xg": 1.47,
       "xga": 2.15,
       "opp_rank": 14
-     },
-     {
-      "date": "2026-10-25",
-      "opp": "Crystal Palace",
-      "venue": "A",
-      "gf": 2,
-      "ga": 0,
-      "res": "승",
-      "xg": 0.95,
-      "xga": 1.59,
-      "opp_rank": 19
      }
     ],
     "sched": {
-     "last": "2026-12-26",
-     "next": "2026-12-30",
-     "next_opp": "Nott'm Forest",
-     "next_venue": "H",
+     "last": "2026-12-30",
+     "next": "2027-01-03",
+     "next_opp": "Chelsea",
+     "next_venue": "A",
      "rest": 4,
-     "n14": 2
+     "n14": 3
     },
-    "opp5_rank": 12.2,
-    "elo": 1538,
+    "opp5_rank": 11.4,
+    "elo": 1535,
     "rk": {
-     "gf": 7,
-     "ga": 9,
+     "gf": 8,
+     "ga": 10,
      "xg": 17,
      "xg_a": 10,
      "sh": 14,
@@ -9192,8 +7128,8 @@
      "sot_a": 13,
      "cor": 8
     },
-    "att": 0.146,
-    "def": 0.021
+    "att": 0.152,
+    "def": 0.011
    },
    "Nott'm Forest": {
     "rank": 13,
@@ -9210,15 +7146,15 @@
      "yel_a": 1.88,
      "red": 0.0,
      "red_a": 0.0,
-     "gf": 1.0,
-     "ga": 1.35,
+     "gf": 1.06,
+     "ga": 1.39,
      "gf_x": 1.0,
      "ga_x": 1.35,
      "n_x": 17
     },
-    "cs": 0.118,
-    "btts": 0.529,
-    "o25": 0.412,
+    "cs": 0.111,
+    "btts": 0.556,
+    "o25": 0.444,
     "home": [
      8,
      3,
@@ -9228,14 +7164,25 @@
      7
     ],
     "away": [
-     9,
+     10,
      1,
+     5,
      4,
-     4,
-     9,
-     16
+     11,
+     18
     ],
     "last": [
+     {
+      "date": "2026-12-30",
+      "opp": "Newcastle",
+      "venue": "A",
+      "gf": 2,
+      "ga": 2,
+      "res": "무",
+      "xg": null,
+      "xga": null,
+      "opp_rank": 9
+     },
      {
       "date": "2026-12-27",
       "opp": "Man United",
@@ -9245,7 +7192,7 @@
       "res": "패",
       "xg": 1.07,
       "xga": 0.62,
-      "opp_rank": 17
+      "opp_rank": 15
      },
      {
       "date": "2026-12-20",
@@ -9267,7 +7214,7 @@
       "res": "무",
       "xg": 2.08,
       "xga": 2.27,
-      "opp_rank": 15
+      "opp_rank": 16
      },
      {
       "date": "2026-12-05",
@@ -9289,7 +7236,7 @@
       "res": "무",
       "xg": 1.09,
       "xga": 1.96,
-      "opp_rank": 9
+      "opp_rank": 11
      },
      {
       "date": "2026-11-27",
@@ -9300,7 +7247,7 @@
       "res": "승",
       "xg": 1.36,
       "xga": 1.19,
-      "opp_rank": 8
+      "opp_rank": 7
      },
      {
       "date": "2026-11-21",
@@ -9311,7 +7258,7 @@
       "res": "패",
       "xg": 1.99,
       "xga": 2.89,
-      "opp_rank": 12
+      "opp_rank": 10
      },
      {
       "date": "2026-11-07",
@@ -9333,33 +7280,22 @@
       "res": "패",
       "xg": 0.86,
       "xga": 0.46,
-      "opp_rank": 7
-     },
-     {
-      "date": "2026-10-23",
-      "opp": "Ipswich",
-      "venue": "A",
-      "gf": 1,
-      "ga": 1,
-      "res": "무",
-      "xg": 2.31,
-      "xga": 0.46,
-      "opp_rank": 20
+      "opp_rank": 6
      }
     ],
     "sched": {
-     "last": "2026-12-27",
-     "next": "2026-12-30",
-     "next_opp": "Newcastle",
-     "next_venue": "A",
+     "last": "2026-12-30",
+     "next": "2027-01-02",
+     "next_opp": "Fulham",
+     "next_venue": "H",
      "rest": 3,
-     "n14": 2
+     "n14": 3
     },
-    "opp5_rank": 11.6,
-    "elo": 1491,
+    "opp5_rank": 11.4,
+    "elo": 1494,
     "rk": {
-     "gf": 18,
-     "ga": 9,
+     "gf": 14,
+     "ga": 10,
      "xg": 7,
      "xg_a": 7,
      "sh": 4,
@@ -9368,11 +7304,11 @@
      "sot_a": 3,
      "cor": 16
     },
-    "att": -0.079,
-    "def": 0.072
+    "att": -0.061,
+    "def": 0.07
    },
    "Sunderland": {
-    "rank": 15,
+    "rank": 16,
     "per": {
      "xg": 1.34,
      "xg_a": 1.6,
@@ -9386,15 +7322,15 @@
      "yel_a": 2.06,
      "red": 0.24,
      "red_a": 0.12,
-     "gf": 0.94,
-     "ga": 1.47,
+     "gf": 0.89,
+     "ga": 1.5,
      "gf_x": 0.94,
      "ga_x": 1.47,
      "n_x": 17
     },
-    "cs": 0.353,
-    "btts": 0.412,
-    "o25": 0.353,
+    "cs": 0.333,
+    "btts": 0.389,
+    "o25": 0.333,
     "home": [
      8,
      2,
@@ -9404,14 +7340,25 @@
      10
     ],
     "away": [
-     9,
-     2,
-     2,
-     5,
      10,
-     15
+     2,
+     2,
+     6,
+     10,
+     17
     ],
     "last": [
+     {
+      "date": "2026-12-30",
+      "opp": "Man United",
+      "venue": "A",
+      "gf": 0,
+      "ga": 2,
+      "res": "패",
+      "xg": null,
+      "xga": null,
+      "opp_rank": 15
+     },
      {
       "date": "2026-12-26",
       "opp": "Everton",
@@ -9454,7 +7401,7 @@
       "res": "승",
       "xg": 1.02,
       "xga": 1.28,
-      "opp_rank": 10
+      "opp_rank": 9
      },
      {
       "date": "2026-12-02",
@@ -9476,7 +7423,7 @@
       "res": "패",
       "xg": 0.71,
       "xga": 1.4,
-      "opp_rank": 11
+      "opp_rank": 12
      },
      {
       "date": "2026-11-21",
@@ -9487,7 +7434,7 @@
       "res": "무",
       "xg": 0.25,
       "xga": 1.03,
-      "opp_rank": 5
+      "opp_rank": 8
      },
      {
       "date": "2026-11-08",
@@ -9498,7 +7445,7 @@
       "res": "승",
       "xg": 2.38,
       "xga": 0.66,
-      "opp_rank": 8
+      "opp_rank": 7
      },
      {
       "date": "2026-10-31",
@@ -9509,30 +7456,19 @@
       "res": "패",
       "xg": 1.82,
       "xga": 0.69,
-      "opp_rank": 16
-     },
-     {
-      "date": "2026-10-25",
-      "opp": "Leeds",
-      "venue": "H",
-      "gf": 0,
-      "ga": 0,
-      "res": "무",
-      "xg": 0.83,
-      "xga": 0.76,
-      "opp_rank": 6
+      "opp_rank": 17
      }
     ],
     "sched": {
-     "last": "2026-12-26",
-     "next": "2026-12-30",
-     "next_opp": "Man United",
-     "next_venue": "A",
-     "rest": 4,
-     "n14": 2
+     "last": "2026-12-30",
+     "next": "2027-01-02",
+     "next_opp": "Hull",
+     "next_venue": "H",
+     "rest": 3,
+     "n14": 3
     },
-    "opp5_rank": 12.0,
-    "elo": 1462,
+    "opp5_rank": 14.0,
+    "elo": 1451,
     "rk": {
      "gf": 19,
      "ga": 13,
@@ -9544,11 +7480,11 @@
      "sot_a": 9,
      "cor": 18
     },
-    "att": -0.238,
-    "def": 0.05
+    "att": -0.272,
+    "def": 0.052
    },
    "Tottenham": {
-    "rank": 11,
+    "rank": 12,
     "per": {
      "xg": 1.34,
      "xg_a": 1.11,
@@ -9568,16 +7504,16 @@
      "ga_x": 1.0,
      "n_x": 17
     },
-    "cs": 0.412,
-    "btts": 0.353,
-    "o25": 0.235,
+    "cs": 0.389,
+    "btts": 0.389,
+    "o25": 0.222,
     "home": [
-     9,
+     10,
      4,
-     3,
+     4,
      2,
-     12,
-     8
+     13,
+     9
     ],
     "away": [
      8,
@@ -9589,6 +7525,17 @@
     ],
     "last": [
      {
+      "date": "2026-12-29",
+      "opp": "Brighton",
+      "venue": "H",
+      "gf": 1,
+      "ga": 1,
+      "res": "무",
+      "xg": null,
+      "xga": null,
+      "opp_rank": 3
+     },
+     {
       "date": "2026-12-26",
       "opp": "Bournemouth",
       "venue": "H",
@@ -9597,7 +7544,7 @@
       "res": "승",
       "xg": 1.34,
       "xga": 0.96,
-      "opp_rank": 12
+      "opp_rank": 10
      },
      {
       "date": "2026-12-19",
@@ -9619,7 +7566,7 @@
       "res": "패",
       "xg": 1.72,
       "xga": 1.33,
-      "opp_rank": 9
+      "opp_rank": 11
      },
      {
       "date": "2026-12-06",
@@ -9652,7 +7599,7 @@
       "res": "승",
       "xg": 1.4,
       "xga": 0.71,
-      "opp_rank": 15
+      "opp_rank": 16
      },
      {
       "date": "2026-11-21",
@@ -9674,7 +7621,7 @@
       "res": "패",
       "xg": 0.72,
       "xga": 1.96,
-      "opp_rank": 6
+      "opp_rank": 5
      },
      {
       "date": "2026-10-31",
@@ -9686,29 +7633,18 @@
       "xg": 3.47,
       "xga": 0.14,
       "opp_rank": 19
-     },
-     {
-      "date": "2026-10-24",
-      "opp": "Chelsea",
-      "venue": "A",
-      "gf": 2,
-      "ga": 0,
-      "res": "승",
-      "xg": 0.74,
-      "xga": 0.47,
-      "opp_rank": 8
      }
     ],
     "sched": {
-     "last": "2026-12-26",
-     "next": "2026-12-29",
-     "next_opp": "Brighton",
-     "next_venue": "H",
-     "rest": 3,
-     "n14": 2
+     "last": "2026-12-29",
+     "next": "2027-01-03",
+     "next_opp": "Man City",
+     "next_venue": "A",
+     "rest": 5,
+     "n14": 3
     },
-    "opp5_rank": 8.8,
-    "elo": 1488,
+    "opp5_rank": 5.8,
+    "elo": 1490,
     "rk": {
      "gf": 14,
      "ga": 4,
@@ -9720,20 +7656,13 @@
      "sot_a": 4,
      "cor": 1
     },
-    "att": -0.097,
-    "def": 0.047
+    "att": -0.1,
+    "def": 0.069
    }
   },
   "n_teams": 20
  },
  "results": [
-  {
-   "date": "2026-08-31",
-   "home": "Aston Villa",
-   "away": "Arsenal",
-   "hg": 0,
-   "ag": 1
-  },
   {
    "date": "2026-09-04",
    "home": "Ipswich",
@@ -10783,10 +8712,79 @@
    "away": "Nott'm Forest",
    "hg": 2,
    "ag": 0
+  },
+  {
+   "date": "2026-12-29",
+   "home": "Everton",
+   "away": "Man City",
+   "hg": 0,
+   "ag": 0
+  },
+  {
+   "date": "2026-12-29",
+   "home": "Hull",
+   "away": "Leeds",
+   "hg": 0,
+   "ag": 5
+  },
+  {
+   "date": "2026-12-29",
+   "home": "Tottenham",
+   "away": "Brighton",
+   "hg": 1,
+   "ag": 1
+  },
+  {
+   "date": "2026-12-30",
+   "home": "Aston Villa",
+   "away": "Liverpool",
+   "hg": 2,
+   "ag": 5
+  },
+  {
+   "date": "2026-12-30",
+   "home": "Coventry",
+   "away": "Brentford",
+   "hg": 1,
+   "ag": 3
+  },
+  {
+   "date": "2026-12-30",
+   "home": "Crystal Palace",
+   "away": "Bournemouth",
+   "hg": 0,
+   "ag": 2
+  },
+  {
+   "date": "2026-12-30",
+   "home": "Fulham",
+   "away": "Arsenal",
+   "hg": 1,
+   "ag": 2
+  },
+  {
+   "date": "2026-12-30",
+   "home": "Ipswich",
+   "away": "Chelsea",
+   "hg": 0,
+   "ag": 4
+  },
+  {
+   "date": "2026-12-30",
+   "home": "Man United",
+   "away": "Sunderland",
+   "hg": 2,
+   "ag": 0
+  },
+  {
+   "date": "2026-12-30",
+   "home": "Newcastle",
+   "away": "Nott'm Forest",
+   "hg": 2,
+   "ag": 2
   }
  ],
  "kickoffs": {
-  "2026-08-31|Aston Villa|Arsenal": "2026-08-31T19:00:00+00:00",
   "2026-09-04|Ipswich|Liverpool": "2026-09-04T19:00:00+00:00",
   "2026-09-05|Brentford|Sunderland": "2026-09-05T14:00:00+00:00",
   "2026-09-05|Brighton|Leeds": "2026-09-05T14:00:00+00:00",
@@ -10956,7 +8954,16 @@
   "2027-01-02|Nott'm Forest|Fulham": "2027-01-02T15:00:00+00:00",
   "2027-01-02|Sunderland|Hull": "2027-01-02T15:00:00+00:00",
   "2027-01-03|Chelsea|Newcastle": "2027-01-03T14:00:00+00:00",
-  "2027-01-03|Man City|Tottenham": "2027-01-03T16:30:00+00:00"
+  "2027-01-03|Man City|Tottenham": "2027-01-03T16:30:00+00:00",
+  "2027-01-05|Arsenal|Brentford": "2027-01-05T19:30:00+00:00",
+  "2027-01-05|Brighton|Bournemouth": "2027-01-05T19:30:00+00:00",
+  "2027-01-05|Everton|Aston Villa": "2027-01-05T19:30:00+00:00",
+  "2027-01-05|Nott'm Forest|Hull": "2027-01-05T19:30:00+00:00",
+  "2027-01-05|Sunderland|Liverpool": "2027-01-05T20:15:00+00:00",
+  "2027-01-06|Crystal Palace|Chelsea": "2027-01-06T19:30:00+00:00",
+  "2027-01-06|Fulham|Tottenham": "2027-01-06T19:30:00+00:00",
+  "2027-01-06|Ipswich|Coventry": "2027-01-06T19:30:00+00:00",
+  "2027-01-06|Leeds|Man City": "2027-01-06T20:15:00+00:00"
  },
  "ko": {
   "Liverpool": "리버풀",
@@ -11000,16 +9007,16 @@
   "rows": [
    {
     "name": "배당 구간 2.0~3.0",
-    "n": 419,
-    "rounds": 177,
+    "n": 422,
+    "rounds": 178,
     "hit": 0.422,
-    "roi": -0.0853,
-    "roi_market": 0.0177,
+    "roi": -0.0863,
+    "roi_market": 0.0165,
     "ci": [
-     -0.1483,
-     -0.0197
+     -0.1484,
+     -0.0212
     ],
-    "p_profit": 0.018,
+    "p_profit": 0.015,
     "seasons": {
      "2020-21": -0.089,
      "2021-22": 0.095,
@@ -11017,26 +9024,26 @@
      "2023-24": -0.168,
      "2024-25": -0.065,
      "2025-26": -0.131,
-     "2026-27": -0.085
+     "2026-27": -0.095
     },
     "seasons_up": 1,
     "n_seasons": 7,
     "max_drawdown": 40.6,
     "worst_streak": 7,
-    "median_odds": 2.12
+    "median_odds": 2.13
    },
    {
     "name": "배당 구간 1.3~1.6",
-    "n": 407,
-    "rounds": 185,
-    "hit": 0.7,
-    "roi": -0.0896,
-    "roi_market": 0.011,
+    "n": 409,
+    "rounds": 186,
+    "hit": 0.702,
+    "roi": -0.0873,
+    "roi_market": 0.0136,
     "ci": [
-     -0.1393,
-     -0.0376
+     -0.1366,
+     -0.0371
     ],
-    "p_profit": 0.002,
+    "p_profit": 0.001,
     "seasons": {
      "2020-21": -0.128,
      "2021-22": -0.131,
@@ -11044,7 +9051,7 @@
      "2023-24": 0.003,
      "2024-25": -0.003,
      "2025-26": -0.144,
-     "2026-27": -0.093
+     "2026-27": -0.056
     },
     "seasons_up": 1,
     "n_seasons": 7,
@@ -11054,14 +9061,14 @@
    },
    {
     "name": "단일 · 확신(60%↑) 1순위",
-    "n": 609,
-    "rounds": 210,
-    "hit": 0.731,
-    "roi": -0.1072,
-    "roi_market": -0.0086,
+    "n": 611,
+    "rounds": 211,
+    "hit": 0.732,
+    "roi": -0.1056,
+    "roi_market": -0.0068,
     "ci": [
-     -0.1448,
-     -0.0707
+     -0.1429,
+     -0.0704
     ],
     "p_profit": 0.0,
     "seasons": {
@@ -11071,7 +9078,7 @@
      "2023-24": -0.033,
      "2024-25": -0.109,
      "2025-26": -0.169,
-     "2026-27": -0.053
+     "2026-27": -0.022
     },
     "seasons_up": 0,
     "n_seasons": 7,
@@ -11081,14 +9088,14 @@
    },
    {
     "name": "언더 2.5",
-    "n": 1276,
-    "rounds": 222,
+    "n": 1282,
+    "rounds": 223,
     "hit": 0.415,
-    "roi": -0.1154,
-    "roi_market": -0.0329,
+    "roi": -0.1148,
+    "roi_market": -0.0322,
     "ci": [
-     -0.1658,
-     -0.0658
+     -0.165,
+     -0.0653
     ],
     "p_profit": 0.0,
     "seasons": {
@@ -11098,7 +9105,7 @@
      "2023-24": -0.251,
      "2024-25": -0.002,
      "2025-26": -0.199,
-     "2026-27": 0.007
+     "2026-27": 0.008
     },
     "seasons_up": 1,
     "n_seasons": 7,
@@ -11135,14 +9142,14 @@
    },
    {
     "name": "오버 2.5",
-    "n": 1276,
-    "rounds": 222,
+    "n": 1282,
+    "rounds": 223,
     "hit": 0.585,
-    "roi": -0.1229,
-    "roi_market": -0.0408,
+    "roi": -0.1235,
+    "roi_market": -0.0416,
     "ci": [
-     -0.1577,
-     -0.0871
+     -0.1591,
+     -0.0875
     ],
     "p_profit": 0.0,
     "seasons": {
@@ -11152,11 +9159,11 @@
      "2023-24": -0.04,
      "2024-25": -0.203,
      "2025-26": -0.042,
-     "2026-27": -0.229
+     "2026-27": -0.23
     },
     "seasons_up": 0,
     "n_seasons": 7,
-    "max_drawdown": 162.2,
+    "max_drawdown": 164.2,
     "worst_streak": 9,
     "median_odds": 1.49
    },
@@ -11189,14 +9196,14 @@
    },
    {
     "name": "단일 · 모든 경기 1순위",
-    "n": 1276,
-    "rounds": 222,
+    "n": 1282,
+    "rounds": 223,
     "hit": 0.6,
-    "roi": -0.1288,
-    "roi_market": -0.0321,
+    "roi": -0.1278,
+    "roi_market": -0.0309,
     "ci": [
-     -0.1605,
-     -0.0944
+     -0.1599,
+     -0.0941
     ],
     "p_profit": 0.0,
     "seasons": {
@@ -11206,26 +9213,26 @@
      "2023-24": -0.103,
      "2024-25": -0.143,
      "2025-26": -0.194,
-     "2026-27": -0.176
+     "2026-27": -0.159
     },
     "seasons_up": 0,
     "n_seasons": 7,
     "max_drawdown": 169.2,
     "worst_streak": 8,
-    "median_odds": 1.37
+    "median_odds": 1.38
    },
    {
     "name": "배당 구간 5.0~",
-    "n": 1082,
-    "rounds": 213,
+    "n": 1085,
+    "rounds": 214,
     "hit": 0.134,
-    "roi": -0.153,
-    "roi_market": -0.0587,
+    "roi": -0.1553,
+    "roi_market": -0.0613,
     "ci": [
-     -0.262,
-     -0.0442
+     -0.2648,
+     -0.0436
     ],
-    "p_profit": 0.01,
+    "p_profit": 0.011,
     "seasons": {
      "2020-21": 0.16,
      "2021-22": -0.264,
@@ -11233,7 +9240,7 @@
      "2023-24": -0.278,
      "2024-25": -0.286,
      "2025-26": -0.172,
-     "2026-27": -0.36
+     "2026-27": -0.402
     },
     "seasons_up": 1,
     "n_seasons": 7,
@@ -11243,14 +9250,14 @@
    },
    {
     "name": "배당 구간 3.0~5.0",
-    "n": 1358,
-    "rounds": 222,
+    "n": 1366,
+    "rounds": 223,
     "hit": 0.236,
-    "roi": -0.1608,
-    "roi_market": -0.0686,
+    "roi": -0.1606,
+    "roi_market": -0.0683,
     "ci": [
-     -0.2273,
-     -0.1001
+     -0.227,
+     -0.0985
     ],
     "p_profit": 0.0,
     "seasons": {
@@ -11260,7 +9267,7 @@
      "2023-24": -0.359,
      "2024-25": -0.058,
      "2025-26": -0.033,
-     "2026-27": -0.033
+     "2026-27": -0.038
     },
     "seasons_up": 0,
     "n_seasons": 7,
@@ -11270,14 +9277,14 @@
    },
    {
     "name": "배당 구간 1.6~2.0",
-    "n": 367,
-    "rounds": 189,
+    "n": 369,
+    "rounds": 190,
     "hit": 0.518,
-    "roi": -0.1799,
-    "roi_market": -0.0886,
+    "roi": -0.1803,
+    "roi_market": -0.0891,
     "ci": [
-     -0.2468,
-     -0.1121
+     -0.2458,
+     -0.1101
     ],
     "p_profit": 0.0,
     "seasons": {
@@ -11287,7 +9294,7 @@
      "2023-24": 0.092,
      "2024-25": -0.298,
      "2025-26": -0.296,
-     "2026-27": -0.373
+     "2026-27": -0.365
     },
     "seasons_up": 2,
     "n_seasons": 7,
@@ -11297,14 +9304,14 @@
    },
    {
     "name": "단일 · 접전 경기 무승부",
-    "n": 338,
-    "rounds": 183,
-    "hit": 0.24,
-    "roi": -0.2129,
-    "roi_market": -0.1252,
+    "n": 340,
+    "rounds": 184,
+    "hit": 0.241,
+    "roi": -0.2084,
+    "roi_market": -0.1201,
     "ci": [
-     -0.3436,
-     -0.0882
+     -0.3383,
+     -0.087
     ],
     "p_profit": 0.003,
     "seasons": {
@@ -11314,7 +9321,7 @@
      "2023-24": -0.123,
      "2024-25": -0.26,
      "2025-26": -0.316,
-     "2026-27": 0.023
+     "2026-27": 0.051
     },
     "seasons_up": 1,
     "n_seasons": 7,
@@ -11324,14 +9331,14 @@
    },
    {
     "name": "조합 · 상위 2경기",
-    "n": 221,
-    "rounds": 221,
-    "hit": 0.538,
-    "roi": -0.2145,
-    "roi_market": -0.0337,
+    "n": 222,
+    "rounds": 222,
+    "hit": 0.541,
+    "roi": -0.2093,
+    "roi_market": -0.0273,
     "ci": [
-     -0.296,
-     -0.1319
+     -0.2904,
+     -0.1277
     ],
     "p_profit": 0.0,
     "seasons": {
@@ -11341,7 +9348,7 @@
      "2023-24": -0.09,
      "2024-25": -0.151,
      "2025-26": -0.252,
-     "2026-27": -0.284
+     "2026-27": -0.212
     },
     "seasons_up": 0,
     "n_seasons": 7,
@@ -11351,16 +9358,16 @@
    },
    {
     "name": "조합 · 확신 경기만(2~4)",
-    "n": 180,
-    "rounds": 180,
-    "hit": 0.428,
-    "roi": -0.2589,
-    "roi_market": 0.0076,
+    "n": 181,
+    "rounds": 181,
+    "hit": 0.431,
+    "roi": -0.2523,
+    "roi_market": 0.0153,
     "ci": [
-     -0.3693,
-     -0.1423
+     -0.3625,
+     -0.1386
     ],
-    "p_profit": 0.0,
+    "p_profit": 0.001,
     "seasons": {
      "2020-21": -0.42,
      "2021-22": -0.21,
@@ -11368,7 +9375,7 @@
      "2023-24": 0.054,
      "2024-25": -0.316,
      "2025-26": -0.216,
-     "2026-27": -0.236
+     "2026-27": -0.118
     },
     "seasons_up": 1,
     "n_seasons": 7,
@@ -11378,22 +9385,22 @@
    },
    {
     "name": "모델 가치 · 차이 0%↑",
-    "n": 524,
-    "rounds": 149,
+    "n": 526,
+    "rounds": 150,
     "hit": 0.181,
-    "roi": -0.2616,
-    "roi_market": -0.1843,
+    "roi": -0.2644,
+    "roi_market": -0.1874,
     "ci": [
-     -0.3794,
-     -0.1305
+     -0.3864,
+     -0.132
     ],
-    "p_profit": 0.002,
+    "p_profit": 0.001,
     "seasons": {
      "2022-23": -0.416,
      "2023-24": -0.15,
      "2024-25": -0.311,
      "2025-26": -0.254,
-     "2026-27": -0.149
+     "2026-27": -0.18
     },
     "seasons_up": 0,
     "n_seasons": 5,
@@ -11403,14 +9410,14 @@
    },
    {
     "name": "조합 · 상위 3경기",
-    "n": 218,
-    "rounds": 218,
-    "hit": 0.349,
-    "roi": -0.2861,
-    "roi_market": -0.025,
+    "n": 219,
+    "rounds": 219,
+    "hit": 0.347,
+    "roi": -0.2893,
+    "roi_market": -0.0294,
     "ci": [
-     -0.4004,
-     -0.168
+     -0.4077,
+     -0.1753
     ],
     "p_profit": 0.0,
     "seasons": {
@@ -11420,24 +9427,24 @@
      "2023-24": -0.092,
      "2024-25": -0.138,
      "2025-26": -0.299,
-     "2026-27": -0.41
+     "2026-27": -0.444
     },
     "seasons_up": 0,
     "n_seasons": 7,
-    "max_drawdown": 64.6,
+    "max_drawdown": 64.7,
     "worst_streak": 13,
     "median_odds": 1.94
    },
    {
     "name": "모델 가치 · 차이 10%↑",
-    "n": 281,
-    "rounds": 123,
-    "hit": 0.153,
-    "roi": -0.3425,
-    "roi_market": -0.2744,
+    "n": 282,
+    "rounds": 124,
+    "hit": 0.152,
+    "roi": -0.3448,
+    "roi_market": -0.277,
     "ci": [
-     -0.4861,
-     -0.1869
+     -0.4948,
+     -0.1932
     ],
     "p_profit": 0.0,
     "seasons": {
@@ -11445,7 +9452,7 @@
      "2023-24": -0.345,
      "2024-25": -0.675,
      "2025-26": -0.12,
-     "2026-27": -0.047
+     "2026-27": -0.076
     },
     "seasons_up": 0,
     "n_seasons": 5,
@@ -11455,14 +9462,14 @@
    },
    {
     "name": "모델 가치 · 차이 5%↑",
-    "n": 381,
-    "rounds": 139,
-    "hit": 0.155,
-    "roi": -0.3774,
-    "roi_market": -0.3124,
+    "n": 383,
+    "rounds": 140,
+    "hit": 0.154,
+    "roi": -0.3806,
+    "roi_market": -0.316,
     "ci": [
-     -0.5041,
-     -0.2512
+     -0.5054,
+     -0.2542
     ],
     "p_profit": 0.0,
     "seasons": {
@@ -11470,7 +9477,7 @@
      "2023-24": -0.317,
      "2024-25": -0.581,
      "2025-26": -0.25,
-     "2026-27": -0.15
+     "2026-27": -0.191
     },
     "seasons_up": 0,
     "n_seasons": 5,
@@ -11480,16 +9487,16 @@
    },
    {
     "name": "조합 · 상위 4경기",
-    "n": 211,
-    "rounds": 211,
-    "hit": 0.166,
-    "roi": -0.51,
-    "roi_market": -0.2525,
+    "n": 212,
+    "rounds": 212,
+    "hit": 0.165,
+    "roi": -0.5123,
+    "roi_market": -0.256,
     "ci": [
      -0.6522,
-     -0.3474
+     -0.3463
     ],
-    "p_profit": 0.001,
+    "p_profit": 0.0,
     "seasons": {
      "2020-21": -0.689,
      "2021-22": 0.041,
@@ -11497,11 +9504,11 @@
      "2023-24": -0.321,
      "2024-25": -0.798,
      "2025-26": -0.655,
-     "2026-27": -0.489
+     "2026-27": -0.519
     },
     "seasons_up": 1,
     "n_seasons": 7,
-    "max_drawdown": 107.6,
+    "max_drawdown": 108.6,
     "worst_streak": 22,
     "median_odds": 2.45
    }

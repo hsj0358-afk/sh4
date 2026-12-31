@@ -1,0 +1,204 @@
+{
+  "made_on": "2026-12-31",
+  "source": "manual",
+  "guide": "type: injury|suspension|rotation|expert_pick|fan_sentiment|other. 결장 impact 는 -3~0 (핵심 1명 확실 결장 ≈ -1~-1.5), 팬 여론 impact 는 -1~+1 (홈 유리 +). expert_pick 은 pick 에 H/D/A. 모든 항목에 source(URL) 필수.",
+  "matches": [
+    {
+      "date": "2027-01-02",
+      "home": "Arsenal",
+      "away": "Ipswich",
+      "items": [
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Onside Arena 모델: 2-0, 아스널 승 69% (검색 요약, 원문 미확인)",
+          "source": "https://onsidearena.com/predictions/arsenal-vs-ipswich"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Dimers 모델: 2-0, 아스널 승 81.9% (검색 요약, 원문 미확인)",
+          "source": "https://www.dimers.com/epl/predictions/2026_19_ars_ips"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "SoccerNews: 2-0 (검색 요약, 원문 미확인)",
+          "source": "https://www.soccernews.com/prediction-arsenal-vs-ipswich/410846/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Bet Experts: 3-0 (검색 요약, 원문 미확인)",
+          "source": "https://www.bet-experts.com/picks/football/arsenal-vs-ipswich-prediction-betting-tips-02-01-2027"
+        }
+      ]
+    },
+    {
+      "date": "2027-01-02",
+      "home": "Brighton",
+      "away": "Man United",
+      "items": [
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Squawka: 2-0 (검색 요약, 원문 미확인)",
+          "source": "https://www.squawka.com/us/news/premier-league/match-preview-brighton-vs-manchester-united-02-01-27-premier-league/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "BC.Game: 2-1 (검색 요약, 원문 미확인)",
+          "source": "https://betting.bc.game/predictions/brighton-vs-manchester-united-prediction-premier-league-02-01-2027/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Betting18: 브라이턴 1골 차 승 (검색 요약, 원문 미확인)",
+          "source": "https://betting18.com/brighton-vs-manchester-united-premier-league-preview-odds-and-our-prediction"
+        }
+      ]
+    },
+    {
+      "date": "2027-01-02",
+      "home": "Liverpool",
+      "away": "Coventry",
+      "items": [
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Onside Arena 모델: 2-0, 리버풀 승 66% (검색 요약, 원문 미확인)",
+          "source": "https://onsidearena.com/predictions/liverpool-vs-coventry"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Bet Experts: 3-1 (검색 요약, 원문 미확인)",
+          "source": "https://www.bet-experts.com/picks/football/liverpool-vs-coventry-prediction-betting-tips-02-01-2027"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "FootyIntel 모델: 2-0, 리버풀 승 64% (검색 요약, 원문 미확인)",
+          "source": "https://footyntel.com/premier-league/liverpool-vs-coventry-city/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Goexch: 3-0, 리버풀 승 89% (검색 요약, 원문 미확인)",
+          "source": "https://go-exch9.com/matches/liverpool-vs-coventry-city-premier-league-2026-27"
+        }
+      ]
+    },
+    {
+      "date": "2027-01-03",
+      "home": "Chelsea",
+      "away": "Newcastle",
+      "items": [
+        {
+          "type": "expert_pick",
+          "pick": "D",
+          "note": "SoccerNews: 1-1 (베팅 추천은 뉴캐슬 승 또는 무) (검색 요약, 원문 미확인)",
+          "source": "https://www.soccernews.com/prediction-chelsea-vs-newcastle/410897/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Squawka: 2-1, 첼시 승 46% (검색 요약, 원문 미확인)",
+          "source": "https://www.squawka.com/us/news/premier-league/match-preview-chelsea-vs-newcastle-03-01-27-premier-league/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Onside Arena 모델: 2-1, 첼시 승 51% (검색 요약, 원문 미확인)",
+          "source": "https://onsidearena.com/predictions/chelsea-vs-newcastle"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Dimers 모델: 2-1, 첼시 승 56.1% (검색 요약, 원문 미확인)",
+          "source": "https://www.dimers.com/epl/predictions/2026_19_cfc_new"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "FootyPulse AI: 2-1, 첼시 승 58% (검색 요약, 원문 미확인)",
+          "source": "https://footypulse.co.uk/match/chelsea-vs-newcastle-united-premier-league-2026-27"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Goexch: 1-0, 첼시 승 46% (검색 요약, 원문 미확인)",
+          "source": "https://go-exch9.com/matches/chelsea-vs-newcastle-united-premier-league-2026-27"
+        }
+      ]
+    },
+    {
+      "date": "2027-01-03",
+      "home": "Man City",
+      "away": "Tottenham",
+      "items": [
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Squawka: 1-0, 맨시티 승 58% (검색 요약, 원문 미확인)",
+          "source": "https://www.squawka.com/us/news/premier-league/match-preview-manchester-city-vs-tottenham-03-01-27-premier-league/"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Onside Arena 모델: 1-0, 맨시티 승 59% (검색 요약, 원문 미확인)",
+          "source": "https://onsidearena.com/predictions/man-city-vs-tottenham"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "Goexch: 2-0, 맨시티 승 69% (검색 요약, 원문 미확인)",
+          "source": "https://go-exch9.com/matches/manchester-city-vs-tottenham-hotspur-premier-league-2026-27"
+        },
+        {
+          "type": "expert_pick",
+          "pick": "H",
+          "note": "FootyPulse AI: 맨시티 승 68% (검색 요약, 원문 미확인)",
+          "source": "https://footypulse.co.uk/match/manchester-city-vs-tottenham-hotspur-premier-league-2026-27"
+        }
+      ]
+    },
+    {
+      "date": "2027-01-05",
+      "home": "Arsenal",
+      "away": "Brentford",
+      "items": []
+    },
+    {
+      "date": "2027-01-05",
+      "home": "Sunderland",
+      "away": "Liverpool",
+      "items": []
+    },
+    {
+      "date": "2027-01-06",
+      "home": "Crystal Palace",
+      "away": "Chelsea",
+      "items": []
+    },
+    {
+      "date": "2027-01-06",
+      "home": "Fulham",
+      "away": "Tottenham",
+      "items": []
+    },
+    {
+      "date": "2027-01-06",
+      "home": "Leeds",
+      "away": "Man City",
+      "items": []
+    },
+    {
+      "date": "2027-01-07",
+      "home": "Man United",
+      "away": "Newcastle",
+      "items": []
+    }
+  ]
+}

@@ -16,7 +16,7 @@ module.exports = async ({ cfg = {}, size = [750, 756], init, desktop = false } =
     if (!localStorage.getItem('bu4')) localStorage.setItem('bu4', JSON.stringify(cfg));
     const cap = new Map(); Element.prototype.setPointerCapture = function (i) { cap.set(i, this); };
     window.__pt = (type, id, x, y) => { const el = type === 'pointerdown' ? document.elementFromPoint(x, y) : cap.get(id) || document.elementFromPoint(x, y); if (!el) return; const e = new PointerEvent(type, { pointerId: id, pointerType: 'touch', clientX: x, clientY: y, bubbles: true, cancelable: true }); Object.defineProperty(e, 'timeStamp', { value: now }); el.dispatchEvent(e); if (type === 'pointerup') cap.delete(id); };
-  }, Object.assign({ full: false, tips: 9, drill: true, tab: 'play', ready: true }, cfg));
+  }, Object.assign({ full: false, tips: 9, drill: true, tab: 'play', ready: true, keys: 5 }, cfg));
   if (init) await page.addInitScript(init);
   await page.goto(`http://127.0.0.1:${srv.address().port}/index.html`); await page.waitForFunction(() => { window.__tick(); return window.BU && BU.app && document.getElementById('boot').hidden; });
   return { page, errs, cdp: await c.newCDPSession(page), close: async () => { await b.close(); srv.close(); } };

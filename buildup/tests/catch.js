@@ -3,7 +3,7 @@
 'use strict';
 const BU = require('./load.js'), { wrap, yawTo, hyp, dist, DEG } = BU, T = BU.T, { styles, scene } = require('./defbot.js');
 let pass = 0, fail = 0; const t = (n, ok, d) => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + n + (d ? '  — ' + d : '')); };
-/* 받기를 눌러 두고 way 대로 움직인다. still 가만히 서 있다 · away 공이 가까워지면 압박 반대쪽으로 패드를 민다(첫 터치) */
+/* 받기를 눌러 두고 way 대로 움직인다. still 가만히 서 있다 · away 공이 가까워지면 압박 반대쪽으로 원을 민다(첫 터치) */
 function receive(n, press, way) {
   const R = { sent: 0, got: 0, near: 0, far: 0, heavy: 0, out: 0, late: 0, gap: [] };       // near·far 남이 가져감(몸에서 2.5m 안을 지났나) · out 밖으로 나감 · late 오는 중에 시퀀스가 끝남
   for (let s = 0; s < n; s++) {
@@ -29,7 +29,7 @@ const pc = (a, b) => (a / b * 100).toFixed(1) + '%', say = R => `온 패스 ${R.
 for (const press of [1, 2]) { const a = receive(90, press, 'still'); t(`받기: 가만히 서 있어도 내게 온 패스를 몸 옆으로 흘리지 않는다 (압박 ${press})`, a.sent > 90 && all(a) && a.near + a.out < a.sent * 0.03 && a.far < a.sent * 0.07 && a.late < a.sent * 0.05, say(a)); t(`받기: 받을 발을 정해 두었으면 터치가 거의 길어지지 않는다 (압박 ${press})`, a.heavy < a.got * 0.03, say(a)); const g = a.gap.sort((x, y) => x - y); t(`받기: 받고 0.35초면 공이 발 앞에 있다 (압박 ${press})`, g.length > 80 && g[g.length * 0.95 | 0] < 0.75, `${g.length}번 · 가운데 ${(+g[g.length >> 1]).toFixed(2)}m · 95% ${(+g[g.length * 0.95 | 0]).toFixed(2)}m`); }
 { const a = receive(90, 2, 'away'); t('받기: 첫 터치를 하려고 미리 밀어도 공을 두고 떠나지 않는다', all(a) && a.near + a.out < a.sent * 0.05 && a.got > a.sent * 0.9, say(a)); }
 {
-  /* 패드를 끝까지 밀고 있으면 0.45초 앞까지는 내 뜻대로 간다: 발 맞추기가 조작을 빼앗지 않는다 */
+  /* 원을 끝까지 밀고 있으면 0.45초 앞까지는 내 뜻대로 간다: 발 맞추기가 조작을 빼앗지 않는다 */
   const W = BU.create({ form: '4231', oppForm: '442', side: 'LCB', press: 0, seed: 5 }), u = W.user, inp = BU.emptyInput(); W.script = null; W.ball.owner = -1; W.ball.x = u.x + 14; W.ball.z = u.z; W.ball.vx = -9; W.ball.vz = 0; W.pass = { id: 99, from: 0, to: u.i, kind: 'short', t0: W.t, x0: W.ball.x, z0: W.ball.z, tell: W.t, offside: [], next: 0, v0: 9 }; W.phase = 'live'; const z0 = u.z; inp.mv = { x: 0, z: 1 }; for (let i = 0; i < 40; i++) BU.step(W, 1 / 60, inp); t('받기: 공이 멀 때는 미는 대로 움직인다', u.z - z0 > 1.2, (u.z - z0).toFixed(1) + 'm');
 }
 {

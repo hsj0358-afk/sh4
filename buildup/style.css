@@ -93,62 +93,55 @@ body .sticky button{white-space:nowrap;font-size:15px;padding-inline:8px}body .c
 #map{--mw:200px;position:absolute;left:50%;top:max(8px,env(safe-area-inset-top,0px));width:var(--mw);height:calc(var(--mw)*41/74);transform:translateX(-50%);border-radius:8px;display:none}
 body.map #map{display:block}body.map #toast{top:max(17%,calc(env(safe-area-inset-top,0px) + 128px))}
 body #map{--mw:184px}body.map #toast{top:max(17%,calc(env(safe-area-inset-top,0px) + 118px))}
-@media(max-height:559px){body #map{--mw:158px}body.map #toast{top:calc(env(safe-area-inset-top,0px) + 104px)}}
-@media(max-width:599px) and (min-height:560px){body #map{--mw:min(164px,40vw)}body.map #body{top:106px}body.map #state{top:228px}body.map #toast{top:108px;left:14px;transform:none;width:auto;max-width:calc(100vw - 156px);text-align:left;font-size:15px}body.map .call{top:258px}}
+@media(max-height:559px){body #map{--mw:158px}body.map #toast{top:calc(env(safe-area-inset-top,0px) + 104px);left:46.5%}}
+@media(max-width:599px) and (min-height:560px){body #map{--mw:min(164px,40vw)}body.map #body{top:106px}body.map #state{top:228px}body.map #toast{top:108px;left:14px;transform:none;width:auto;max-width:calc(100vw - 156px);text-align:left;font-size:15px}body.map .call{top:258px}body.map.mine #callR{top:150px}body.map.mine #callL{top:205px}}
 /* 안내 상자: 조작 연습과 코치 장면이 함께 쓴다. 연습에서는 지금 쓸 것만 밝게 둔다 */
 #coach{position:absolute;z-index:2;left:50%;top:17%;transform:translateX(-50%);width:min(430px,92vw);display:flex;gap:10px;align-items:center;background:#fffdf4;color:#15241b;text-shadow:none;padding:10px 10px 10px 16px;border-radius:12px;font-weight:700}#coach[hidden]{display:none}#coach p{flex:1}#coach.ok{background:#d9f2c4}#coach button{pointer-events:auto;font-size:14px;padding:8px 12px}
 body.map #coach{top:max(17%,calc(env(safe-area-inset-top,0px) + 118px))}
 .ring b{display:none;position:absolute;left:50%;top:50%;width:36%;height:36%;margin:-18%;border-radius:50%;background:#ffe27a;box-shadow:0 0 0 8px rgba(255,226,122,.35)}
-body[data-drill="0"] .pad[data-side=L] b{display:block;animation:pushL 1.6s ease-in-out infinite}body[data-drill="1"] .pad[data-side=R] b{display:block;animation:pushR 1.6s ease-in-out infinite}
-body[data-drill="2"] .pad[data-side=R] b{display:block;animation:tap 1.2s ease-in-out infinite}body[data-drill="3"] .pad[data-side=L] b{display:block;animation:flick 1.4s ease-out infinite}
+body[data-drill="0"] .ring b{display:block;animation:push 1.6s ease-in-out infinite}body[data-drill="1"] .ring b{display:block;animation:flick 1.4s ease-out infinite}body[data-drill="2"] .ring b{display:block;left:78%;animation:tap 1.2s ease-in-out infinite}
 .ring.on b{visibility:hidden}
-@keyframes pushL{0%,15%{transform:none}60%,85%{transform:translate(-70%,-70%)}}@keyframes pushR{0%,15%{transform:none}60%,85%{transform:translate(70%,-70%)}}@keyframes tap{0%,40%,100%{transform:scale(1.25);opacity:.35}55%,75%{transform:scale(.8);opacity:1}}@keyframes flick{0%,45%{transform:none;opacity:1}60%{transform:translateX(-120%);opacity:1}61%,100%{transform:translateX(-120%);opacity:0}}
-body[data-drill="0"] .recv,body[data-drill="1"] .recv,body[data-drill="2"] .recv,body[data-drill="3"] .recv,body[data-drill="0"] .keys,body[data-drill="1"] .keys,body[data-drill="2"] .keys,body[data-drill="3"] .keys,body[data-drill="4"] [data-act=long],body[data-drill="4"] [data-act=short],body[data-drill="5"] [data-act=long],body[data-drill="0"] .pad[data-side=R],body[data-drill="1"] .pad[data-side=L],body[data-drill="2"] .pad[data-side=L],body[data-drill="3"] .pad[data-side=R]{opacity:.28}
-body[data-drill="4"] [data-act=trap],body[data-drill="5"] [data-act=short]{box-shadow:0 0 0 5px rgba(255,226,122,.8)}
+@keyframes push{0%,15%{transform:none}60%,85%{transform:translate(-70%,-70%)}}@keyframes tap{0%,40%,100%{transform:scale(1.25);opacity:.35}55%,75%{transform:scale(.8);opacity:1}}@keyframes flick{0%,45%{transform:none;opacity:1}60%{transform:translateX(-120%);opacity:1}61%,100%{transform:translateX(-120%);opacity:0}}
+body[data-drill="0"] .keys,body[data-drill="1"] .keys,body[data-drill="2"] .keys,body[data-drill="3"] .keys [data-act=long],body[data-drill="3"] .keys [data-act=short],body[data-drill="4"] .keys [data-act=long]{opacity:.28}
+body[data-drill="3"] .keys [data-act=trap],body[data-drill="4"] .keys [data-act=short],body[data-drill="8"] .keys [data-act=short],body[data-drill="8"] .ring{box-shadow:0 0 0 5px rgba(255,226,122,.8)}
 #goDrill{margin-top:10px}#goDrill[hidden]{display:none}
 @media(max-height:559px){#coach,body.map #coach{top:calc(env(safe-area-inset-top,0px) + 50px);left:max(16px,env(safe-area-inset-left,0px));transform:none;width:min(340px,calc(50vw - 100px))}}
 @media(max-width:599px) and (min-height:560px){#coach,body.map #coach{top:108px;left:14px;transform:none;width:calc(100vw - 156px);flex-wrap:wrap;gap:6px}#coach p{flex:1 1 100%}}
-/* 양손 조작: 가운데 양옆의 둥근 패드와 바깥 가장자리의 발 버튼. --pd 패드 지름, --kw 버튼 폭, --kc 버튼 묶음과 패드의 세로 가운데(아래에서).
-   받기는 패드 바로 아래, 발 버튼 쪽으로 조금 치우친 곳: --rw 폭, --rh 높이, --rg 패드와의 틈, --rs 치우친 정도(지름의 몇 배). 패스 버튼과 떨어져 있어 빗나가도 패스가 나가지 않는다 */
-#hands{--pd:172px;--kw:86px;--rh:52px;--rg:10px;--rs:.26;--rw:calc(var(--pd)*.62);--min:calc(var(--pd)/2 + var(--rh) + var(--rg) + 10px + env(safe-area-inset-bottom,0px));--kc:max(24.5vh,var(--min));--px:31%;--ph:33%;--kl:max(20px,env(safe-area-inset-left,0px),calc(11% - var(--kw)/2));--kr:max(20px,env(safe-area-inset-right,0px),calc(11% - var(--kw)/2))}
-.pad{position:absolute;bottom:0;height:calc(var(--kc)*2 + var(--pd)*.35);width:var(--ph);pointer-events:auto;touch-action:none}
-.pad[data-side=L]{left:calc(var(--px) - var(--ph)/2)}.pad[data-side=R]{right:calc(var(--px) - var(--ph)/2)}
-.ring{position:absolute;left:50%;bottom:calc(var(--kc) - var(--pd)/2);width:var(--pd);height:var(--pd);margin-left:calc(var(--pd)/-2);border-radius:50%;border:4px solid rgba(255,255,255,.72);background:rgba(255,255,255,.1)}
-.ring.on{background:rgba(255,255,255,.2)}.ring.run{border-color:#fff}
+/* 양손 조작. 자리는 폴드7의 화면에서 mm 로 정했다: --u 가 펼친 화면(폭 136~151mm)의 약 1mm. --x 는 오른쪽 끝에서, --y 는 아래에서 단추 가운데까지다.
+   오른손 엄지 뿌리가 화면 오른쪽 바로 밖, 아래에서 30~60mm 에 있다고 보고 엄지가 편한 거리(35~55mm)에 놓았다. 왼쪽 열은 왼발, 오른쪽 열은 오른발, 위에서부터 터치 · 숏패스 · 롱패스.
+   터치 줄과 숏패스 줄은 5mm 띄운다: 터치를 누르려다 빗나가면 논스톱 패스가 나가기 때문이다. --lift 는 설정의 '버튼 높이' */
+#hands{--u:min(calc(100vw/143),7.2px);--bw:17;--bh:13;--lift:0;--px:38;--py:37;--pd:36;--sb:env(safe-area-inset-bottom,0px);--sr:env(safe-area-inset-right,0px);--sl:env(safe-area-inset-left,0px)}
+.pad{position:absolute;left:0;bottom:0;width:46%;height:calc((var(--py) + var(--lift) + var(--pd)*.85)*var(--u) + var(--sb));pointer-events:auto;touch-action:none}
+.ring{position:absolute;left:calc((var(--px) - var(--pd)/2)*var(--u) + var(--sl));bottom:calc((var(--py) + var(--lift) - var(--pd)/2)*var(--u) + var(--sb));width:calc(var(--pd)*var(--u));height:calc(var(--pd)*var(--u));border-radius:50%;border:4px solid rgba(255,255,255,.72);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.8' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M-5-37 0-42 5-37M-5 37 0 42 5 37M-37-5-42 0-37 5M37-5 42 0 37 5'/%3E%3Cpath stroke-opacity='.45' d='M25-31 31-31 31-25M-25-31-31-31-31-25M25 31 31 31 31 25M-25 31-31 31-31 25'/%3E%3C/g%3E%3C/svg%3E") center/100% no-repeat,rgba(255,255,255,.1)}
+.ring.on{background-color:rgba(255,255,255,.2)}.ring.run{border-color:#fff}
 .ring i{position:absolute;left:50%;top:50%;width:34%;height:34%;margin:-17%;border-radius:50%;background:rgba(255,255,255,.88);box-shadow:0 2px 8px rgba(0,30,0,.3)}
-/* 화살표 한 쌍: 이 패드가 맡는 쪽 */
-.ring::before{content:"";position:absolute;top:50%;width:16%;height:16%;border:solid rgba(255,255,255,.8);border-width:4px 0 0 4px;margin-top:-8%}
-.pad[data-side=L] .ring::before{left:9%;transform:rotate(-45deg)}.pad[data-side=R] .ring::before{right:9%;transform:rotate(135deg)}
-.keys{position:absolute;bottom:var(--kc);transform:translateY(50%);width:var(--kw);display:flex;flex-direction:column;gap:14px}
-.keys[data-side=L]{left:var(--kl)}.keys[data-side=R]{right:var(--kr)}
-.keys button{pointer-events:auto;touch-action:none;padding:0;min-height:0;border-radius:18px;border:3px solid transparent;font-size:15px;font-weight:800;line-height:1.2;transition:opacity .12s}
-.keys [data-act=long]{height:84px}.keys [data-act=short]{height:104px}
-/* 받기: 누르는 일은 패드가 맡는다(touch.js). 패드 아래쪽을 톡 하면 받기, 끌면 그대로 이동이다. 한 번 더 누르면 더 돌고, 공을 가진 동안에는 돌기가 된다 */
-.recv{position:absolute;bottom:calc(var(--kc) - var(--pd)/2 - var(--rg) - var(--rh));width:var(--rw);height:var(--rh);min-height:0;padding:0;border-radius:18px;border:3px solid;font-size:15px;font-weight:800;color:#fff;background:rgba(12,34,20,.72);pointer-events:none;transition:opacity .12s}
-.recv[data-side=L]{left:max(calc(var(--px) - var(--pd)*var(--rs) - var(--rw)/2),calc(var(--kl) + var(--kw) + 22px));border-color:rgba(69,200,245,.85)}.recv[data-side=R]{right:max(calc(var(--px) - var(--pd)*var(--rs) - var(--rw)/2),calc(var(--kr) + var(--kw) + 22px));border-color:rgba(250,140,62,.9)}
-.recv.sel[data-side=L]{background:#45c8f5;color:#04222e;border-color:#fff}.recv.sel[data-side=R]{background:#f0792a;color:#231104;border-color:#fff}.recv.down{filter:brightness(1.3)}body.got .recv{line-height:1.15;background:rgba(12,34,20,.6)}
-.keys [data-foot=L]{background:rgba(69,200,245,.94);color:#04222e}.keys [data-foot=R]{background:rgba(240,121,42,.94);color:#231104}
-.keys [data-foot=L][data-act=long]{background:rgba(5,52,72,.8);color:#bfeeff;border-color:rgba(69,200,245,.85)}.keys [data-foot=R][data-act=long]{background:rgba(66,30,10,.8);color:#ffc79b;border-color:rgba(250,140,62,.85)}
-.keys .good{border-color:#fff}.keys .dim{opacity:.55}.keys .sel{border-color:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.45)}.keys .down{opacity:1;filter:brightness(1.18)}.keys small{display:block;font-size:13px;font-weight:800}
-/* 공 줘!: 두 패드 사이의 위. 동료가 공을 가진 동안만 */
-#ask{position:absolute;left:50%;bottom:calc(var(--kc) + var(--pd)/2 + var(--ka,8px));transform:translateX(-50%);width:124px;height:56px;min-height:0;padding:0;border-radius:18px;border:3px solid #ffe27a;font-size:19px;font-weight:800;color:#ffe27a;background:rgba(12,34,20,.78);pointer-events:auto;touch-action:none;visibility:hidden}
+/* 누르는 일은 묶음이 맡는다(touch.js): 단추 옆 빈 곳을 눌러도 가장 가까운 단추로 읽고, 더 먼 곳은 쓸기다 */
+.keys{position:absolute;right:0;bottom:0;top:calc(env(safe-area-inset-top,0px) + 64px);width:50%;pointer-events:auto;touch-action:none}
+.keys button{position:absolute;right:calc((var(--x) - var(--bw)/2)*var(--u) + var(--sr));bottom:calc((var(--y) + var(--lift) - var(--bh)/2)*var(--u) + var(--sb));width:calc(var(--bw)*var(--u));height:calc(var(--bh)*var(--u));min-height:0;padding:0;border-radius:18px;border:3px solid;font-size:clamp(13px,calc(2.6*var(--u)),16px);font-weight:800;line-height:1.15;pointer-events:none;transition:opacity .12s}
+.keys [data-foot=L]{border-color:rgba(69,200,245,.85)}.keys [data-foot=R]{border-color:rgba(250,140,62,.9)}
+.keys [data-act=trap]{--y:53;color:#fff;background:rgba(12,34,20,.72)}.keys [data-foot=L][data-act=trap]{--x:39}.keys [data-foot=R][data-act=trap]{--x:19.5;--y:54}
+.keys [data-act=short]{--y:35.5}.keys [data-foot=L][data-act=short]{--x:47;background:rgba(69,200,245,.94);color:#04222e;border-color:transparent}.keys [data-foot=R][data-act=short]{--x:27;--y:36;background:rgba(240,121,42,.94);color:#231104;border-color:transparent}
+.keys [data-act=long]{--x:35.5;--y:19.5}.keys [data-foot=L][data-act=long]{background:rgba(5,52,72,.8);color:#bfeeff}.keys [data-foot=R][data-act=long]{background:rgba(66,30,10,.8);color:#ffc79b}
+.keys [data-foot=L].sel[data-act=trap],body.defend .keys [data-foot=L],body.ck .keys [data-foot=L]{background:#45c8f5;color:#04222e}.keys [data-foot=R].sel[data-act=trap],body.defend .keys [data-foot=R],body.ck .keys [data-foot=R]{background:#f0792a;color:#231104}
+#hands .good,#hands .sel{border-color:#fff}.keys .dim{opacity:.55}.keys .sel{box-shadow:0 0 0 4px rgba(255,255,255,.45)}.keys .down{opacity:1;filter:brightness(1.18)}.keys small{display:block;font-size:13px;font-weight:800}
+body.defend .keys [data-act=long],body.defend .keys [data-act=short]{visibility:hidden}
+/* 공 줘!: 두 엄지 사이, 터치 단추 옆. 동료가 공을 가진 동안만 */
+#ask{position:absolute;right:calc(49.5*var(--u) + var(--sr));bottom:calc((46.5 + var(--lift))*var(--u) + var(--sb));width:124px;height:56px;min-height:0;padding:0;border-radius:18px;border:3px solid #ffe27a;font-size:19px;font-weight:800;color:#ffe27a;background:rgba(12,34,20,.78);pointer-events:auto;touch-action:none;visibility:hidden}
 body.ask #ask{visibility:visible}#ask.sel{background:#ffe27a;color:#2a2405}#ask:active{filter:brightness(1.2)}
-body.defend .keys [data-act=long],body.defend .recv{visibility:hidden}
-/* 패스를 누르고 있는 동안의 방향 안내: 두 패드 사이의 위. 접은 가로 화면에서는 몸 그림이 있던 가운데 아래 */
-#fan{position:absolute;left:50%;bottom:calc(var(--kc) + var(--pd)/2 + 8px);transform:translateX(-50%);width:260px;height:210px;border-radius:18px;background:rgba(12,34,20,.5);pointer-events:none}#fan[hidden]{display:none}
-@media(max-height:559px){#fan{bottom:16px;width:248px;height:200px}}
-@media(max-width:599px) and (min-height:560px){#fan{width:244px;height:197px}}
+/* 패스를 누르고 있는 동안의 방향 안내: 가운데, 단추보다 위. 접은 가로 화면에서는 몸 그림이 있던 가운데 아래 */
+#fan{position:absolute;left:50%;bottom:min(calc((61 + var(--lift))*var(--u) + var(--sb)),calc(100vh - 330px));transform:translateX(-50%);width:260px;height:210px;border-radius:18px;background:rgba(12,34,20,.5);pointer-events:none}#fan[hidden]{display:none}
+body[data-hand=low] #hands{--lift:-7}body[data-hand=high] #hands{--lift:10}
+/* 접은 세로: 1u = 화면(폭 65mm)의 약 1mm */
+@media(max-width:599px) and (min-height:560px){#hands{--u:calc(100vw/65);--bw:14;--bh:10.5;--px:15;--py:40;--pd:24}.keys{width:52%}.keys button{border-radius:14px}.keys [data-foot=L][data-act=trap]{--x:24;--y:60}.keys [data-foot=R][data-act=trap]{--x:8.8;--y:61}.keys [data-foot=L][data-act=short]{--x:27;--y:45.5}.keys [data-foot=R][data-act=short]{--x:11.5;--y:46}.keys [data-act=long]{--x:19;--y:32.5}#ask{right:calc(33*var(--u));bottom:calc((55 + var(--lift))*var(--u));width:112px}#fan{bottom:min(calc((68 + var(--lift))*var(--u)),calc(100vh - 420px));width:244px;height:197px}body[data-hand=high] #hands{--lift:4}}
+/* 접은 가로: 1u = 화면(폭 144mm, 높이 57mm)의 약 1mm. 높이가 모자라 버튼 높이 설정은 쓰지 않는다 */
+@media(max-height:559px){body[data-hand] #hands{--u:calc(100vw/144);--lift:0;--bw:16;--bh:10.5;--px:27;--py:23;--pd:28}.keys button{border-radius:14px}.keys [data-foot=L][data-act=trap]{--x:33.5;--y:39}.keys [data-foot=R][data-act=trap]{--x:15;--y:40}.keys [data-foot=L][data-act=short]{--x:41;--y:24.5}.keys [data-foot=R][data-act=short]{--x:22.5;--y:25}.keys [data-act=long]{--x:31;--y:11.8}#ask{right:calc(51*var(--u) + var(--sr));bottom:calc(23*var(--u));height:44px;width:112px;font-size:17px;border-radius:14px}#fan{bottom:16px;width:248px;height:200px}body #callR{top:8px;right:calc(130px + env(safe-area-inset-right,0px))}}
 /* 바닥 화살표 끝의 이름표 */
 #tag{position:absolute;left:0;top:0;transform:translate(-50%,-120%);white-space:nowrap;background:rgba(12,34,20,.78);padding:5px 11px;border-radius:9px;font-weight:800;font-size:15px;text-shadow:none}#tag:empty{display:none}
 #ballAt{position:absolute;left:8px;top:30%;background:rgba(255,255,255,.92);color:#15241b;padding:6px 10px;border-radius:9px;font-weight:800;font-size:15px;line-height:1.1;text-shadow:none}#ballAt.r{left:auto;right:8px}#ballAt[hidden]{display:none}
 
 
 #body{transition:opacity .2s}body.mine #body{opacity:0}
-@media(min-width:600px) and (min-height:560px){#hands{--pd:clamp(150px,23vw,204px);--kw:92px}}
-@media(min-width:900px) and (min-height:560px){#hands{--ka:-88px}body[data-hand=low] #hands{--ka:-64px}#coach,body.map #coach{top:calc(env(safe-area-inset-top,0px) + 54px);left:16px;transform:none;width:min(360px,calc(50vw - 118px))}}
-@media(max-width:599px) and (min-height:560px){#hands{--pd:112px;--kw:68px;--rh:50px;--rs:.08;--rw:90px;--kc:max(150px,var(--min));--px:36%;--ph:28%;--kl:max(10px,env(safe-area-inset-left,0px));--kr:max(10px,env(safe-area-inset-right,0px))}.keys{gap:12px}.keys [data-act=long]{height:80px}.keys [data-act=short]{height:98px}.recv{font-size:14px}.keys button{font-size:14px}}
-@media(max-height:559px){#ask{height:44px;width:112px;font-size:17px;border-radius:14px}#hands{--ka:-36px;--pd:128px;--kw:80px;--rh:42px;--rg:6px;--rw:88px;--kc:var(--min);--px:28%;--ph:24%}.pad{height:calc(var(--kc) + var(--pd)*.62)}.keys{gap:12px}.recv{font-size:13px;border-radius:14px}.keys button{font-size:13px;line-height:1.12;border-radius:14px}.keys small{font-size:12px}.keys [data-act=long]{height:70px}.keys [data-act=short]{height:86px}}
-body[data-hand=low] #hands{--rh:42px;--rg:6px;--kc:var(--min)}body[data-hand=high] #hands{--kc:36vh}
+@media(min-width:900px) and (min-height:560px){#coach,body.map #coach{top:calc(env(safe-area-inset-top,0px) + 54px);left:16px;transform:none;width:min(360px,calc(50vw - 118px))}}
 /* 첫 화면: 선수 | 코치, 그 아래 메뉴 */
 #club{font-weight:800;margin:4px 0 0}#club:empty{display:none}.role{margin:14px 0 0}.role button{font-size:17px}
 .tabs{display:flex;gap:2px;margin:8px 0 16px;border-bottom:1.5px solid var(--line)}.tabs button{flex:1 1 0;border:0;border-radius:0;padding:6px 2px;white-space:nowrap;color:var(--soft);border-bottom:4px solid transparent}.tabs button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--kit)}
@@ -205,6 +198,9 @@ button:disabled{opacity:.45;cursor:default}
 @media(max-width:599px),(max-aspect-ratio:6/5){#ckedit{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}#ckedit .draw{height:auto;aspect-ratio:36.8/23.6;max-height:58dvh}}#ckTools .roles{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
 @media(max-height:559px) and (min-width:700px){#tabCk:not([hidden]){display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:14px;align-items:start}#tabCk>*{grid-column:2}#tabCk>.pitch{grid-column:1;grid-row:2/10;margin:0;position:sticky;top:0}#tabCk>.src{display:none}#tabCk .club .pats{grid-template-columns:1fr}#tabCk>.pats{grid-row:2;grid-template-columns:1fr}#tabCk>.pats button{min-height:38px;padding:4px 8px;font-size:14px}#tabCk>.gorow{grid-row:3}#tabCk>.side{grid-row:4}#tabCk>.roles{grid-row:5;grid-template-columns:1fr 1fr}#tabCk>.who1{grid-row:6}#tabCk>.jobs{grid-row:7}#tabCk>.why{grid-row:8}#tabCk>.rec{grid-row:9}}
 body #toast.sign{font:400 44px/1.1 "Black Han Sans","Gothic A1",sans-serif!important;background:var(--red);background:#b3262b;padding:12px 26px}
-body.ck .recv,body.ck #body+#state:empty{display:none}body.ck[data-ck=""] .keys{visibility:hidden}body.ck[data-ck=kick] .keys [data-act=short],body.ck:not([data-ck=kick]) .keys [data-act=long]{visibility:hidden}
+body.ck #body+#state:empty{display:none}body.ck[data-ck=""] .keys button,body.ck .keys [data-act=short],body.ck .keys [data-act=long]{visibility:hidden}
+/* 코너킥은 단추가 둘뿐이라 숏패스 줄로 내린다: 골문 앞을 가리지 않는다 */
+body.ck .keys [data-foot=L][data-act=trap]{--x:47;--y:35.5}body.ck .keys [data-foot=R][data-act=trap]{--x:27;--y:36}
+@media(max-width:599px) and (min-height:560px){body.ck .keys [data-foot=L][data-act=trap]{--x:27;--y:45.5}body.ck .keys [data-foot=R][data-act=trap]{--x:11.5;--y:46}}@media(max-height:559px){body.ck .keys [data-foot=L][data-act=trap]{--x:41;--y:24.5}body.ck .keys [data-foot=R][data-act=trap]{--x:22.5;--y:25}}
 body.ck .keys .good{box-shadow:0 0 0 6px rgba(255,226,122,.75)}
 body.ck[data-ck=kick] #body{display:none}

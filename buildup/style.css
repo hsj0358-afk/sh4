@@ -99,17 +99,18 @@ body #map{--mw:184px}body.map #toast{top:max(17%,calc(env(safe-area-inset-top,0p
 #coach{position:absolute;z-index:2;left:50%;top:17%;transform:translateX(-50%);width:min(430px,92vw);display:flex;gap:10px;align-items:center;background:#fffdf4;color:#15241b;text-shadow:none;padding:10px 10px 10px 16px;border-radius:12px;font-weight:700}#coach[hidden]{display:none}#coach p{flex:1}#coach.ok{background:#d9f2c4}#coach button{pointer-events:auto;font-size:14px;padding:8px 12px}
 body.map #coach{top:max(17%,calc(env(safe-area-inset-top,0px) + 118px))}
 .ring b{display:none;position:absolute;left:50%;top:50%;width:36%;height:36%;margin:-18%;border-radius:50%;background:#ffe27a;box-shadow:0 0 0 8px rgba(255,226,122,.35)}
-body[data-drill="0"] .ring b{display:block;animation:push 1.6s ease-in-out infinite}body[data-drill="1"] .ring b{display:block;animation:flick 1.4s ease-out infinite}
+body[data-drill="0"] .ring b,body[data-drill="2"] .ring b{display:block;animation:push 1.6s ease-in-out infinite}body[data-drill="1"] .ring b{display:block;animation:flick 1.4s ease-out infinite}
 .ring.on b{visibility:hidden}
 @keyframes push{0%,15%{transform:none}60%,85%{transform:translate(-70%,-70%)}}@keyframes flick{0%,45%{transform:none;opacity:1}60%{transform:translateX(-120%);opacity:1}61%,100%{transform:translateX(-120%);opacity:0}}
-body[data-drill="0"] .keys,body[data-drill="1"] .keys,body[data-drill="2"] .keys [data-act=long],body[data-drill="2"] .keys [data-act=short],body[data-drill="3"] .keys [data-act=long]{opacity:.28}
-body[data-drill="2"] .keys [data-act=trap],body[data-drill="3"] .keys [data-act=short],body[data-drill="4"] .keys [data-act=short],body[data-drill="4"] .ring,body[data-drill="7"] .keys [data-act=short],body[data-drill="7"] .ring{box-shadow:0 0 0 5px rgba(255,226,122,.8)}
+body[data-drill="0"] .keys,body[data-drill="1"] .keys,body[data-drill="2"] .keys button:not([data-act=view]),body[data-drill="3"] .keys [data-act=long],body[data-drill="3"] .keys [data-act=short],body[data-drill="4"] .keys [data-act=long]{opacity:.28}
+body[data-drill="2"] .keys [data-act=view],body[data-drill="3"] .keys [data-act=trap],body[data-drill="4"] .keys [data-act=short],body[data-drill="5"] .keys [data-act=short],body[data-drill="5"] .ring,body[data-drill="8"] .keys [data-act=short],body[data-drill="8"] .ring{box-shadow:0 0 0 5px rgba(255,226,122,.8)}
 #goDrill{margin-top:10px}#goDrill[hidden]{display:none}
 @media(max-height:559px){#coach,body.map #coach{top:calc(env(safe-area-inset-top,0px) + 50px);left:max(16px,env(safe-area-inset-left,0px));transform:none;width:min(340px,calc(50vw - 100px))}}
 @media(max-width:599px) and (min-height:560px){#coach,body.map #coach{top:108px;left:14px;transform:none;width:calc(100vw - 156px);flex-wrap:wrap;gap:6px}#coach p{flex:1 1 100%}}
 /* 양손 조작. 자리는 폴드7의 화면에서 mm 로 정했다: --u 가 펼친 화면(폭 136~151mm)의 약 1mm. --x 는 오른쪽 끝에서, --y 는 아래에서 단추 가운데까지다.
-   오른손 엄지 뿌리가 화면 오른쪽 바로 밖, 아래에서 30~60mm 에 있다고 보고 엄지가 편한 거리(35~55mm)에 놓았다. 왼쪽 열은 왼발, 오른쪽 열은 오른발, 위에서부터 터치 · 숏패스 · 롱패스.
-   터치 줄과 숏패스 줄은 5mm 띄운다: 터치를 누르려다 빗나가면 논스톱 패스가 나가기 때문이다. --lift 는 설정의 '버튼 높이' */
+   오른손 엄지 뿌리가 화면 오른쪽 바로 밖, 아래에서 30~60mm 에 있다고 보고 엄지가 편한 거리(35~55mm)에 놓았다. 왼쪽 열은 왼발, 오른쪽 열은 오른발, 위에서부터 보기(눈) · 터치 · 숏패스 · 롱패스.
+   터치 줄과 숏패스 줄은 5mm 띄운다: 터치를 누르려다 빗나가면 논스톱 패스가 나가기 때문이다. --lift 는 설정의 '버튼 높이'.
+   보기 단추는 발이 아니므로 발 색을 쓰지 않고, 뒤의 잔디가 비치게 둔다. 오른손이 패스를 누르고 있는 동안과 코너킥에서는 숨는다 */
 #hands{--u:min(calc(100vw/143),7.2px);--bw:17;--bh:13;--lift:0;--px:38;--py:37;--pd:36;--sb:env(safe-area-inset-bottom,0px);--sr:env(safe-area-inset-right,0px);--sl:env(safe-area-inset-left,0px)}
 .pad{position:absolute;left:0;bottom:0;width:46%;height:calc((var(--py) + var(--lift) + var(--pd)*.85)*var(--u) + var(--sb));pointer-events:auto;touch-action:none}
 .ring{position:absolute;left:calc((var(--px) - var(--pd)/2)*var(--u) + var(--sl));bottom:calc((var(--py) + var(--lift) - var(--pd)/2)*var(--u) + var(--sb));width:calc(var(--pd)*var(--u));height:calc(var(--pd)*var(--u));border-radius:50%;border:4px solid rgba(255,255,255,.72);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.8' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M-5-37 0-42 5-37M-5 37 0 42 5 37M-37-5-42 0-37 5M37-5 42 0 37 5'/%3E%3Cpath stroke-opacity='.45' d='M25-31 31-31 31-25M-25-31-31-31-31-25M25 31 31 31 31 25M-25 31-31 31-31 25'/%3E%3C/g%3E%3C/svg%3E") center/100% no-repeat,rgba(255,255,255,.1)}
@@ -122,19 +123,22 @@ body[data-drill="2"] .keys [data-act=trap],body[data-drill="3"] .keys [data-act=
 .keys [data-act=trap]{--y:53;color:#fff;background:rgba(12,34,20,.72)}.keys [data-foot=L][data-act=trap]{--x:39}.keys [data-foot=R][data-act=trap]{--x:19.5;--y:54}
 .keys [data-act=short]{--y:35.5}.keys [data-foot=L][data-act=short]{--x:47;background:rgba(69,200,245,.94);color:#04222e;border-color:transparent}.keys [data-foot=R][data-act=short]{--x:27;--y:36;background:rgba(240,121,42,.94);color:#231104;border-color:transparent}
 .keys [data-act=long]{--x:35.5;--y:19.5}.keys [data-foot=L][data-act=long]{background:rgba(5,52,72,.8);color:#bfeeff}.keys [data-foot=R][data-act=long]{background:rgba(66,30,10,.8);color:#ffc79b}
-.keys [data-foot=L].sel[data-act=trap],body.defend .keys [data-foot=L],body.ck .keys [data-foot=L]{background:#45c8f5;color:#04222e}.keys [data-foot=R].sel[data-act=trap],body.defend .keys [data-foot=R],body.ck .keys [data-foot=R]{background:#f0792a;color:#231104}
+.keys [data-foot=L].sel[data-act=trap],body.defend .keys [data-foot=L][data-act=trap],body.ck .keys [data-foot=L][data-act=trap]{background:#45c8f5;color:#04222e}.keys [data-foot=R].sel[data-act=trap],body.defend .keys [data-foot=R][data-act=trap],body.ck .keys [data-foot=R][data-act=trap]{background:#f0792a;color:#231104}
 #hands .good,#hands .sel{border-color:#fff}.keys .dim{opacity:.55}.keys .sel{box-shadow:0 0 0 4px rgba(255,255,255,.45)}.keys .down{opacity:1;filter:brightness(1.18)}.keys small{display:block;font-size:13px;font-weight:800}
 body.defend .keys [data-act=long],body.defend .keys [data-act=short]{visibility:hidden}
+.keys [data-act=view]{--bh:11;--y:70.5;color:#fff;background:rgba(12,34,20,.38);border:2px solid rgba(255,255,255,.72);font-size:clamp(13px,calc(2.6*var(--u)),15px)}.keys [data-foot=L][data-act=view]{--x:36.5}.keys [data-foot=R][data-act=view]{--x:17;--y:71.5}.keys [data-act=view].down{background:rgba(255,255,255,.88);color:#0c2214}.keys [data-act=view] svg{display:block;width:24px;height:16px;margin:0 auto 1px;fill:none;stroke:currentColor;stroke-width:2}.keys [data-act=view] circle{fill:currentColor}
+body.aim .keys [data-act=view],body.ck .keys [data-act=view]{visibility:hidden}
 /* 공 줘!: 두 엄지 사이, 터치 단추 옆. 동료가 공을 가진 동안만 */
 #ask{position:absolute;right:calc(49.5*var(--u) + var(--sr));bottom:calc((46.5 + var(--lift))*var(--u) + var(--sb));width:124px;height:56px;min-height:0;padding:0;border-radius:18px;border:3px solid #ffe27a;font-size:19px;font-weight:800;color:#ffe27a;background:rgba(12,34,20,.78);pointer-events:auto;touch-action:none;visibility:hidden}
 body.ask #ask{visibility:visible}#ask.sel{background:#ffe27a;color:#2a2405}#ask:active{filter:brightness(1.2)}
 /* 패스를 누르고 있는 동안의 방향 안내: 가운데, 단추보다 위. 접은 가로 화면에서는 몸 그림이 있던 가운데 아래 */
 #fan{position:absolute;left:50%;bottom:min(calc((61 + var(--lift))*var(--u) + var(--sb)),calc(100vh - 330px));transform:translateX(-50%);width:260px;height:210px;border-radius:18px;background:rgba(12,34,20,.5);pointer-events:none}#fan[hidden]{display:none}body.aim #toast{visibility:hidden}
 body[data-hand=low] #hands{--lift:-7}body[data-hand=high] #hands{--lift:10}
-/* 접은 세로: 1u = 화면(폭 65mm)의 약 1mm */
-@media(max-width:599px) and (min-height:560px){#hands{--u:calc(100vw/65);--bw:14;--bh:10.5;--px:15;--py:40;--pd:24}.keys{width:52%}.keys button{border-radius:14px}.keys [data-foot=L][data-act=trap]{--x:24;--y:60}.keys [data-foot=R][data-act=trap]{--x:8.8;--y:61}.keys [data-foot=L][data-act=short]{--x:27;--y:45.5}.keys [data-foot=R][data-act=short]{--x:11.5;--y:46}.keys [data-act=long]{--x:19;--y:32.5}#ask{right:calc(33*var(--u));bottom:calc((55 + var(--lift))*var(--u));width:112px}#fan{bottom:min(calc((68 + var(--lift))*var(--u)),calc(100vh - 420px));width:244px;height:197px}body[data-hand=high] #hands{--lift:4}}
-/* 접은 가로: 1u = 화면(폭 144mm, 높이 57mm)의 약 1mm. 높이가 모자라 버튼 높이 설정은 쓰지 않는다 */
+/* 접은 세로: 1u = 화면(폭 65mm)의 약 1mm. 단추 넷째 줄(보기)이 선수들이 서 있는 높이를 가리지 않게 묶음을 전부 13mm 낮췄다 */
+@media(max-width:599px) and (min-height:560px){#hands{--u:calc(100vw/65);--bw:14;--bh:10.5;--px:15;--py:40;--pd:24}.keys{width:52%}.keys button{border-radius:14px}.keys [data-foot=L][data-act=trap]{--x:24;--y:47}.keys [data-foot=R][data-act=trap]{--x:8.8;--y:48}.keys [data-foot=L][data-act=short]{--x:27;--y:32.5}.keys [data-foot=R][data-act=short]{--x:11.5;--y:33}.keys [data-act=long]{--x:19;--y:19.5}.keys [data-act=view]{--bh:9}.keys [data-foot=L][data-act=view]{--x:23.3;--y:62}.keys [data-foot=R][data-act=view]{--x:8;--y:62.5}#ask{right:calc(33*var(--u));bottom:calc((55 + var(--lift))*var(--u));width:112px}#fan{bottom:min(calc((68 + var(--lift))*var(--u)),calc(100vh - 420px));width:244px;height:197px}body[data-hand=high] #hands{--lift:4}}
+/* 접은 가로: 1u = 화면(폭 144mm, 높이 57mm)의 약 1mm. 높이가 모자라 버튼 높이 설정은 쓰지 않고, 보기 단추도 없다: 오른쪽 빈 곳을 쓴다 */
 @media(max-height:559px){body[data-hand] #hands{--u:calc(100vw/144);--lift:0;--bw:16;--bh:10.5;--px:27;--py:23;--pd:28}.keys button{border-radius:14px}.keys [data-foot=L][data-act=trap]{--x:33.5;--y:39}.keys [data-foot=R][data-act=trap]{--x:15;--y:40}.keys [data-foot=L][data-act=short]{--x:41;--y:24.5}.keys [data-foot=R][data-act=short]{--x:22.5;--y:25}.keys [data-act=long]{--x:31;--y:11.8}#ask{right:calc(51*var(--u) + var(--sr));bottom:calc(23*var(--u));height:44px;width:112px;font-size:17px;border-radius:14px}#fan{bottom:16px;width:248px;height:200px}body #callR{top:8px;right:calc(130px + env(safe-area-inset-right,0px))}}
+@media(max-height:559px){.keys [data-act=view]{display:none}}
 /* 바닥 화살표 끝의 이름표 */
 #tag{position:absolute;left:0;top:0;transform:translate(-50%,-120%);white-space:nowrap;background:rgba(12,34,20,.78);padding:5px 11px;border-radius:9px;font-weight:800;font-size:15px;text-shadow:none}#tag:empty{display:none}
 #ballAt{position:absolute;left:8px;top:30%;background:rgba(255,255,255,.92);color:#15241b;padding:6px 10px;border-radius:9px;font-weight:800;font-size:15px;line-height:1.1;text-shadow:none}#ballAt.r{left:auto;right:8px}#ballAt[hidden]{display:none}
@@ -201,6 +205,6 @@ body #toast.sign{font:400 44px/1.1 "Black Han Sans","Gothic A1",sans-serif!impor
 body.ck #body+#state:empty{display:none}body.ck[data-ck=""] .keys button,body.ck .keys [data-act=short],body.ck .keys [data-act=long]{visibility:hidden}
 /* 코너킥은 단추가 둘뿐이라 숏패스 줄로 내린다: 골문 앞을 가리지 않는다 */
 body.ck .keys [data-foot=L][data-act=trap]{--x:47;--y:35.5}body.ck .keys [data-foot=R][data-act=trap]{--x:27;--y:36}
-@media(max-width:599px) and (min-height:560px){body.ck .keys [data-foot=L][data-act=trap]{--x:27;--y:45.5}body.ck .keys [data-foot=R][data-act=trap]{--x:11.5;--y:46}}@media(max-height:559px){body.ck .keys [data-foot=L][data-act=trap]{--x:41;--y:24.5}body.ck .keys [data-foot=R][data-act=trap]{--x:22.5;--y:25}}
+@media(max-width:599px) and (min-height:560px){body.ck .keys [data-foot=L][data-act=trap]{--x:27;--y:32.5}body.ck .keys [data-foot=R][data-act=trap]{--x:11.5;--y:33}}@media(max-height:559px){body.ck .keys [data-foot=L][data-act=trap]{--x:41;--y:24.5}body.ck .keys [data-foot=R][data-act=trap]{--x:22.5;--y:25}}
 body.ck .keys .good{box-shadow:0 0 0 6px rgba(255,226,122,.75)}
 body.ck[data-ck=kick] #body{display:none}
